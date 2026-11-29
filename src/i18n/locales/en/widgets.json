@@ -1511,8 +1511,21 @@
         "space": "Some space",
         "none": "Nothing"
       },
+      "columns": {
+        "label": "Covers per row, at most (empty or 0 = automatic)"
+      },
+      "tileLayout": {
+        "label": "Cover layout",
+        "inline": "Slider and buttons on one line",
+        "stacked": "Full-width slider, buttons below"
+      },
       "showAll": {
         "label": "“Open all / Close all” block"
+      },
+      "allPlacement": {
+        "label": "Block position",
+        "row": "On its own line, below the sections",
+        "inline": "Next to the last cover (two cells)"
       },
       "allTitle": {
         "label": "Block title (empty = “Whole house”)"

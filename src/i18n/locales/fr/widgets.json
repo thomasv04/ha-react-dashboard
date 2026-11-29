@@ -1511,8 +1511,21 @@
         "space": "De l'espace",
         "none": "Rien"
       },
+      "columns": {
+        "label": "Volets par ligne, au plus (vide ou 0 = automatique)"
+      },
+      "tileLayout": {
+        "label": "Disposition d'un volet",
+        "inline": "Curseur et boutons sur la même ligne",
+        "stacked": "Curseur sur toute la largeur, boutons en dessous"
+      },
       "showAll": {
         "label": "Bloc « Tout ouvrir / Tout fermer »"
+      },
+      "allPlacement": {
+        "label": "Position du bloc",
+        "row": "Sur sa propre ligne, sous les sections",
+        "inline": "À côté du dernier volet (deux cases)"
       },
       "allTitle": {
         "label": "Titre du bloc (vide = « Toute la maison »)"
