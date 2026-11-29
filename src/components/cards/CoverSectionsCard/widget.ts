@@ -60,7 +60,27 @@ export default defineWidget({
         { value: 'none', label: 'widgets.cover_sections.fields.separator.none' },
       ],
     },
+    { key: 'columns', label: 'widgets.cover_sections.fields.columns.label', fieldType: 'number' },
+    {
+      key: 'tileLayout',
+      label: 'widgets.cover_sections.fields.tileLayout.label',
+      fieldType: 'select',
+      options: [
+        { value: 'inline', label: 'widgets.cover_sections.fields.tileLayout.inline' },
+        { value: 'stacked', label: 'widgets.cover_sections.fields.tileLayout.stacked' },
+      ],
+    },
     { key: 'showAll', label: 'widgets.cover_sections.fields.showAll.label', fieldType: 'boolean' },
+    {
+      key: 'allPlacement',
+      label: 'widgets.cover_sections.fields.allPlacement.label',
+      fieldType: 'select',
+      options: [
+        { value: 'row', label: 'widgets.cover_sections.fields.allPlacement.row' },
+        { value: 'inline', label: 'widgets.cover_sections.fields.allPlacement.inline' },
+      ],
+      showIf: config => config.showAll !== false,
+    },
     {
       key: 'allTitle',
       label: 'widgets.cover_sections.fields.allTitle.label',

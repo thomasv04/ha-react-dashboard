@@ -590,8 +590,14 @@ export interface CoverSectionsCardConfig extends WidgetConfigBase {
   sections?: CoverSection[];
   /** Entre deux sections : un trait, de l'espace, ou rien */
   separator?: 'line' | 'space' | 'none';
+  /** Volets par ligne, au plus ; absent ou 0 = autant que la largeur en tient */
+  columns?: number;
+  /** Un volet : pilule et boutons sur une ligne (défaut), ou boutons sous la pilule */
+  tileLayout?: 'inline' | 'stacked';
   /** Bloc « Tout ouvrir / Tout fermer » (défaut : affiché) */
   showAll?: boolean;
+  /** Bloc sur sa propre ligne sous les sections (défaut), ou à côté du dernier volet sur deux cases */
+  allPlacement?: 'row' | 'inline';
   allTitle?: string;
   /** Volets visés par « Tout ouvrir / Tout fermer » ; vide = tous ceux de la card */
   allCovers?: string[];
