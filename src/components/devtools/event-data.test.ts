@@ -146,3 +146,12 @@ describe('automationYaml', () => {
     expect(converted).not.toContain('event_data');
   });
 });
+
+describe('recipients', () => {
+  it('writes users only when some are chosen', () => {
+    const form = { ...DEFAULT_FORM, title: 'x' };
+    expect(buildEventData('toast', form)).not.toHaveProperty('users');
+    const data = buildEventData('toast', { ...form, users: ['Tablette'] });
+    expect(automationYaml('toast', data)).toContain('      users:\n        - "Tablette"');
+  });
+});

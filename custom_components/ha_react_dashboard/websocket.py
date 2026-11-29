@@ -2,7 +2,8 @@
 
 HA réserve `subscribe_events` sur un événement personnalisé aux administrateurs.
 Cette commande ouvre les trois événements du dashboard — et eux seuls — à tout
-utilisateur connecté.
+utilisateur connecté. Un événement qui désigne ses destinataires (`users`)
+n'est pas envoyé aux autres comptes.
 """
 
 from __future__ import annotations
@@ -17,6 +18,17 @@ from .const import DOMAIN
 
 # Mêmes noms que `HA_EVENT_TYPES` (`src/lib/ha-events.ts`).
 EVENT_TYPES = ("ha_dashboard_toast", "ha_dashboard_notification", "ha_dashboard_modal")
+
+
+def _is_for(data: dict[str, Any], user: Any) -> bool:
+    """Même règle que `isForUser` (`src/lib/ha-events.ts`)."""
+    users = data.get("users")
+    if users is None or users == "":
+        return True
+    if not isinstance(users, (list, tuple)):
+        users = [users]
+    mine = {value.strip().lower() for value in (user.id, user.name) if value}
+    return any(str(entry).strip().lower() in mine for entry in users)
 
 
 @websocket_api.websocket_command(
@@ -35,6 +47,8 @@ def ws_subscribe(
 
     @callback
     def forward(event: Event) -> None:
+        if not _is_for(event.data, connection.user):
+            return
         connection.send_message(
             websocket_api.event_message(msg["id"], {"data": event.data})
         )

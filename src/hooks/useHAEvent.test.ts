@@ -8,7 +8,7 @@ const { connection, hass } = vi.hoisted(() => ({
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   },
-  hass: { user: null as { is_admin: boolean } | null },
+  hass: { user: null as { is_admin: boolean; id?: string; name?: string } | null },
 }));
 
 vi.mock('@hakit/core', () => ({
@@ -34,6 +34,15 @@ describe('useHAEvent', () => {
     mount();
     expect(connection.subscribeEvents).not.toHaveBeenCalled();
     expect(connection.subscribeMessage).not.toHaveBeenCalled();
+  });
+
+  it('ignores an event addressed to other accounts', () => {
+    hass.user = { is_admin: true, id: 'abc', name: 'Tablette' };
+    const handler = vi.fn();
+    renderHook(() => useHAEvent('ha_dashboard_toast', handler));
+    const [emit] = connection.subscribeEvents.mock.calls[0];
+    for (const users of [undefined, '', ['tablette '], 'ABC', ['Paul'], []]) emit({ data: { users } });
+    expect(handler.mock.calls.map(([data]) => data.users)).toEqual([undefined, '', ['tablette '], 'ABC']);
   });
 
   it('subscribes an admin to the event bus', () => {

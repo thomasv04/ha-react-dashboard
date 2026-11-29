@@ -42,6 +42,8 @@ export interface EventForm {
   icon: string;
   /** Notification : retirer (celle de `id`, ou tout le tiroir) au lieu d'en ajouter une. */
   dismiss: boolean;
+  /** Noms des comptes destinataires ; vide : tous les écrans. */
+  users: string[];
   actions: ActionForm[];
 }
 
@@ -63,6 +65,7 @@ export const DEFAULT_FORM: EventForm = {
   level: 'info',
   icon: '',
   dismiss: false,
+  users: [],
   actions: [],
 };
 
@@ -148,7 +151,9 @@ export function buildEventData(kind: EventKind, f: EventForm): Record<string, un
 
   // `false` reste : `sound: false` coupe le son. Seuls l'absent, le vide et la liste vide s'en vont.
   return Object.fromEntries(
-    Object.entries<unknown>(data).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0))
+    Object.entries<unknown>({ ...data, users: f.users }).filter(
+      ([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
+    )
   );
 }
 

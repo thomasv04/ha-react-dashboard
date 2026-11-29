@@ -15,6 +15,21 @@ export const HA_EVENT_TYPES = {
   notification: 'ha_dashboard_notification',
 } as const;
 
+/** Commun aux trois événements. */
+export interface HAEventAudience {
+  /** Comptes HA destinataires (id ou nom, casse ignorée). Absent : tous les écrans. */
+  users?: string | string[];
+}
+
+/** L'événement vise-t-il ce compte ? Même règle que `_is_for` (`websocket.py`). */
+export function isForUser(data: unknown, user: { id?: string; name?: string } | null | undefined): boolean {
+  const users = (data as HAEventAudience | null | undefined)?.users;
+  // Une liste vide (modèle qui ne désigne personne) n'est pas « tout le monde ».
+  if (users === undefined || users === null || users === '') return true;
+  const mine = [user?.id, user?.name].flatMap(v => (v ? [v.trim().toLowerCase()] : []));
+  return (Array.isArray(users) ? users : [users]).some(u => mine.includes(String(u).trim().toLowerCase()));
+}
+
 export interface HAEventAction {
   label: string;
   /** Service complet, `domaine.service`. */
@@ -23,7 +38,7 @@ export interface HAEventAction {
   variant?: 'default' | 'primary' | 'danger';
 }
 
-export interface HAModalEvent {
+export interface HAModalEvent extends HAEventAudience {
   title?: string;
   content?: string;
   content_type?: 'markdown' | 'html' | 'plain';
@@ -50,7 +65,7 @@ export function findPanel<P extends { id: string; name: string }>(ref: unknown, 
   return panels.find(p => p.id === id) ?? panels.find(p => p.name.trim().toLowerCase() === r.toLowerCase());
 }
 
-export interface HAToastEvent {
+export interface HAToastEvent extends HAEventAudience {
   title: string;
   description?: string;
   persistent?: boolean;
@@ -60,7 +75,7 @@ export interface HAToastEvent {
   actions?: HAEventAction[];
 }
 
-export interface HANotificationEvent {
+export interface HANotificationEvent extends HAEventAudience {
   id?: string;
   title?: string;
   message?: string;

@@ -285,7 +285,21 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
 
 Le dashboard écoute trois événements sur le WebSocket de HA. N'importe quelle
 automatisation, script ou l'outil *Outils de développement > Événements* de HA
-peut les émettre : **tous les écrans ouverts réagissent en même temps**.
+peut les émettre : **tous les écrans ouverts réagissent en même temps**,
+sauf si `users` désigne des destinataires.
+
+```yaml
+action:
+  - event: ha_dashboard_toast # idem notification et modale
+    event_data:
+      title: "On sonne à la porte"
+      users: [Tablette] # nom ou id de compte HA, casse ignorée
+```
+
+Sans `users` : tout le monde. Liste vide : personne. `useHAEvent` filtre pour tous
+les comptes ; l'intégration (`websocket.py`, `_is_for`) n'envoie en plus rien aux
+comptes non administrateurs non visés — les administrateurs, abonnés au bus de HA,
+reçoivent l'événement et l'ignorent.
 
 Un compte non administrateur les reçoit par la commande
 `ha_react_dashboard/subscribe` de l'intégration (`websocket.py`, `useHAEvent`) :

@@ -144,6 +144,8 @@
     "durationMs": "Durée (ms)",
     "modalDurationMs": "Affichée pendant (ms)",
     "modalDurationDesc": "Se ferme seule après ce délai, même bloquante. 0 : reste affichée.",
+    "users": "Destinataires",
+    "usersDesc": "Comptes qui recevront l'événement. Aucun choisi : tous les écrans. L'aperçu ne tient pas compte de ce choix.",
     "panel": "Ouvrir une de vos modales",
     "panelDesc": "Plutôt qu'une fenêtre de texte : la modale choisie, avec ses cards — la caméra de la sonnette, par exemple. Seuls la durée et le son s'appliquent.",
     "fullscreen": "Plein écran",
