@@ -38,6 +38,7 @@ from .const import (
     UPLOAD_DIR,
 )
 from .store import DashboardStore
+from .websocket import async_register_commands
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -93,6 +94,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             ]
         )
         async_register_views(hass, store)
+        async_register_commands(hass)
         hass.data[DOMAIN][_HTTP_READY] = True
 
     # `?v=` : sans lui, le navigateur garde l'ancien bundle après mise à jour.

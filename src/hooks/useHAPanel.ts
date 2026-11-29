@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { useHass } from '@hakit/core';
+import { useCallback } from 'react';
 import { useCustomPanels } from '@/context/CustomPanelContext';
 import { usePanel } from '@/context/PanelContext';
 import { useWallPanel } from '@/context/WallPanelContext';
 import { useToast } from '@/context/ToastContext';
+import { useHAEvent } from '@/hooks/useHAEvent';
 import { isSoundEnabled } from '@/context/ThemeContext';
 import { playSound } from '@/lib/sounds';
 import { asText, findPanel, HA_EVENT_TYPES, type HAModalEvent } from '@/lib/ha-events';
@@ -41,29 +41,8 @@ export function useOpenPanelFromEvent() {
 
 /** `ha_dashboard_modal` avec `panel` — le reste de l'événement passe par `useHAModal`. */
 export function useHAPanel() {
-  const connection = useHass(s => s.connection);
   const open = useOpenPanelFromEvent();
-  const openRef = useRef(open);
-  useEffect(() => {
-    openRef.current = open;
-  }, [open]);
-
-  useEffect(() => {
-    if (!connection) return;
-    let cancelled = false;
-    let unsubscribe: (() => void) | undefined;
-    connection
-      .subscribeEvents((event: { data: HAModalEvent }) => {
-        if (event.data?.panel) openRef.current(event.data);
-      }, HA_EVENT_TYPES.modal)
-      .then(unsub => {
-        const fn = unsub as unknown as () => void;
-        if (cancelled) fn();
-        else unsubscribe = fn;
-      });
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
-  }, [connection]);
+  useHAEvent<HAModalEvent>(HA_EVENT_TYPES.modal, data => {
+    if (data?.panel) open(data);
+  });
 }
