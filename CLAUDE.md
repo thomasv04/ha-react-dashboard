@@ -287,6 +287,11 @@ Le dashboard écoute trois événements sur le WebSocket de HA. N'importe quelle
 automatisation, script ou l'outil *Outils de développement > Événements* de HA
 peut les émettre : **tous les écrans ouverts réagissent en même temps**.
 
+Un compte non administrateur les reçoit par la commande
+`ha_react_dashboard/subscribe` de l'intégration (`websocket.py`, `useHAEvent`) :
+HA lui refuse `subscribe_events` sur un événement personnalisé. Un nouvel
+événement s'ajoute donc aussi à `EVENT_TYPES` côté Python.
+
 | Événement                   | Affiche                                                        |
 | --------------------------- | -------------------------------------------------------------- |
 | `ha_dashboard_toast`        | une alerte discrète dans le coin, qui s'efface seule           |

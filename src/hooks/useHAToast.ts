@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import { useHass } from '@hakit/core';
 import { useToast } from '@/context/ToastContext';
+import { useHAEvent } from '@/hooks/useHAEvent';
 import { HA_EVENT_TYPES, toastFromEvent, type HAToastEvent } from '@/lib/ha-events';
 
 /**
@@ -24,45 +24,8 @@ import { HA_EVENT_TYPES, toastFromEvent, type HAToastEvent } from '@/lib/ha-even
  */
 
 export function useHAToast() {
-  const connection = useHass(s => s.connection);
   const { addToast } = useToast();
   const helpers = useHass(s => s.helpers);
 
-  // Stable refs so the effect doesn't re-subscribe when these change identity
-  const addToastRef = useRef(addToast);
-  const helpersRef = useRef(helpers);
-  useEffect(() => {
-    addToastRef.current = addToast;
-  }, [addToast]);
-  useEffect(() => {
-    helpersRef.current = helpers;
-  }, [helpers]);
-
-  useEffect(() => {
-    if (!connection) return;
-
-    // cancelled flag handles React 18 StrictMode double-invoke:
-    // if cleanup runs before the Promise resolves, we immediately unsubscribe
-    let cancelled = false;
-    let unsubscribeFn: (() => void) | undefined;
-
-    connection
-      .subscribeEvents((event: { data: HAToastEvent }) => {
-        addToastRef.current(toastFromEvent(event.data, helpersRef.current));
-      }, HA_EVENT_TYPES.toast)
-      .then(unsub => {
-        const unsubscribe = unsub as unknown as () => void;
-        if (cancelled) {
-          // Already cleaned up — unsubscribe immediately
-          unsubscribe();
-        } else {
-          unsubscribeFn = unsubscribe;
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      unsubscribeFn?.();
-    };
-  }, [connection]); // Only re-subscribe when the WebSocket connection changes
+  useHAEvent<HAToastEvent>(HA_EVENT_TYPES.toast, data => addToast(toastFromEvent(data, helpers)));
 }

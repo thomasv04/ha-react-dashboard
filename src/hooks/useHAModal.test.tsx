@@ -17,7 +17,10 @@ vi.mock('@hakit/core', () => {
     },
     helpers: { callService },
   };
-  return { useHass: (selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state) };
+  return {
+    useHass: (selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state),
+    useUser: () => ({ is_admin: true }),
+  };
 });
 
 import { ModalProvider } from '@/context/ModalContext';

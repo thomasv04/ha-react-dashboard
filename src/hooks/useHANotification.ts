@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { useHass } from '@hakit/core';
 import { useNotifications } from '@/context/NotificationContext';
+import { useHAEvent } from '@/hooks/useHAEvent';
 import { HA_EVENT_TYPES, applyNotificationEvent, type HANotificationEvent } from '@/lib/ha-events';
 
 /**
@@ -35,37 +34,7 @@ import { HA_EVENT_TYPES, applyNotificationEvent, type HANotificationEvent } from
  */
 
 export function useHANotification() {
-  const connection = useHass(s => s.connection);
   const { notify, dismiss, dismissAll } = useNotifications();
 
-  // Refs stables : sans elles, chaque rendu du provider relancerait
-  // l'abonnement au WebSocket.
-  const storeRef = useRef({ notify, dismiss, dismissAll });
-  useEffect(() => {
-    storeRef.current = { notify, dismiss, dismissAll };
-  }, [notify, dismiss, dismissAll]);
-
-  useEffect(() => {
-    if (!connection) return;
-
-    // `cancelled` couvre le double montage de StrictMode : si le nettoyage
-    // passe avant la résolution, on se désabonne aussitôt.
-    let cancelled = false;
-    let unsubscribeFn: (() => void) | undefined;
-
-    connection
-      .subscribeEvents((event: { data: HANotificationEvent }) => {
-        applyNotificationEvent(event.data, storeRef.current);
-      }, HA_EVENT_TYPES.notification)
-      .then(unsub => {
-        const unsubscribe = unsub as unknown as () => void;
-        if (cancelled) unsubscribe();
-        else unsubscribeFn = unsubscribe;
-      });
-
-    return () => {
-      cancelled = true;
-      unsubscribeFn?.();
-    };
-  }, [connection]);
+  useHAEvent<HANotificationEvent>(HA_EVENT_TYPES.notification, data => applyNotificationEvent(data, { notify, dismiss, dismissAll }));
 }

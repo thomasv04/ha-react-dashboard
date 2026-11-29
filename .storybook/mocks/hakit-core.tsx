@@ -75,6 +75,9 @@ function mockCalendarEvents(entityId: string) {
 const mockConnection = {
   // Aucun évènement ne circule : on rend un désabonnement inerte.
   subscribeEvents: async (_callback: unknown, _eventType?: string) => () => {},
+  subscribeMessage: async () => () => {},
+  addEventListener: () => {},
+  removeEventListener: () => {},
   // La connexion ne se coupe jamais : ni `disconnected`, ni `ready`, à écouter.
   addEventListener: (_event: string, _listener: () => void) => {},
   removeEventListener: (_event: string, _listener: () => void) => {},
