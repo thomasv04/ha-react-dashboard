@@ -28,6 +28,7 @@ import {
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { ActionsEditor } from './ActionsEditor';
+import { Recipients } from './Recipients';
 import { automationYaml, buildEventData, canSendEvent, DEFAULT_FORM, type ContentType, type EventForm, type EventKind } from './event-data';
 
 /** Les préréglages de son, tels que le code les nomme (`sound: success`). */
@@ -311,6 +312,8 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
             )}
           </>
         )}
+
+        <Recipients value={form.users} onChange={users => set({ users })} />
 
         <div className='flex flex-wrap gap-2'>
           <button onClick={preview} disabled={!canSend} data-testid='devtools-preview' className={cn(BUTTON_SECONDARY, 'flex-1')}>

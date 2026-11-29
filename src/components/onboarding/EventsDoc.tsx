@@ -25,7 +25,8 @@ const MODAL_YAML = `action:
 
 # Ouvrir une de vos modales (la caméra de la sonnette…) à la place :
 #   event_data: { panel: "Sonnette", duration_ms: 30000 }
-#   panel : son nom, ou la référence custom:… de son éditeur`;
+#   panel : son nom, ou la référence custom:… de son éditeur
+# Comme les toasts et les notifications, « users: [Tablette] » vise des comptes`;
 
 const TOAST_YAML = `action:
   - event: ha_dashboard_toast
@@ -35,6 +36,7 @@ const TOAST_YAML = `action:
       duration_ms: 8000          # défaut 5000
       persistent: false
       sound: notification        # ou false pour couper
+      users: [Tablette]          # noms ou id de comptes ; absent : tous les écrans
       actions:
         - label: "Voir la sonnette"
           service: input_boolean.turn_on
@@ -50,6 +52,7 @@ const NOTIFICATION_YAML = `action:
       content_type: plain        # plain | html (assaini) | markdown (brut)
       level: info                # info | success | warning | error
       icon: Download             # nom d'icône lucide
+      users: [Tablette]          # noms ou id de comptes ; absent : tous les écrans
       actions:
         - label: "Installer"
           variant: primary

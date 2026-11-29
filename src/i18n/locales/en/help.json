@@ -144,6 +144,8 @@
     "durationMs": "Duration (ms)",
     "modalDurationMs": "Shown for (ms)",
     "modalDurationDesc": "Closes by itself after this delay, even when blocking. 0: stays on screen.",
+    "users": "Recipients",
+    "usersDesc": "Accounts that will receive the event. None selected: every screen. The preview ignores this choice.",
     "panel": "Open one of your modals",
     "panelDesc": "Instead of a text window: the chosen modal, with its cards — the doorbell camera, for instance. Only the duration and the sound apply.",
     "fullscreen": "Full screen",
