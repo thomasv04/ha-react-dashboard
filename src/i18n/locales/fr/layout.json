@@ -237,6 +237,8 @@
     "columns": "Colonnes",
     "columnsAuto": "Auto",
     "columnsDesc": "Nombre de cards par rangée au plus. Auto : selon la largeur, une card prenant deux colonnes. Un écran étroit en affiche moins.",
+    "centered": "Centrer le contenu",
+    "centeredDesc": "Les cards restent centrées dans la modale, sur des colonnes de 320 px au plus, au lieu de remplir toute la largeur.",
     "domainPlaceholder": "domaine",
     "servicePlaceholder": "service",
     "buttonLabelPlaceholder": "ex. : Tout ouvrir"

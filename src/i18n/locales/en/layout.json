@@ -237,6 +237,8 @@
     "columns": "Columns",
     "columnsAuto": "Auto",
     "columnsDesc": "Maximum number of cards per row. Auto: based on the width, a card taking two columns. A narrow screen shows fewer.",
+    "centered": "Center the content",
+    "centeredDesc": "Cards stay centered in the modal, on columns of at most 320 px, instead of filling the full width.",
     "domainPlaceholder": "domain",
     "servicePlaceholder": "service",
     "buttonLabelPlaceholder": "e.g. Open all"

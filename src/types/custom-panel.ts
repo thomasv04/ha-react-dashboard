@@ -92,6 +92,11 @@ export interface CustomPanel {
    * en occupant deux.
    */
   columns?: number;
+  /**
+   * Centre les cards dans la modale, sur des colonnes de 320 px au plus : sans
+   * cela une card seule s'étale sur toute la largeur. Absent : la grille remplit.
+   */
+  centered?: boolean;
 }
 
 /** Barre du bas : panneaux épinglés, dans l'ordre, et libellés sous les icônes. */
