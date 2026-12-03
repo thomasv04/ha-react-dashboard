@@ -71,7 +71,19 @@ export function CustomPanelBlocks({ panel }: { panel: CustomPanel }) {
       className='@container grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3'
       // `n` colonnes au plus, jamais plus étroites que 220 px : sur un écran
       // étroit, la grille en perd plutôt que d'écraser les cards (gap-3 = 12 px).
-      style={n ? { gridTemplateColumns: `repeat(auto-fill, minmax(max(220px, calc((100% - ${(n - 1) * 12}px) / ${n})), 1fr))` } : undefined}
+      style={
+        panel.centered
+          ? {
+              // Colonnes plafonnées à 320 px et centrées ; `auto-fit` écarte les pistes vides.
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 320px))',
+              justifyContent: 'center',
+              // `n` colonnes au plus : la grille ne dépasse pas leur largeur, et se centre.
+              ...(n && { maxWidth: n * 320 + (n - 1) * 12, marginInline: 'auto' }),
+            }
+          : n
+            ? { gridTemplateColumns: `repeat(auto-fill, minmax(max(220px, calc((100% - ${(n - 1) * 12}px) / ${n})), 1fr))` }
+            : undefined
+      }
     >
       {panel.blocks.map(block => (
         <div key={block.id} className={n && block.type === 'widget' ? undefined : BLOCK_SPAN[block.type]}>

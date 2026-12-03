@@ -253,6 +253,32 @@ function PanelEditor({
 
       <button
         role='switch'
+        aria-checked={!!panel.centered}
+        onClick={() => onChange({ ...panel, centered: panel.centered ? undefined : true })}
+        className={cn(ROW, 'flex min-h-[68px] items-center gap-4 px-4 text-left')}
+      >
+        <span className='min-w-0 flex-1'>
+          <span className='block text-[17px] font-semibold'>{t('layout.customPanel.centered')}</span>
+          <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.customPanel.centeredDesc')}</span>
+        </span>
+        <SwitchTrack on={!!panel.centered} />
+      </button>
+
+      <button
+        role='switch'
+        aria-checked={!panel.hiddenFromLauncher}
+        onClick={() => onChange({ ...panel, hiddenFromLauncher: panel.hiddenFromLauncher ? undefined : true })}
+        className={cn(ROW, 'flex min-h-[68px] items-center gap-4 px-4 text-left')}
+      >
+        <span className='min-w-0 flex-1'>
+          <span className='block text-[17px] font-semibold'>{t('layout.customPanel.showInLauncher')}</span>
+          <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.customPanel.showInLauncherDesc')}</span>
+        </span>
+        <SwitchTrack on={!panel.hiddenFromLauncher} />
+      </button>
+
+      <button
+        role='switch'
         aria-checked={pinned}
         onClick={onTogglePin}
         className={cn(ROW, 'flex min-h-[68px] items-center gap-4 px-4 text-left')}
