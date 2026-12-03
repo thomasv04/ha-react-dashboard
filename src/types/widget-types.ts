@@ -603,6 +603,12 @@ export interface CoverSectionsCardConfig extends WidgetConfigBase {
   allCovers?: string[];
 }
 
+export interface AlarmKeypadCardConfig extends WidgetConfigBase {
+  type: 'alarm_keypad';
+  entityId?: string;
+  name?: string;
+}
+
 export type WidgetConfig =
   | ActivityBarConfig
   | CameraCardConfig
@@ -637,7 +643,8 @@ export type WidgetConfig =
   | ChipCardConfig
   | WelcomeCardConfig
   | CameraEventsCardConfig
-  | CoverSectionsCardConfig;
+  | CoverSectionsCardConfig
+  | AlarmKeypadCardConfig;
 
 /** Map of widget id → its config */
 export type WidgetConfigs = Record<string, WidgetConfig>;

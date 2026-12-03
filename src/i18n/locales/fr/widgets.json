@@ -1534,5 +1534,10 @@
         "label": "Volets visés par « Tout ouvrir » (vide = tous ceux de la card)"
       }
     }
+  },
+  "alarm_keypad": {
+    "label": "Clavier d'alarme",
+    "description": "Le statut de l'alarme et son pavé de code, en grand",
+    "notFound": "Alarme introuvable"
   }
 }

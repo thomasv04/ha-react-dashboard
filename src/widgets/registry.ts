@@ -45,6 +45,7 @@ import chip from '@/components/cards/ChipCard/widget';
 import welcome from '@/components/cards/WelcomeCard/widget';
 import cameraEvents from '@/components/cards/CameraEventsCard/widget';
 import coverSections from '@/components/cards/CoverSectionsCard/widget';
+import alarmKeypad from '@/components/cards/AlarmKeypadCard/widget';
 
 export const WIDGETS = [
   automation,
@@ -81,6 +82,7 @@ export const WIDGETS = [
   welcome,
   cameraEvents,
   coverSections,
+  alarmKeypad,
 ] satisfies readonly WidgetDefinition[];
 
 /** Union des types de widgets déclarés par manifeste */

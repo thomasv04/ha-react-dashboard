@@ -34,13 +34,13 @@ type AlarmState =
  */
 type AlarmTone = 'idle' | 'armed' | 'pending' | 'alert';
 
-interface AlarmVisual {
+export interface AlarmVisual {
   label: string;
   Icon: typeof ShieldCheck;
   tone: AlarmTone;
 }
 
-function getVisual(state: AlarmState, t: (k: string) => string): AlarmVisual {
+export function getVisual(state: AlarmState, t: (k: string) => string): AlarmVisual {
   switch (state) {
     case 'disarmed':
       return { label: t('widgets.alarm.disarmed'), Icon: ShieldOff, tone: 'idle' };
@@ -69,7 +69,7 @@ interface ModeConfig {
   Icon: typeof Home;
 }
 
-const MODE_CONFIGS: ModeConfig[] = [
+export const MODE_CONFIGS: ModeConfig[] = [
   { mode: 'disarm', state: 'disarmed', service: 'alarm_disarm', labelKey: 'widgets.alarm.disarm', Icon: ShieldOff },
   { mode: 'home', state: 'armed_home', service: 'alarm_arm_home', labelKey: 'widgets.alarm.modeHome', Icon: Home },
   { mode: 'away', state: 'armed_away', service: 'alarm_arm_away', labelKey: 'widgets.alarm.modeAway', Icon: LogOut },
@@ -88,11 +88,11 @@ const ARM_FEATURES: [ArmMode, number][] = [
 ];
 
 /** Les modes que sait prendre une alarme, d'après ses `supported_features` — ceux par défaut, sans elles. */
-const alarmModes = (features: unknown): ArmMode[] =>
+export const alarmModes = (features: unknown): ArmMode[] =>
   typeof features === 'number' ? ['disarm', ...ARM_FEATURES.flatMap(([mode, bit]) => (features & bit ? [mode] : []))] : DEFAULT_MODES;
 
 /** Pastille du bouclier, selon le ton : sur une tuile armée elle passe en blanc. */
-const PEBBLE: Record<AlarmTone, string> = {
+export const PEBBLE: Record<AlarmTone, string> = {
   idle: 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]',
   armed: 'bg-white text-[var(--ds-tile-on)]',
   pending: 'bg-[var(--ds-surface-3)] text-[var(--ds-heat-ink)]',
@@ -273,7 +273,7 @@ const MAX_CODE = 8;
  * une case vide, 0 et effacer. Partagé par la fenêtre et la card déclenchée,
  * qui posent la grille autour.
  */
-function Numpad({
+export function Numpad({
   t,
   onCode,
   keyClass,

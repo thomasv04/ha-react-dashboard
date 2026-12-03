@@ -1534,5 +1534,10 @@
         "label": "Covers for “Open all” (empty = all of the card's covers)"
       }
     }
+  },
+  "alarm_keypad": {
+    "label": "Alarm keypad",
+    "description": "Alarm status and a large code keypad",
+    "notFound": "Alarm not found"
   }
 }
