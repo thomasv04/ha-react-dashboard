@@ -97,6 +97,8 @@ export interface CustomPanel {
    * cela une card seule s'étale sur toute la largeur. Absent : la grille remplit.
    */
   centered?: boolean;
+  /** Masque la modale de la liste du lanceur. Absent : elle y figure, comme toujours. */
+  hiddenFromLauncher?: boolean;
 }
 
 /** Barre du bas : panneaux épinglés, dans l'ordre, et libellés sous les icônes. */

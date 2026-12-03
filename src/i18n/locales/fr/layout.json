@@ -239,6 +239,8 @@
     "columnsDesc": "Nombre de cards par rangée au plus. Auto : selon la largeur, une card prenant deux colonnes. Un écran étroit en affiche moins.",
     "centered": "Centrer le contenu",
     "centeredDesc": "Les cards restent centrées dans la modale, sur des colonnes de 320 px au plus, au lieu de remplir toute la largeur.",
+    "showInLauncher": "Afficher dans le menu des apps",
+    "showInLauncherDesc": "La modale figure dans la liste du lanceur. Sinon, on l’ouvre depuis le menu de gauche ou une automatisation.",
     "domainPlaceholder": "domaine",
     "servicePlaceholder": "service",
     "buttonLabelPlaceholder": "ex. : Tout ouvrir"

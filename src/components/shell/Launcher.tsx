@@ -46,7 +46,8 @@ export function Launcher({ open, onClose }: { open: boolean; onClose: () => void
   const { t } = useI18n();
   const isAdmin = useIsAdmin();
   const { pages, setCurrentPage } = usePages();
-  const { panels } = useCustomPanels();
+  const { panels: allPanels } = useCustomPanels();
+  const panels = allPanels.filter(p => !p.hiddenFromLauncher);
   const { openPanel } = usePanel();
   const { openMoreInfo } = useMoreInfo();
   // L'appli Musique s'ouvre sur le lecteur Music Assistant qui joue ; sans MA, pas d'entrée.
@@ -176,7 +177,7 @@ export function Launcher({ open, onClose }: { open: boolean; onClose: () => void
                         {panel.name}
                       </LauncherItem>
                     ))}
-                    {panels.length === 0 && <p className='py-4 text-[var(--ds-ink-muted)]'>{t('layout.shell.noPanels')}</p>}
+                    {allPanels.length === 0 && <p className='py-4 text-[var(--ds-ink-muted)]'>{t('layout.shell.noPanels')}</p>}
 
                     {musicPlayer && (
                       <LauncherItem
