@@ -2,7 +2,7 @@ import { createElement, lazy, Suspense, useEffect, useRef, useState, type ReactN
 import { AlignLeft, Check, ChevronDown, Home, Layers, LayoutGrid, Music, Sparkle, Webcam, type LucideIcon } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { usePages, type Page } from '@/context/PageContext';
-import { useDashboardLayout } from '@/context/DashboardLayoutContext';
+import { useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
 import { DashboardGrid } from '@/components/layout/DashboardGrid';
 import { DashboardEmptyState } from '@/components/dashboard/DashboardEmptyState';
 import { PageBadges } from '@/components/layout/PageBadges';
@@ -14,6 +14,7 @@ import { pageIcon, sortPages } from '@/components/shell/page-icon';
 import { pickMassPlayer, rememberedPlayer } from '@/lib/music-assistant';
 import { layoutWidgets } from '@/lib/panel-grid';
 import { cn } from '@/lib/utils';
+import { useNow } from '@/hooks/useNow';
 import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
 import { PhoneCameras } from './PhoneCameras';
@@ -21,7 +22,10 @@ import { PhoneCameras } from './PhoneCameras';
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
 const MusicApp = lazy(() => import('@/components/music/MusicApp'));
 
-export type PhoneTab = 'home' | 'rooms' | 'plan' | 'cameras' | 'music';
+/** Combien de temps un titre en pause garde le mini-lecteur : de quoi relancer après une interruption. */
+const PAUSED_SHOWN_MS = 10 * 60_000;
+
+export type PhoneTab ='home' | 'rooms' | 'plan' | 'cameras' | 'music';
 
 /** Bouton rond de 44 px des en-têtes de la maquette « Téléphone ». */
 export const PHONE_ROUND =
@@ -42,10 +46,23 @@ export const PHONE_TOP = 'pt-[calc(env(safe-area-inset-top)+16px)]';
 export function PhoneShell() {
   const { pages, setCurrentPage, currentPage } = usePages();
   const musicPlayer = useHass(s => pickMassPlayer(s.entities, rememberedPlayer()));
+  // « playing », l'heure de la mise en pause, ou rien.
+  const musicState = useHass(s => {
+    const e = musicPlayer ? s.entities[musicPlayer] : undefined;
+    return e?.state === 'playing' ? 'playing' : e?.state === 'paused' ? e.last_changed : '';
+  });
+  const now = useNow().getTime();
+  // Le mini-lecteur ne montre que la musique en cours : un titre en pause depuis longtemps n'en est plus.
+  const musicOn = musicState === 'playing' || (!!musicState && now - Date.parse(musicState) < PAUSED_SHOWN_MS);
   const plan = sortPages(pages).find(p => p.type === 'floorplan');
   const [tab, setTabState] = useState<PhoneTab>('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
+  // Pas d'édition ici : un mode édition resté actif (tablette passée en téléphone) n'a rien pour en sortir.
+  const { isEditMode, setEditMode } = useEditMode();
+  useEffect(() => {
+    if (isEditMode) setEditMode(false);
+  }, [isEditMode, setEditMode]);
 
   // Le plan est une page : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
   // (lien `#maison`, retour du navigateur, écran de veille sur le plan). Un onglet qui disparaît
@@ -66,7 +83,8 @@ export function PhoneShell() {
       {active === 'rooms' && <PhoneRooms />}
       {active === 'cameras' && <PhoneCameras />}
       {active === 'plan' && (
-        <div className={cn('flex h-dvh flex-col px-4 pb-[180px]', PHONE_TOP)}>
+        // Le plan tient dans l'écran : sa marge du bas laisse la place des barres, pas plus.
+        <div className={cn('flex h-dvh flex-col px-4', musicOn ? 'pb-[180px]' : 'pb-[110px]', PHONE_TOP)}>
           <WidgetErrorBoundary messageKey='common.panelUnavailable'>
             <Suspense fallback={null}>
               <FloorplanView />
@@ -83,7 +101,7 @@ export function PhoneShell() {
       )}
 
       {/* L'appli Musique a déjà le sien. */}
-      {active !== 'music' && musicPlayer && (
+      {active !== 'music' && musicPlayer && musicOn && (
         // `music-theme` : les couleurs du mini-lecteur.
         <div className='music-theme'>
           <MusicMiniPlayer entityId={musicPlayer} />

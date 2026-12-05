@@ -5,7 +5,7 @@ import { useFrigateEvents } from '@/hooks/useFrigateEvents';
 import { useHaUrl } from '@/hooks/useHaUrl';
 import { useNow } from '@/hooks/useNow';
 import { friendlyName } from '@/lib/ha-service';
-import type { FrigateEvent } from '@/lib/frigate';
+import { frigateLabel, type FrigateEvent } from '@/lib/frigate';
 import { frigateOf, shownCameras } from '@/lib/phone-cameras';
 import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
@@ -188,7 +188,9 @@ function CameraTile({
   // Le jeton de l'image change rarement : sans ce paramètre, le navigateur garderait la même.
   const tick = Math.floor(useNow(true).getTime() / 10_000);
   const src = !live && picture ? `${resolveUrl(picture)}${picture.includes('?') ? '&' : '?'}t=${tick}` : undefined;
-  const ago = useAgo(last && last.start_time * 1000, now);
+  const since = useAgo(last && last.start_time * 1000, now);
+  // « Personne · il y a 59 min » : l'âge du dernier événement, pas celui de l'image, qui est récente.
+  const ago = since && last && `${frigateLabel(t, last.label)} · ${since}`;
 
   return (
     <button

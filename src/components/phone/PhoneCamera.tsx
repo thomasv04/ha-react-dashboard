@@ -1,5 +1,5 @@
 import { createElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, History, Maximize, Minimize, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ChevronLeft, ChevronRight, History, Maximize, Minimize, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
 import { useHaUrl } from '@/hooks/useHaUrl';
@@ -56,14 +56,20 @@ export function PhoneCamera({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
   const [position, setPosition] = useState(0);
+  // La durée du clip, pour sa barre de progression.
+  const [duration, setDuration] = useState(0);
+  // Les clips et l'enregistrement partent muets (lecture automatique) : la sonnette se réécoute d'un appui.
+  const [muted, setMuted] = useState(true);
   // L'enregistrement continu lu depuis cet instant (secondes) ; `null` hors enregistrement.
   const [at, setAt] = useState<number | null>(null);
   const select = (id: string | null) => {
     setSelectedId(id);
     setAt(null);
     setPosition(0);
+    setDuration(0);
     setPaused(false);
   };
+  const live = !selected && at === null;
   // Lâchée à moins de 30 s de maintenant, la frise revient au direct.
   const scrub = (time: number) => {
     if (time * 1000 > now - 30_000) return select(null);
@@ -133,7 +139,14 @@ export function PhoneCamera({
 
       <div
         ref={boxRef}
-        className={cn('overflow-hidden bg-black text-white', full ? 'fixed inset-0 z-[95]' : 'relative mt-2 aspect-video w-full')}
+        className={cn(
+          'overflow-hidden bg-black text-white',
+          // Couché, la vidéo prend tout l'écran sans attendre le bouton : la barre d'onglets et le
+          // mini-lecteur en cachaient plus de la moitié. Le relever ramène l'écran de la caméra.
+          full
+            ? 'fixed inset-0 z-[95]'
+            : 'relative mt-2 aspect-video w-full landscape:fixed landscape:inset-0 landscape:z-[95] landscape:mt-0 landscape:aspect-auto'
+        )}
       >
         {/* La rotation vit sur ce calque et non sur le cadre : en vrai plein écran, le navigateur impose
             `transform: none` à l'élément en plein écran. Paysage : tout l'écran ; portrait (iPhone, ou
@@ -154,6 +167,7 @@ export function PhoneCamera({
                 {...frigate}
                 start={at}
                 videoRef={videoRef}
+                muted={muted}
                 onPlay={() => setPaused(false)}
                 onPause={() => setPaused(true)}
                 onTime={setPosition}
@@ -166,11 +180,12 @@ export function PhoneCamera({
                 ref={videoRef}
                 src={resolve(frigateMedia(selected.id, 'clip.mp4'))}
                 autoPlay
-                muted
+                muted={muted}
                 playsInline
                 onPlay={() => setPaused(false)}
                 onPause={() => setPaused(true)}
                 onTimeUpdate={e => setPosition(e.currentTarget.currentTime)}
+                onDurationChange={e => setDuration(e.currentTarget.duration)}
                 className='size-full object-contain'
               />
             ) : (
@@ -195,14 +210,31 @@ export function PhoneCamera({
               </>
             )}
           </span>
-          <button
-            onClick={full ? exitFull : enterFull}
-            aria-label={fullLabel}
-            title={fullLabel}
-            className='absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full bg-[rgba(7,9,12,0.66)]'
-          >
-            {full ? <Minimize size={20} aria-hidden='true' /> : <Maximize size={20} aria-hidden='true' />}
-          </button>
+          <div className='absolute bottom-3 right-3 flex gap-2'>
+            {!live && (
+              <button
+                onClick={() => setMuted(m => !m)}
+                aria-label={t(muted ? 'layout.phone.cameras.unmute' : 'layout.phone.cameras.mute')}
+                title={t(muted ? 'layout.phone.cameras.unmute' : 'layout.phone.cameras.mute')}
+                className='flex size-11 items-center justify-center rounded-full bg-[rgba(7,9,12,0.66)]'
+              >
+                {muted ? <VolumeX size={20} aria-hidden='true' /> : <Volume2 size={20} aria-hidden='true' />}
+              </button>
+            )}
+            <button
+              onClick={full ? exitFull : enterFull}
+              aria-label={fullLabel}
+              title={fullLabel}
+              className='flex size-11 items-center justify-center rounded-full bg-[rgba(7,9,12,0.66)]'
+            >
+              {full ? <Minimize size={20} aria-hidden='true' /> : <Maximize size={20} aria-hidden='true' />}
+            </button>
+          </div>
+          {selected?.has_clip && duration > 0 && (
+            <div aria-hidden='true' className='pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/20'>
+              <div className='h-full' style={{ background: HIGHLIGHT, width: `${Math.min(1, position / duration) * 100}%` }} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -226,11 +258,16 @@ export function PhoneCamera({
         >
           <SkipBack size={20} aria-hidden='true' className='fill-current' />
         </button>
+        {/* Le direct ne se met pas en pause : le bouton s'efface, sa place reste pour ne rien décaler. */}
         <button
           onClick={togglePlay}
           disabled={!selected?.has_clip && at === null}
-          aria-label={t(paused || (!selected && at === null) ? 'widgets.media_player.play' : 'widgets.media_player.pause')}
-          className='flex size-16 items-center justify-center rounded-full bg-[var(--ds-ink)] text-[var(--ds-ground)] disabled:opacity-40'
+          aria-hidden={live || undefined}
+          aria-label={t(paused ? 'widgets.media_player.play' : 'widgets.media_player.pause')}
+          className={cn(
+            'flex size-16 items-center justify-center rounded-full bg-[var(--ds-ink)] text-[var(--ds-ground)] disabled:opacity-40',
+            live && 'invisible'
+          )}
         >
           {paused ? (
             <Play size={26} aria-hidden='true' className='ml-0.5 fill-current' />
@@ -374,6 +411,23 @@ function CameraTimeline({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id]);
 
+  // Le téléphone tourne : la frise change de largeur et gardait son ancien défilement, loin de la
+  // tête de lecture. On la recale dessus, comme au changement d'événement.
+  const headRef = useRef(head);
+  useEffect(() => {
+    headRef.current = head;
+  });
+  useEffect(() => {
+    const recenter = () => {
+      const el = scrollRef.current;
+      if (!el) return;
+      touched.current = false;
+      el.scrollLeft = headRef.current - el.clientWidth / 2;
+    };
+    window.addEventListener('resize', recenter);
+    return () => window.removeEventListener('resize', recenter);
+  }, []);
+
   return (
     <div className='mx-4 mt-3.5 flex h-[72px] overflow-hidden rounded-[20px] bg-[var(--ds-surface-2)]'>
       <div
@@ -456,6 +510,7 @@ function RecordingVideo({
   camera,
   start,
   videoRef,
+  muted,
   onPlay,
   onPause,
   onTime,
@@ -464,6 +519,7 @@ function RecordingVideo({
   camera: string;
   start: number;
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  muted: boolean;
   onPlay: () => void;
   onPause: () => void;
   onTime: (seconds: number) => void;
@@ -510,7 +566,7 @@ function RecordingVideo({
       <video
         ref={videoRef}
         autoPlay
-        muted
+        muted={muted}
         playsInline
         onPlay={onPlay}
         onPause={onPause}

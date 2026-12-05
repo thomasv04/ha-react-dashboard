@@ -170,12 +170,17 @@ function DashboardContent() {
           </WidgetErrorBoundary>
         </PanelOverlay>
 
-        {/* Idle detector + WallPanel overlay */}
-        <IdleWatcher />
+        {/* Idle detector + WallPanel overlay. L'écran de veille est celui de la tablette murale : sur un
+            téléphone il recouvrait une caméra qu'on regardait sans toucher l'écran. */}
         <ReturnHomeWatcher />
-        <ScreensaverEntityWatcher />
-        <ScreensaverPlanWatcher />
-        <WallPanelOverlay onOpenLauncher={() => setLauncherOpen(true)} />
+        {!phone && (
+          <>
+            <IdleWatcher />
+            <ScreensaverEntityWatcher />
+            <ScreensaverPlanWatcher />
+            <WallPanelOverlay onOpenLauncher={() => setLauncherOpen(true)} />
+          </>
+        )}
 
         {/* More Info modal — une modale par domaine, chacune avec ses graphes
             et son historique : beaucoup de surface pour une exception. */}

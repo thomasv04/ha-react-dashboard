@@ -8,7 +8,8 @@
     "title": "This page is waiting for tiles",
     "subtitle": "Add your widgets one by one, or let the dashboard build a page from your Home Assistant rooms.",
     "fromRooms": "Build from my rooms",
-    "viewer": "An administrator can add tiles from edit mode."
+    "viewer": "An administrator can add tiles from edit mode.",
+    "phone": "Tiles are added from the tablet, in edit mode."
   },
   "loading": "Loading configuration...",
   "pages": {

@@ -72,8 +72,8 @@ const MjpegFeed = memo(function MjpegFeed({ entityId, className, posterEntity, o
 
   if (!streamUrl || failed) {
     return posterUrl ? (
-      <div className={cn('relative', className)}>
-        <img src={posterUrl} alt='' className='absolute inset-0 w-full h-full object-cover' referrerPolicy='no-referrer' />
+      <div className={cn('relative object-cover', className)}>
+        <img src={posterUrl} alt='' className='absolute inset-0 w-full h-full [object-fit:inherit]' referrerPolicy='no-referrer' />
       </div>
     ) : (
       <div className={cn('flex items-center justify-center text-white/20', className)}>
@@ -89,9 +89,9 @@ const MjpegFeed = memo(function MjpegFeed({ entityId, className, posterEntity, o
   // la première trame n'est pas arrivée, et le flux la recouvre dès qu'elle
   // l'est. Les deux couches sont positionnées, sinon l'absolue passerait devant.
   return (
-    <div ref={holderRef} className={cn('relative', className)}>
+    <div ref={holderRef} className={cn('relative object-cover', className)}>
       {posterUrl ? (
-        <img src={posterUrl} alt='' className='absolute inset-0 w-full h-full object-cover' referrerPolicy='no-referrer' />
+        <img src={posterUrl} alt='' className='absolute inset-0 w-full h-full [object-fit:inherit]' referrerPolicy='no-referrer' />
       ) : (
         !active && (
           <div className='absolute inset-0 flex items-center justify-center text-white/20'>
@@ -103,7 +103,7 @@ const MjpegFeed = memo(function MjpegFeed({ entityId, className, posterEntity, o
         <img
           src={streamUrl}
           alt=''
-          className='absolute inset-0 w-full h-full object-cover'
+          className='absolute inset-0 w-full h-full [object-fit:inherit]'
           referrerPolicy='no-referrer'
           onError={handleError}
         />
@@ -140,9 +140,9 @@ const SnapshotFeed = memo(function SnapshotFeed({ entityId, className, posterEnt
   const src = picture ? `${picture}${picture.includes('?') ? '&' : '?'}_t=${tick}` : undefined;
 
   return (
-    <div ref={holderRef} className={cn('relative', className)}>
+    <div ref={holderRef} className={cn('relative object-cover', className)}>
       {src ? (
-        <img src={src} alt='' className='absolute inset-0 w-full h-full object-cover' referrerPolicy='no-referrer' />
+        <img src={src} alt='' className='absolute inset-0 w-full h-full [object-fit:inherit]' referrerPolicy='no-referrer' />
       ) : (
         <div className='absolute inset-0 flex items-center justify-center text-white/20'>
           <Camera size={28} />
@@ -185,7 +185,9 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
 
   const streamUrl = cam.stream.url;
   const mjpegUrl = mjpegUrlOf(cam);
-  const posterUrl = useEntityPicture(posterEntity);
+  // Sans image d'attente choisie, la dernière image de la caméra elle-même : le direct HLS met
+  // plusieurs secondes à démarrer, et un rectangle noir pendant ce temps paraît en panne.
+  const posterUrl = useEntityPicture(posterEntity ?? entityId);
 
   /**
    * Une URL de flux HLS ne survit pas à l'inactivité : Home Assistant démonte
@@ -334,16 +336,16 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
   // l'`IntersectionObserver`, et la `<video>` garde son élément d'un rendu à
   // l'autre au lieu d'être détruite puis recréée quand le flux arrive.
   return (
-    <div ref={holderRef} className={cn('relative', className)}>
+    <div ref={holderRef} className={cn('relative object-cover', className)}>
       {/* Image d'attente : couche la plus basse, visible tant que la vidéo n'a
           pas décodé sa première trame (ou en repli sans MJPEG). */}
       {posterUrl && !ready && (
-        <img src={posterUrl} className='absolute inset-0 w-full h-full object-cover' alt='' referrerPolicy='no-referrer' />
+        <img src={posterUrl} className='absolute inset-0 w-full h-full [object-fit:inherit]' alt='' referrerPolicy='no-referrer' />
       )}
 
       {fallback &&
         (mjpegUrl ? (
-          <img src={mjpegUrl} className='absolute inset-0 w-full h-full object-cover' alt='' referrerPolicy='no-referrer' />
+          <img src={mjpegUrl} className='absolute inset-0 w-full h-full [object-fit:inherit]' alt='' referrerPolicy='no-referrer' />
         ) : (
           !posterUrl && (
             <div className='absolute inset-0 flex items-center justify-center text-white/20'>
@@ -374,7 +376,7 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
         muted
         playsInline
         onLoadedData={() => setReady(true)}
-        className={cn('w-full h-full object-cover', fallback && 'opacity-0')}
+        className={cn('w-full h-full [object-fit:inherit]', fallback && 'opacity-0')}
       />
     </div>
   );

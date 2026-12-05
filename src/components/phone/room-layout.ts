@@ -21,6 +21,8 @@ const DEVICES: { domain: string; type: GridWidget['type']; w: number; h: number;
 export interface RoomArea {
   area_id: string;
   entities: { entity_id: string }[];
+  /** Les appareils indisponibles (télé débranchée…) : rangés après les autres, pas en tête de pièce. */
+  unavailable?: ReadonlySet<string>;
 }
 
 /**
@@ -39,6 +41,9 @@ export function buildRoomLayout(area: RoomArea): { layout: DashboardLayout; widg
         return { id, type, w, h, ...(disposition && { disposition: disposition.id }) };
       })
   );
+  // Tri stable : l'ordre de la maquette reste, les indisponibles passent juste derrière.
+  const down = (w: GridWidget) => (area.unavailable?.has(String((widgetConfigs[w.id] as { entityId?: string }).entityId)) ? 1 : 0);
+  widgets.sort((a, b) => down(a) - down(b));
   // Une seule card pour les caméras de la pièce : elle passe de l'une à l'autre.
   const cameras = area.entities.filter(e => e.entity_id.startsWith('camera.')).map(e => ({ entityId: e.entity_id }));
   if (cameras.length) {

@@ -8,7 +8,8 @@
     "title": "Cette page attend ses tuiles",
     "subtitle": "Ajoutez vos widgets un par un, ou laissez le dashboard construire une page à partir de vos pièces Home Assistant.",
     "fromRooms": "Construire depuis mes pièces",
-    "viewer": "Un administrateur peut y ajouter des tuiles depuis le mode édition."
+    "viewer": "Un administrateur peut y ajouter des tuiles depuis le mode édition.",
+    "phone": "Les tuiles s’ajoutent depuis la tablette, en mode édition."
   },
   "loading": "Chargement de la configuration...",
   "pages": {

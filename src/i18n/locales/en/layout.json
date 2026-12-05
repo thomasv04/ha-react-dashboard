@@ -714,6 +714,8 @@
       "events": "Events",
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
+      "mute": "Mute",
+      "unmute": "Turn sound on",
       "today": "Today",
       "yesterday": "Yesterday",
       "previous": "Previous event",

@@ -21,6 +21,19 @@ describe('buildRoomLayout', () => {
     expect(widgetConfigs[widgets[2].id]).toMatchObject({ type: 'light', entityId: 'light.plafonnier' });
   });
 
+  it('range les appareils indisponibles après les autres', () => {
+    const { layout } = buildRoomLayout({
+      area_id: 'salon',
+      entities: [{ entity_id: 'media_player.tv' }, { entity_id: 'media_player.enceinte' }, { entity_id: 'light.plafonnier' }],
+      unavailable: new Set(['media_player.tv']),
+    });
+    expect(layout.panels[0].widgets.map(w => w.id)).toEqual([
+      'media_player-media_player.enceinte',
+      'light-light.plafonnier',
+      'media_player-media_player.tv',
+    ]);
+  });
+
   it('une pièce sans appareil n’a pas de panneau', () => {
     expect(buildRoomLayout({ area_id: 'vide', entities: [{ entity_id: 'sensor.x' }] }).layout.panels).toEqual([]);
   });

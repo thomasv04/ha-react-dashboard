@@ -1768,9 +1768,14 @@ export function FloorplanView() {
             {/* En haut à gauche, à droite de la colonne : le retour à toute la maison, les chips d'état. */}
             {loaded && !isEditMode && !backdrop && (
               // Sur un écran étroit, sous le menu : côte à côte, ils se recouvraient.
+              // Étroit (téléphone) : toute la largeur, en lignes. Bornés à 55 %, ils s'empilaient en colonne
+              // et cachaient un tiers de la maquette.
               <div
-                className='absolute z-30 flex flex-wrap items-start gap-2 max-w-[55%] pointer-events-none *:pointer-events-auto'
-                style={{ left: showColumn ? columnWidth + 24 : 12, top: narrow ? 64 : 12 }}
+                className={cn(
+                  'absolute z-30 flex flex-wrap items-start gap-2 pointer-events-none *:pointer-events-auto',
+                  !narrow && 'max-w-[55%]'
+                )}
+                style={{ left: showColumn ? columnWidth + 24 : 12, top: narrow ? 64 : 12, right: narrow ? 12 : undefined }}
               >
                 {!focusRoom && (
                   <HomePill

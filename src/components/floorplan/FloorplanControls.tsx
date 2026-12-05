@@ -17,7 +17,7 @@ export function HomePill({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-floorplan-home
       title={t('layout.floorplan.homeBack')}
-      className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-4 pr-5 text-[17px] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)]'
+      className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-4 pr-5 text-[17px] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)] phone:h-9 phone:pl-3 phone:pr-3.5 phone:text-sm'
     >
       <Home size={20} />
       {t('layout.floorplan.homePill')}
