@@ -4,6 +4,7 @@ import { Plus, Rocket } from 'lucide-react';
 import { DURATION_HERO } from '@/lib/motion-tokens';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { useIsPhone } from '@/hooks/useIsMobile';
 import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '@/components/layout/ThemeControlsModal/controls';
 import { START_ONBOARDING_EVENT } from '@/components/onboarding/Onboarding';
@@ -23,7 +24,9 @@ const GHOSTS = [
 /** Une page sans tuile : ce qu'elle deviendra, et les deux façons d'y arriver. */
 export function DashboardEmptyState() {
   const { t } = useI18n();
-  const isAdmin = useIsAdmin();
+  // Pas d'édition sur un téléphone : on y dit où remplir la page, sans bouton qui ouvrirait l'éditeur.
+  const phone = useIsPhone();
+  const isAdmin = useIsAdmin() && !phone;
   const { setEditMode } = useEditMode();
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -59,7 +62,7 @@ export function DashboardEmptyState() {
             {t('dashboard.emptyState.title')}
           </h2>
           <p className='text-lg leading-relaxed text-[var(--ds-ink-muted)]'>
-            {isAdmin ? t('dashboard.emptyState.subtitle') : t('dashboard.emptyState.viewer')}
+            {isAdmin ? t('dashboard.emptyState.subtitle') : phone ? t('dashboard.emptyState.phone') : t('dashboard.emptyState.viewer')}
           </p>
         </div>
 

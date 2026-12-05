@@ -52,7 +52,8 @@ function Controls({
   big,
 }: Pick<PlayerProps, 'isPlaying' | 'onToggle' | 'onNext' | 'onPrev'> & { big?: boolean }) {
   const { t } = useI18n();
-  const side = cn('flex shrink-0 items-center justify-center rounded-full', big ? 'size-12' : 'size-10');
+  // Carte étroite (téléphone) : précédent et suivant s'effacent, sinon le nom tombait à trois lettres.
+  const side = cn('flex shrink-0 items-center justify-center rounded-full', big ? 'size-12' : 'size-10 @max-[380px]/media:hidden');
   return (
     <div className='flex shrink-0 items-center gap-2' onClick={e => e.stopPropagation()}>
       <button onClick={onPrev} aria-label={t('widgets.media_player.previous')} title={t('widgets.media_player.previous')} className={side}>
@@ -256,7 +257,7 @@ export function MediaPlayerCard() {
   };
 
   return (
-    <div className='h-full overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'>
+    <div className='@container/media h-full overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'>
       {isCompact || disposition === 'compact' ? (
         <CompactLayout {...props} />
       ) : disposition === 'vertical' ? (

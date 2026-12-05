@@ -70,7 +70,8 @@ function StatusChip({
       onClick={onClick}
       aria-pressed={pressed}
       className={cn(
-        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-3.5 pr-4 text-[15px] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors',
+        // Téléphone : plus petites, pour ne pas cacher la maquette.
+        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-3.5 pr-4 text-[15px] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-9 phone:pl-2.5 phone:pr-3 phone:text-[13px]',
         pressed ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
       )}
     >

@@ -267,7 +267,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   CSS, les variantes `phone:` et `tablet:` (`index.css`). **Jamais** `max-sm:`
   ou `sm:hidden` pour du « téléphone » : la largeur seule rate le paysage.
 - Pas d'édition sur un téléphone : elle se fait sur la tablette.
-- Maison montre la page d'accueil (ou celle de la pilule) sur la trame fluide
+- Maison montre la page d'accueil du téléphone (Paramètres → Disposition,
+  `phoneHomePage`, par appareil ; sinon celle de la tablette), ou celle de la
+  pilule, sur la trame fluide
   `PHONE_COLS` (4 colonnes) ; Pièces se déduit des zones HA
   (`room-layout.ts`) ; Caméras et l'écran d'une caméra lisent Frigate
   (`camera-timeline.ts` pour la frise).
@@ -277,6 +279,12 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   jamais à son `entity_id`. Lâcher la frise lit l'enregistrement continu par le
   proxy VOD de l'intégration (adresse signée par `auth/sign_path`) : pas de
   CORS depuis `localhost`, donc à vérifier servi par HA.
+- `#camera=<nom>` dans l'adresse ouvre une caméra (`useCameraLink`,
+  `findCamera`) : sur le téléphone, son écran ; sur la tablette, sa fiche. Le
+  nom est l'`entity_id`, le nom Frigate ou le nom affiché, casse ignorée, ou à
+  défaut leur début (`sonnette` → `camera.sonnette_frigate`). Usage : le
+  `clickAction` d'une notification de l'app compagnon quand on sonne,
+  `clickAction: /<chemin-du-dashboard>#camera=sonnette`.
 - Les feuilles (`ds/Sheet`), les fiches d'appareil, les Paramètres et
   l'appli Musique ont leur version téléphone dans leur propre composant.
 - Vérifier en 390 × 844 **et** en 844 × 390 ; `tests/dashboard/phone.spec.ts`.

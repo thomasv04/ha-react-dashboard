@@ -1066,9 +1066,10 @@ function UnavailableVeil() {
   return (
     <div
       data-unavailable
-      className='pointer-events-none absolute inset-0 z-[5] flex items-center justify-center rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_72%,transparent)]'
+      // La mention en coin, pas au centre : au milieu, elle cachait le nom de l'appareil — ce qu'on cherche.
+      className='pointer-events-none absolute inset-0 z-[5] flex items-start justify-end rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_60%,transparent)] p-2.5'
     >
-      <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-1.5 text-sm font-semibold text-[var(--ds-ink)]'>
+      <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-2.5 py-1 text-xs font-semibold text-[var(--ds-ink)]'>
         {t('common.unavailable')}
       </span>
     </div>

@@ -41,7 +41,10 @@ import { usePanel } from '@/context/PanelContext';
 import { useMoreInfo } from '@/context/MoreInfoContext';
 import { layoutWidgets } from '@/lib/panel-grid';
 import { useIsPhone } from '@/hooks/useIsMobile';
-import { PhoneShell } from '@/components/phone/PhoneShell';
+import { PhoneShell, phoneHomePage } from '@/components/phone/PhoneShell';
+import { useCameraLink, type CameraLinkRequest } from '@/hooks/useCameraLink';
+import { findCamera } from '@/lib/phone-cameras';
+import { useHass } from '@hakit/core';
 
 // La page plan ne se télécharge qu'à sa première visite : sans plan, rien à payer.
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
@@ -60,7 +63,9 @@ function ReturnHomeWatcher() {
   const { closePanel } = usePanel();
   const { closeMoreInfo } = useMoreInfo();
 
-  const home = pages[0]?.id;
+  // Sur le téléphone, sa propre page d'accueil s'il en a choisi une.
+  const phone = useIsPhone();
+  const home = (phone && phoneHomePage(pages, behaviourSettings.phoneHomePage)) || pages[0]?.id;
 
   useIdleDetector({
     // Le réglage est en minutes, le détecteur en secondes.
@@ -92,6 +97,19 @@ function ScreensaverPlanWatcher() {
   return null;
 }
 
+/** Tablette : un lien `#camera=…` ouvre la fiche de la caméra, son direct en grand. */
+function TabletCameraLink({ request }: { request: CameraLinkRequest | null }) {
+  const { openMoreInfo } = useMoreInfo();
+  const camera = useHass(s => (request ? findCamera(s.entities, request.name) : undefined));
+  useEffect(() => {
+    // Attend que les entités soient là : `camera` reste vide tant que HA n'a pas répondu.
+    if (camera) openMoreInfo(camera, 'camera', camera);
+    // Une fois par demande : rouvrir à chaque rendu empêcherait de fermer la fiche.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request, camera]);
+  return null;
+}
+
 function DashboardContent() {
   const { layout } = useDashboardLayout();
   const { currentPage } = usePages();
@@ -106,12 +124,14 @@ function DashboardContent() {
   const closeLauncher = useCallback(() => setLauncherOpen(false), []);
   // Téléphone : une appli à onglets à part (maquette « Téléphone »), sans édition.
   const phone = useIsPhone();
+  // Lu ici, avant que `usePageRouting` n'efface le hash, qui ne désigne pas une page.
+  const cameraRequest = useCameraLink();
 
   return (
     <LayoutGroup>
       <div className='min-h-screen w-full overflow-x-hidden text-[var(--ds-ink)]'>
         {phone ? (
-          <PhoneShell />
+          <PhoneShell cameraRequest={cameraRequest} />
         ) : (
           <>
             <TopBar launcherOpen={launcherOpen} onToggleLauncher={() => setLauncherOpen(open => !open)} />
@@ -170,12 +190,19 @@ function DashboardContent() {
           </WidgetErrorBoundary>
         </PanelOverlay>
 
-        {/* Idle detector + WallPanel overlay */}
-        <IdleWatcher />
+        {!phone && <TabletCameraLink request={cameraRequest} />}
+
+        {/* Idle detector + WallPanel overlay. L'écran de veille est celui de la tablette murale : sur un
+            téléphone il recouvrait une caméra qu'on regardait sans toucher l'écran. */}
         <ReturnHomeWatcher />
-        <ScreensaverEntityWatcher />
-        <ScreensaverPlanWatcher />
-        <WallPanelOverlay onOpenLauncher={() => setLauncherOpen(true)} />
+        {!phone && (
+          <>
+            <IdleWatcher />
+            <ScreensaverEntityWatcher />
+            <ScreensaverPlanWatcher />
+            <WallPanelOverlay onOpenLauncher={() => setLauncherOpen(true)} />
+          </>
+        )}
 
         {/* More Info modal — une modale par domaine, chacune avec ses graphes
             et son historique : beaucoup de surface pour une exception. */}

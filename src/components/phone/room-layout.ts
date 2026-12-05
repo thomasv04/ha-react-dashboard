@@ -21,6 +21,8 @@ const DEVICES: { domain: string; type: GridWidget['type']; w: number; h: number;
 export interface RoomArea {
   area_id: string;
   entities: { entity_id: string }[];
+  /** Les appareils indisponibles (télé débranchée…) : rangés après les autres, pas en tête de pièce. */
+  unavailable?: ReadonlySet<string>;
 }
 
 /**
@@ -39,6 +41,9 @@ export function buildRoomLayout(area: RoomArea): { layout: DashboardLayout; widg
         return { id, type, w, h, ...(disposition && { disposition: disposition.id }) };
       })
   );
+  // Tri stable : l'ordre de la maquette reste, les indisponibles passent juste derrière.
+  const down = (w: GridWidget) => (area.unavailable?.has(String((widgetConfigs[w.id] as { entityId?: string }).entityId)) ? 1 : 0);
+  widgets.sort((a, b) => down(a) - down(b));
   // Une seule card pour les caméras de la pièce : elle passe de l'une à l'autre.
   const cameras = area.entities.filter(e => e.entity_id.startsWith('camera.')).map(e => ({ entityId: e.entity_id }));
   if (cameras.length) {
@@ -46,4 +51,34 @@ export function buildRoomLayout(area: RoomArea): { layout: DashboardLayout; widg
     widgets.push({ id: 'camera', type: 'camera', w: 4, h: 3 });
   }
   return { layout: { panels: widgets.length ? [{ id: `room-${area.area_id}`, cols: 4, widgets }] : [] }, widgetConfigs };
+}
+
+/** Icônes de pièce courantes de Home Assistant (MDI, Font Awesome) sans homonyme dans Lucide. */
+const ROOM_ICON_ALIASES: Record<string, string> = {
+  'desk-lamp': 'LampDesk',
+  food: 'Utensils',
+  'silverware-fork-knife': 'UtensilsCrossed',
+  'table-chair': 'UtensilsCrossed',
+  'bunk-bed': 'BedDouble',
+  'kitchen-set': 'CookingPot',
+  stove: 'CookingPot',
+  grass: 'Sprout',
+  flower: 'Flower2',
+  tree: 'TreeDeciduous',
+  shower: 'ShowerHead',
+  bathtub: 'Bath',
+  garage: 'Warehouse',
+  home: 'House',
+  television: 'Tv',
+  'washing-machine': 'WashingMachine',
+};
+
+/**
+ * Le nom Lucide de l'icône d'une zone (`mdi:sofa` → `Sofa`). `undefined` sans
+ * icône ; un nom inconnu de Lucide fait retomber l'appelant sur son repli.
+ */
+export function roomIconName(icon: string | null | undefined): string | undefined {
+  const name = icon?.split(':')[1];
+  if (!name) return undefined;
+  return ROOM_ICON_ALIASES[name] ?? name.replace(/(^|-)(\w)/g, (_, _dash, c: string) => c.toUpperCase());
 }

@@ -2,7 +2,7 @@ import { createElement, lazy, Suspense, useEffect, useRef, useState, type ReactN
 import { AlignLeft, Check, ChevronDown, Home, Layers, LayoutGrid, Music, Sparkle, Webcam, type LucideIcon } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { usePages, type Page } from '@/context/PageContext';
-import { useDashboardLayout } from '@/context/DashboardLayoutContext';
+import { useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
 import { DashboardGrid } from '@/components/layout/DashboardGrid';
 import { DashboardEmptyState } from '@/components/dashboard/DashboardEmptyState';
 import { PageBadges } from '@/components/layout/PageBadges';
@@ -14,12 +14,18 @@ import { pageIcon, sortPages } from '@/components/shell/page-icon';
 import { pickMassPlayer, rememberedPlayer } from '@/lib/music-assistant';
 import { layoutWidgets } from '@/lib/panel-grid';
 import { cn } from '@/lib/utils';
+import { useNow } from '@/hooks/useNow';
+import type { CameraLinkRequest } from '@/hooks/useCameraLink';
+import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
 import { PhoneCameras } from './PhoneCameras';
 
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
 const MusicApp = lazy(() => import('@/components/music/MusicApp'));
+
+/** Combien de temps un titre en pause garde le mini-lecteur : de quoi relancer après une interruption. */
+const PAUSED_SHOWN_MS = 10 * 60_000;
 
 export type PhoneTab = 'home' | 'rooms' | 'plan' | 'cameras' | 'music';
 
@@ -39,13 +45,30 @@ export const PHONE_TOP = 'pt-[calc(env(safe-area-inset-top)+16px)]';
  * ses tuiles sur la trame fluide du téléphone. Pièces et Caméras se déduisent
  * de Home Assistant. Pas d'édition ici : elle se fait sur la tablette.
  */
-export function PhoneShell() {
+export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLinkRequest | null }) {
   const { pages, setCurrentPage, currentPage } = usePages();
+  const { behaviourSettings } = useTheme();
+  // La page d'accueil du téléphone, choisie dans ses Paramètres ; à défaut, celle de la tablette.
+  const homePage = phoneHomePage(pages, behaviourSettings.phoneHomePage);
   const musicPlayer = useHass(s => pickMassPlayer(s.entities, rememberedPlayer()));
+  // « playing », l'heure de la mise en pause, ou rien.
+  const musicState = useHass(s => {
+    const e = musicPlayer ? s.entities[musicPlayer] : undefined;
+    return e?.state === 'playing' ? 'playing' : e?.state === 'paused' ? e.last_changed : '';
+  });
+  const now = useNow().getTime();
+  // Le mini-lecteur ne montre que la musique en cours : un titre en pause depuis longtemps n'en est plus.
+  const musicOn = musicState === 'playing' || (!!musicState && now - Date.parse(musicState) < PAUSED_SHOWN_MS);
   const plan = sortPages(pages).find(p => p.type === 'floorplan');
-  const [tab, setTabState] = useState<PhoneTab>('home');
+  // Un lien `#camera=…` (la notification de la sonnette) ouvre l'onglet Caméras.
+  const [tab, setTabState] = useState<PhoneTab>(cameraRequest ? 'cameras' : 'home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
+  // Pas d'édition ici : un mode édition resté actif (tablette passée en téléphone) n'a rien pour en sortir.
+  const { isEditMode, setEditMode } = useEditMode();
+  useEffect(() => {
+    if (isEditMode) setEditMode(false);
+  }, [isEditMode, setEditMode]);
 
   // Le plan est une page : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
   // (lien `#maison`, retour du navigateur, écran de veille sur le plan). Un onglet qui disparaît
@@ -55,18 +78,35 @@ export function PhoneShell() {
   const setTab = (next: PhoneTab) => {
     // Le plan est une page : y aller, c'est l'ouvrir ; en revenir, retrouver une page à tuiles.
     if (next === 'plan' && plan) setCurrentPage(plan.id);
-    else if (currentPage?.type === 'floorplan') setCurrentPage(sortPages(pages).find(p => p.type !== 'floorplan')?.id ?? 'home');
+    else if (currentPage?.type === 'floorplan')
+      setCurrentPage(homePage ?? sortPages(pages).find(p => p.type !== 'floorplan')?.id ?? 'home');
     setTabState(next);
     window.scrollTo?.({ top: 0 });
   };
+
+  // Au lancement, et quand on la change dans les Paramètres. Un lien vers une page passe après
+  // (`usePageRouting`, monté plus haut, lit le hash ensuite).
+  useEffect(() => {
+    if (homePage) setCurrentPage(homePage);
+  }, [homePage, setCurrentPage]);
+
+  const seenRequest = useRef(cameraRequest);
+  useEffect(() => {
+    if (!cameraRequest || cameraRequest === seenRequest.current) return;
+    seenRequest.current = cameraRequest;
+    setTab('cameras');
+    // `setTab` change à chaque rendu : seule une nouvelle demande compte.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraRequest]);
 
   return (
     <div data-testid='phone-shell' className='min-h-dvh text-[var(--ds-ink)]'>
       {active === 'home' && <PhoneHome onMenu={() => setMenuOpen(true)} onAssist={() => setAssistOpen(true)} />}
       {active === 'rooms' && <PhoneRooms />}
-      {active === 'cameras' && <PhoneCameras />}
+      {active === 'cameras' && <PhoneCameras request={cameraRequest} />}
       {active === 'plan' && (
-        <div className={cn('flex h-dvh flex-col px-4 pb-[180px]', PHONE_TOP)}>
+        // Le plan tient dans l'écran : sa marge du bas laisse la place des barres, pas plus.
+        <div className={cn('flex h-dvh flex-col px-4', musicOn ? 'pb-[180px]' : 'pb-[110px]', PHONE_TOP)}>
           <WidgetErrorBoundary messageKey='common.panelUnavailable'>
             <Suspense fallback={null}>
               <FloorplanView />
@@ -83,7 +123,7 @@ export function PhoneShell() {
       )}
 
       {/* L'appli Musique a déjà le sien. */}
-      {active !== 'music' && musicPlayer && (
+      {active !== 'music' && musicPlayer && musicOn && (
         // `music-theme` : les couleurs du mini-lecteur.
         <div className='music-theme'>
           <MusicMiniPlayer entityId={musicPlayer} />
@@ -270,4 +310,9 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
       </span>
     </button>
   );
+}
+
+/** La page d'accueil choisie pour le téléphone, si elle existe encore et n'est pas le plan (il a son onglet). */
+export function phoneHomePage(pages: Page[], chosen: string): string | undefined {
+  return pages.some(p => p.id === chosen && p.type !== 'floorplan') ? chosen : undefined;
 }

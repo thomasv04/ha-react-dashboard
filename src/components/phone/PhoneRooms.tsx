@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { createElement, useMemo, useState } from 'react';
 import { ChevronLeft, Lightbulb } from 'lucide-react';
-import { useAreas, type Area } from '@hakit/core';
+import { useAreas, useHass, type Area } from '@hakit/core';
 import { PageProvider, type Page } from '@/context/PageContext';
 import { WidgetConfigProvider } from '@/context/WidgetConfigContext';
 import { DashboardLayoutProvider } from '@/context/DashboardLayoutContext';
@@ -11,7 +11,8 @@ import { useEntities } from '@/hooks/useEntities';
 import { friendlyName } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
-import { buildRoomLayout } from './room-layout';
+import { buildRoomLayout, roomIconName } from './room-layout';
+import { resolveIcon, useIconCatalog } from '@/lib/lucide-icon-map';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
 
 const ROOM_PAGE: Page[] = [{ id: 'phone-room', label: '', type: 'grid', order: 0 }];
@@ -49,6 +50,11 @@ export function PhoneRooms() {
   const [floor, setFloor] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const open = areas.find(a => a.area_id === openId);
+  // Une pièce s'ouvre en haut, pas au défilement de la liste : sinon son titre et le retour sont hors champ.
+  const openRoom = (id: string | null) => {
+    setOpenId(id);
+    window.scrollTo?.({ top: 0 });
+  };
 
   // Les étages présents, dans l'ordre de leur niveau.
   const floors = useMemo(() => {
@@ -60,9 +66,11 @@ export function PhoneRooms() {
     return [...seen.values()].sort((a, b) => a.level - b.level);
   }, [areas]);
 
-  if (open) return <PhoneRoom area={open} onBack={() => setOpenId(null)} />;
+  if (open) return <PhoneRoom area={open} onBack={() => openRoom(null)} />;
 
-  const shown = floor ? areas.filter(a => a.floor_id === floor) : areas;
+  // Une zone sans rien à piloter (« Garden » : les seuls capteurs du robot tondeur) n'ouvrirait que « aucun appareil ».
+  const filled = areas.filter(a => buildRoomLayout(a).layout.panels.length > 0);
+  const shown = floor ? filled.filter(a => a.floor_id === floor) : filled;
 
   return (
     <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
@@ -84,7 +92,7 @@ export function PhoneRooms() {
       ) : (
         <div className='grid grid-cols-2 gap-2.5'>
           {shown.map(area => (
-            <RoomTile key={area.area_id} area={area} onOpen={() => setOpenId(area.area_id)} />
+            <RoomTile key={area.area_id} area={area} onOpen={() => openRoom(area.area_id)} />
           ))}
         </div>
       )}
@@ -117,6 +125,8 @@ function useLightsLabel(count: number) {
 function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
   const { lightsOn, temperature } = useRoomState(area);
   const label = useLightsLabel(lightsOn);
+  // L'icône de la zone dans HA (canapé, lit…), l'ampoule à défaut ; la couleur dit toujours si une lumière est allumée.
+  useIconCatalog();
   return (
     <button
       onClick={onOpen}
@@ -129,7 +139,7 @@ function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
             lightsOn ? 'bg-[rgba(246,207,114,0.18)] text-[var(--ds-warm-light)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
           )}
         >
-          <Lightbulb size={20} aria-hidden='true' />
+          {createElement(resolveIcon(roomIconName(area.icon)) ?? Lightbulb, { size: 20, 'aria-hidden': true })}
         </span>
         {temperature !== undefined && <span className='text-[15px] font-semibold tabular-nums'>{Math.round(temperature)}°</span>}
       </span>
@@ -148,12 +158,24 @@ function PhoneRoom({ area, onBack }: { area: Area; onBack: () => void }) {
   const now = useNow().getTime();
   // Recalculé quand les appareils de la zone changent, pas à chaque état : les fournisseurs
   // ne lisent leur valeur qu'au montage.
-  const key = area.entities.map(e => e.entity_id).join(',');
+  const ids = area.entities.map(e => e.entity_id).join(',');
+  // Chaîne et non ensemble : le sélecteur doit rendre une valeur comparable pour ne pas re-rendre à chaque état.
+  const down = useHass(s =>
+    area.entities
+      .map(e => e.entity_id)
+      .filter(id => s.entities[id]?.state === 'unavailable')
+      .join(',')
+  );
+  const key = `${ids}|${down}`;
   const areaId = area.area_id;
   const built = useMemo(() => {
-    const { layout, widgetConfigs } = buildRoomLayout({ area_id: areaId, entities: key.split(',').map(entity_id => ({ entity_id })) });
+    const { layout, widgetConfigs } = buildRoomLayout({
+      area_id: areaId,
+      entities: ids.split(',').map(entity_id => ({ entity_id })),
+      unavailable: new Set(down.split(',')),
+    });
     return { layouts: { 'phone-room': layout }, configs: { 'phone-room': widgetConfigs }, empty: layout.panels.length === 0 };
-  }, [areaId, key]);
+  }, [areaId, ids, down]);
 
   // Sans horodatage lisible, pas de « il y a » : mieux vaut rien qu'un « NaN ».
   const since = lastOn ? Date.parse(lastOn.since) : NaN;

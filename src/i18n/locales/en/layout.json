@@ -708,12 +708,19 @@
       "minutesAgo": "{count} min ago",
       "hoursAgo": "{count} h ago"
     },
+    "home": {
+      "same": "Same as the tablet",
+      "settingsTitle": "Phone home page",
+      "settingsHint": "The page shown in the Home tab of this phone. A dedicated page can be more compact than the tablet one."
+    },
     "cameras": {
       "empty": "No camera in Home Assistant.",
       "live": "Live",
       "events": "Events",
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
+      "mute": "Mute",
+      "unmute": "Turn sound on",
       "today": "Today",
       "yesterday": "Yesterday",
       "previous": "Previous event",
