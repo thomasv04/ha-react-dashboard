@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAreas, useHass } from '@hakit/core';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
 import { useFrigateEvents } from '@/hooks/useFrigateEvents';
@@ -6,13 +6,17 @@ import { useHaUrl } from '@/hooks/useHaUrl';
 import { useNow } from '@/hooks/useNow';
 import { friendlyName } from '@/lib/ha-service';
 import { frigateLabel, type FrigateEvent } from '@/lib/frigate';
-import { frigateOf, shownCameras } from '@/lib/phone-cameras';
+import { findCamera, frigateOf, shownCameras } from '@/lib/phone-cameras';
+import type { CameraLinkRequest } from '@/hooks/useCameraLink';
 import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { Chip } from './PhoneRooms';
 import { PHONE_TOP } from './PhoneShell';
 import { CAMERA_HOURS, EventRow, PhoneCamera } from './PhoneCamera';
+
+/** Les liens déjà suivis : l'onglet se démonte quand on le quitte, la demande, elle, reste. */
+const handledRequests = new WeakSet<CameraLinkRequest>();
 
 /** Le filtre : toutes, un étage, ou la liste des événements de toutes les caméras. */
 type Filter = { kind: 'all' } | { kind: 'floor'; id: string } | { kind: 'events' };
@@ -27,7 +31,7 @@ type Filter = { kind: 'all' } | { kind: 'floor'; id: string } | { kind: 'events'
  * défaut, celles de Frigate. Un événement retrouve sa caméra par le nom Frigate
  * que l'intégration pose sur l'entité (`camera_name`), pas par son identifiant.
  */
-export function PhoneCameras() {
+export function PhoneCameras({ request = null }: { request?: CameraLinkRequest | null }) {
   const { t } = useI18n();
   const { behaviourSettings } = useTheme();
   // En texte : une liste neuve à chaque mise à jour de HA relancerait tout l'onglet.
@@ -64,6 +68,18 @@ export function PhoneCameras() {
   const entityOf = (event: FrigateEvent) => entityOfCamera.get(event.camera) ?? `camera.${event.camera}`;
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [open, setOpen] = useState<{ id: string; eventId: string | null } | null>(null);
+  // Filtres de la liste des événements : une caméra, un type (Personne, Voiture…). `null` : tous.
+  const [eventCamera, setEventCamera] = useState<string | null>(null);
+  const [eventLabel, setEventLabel] = useState<string | null>(null);
+
+  // Un lien `#camera=…` ouvre sa caméra en direct dès que HA l'a fait connaître — une fois par
+  // demande, même si l'onglet est quitté puis rouvert.
+  const linked = useHass(s => (request ? (findCamera(s.entities, request.name) ?? '') : ''));
+  useEffect(() => {
+    if (!request || !linked || handledRequests.has(request)) return;
+    handledRequests.add(request);
+    setOpen({ id: linked, eventId: null });
+  }, [request, linked]);
 
   const all = useMemo(() => (joined ? joined.split(',') : []), [joined]);
   const floorOf = useMemo(() => {
@@ -122,18 +138,30 @@ export function PhoneCameras() {
         </div>
       )}
       {filter.kind === 'events' ? (
-        <ul className='-mx-2 flex flex-col gap-1'>
-          {events.map(e => (
-            <li key={e.id}>
-              <EventRow
-                event={e}
-                now={now}
-                camera={<CameraName entityId={entityOf(e)} />}
-                onOpen={() => setOpen({ id: entityOf(e), eventId: e.id })}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <EventFilters
+            events={events}
+            cameraOf={entityOf}
+            camera={eventCamera}
+            label={eventLabel}
+            onCamera={setEventCamera}
+            onLabel={setEventLabel}
+          />
+          <ul className='-mx-2 flex flex-col gap-1'>
+            {events
+              .filter(e => (!eventCamera || entityOf(e) === eventCamera) && (!eventLabel || e.label === eventLabel))
+              .map(e => (
+                <li key={e.id}>
+                  <EventRow
+                    event={e}
+                    now={now}
+                    camera={<CameraName entityId={entityOf(e)} />}
+                    onOpen={() => setOpen({ id: entityOf(e), eventId: e.id })}
+                  />
+                </li>
+              ))}
+          </ul>
+        </>
       ) : !first ? (
         <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>
       ) : (
@@ -148,6 +176,47 @@ export function PhoneCameras() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Les filtres des événements : par type, puis par caméra quand il y en a
+ * plusieurs. Un second appui sur la pastille choisie revient à « tous ».
+ */
+function EventFilters({
+  events,
+  cameraOf,
+  camera,
+  label,
+  onCamera,
+  onLabel,
+}: {
+  events: FrigateEvent[];
+  cameraOf: (event: FrigateEvent) => string;
+  camera: string | null;
+  label: string | null;
+  onCamera: (id: string | null) => void;
+  onLabel: (label: string | null) => void;
+}) {
+  const { t } = useI18n();
+  const labels = [...new Set(events.map(e => e.label))];
+  const cameras = [...new Set(events.map(cameraOf))];
+  if (labels.length < 2 && cameras.length < 2) return null;
+  return (
+    <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
+      {labels.length > 1 &&
+        labels.map(l => (
+          <Chip key={l} current={label === l} onClick={() => onLabel(label === l ? null : l)}>
+            {frigateLabel(t, l)}
+          </Chip>
+        ))}
+      {cameras.length > 1 &&
+        cameras.map(id => (
+          <Chip key={id} current={camera === id} onClick={() => onCamera(camera === id ? null : id)}>
+            <CameraName entityId={id} />
+          </Chip>
+        ))}
     </div>
   );
 }

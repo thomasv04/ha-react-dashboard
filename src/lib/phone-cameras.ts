@@ -32,3 +32,30 @@ export function shownCameras(entities: Record<string, CameraEntity>, chosen: rea
   const frigate = all.filter(id => frigateOf(entities[id]));
   return frigate.length > 0 ? frigate : all;
 }
+
+/**
+ * `#camera=sonnette` : la caméra qu'un lien demande d'ouvrir — typiquement le
+ * `clickAction` d'une notification de l'app compagnon quand on sonne.
+ */
+export function cameraLink(hash: string): string | null {
+  const m = hash.match(/^#?camera=(.+)$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/**
+ * La caméra que désigne un lien : son identifiant (avec ou sans `camera.`),
+ * son nom Frigate ou son nom affiché, casse ignorée ; à défaut, un nom qui
+ * commence par lui (`sonnette` → `sonnette_frigate`). Une caméra Frigate passe
+ * devant son double d'une autre intégration.
+ */
+export function findCamera(entities: Record<string, CameraEntity>, name: string): string | undefined {
+  const want = name.trim().toLowerCase();
+  const names = (id: string) =>
+    [id, id.slice('camera.'.length), frigateOf(entities[id])?.camera, entities[id].attributes?.friendly_name].filter(
+      (v): v is string => typeof v === 'string'
+    );
+  const frigateFirst = (a: string, b: string) => Number(!frigateOf(entities[a])) - Number(!frigateOf(entities[b]));
+  const all = availableCameras(entities);
+  const pick = (match: (v: string) => boolean) => all.filter(id => names(id).some(v => match(v.toLowerCase()))).sort(frigateFirst)[0];
+  return pick(v => v === want) ?? pick(v => v.startsWith(want));
+}

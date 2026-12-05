@@ -708,6 +708,11 @@
       "minutesAgo": "il y a {count} min",
       "hoursAgo": "il y a {count} h"
     },
+    "home": {
+      "same": "Comme la tablette",
+      "settingsTitle": "Accueil du téléphone",
+      "settingsHint": "La page de l’onglet Maison de ce téléphone. Une page à lui peut être plus compacte que celle de la tablette."
+    },
     "cameras": {
       "empty": "Aucune caméra dans Home Assistant.",
       "live": "Direct",

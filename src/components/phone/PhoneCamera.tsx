@@ -186,6 +186,8 @@ export function PhoneCamera({
                 onPause={() => setPaused(true)}
                 onTimeUpdate={e => setPosition(e.currentTarget.currentTime)}
                 onDurationChange={e => setDuration(e.currentTarget.duration)}
+                // À la suite : le clip fini, le suivant plus récent démarre — revoir une matinée d'un geste.
+                onEnded={() => index > 0 && select(events[index - 1].id)}
                 className='size-full object-contain'
               />
             ) : (

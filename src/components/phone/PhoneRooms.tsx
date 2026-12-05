@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { createElement, useMemo, useState } from 'react';
 import { ChevronLeft, Lightbulb } from 'lucide-react';
 import { useAreas, useHass, type Area } from '@hakit/core';
 import { PageProvider, type Page } from '@/context/PageContext';
@@ -11,7 +11,8 @@ import { useEntities } from '@/hooks/useEntities';
 import { friendlyName } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
-import { buildRoomLayout } from './room-layout';
+import { buildRoomLayout, roomIconName } from './room-layout';
+import { resolveIcon, useIconCatalog } from '@/lib/lucide-icon-map';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
 
 const ROOM_PAGE: Page[] = [{ id: 'phone-room', label: '', type: 'grid', order: 0 }];
@@ -124,6 +125,8 @@ function useLightsLabel(count: number) {
 function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
   const { lightsOn, temperature } = useRoomState(area);
   const label = useLightsLabel(lightsOn);
+  // L'icône de la zone dans HA (canapé, lit…), l'ampoule à défaut ; la couleur dit toujours si une lumière est allumée.
+  useIconCatalog();
   return (
     <button
       onClick={onOpen}
@@ -136,7 +139,7 @@ function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
             lightsOn ? 'bg-[rgba(246,207,114,0.18)] text-[var(--ds-warm-light)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
           )}
         >
-          <Lightbulb size={20} aria-hidden='true' />
+          {createElement(resolveIcon(roomIconName(area.icon)) ?? Lightbulb, { size: 20, 'aria-hidden': true })}
         </span>
         {temperature !== undefined && <span className='text-[15px] font-semibold tabular-nums'>{Math.round(temperature)}°</span>}
       </span>

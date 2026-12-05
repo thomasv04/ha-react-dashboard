@@ -95,6 +95,8 @@ export interface BehaviourSettings {
    * Frigate, sinon toutes (`shownCameras`).
    */
   phoneCameras: string[];
+  /** Page de l'onglet Maison du téléphone. Vide = la page d'accueil de la tablette. */
+  phoneHomePage: string;
 }
 
 const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
@@ -103,6 +105,7 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   editPin: '',
   showUser: true,
   phoneCameras: [],
+  phoneHomePage: '',
 };
 
 /** Décor de Noël : neige qui tombe, guirlandes lumineuses autour des panneaux. */

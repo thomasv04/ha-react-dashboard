@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableCameras, frigateOf, shownCameras } from './phone-cameras';
+import { availableCameras, cameraLink, findCamera, frigateOf, shownCameras } from './phone-cameras';
 
 const frigate = (name: string) => ({ state: 'idle', attributes: { camera_name: name, client_id: 'frigate' } });
 const ENTITIES = {
@@ -31,5 +31,33 @@ describe('caméras du téléphone', () => {
       'camera.salon_fluide',
       'camera.allee',
     ]);
+  });
+
+  it('lit le lien d’une notification', () => {
+    expect(cameraLink('#camera=sonnette')).toBe('sonnette');
+    expect(cameraLink('#camera=Entr%C3%A9e')).toBe('Entrée');
+    expect(cameraLink('#salon')).toBeNull();
+  });
+
+  it('retrouve la caméra par son identifiant, son nom Frigate ou son nom affiché', () => {
+    const entities = {
+      ...ENTITIES,
+      'camera.sonnette': { state: 'idle', attributes: { friendly_name: 'Sonnette' } },
+      'camera.sonnette_frigate': { state: 'idle', attributes: { camera_name: 'sonnette', client_id: 'frigate' } },
+    };
+    expect(findCamera(entities, 'camera.allee')).toBe('camera.allee');
+    expect(findCamera(entities, 'allee_cam')).toBe('camera.allee');
+    expect(findCamera(entities, 'SONNETTE')).toBe('camera.sonnette_frigate');
+    expect(findCamera(entities, 'hors_ligne')).toBeUndefined();
+    expect(findCamera(entities, 'inconnue')).toBeUndefined();
+  });
+
+  it('à défaut de nom identique, prend un nom qui commence par le lien', () => {
+    const entities = {
+      'camera.rtsp_sonnette': { state: 'idle', attributes: { friendly_name: 'rtsp sonnette' } },
+      'camera.sonnette_frigate': frigate('sonnette_frigate'),
+    };
+    expect(findCamera(entities, 'sonnette')).toBe('camera.sonnette_frigate');
+    expect(findCamera(entities, 'rtsp')).toBe('camera.rtsp_sonnette');
   });
 });

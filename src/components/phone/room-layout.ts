@@ -52,3 +52,33 @@ export function buildRoomLayout(area: RoomArea): { layout: DashboardLayout; widg
   }
   return { layout: { panels: widgets.length ? [{ id: `room-${area.area_id}`, cols: 4, widgets }] : [] }, widgetConfigs };
 }
+
+/** Icônes de pièce courantes de Home Assistant (MDI, Font Awesome) sans homonyme dans Lucide. */
+const ROOM_ICON_ALIASES: Record<string, string> = {
+  'desk-lamp': 'LampDesk',
+  food: 'Utensils',
+  'silverware-fork-knife': 'UtensilsCrossed',
+  'table-chair': 'UtensilsCrossed',
+  'bunk-bed': 'BedDouble',
+  'kitchen-set': 'CookingPot',
+  stove: 'CookingPot',
+  grass: 'Sprout',
+  flower: 'Flower2',
+  tree: 'TreeDeciduous',
+  shower: 'ShowerHead',
+  bathtub: 'Bath',
+  garage: 'Warehouse',
+  home: 'House',
+  television: 'Tv',
+  'washing-machine': 'WashingMachine',
+};
+
+/**
+ * Le nom Lucide de l'icône d'une zone (`mdi:sofa` → `Sofa`). `undefined` sans
+ * icône ; un nom inconnu de Lucide fait retomber l'appelant sur son repli.
+ */
+export function roomIconName(icon: string | null | undefined): string | undefined {
+  const name = icon?.split(':')[1];
+  if (!name) return undefined;
+  return ROOM_ICON_ALIASES[name] ?? name.replace(/(^|-)(\w)/g, (_, _dash, c: string) => c.toUpperCase());
+}

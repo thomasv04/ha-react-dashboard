@@ -7,6 +7,7 @@ import { SECTION_HEADING } from './typography';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/context/ThemeContext';
 import { PhoneCamerasField } from './PhoneCamerasField';
+import { PhoneHomeField } from './PhoneHomeField';
 
 /**
  * Plein écran — réglage **par appareil**, donc hors du thème partagé : la
@@ -46,6 +47,7 @@ export function LayoutSection() {
         label={t('settings.layout_section.showUser')}
         description={t('settings.layout_section.showUserDesc')}
       />
+      <PhoneHomeField />
       <PhoneCamerasField />
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRoomLayout } from './room-layout';
+import { buildRoomLayout, roomIconName } from './room-layout';
 
 describe('buildRoomLayout', () => {
   it('range les appareils dans l’ordre de la maquette et ignore le reste', () => {
@@ -36,5 +36,14 @@ describe('buildRoomLayout', () => {
 
   it('une pièce sans appareil n’a pas de panneau', () => {
     expect(buildRoomLayout({ area_id: 'vide', entities: [{ entity_id: 'sensor.x' }] }).layout.panels).toEqual([]);
+  });
+
+  it('traduit l’icône de la zone en icône Lucide', () => {
+    expect(roomIconName('mdi:sofa')).toBe('Sofa');
+    expect(roomIconName('mdi:desk-lamp')).toBe('LampDesk');
+    expect(roomIconName('fas:bath')).toBe('Bath');
+    expect(roomIconName('mdi:washing-machine')).toBe('WashingMachine');
+    expect(roomIconName('mdi:table-chair')).toBe('UtensilsCrossed');
+    expect(roomIconName(null)).toBeUndefined();
   });
 });
