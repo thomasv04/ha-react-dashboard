@@ -142,7 +142,9 @@ export function CameraCard() {
           </div>
           {protocol && (
             // Détail technique : pas sur le téléphone, où il ne dit rien à qui regarde la sonnette.
-            <span className='shrink-0 rounded-[var(--ds-radius-pill)] bg-black/55 px-2.5 py-1 text-xs font-semibold phone:hidden'>{protocol}</span>
+            <span className='shrink-0 rounded-[var(--ds-radius-pill)] bg-black/55 px-2.5 py-1 text-xs font-semibold phone:hidden'>
+              {protocol}
+            </span>
           )}
         </div>
       </div>
