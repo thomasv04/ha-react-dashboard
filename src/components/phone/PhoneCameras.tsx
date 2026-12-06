@@ -17,6 +17,7 @@ import { Chip } from './PhoneRooms';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
 import { CAMERA_HOURS, EventRow, LabelCounts, PhoneCamera } from './PhoneCamera';
 import { dayOf } from './camera-timeline';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /** Les liens déjà suivis : l'onglet se démonte quand on le quitte, la demande, elle, reste. */
 const handledRequests = new WeakSet<CameraLinkRequest>();
@@ -104,6 +105,9 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   const shown = filter.kind === 'floor' ? all.filter(id => floorOf.get(id)?.id === filter.id) : all;
   const [first, ...others] = shown;
   const lastEvent = (id: string) => events.find(e => entityOf(e) === id);
+
+  useBackClose(filter.kind === 'events', () => setFilter({ kind: 'all' }));
+  useBackClose(!!open, () => setOpen(null));
 
   if (open)
     return (

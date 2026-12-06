@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n';
 import { buildTimeline, dayOf, timeAtX, timelineX } from './camera-timeline';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
 import { Chip } from './PhoneRooms';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /** Fenêtre de la frise et des événements, en heures. */
 export const CAMERA_HOURS = 24;
@@ -109,6 +110,7 @@ export function PhoneCamera({
     setFull(false);
     if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
   };
+  useBackClose(full, exitFull);
   // Plein écran en portrait : la vue est tournée, les gestes aussi. Relu au pivotement du téléphone :
   // le rendu suivant recalcule `rotated`.
   const [, setTurns] = useState(0);

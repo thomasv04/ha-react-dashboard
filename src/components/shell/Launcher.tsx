@@ -33,6 +33,7 @@ import { ThemeControlsModal } from '@/components/layout/ThemeControlsModal';
 import { cn } from '@/lib/utils';
 import { pageColor, pageIcon, sortPages } from './page-icon';
 import { useI18n } from '@/i18n';
+import { useBackClose } from '@/hooks/useBackClose';
 
 type Dialog = 'settings' | 'panels' | 'gallery' | 'assist' | 'devtools' | null;
 
@@ -56,6 +57,7 @@ export function Launcher({ open, onClose }: { open: boolean; onClose: () => void
   // Téléphone (maquette « Menu ») : un écran plein, une seule liste. Les pages ont la pilule,
   // Musique et Assist leurs boutons ; l'édition et la visite guidée restent sur la tablette.
   const phone = useIsPhone();
+  useBackClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;

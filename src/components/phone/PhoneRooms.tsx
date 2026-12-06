@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n';
 import { buildRoomLayout, roomIconName } from './room-layout';
 import { resolveIcon, useIconCatalog } from '@/lib/lucide-icon-map';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
+import { useBackClose } from '@/hooks/useBackClose';
 
 const ROOM_PAGE: Page[] = [{ id: 'phone-room', label: '', type: 'grid', order: 0 }];
 
@@ -65,6 +66,8 @@ export function PhoneRooms() {
     }
     return [...seen.values()].sort((a, b) => a.level - b.level);
   }, [areas]);
+
+  useBackClose(!!open, () => openRoom(null));
 
   if (open) return <PhoneRoom area={open} onBack={() => openRoom(null)} />;
 

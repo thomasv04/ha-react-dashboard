@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { MORE_INFO_APPS, MORE_INFO_COMPONENTS, MORE_INFO_FULLSCREEN } from './more-info-registry';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /**
  * Le panneau d'appareil de l'Echo Show : une feuille qui glisse depuis la
@@ -16,6 +17,7 @@ import { MORE_INFO_APPS, MORE_INFO_COMPONENTS, MORE_INFO_FULLSCREEN } from './mo
 export function MoreInfoModal() {
   const { t } = useI18n();
   const { state, closeMoreInfo } = useMoreInfo();
+  useBackClose(!!state, closeMoreInfo);
   const [contentReady, setContentReady] = useState(false);
   const phone = useIsPhone();
 
