@@ -14,7 +14,7 @@ export const GRID_GAP = 16;
  * Trame d'un téléphone (maquette « Téléphone ») : quatre colonnes fluides,
  * environ 80 px sur 390 px de large — la colonne de la tablette, un peu
  * réduite. Une tuile de 2 colonnes y prend une demi-largeur, comme les cards
- * côte à côte de la maquette ; au-delà de 4, toute la largeur.
+ * côte à côte de la maquette ; à partir de 3, toute la largeur.
  */
 export const PHONE_COLS = 4;
 export const PHONE_GAP = 10;

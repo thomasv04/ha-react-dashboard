@@ -721,6 +721,7 @@
       "exitFullscreen": "Exit full screen",
       "mute": "Mute",
       "unmute": "Turn sound on",
+      "noClip": "No video for this event: recording is off for this camera in Frigate.",
       "today": "Today",
       "yesterday": "Yesterday",
       "previous": "Previous event",
@@ -732,7 +733,12 @@
       "settingsReset": "Back to automatic",
       "moveUp": "Move {name} up",
       "recording": "Recording",
-      "noRecording": "Couldn’t play the recording at this time."
+      "noRecording": "Couldn’t play the recording at this time.",
+      "cameraEvents": "Camera events",
+      "seeAll": "See all",
+      "allCameras": "All cameras",
+      "photo": "Photo",
+      "lastHours": "Last {count} hours"
     }
   }
 }

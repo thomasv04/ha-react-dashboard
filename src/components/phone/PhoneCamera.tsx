@@ -1,16 +1,17 @@
 import { createElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, History, Maximize, Minimize, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, History, ImageOff, Maximize, Minimize, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
 import { useHaUrl } from '@/hooks/useHaUrl';
 import { useFormats } from '@/hooks/useFormats';
 import { useNow } from '@/hooks/useNow';
-import { frigateIcon, frigateLabel, frigateMedia, type FrigateEvent } from '@/lib/frigate';
+import { countByLabel, frigateIcon, frigateLabel, frigateMedia, frigateTitle, frigateWho, type FrigateEvent } from '@/lib/frigate';
 import { friendlyName } from '@/lib/ha-service';
 import { clamp, cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { buildTimeline, dayOf, timeAtX, timelineX } from './camera-timeline';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
+import { Chip } from './PhoneRooms';
 
 /** Fenêtre de la frise et des événements, en heures. */
 export const CAMERA_HOURS = 24;
@@ -70,6 +71,12 @@ export function PhoneCamera({
     setPaused(false);
   };
   const live = !selected && at === null;
+  // Un événement sans clip (enregistrement coupé dans Frigate) n'a que sa photo : rien à lire.
+  const noVideo = !!selected && !selected.has_clip;
+  // La phrase GenAI de l'événement, en bas de l'image ; sans GenAI, la pastille du haut suffit.
+  const description = selected?.data?.description?.trim();
+  // Le filtre des événements sous la frise (Personne, Voiture…) ; `null` : tous.
+  const [label, setLabel] = useState<string | null>(null);
   // Lâchée à moins de 30 s de maintenant, la frise revient au direct.
   const scrub = (time: number) => {
     if (time * 1000 > now - 30_000) return select(null);
@@ -203,7 +210,8 @@ export function PhoneCamera({
             ) : selected ? (
               <>
                 {createElement(frigateIcon(selected.label), { size: 14, 'aria-hidden': true })}
-                {frigateLabel(t, selected.label)} · {formatTime(new Date((selected.start_time + position) * 1000), { seconds: true })}
+                {frigateWho(selected) ?? frigateLabel(t, selected.label)} ·{' '}
+                {formatTime(new Date((selected.start_time + position) * 1000), { seconds: true })}
               </>
             ) : (
               <>
@@ -212,8 +220,13 @@ export function PhoneCamera({
               </>
             )}
           </span>
+          {description && (
+            <p className='pointer-events-none absolute inset-x-0 bottom-0 line-clamp-3 bg-[linear-gradient(transparent,rgba(0,0,0,0.6))] pb-4 pl-4 pr-[120px] pt-8 text-[15px] font-semibold leading-snug'>
+              {description}
+            </p>
+          )}
           <div className='absolute bottom-3 right-3 flex gap-2'>
-            {!live && (
+            {!live && !noVideo && (
               <button
                 onClick={() => setMuted(m => !m)}
                 aria-label={t(muted ? 'layout.phone.cameras.unmute' : 'layout.phone.cameras.mute')}
@@ -264,11 +277,11 @@ export function PhoneCamera({
         <button
           onClick={togglePlay}
           disabled={!selected?.has_clip && at === null}
-          aria-hidden={live || undefined}
+          aria-hidden={live || noVideo || undefined}
           aria-label={t(paused ? 'widgets.media_player.play' : 'widgets.media_player.pause')}
           className={cn(
             'flex size-16 items-center justify-center rounded-full bg-[var(--ds-ink)] text-[var(--ds-ground)] disabled:opacity-40',
-            live && 'invisible'
+            (live || noVideo) && 'invisible'
           )}
         >
           {paused ? (
@@ -287,16 +300,25 @@ export function PhoneCamera({
           <SkipForward size={20} aria-hidden='true' className='fill-current' />
         </button>
       </div>
+      {noVideo && <p className='mt-3 px-6 text-center text-sm text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.noClip')}</p>}
 
       {events.length > 0 && (
         <section className='mt-6 px-2'>
-          <h2 className='mb-2 px-2 text-lg font-bold'>{t('layout.phone.cameras.events')}</h2>
+          <div className='mb-2 flex items-baseline justify-between px-2'>
+            <h2 className='text-lg font-bold'>{t('layout.phone.cameras.events')}</h2>
+            <span className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}</span>
+          </div>
+          <div className='mb-2 px-2'>
+            <LabelCounts events={events} label={label} onLabel={setLabel} />
+          </div>
           <ul className='flex flex-col gap-1'>
-            {events.map(e => (
-              <li key={e.id}>
-                <EventRow event={e} now={now} current={e.id === selectedId} onOpen={() => select(e.id)} />
-              </li>
-            ))}
+            {events
+              .filter(e => !label || e.label === label)
+              .map(e => (
+                <li key={e.id}>
+                  <EventRow event={e} now={now} current={e.id === selectedId} onOpen={() => select(e.id)} />
+                </li>
+              ))}
           </ul>
         </section>
       )}
@@ -304,12 +326,17 @@ export function PhoneCamera({
   );
 }
 
-/** Un événement : sa vignette, son étiquette, son jour et son heure. */
+/**
+ * Un événement, comme sur l'Echo Show : la vignette 16:9 (lecture, ou « Photo »
+ * sans clip), qui ou quoi en pastille, la phrase de l'événement, puis la caméra,
+ * le jour et l'heure.
+ */
 export function EventRow({
   event,
   now,
   current = false,
   camera,
+  showDay = true,
   onOpen,
 }: {
   event: FrigateEvent;
@@ -317,6 +344,8 @@ export function EventRow({
   current?: boolean;
   /** Le nom de la caméra, quand la liste les mêle. */
   camera?: ReactNode;
+  /** `false` dans une liste déjà rangée par jour. */
+  showDay?: boolean;
   onOpen: () => void;
 }) {
   const { t } = useI18n();
@@ -324,14 +353,14 @@ export function EventRow({
   const resolve = useHaUrl();
   const at = event.start_time * 1000;
   const day = dayOf(at, now);
-  const when = `${day ? t(`layout.phone.cameras.${day}`) : formatDate(new Date(at))} · ${formatTime(new Date(at))}`;
+  const who = frigateWho(event);
   return (
     <button
       onClick={onOpen}
       aria-current={current || undefined}
-      className={cn('flex h-16 w-full items-center gap-3 rounded-[16px] pl-2 pr-2.5 text-left', current && 'bg-[rgba(143,184,245,0.14)]')}
+      className={cn('flex w-full items-center gap-3 rounded-[16px] p-2 text-left', current && 'bg-[rgba(143,184,245,0.14)]')}
     >
-      <span className='h-[46px] w-[72px] shrink-0 overflow-hidden rounded-[10px] bg-[var(--ds-surface-3)]'>
+      <span className='relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[12px] bg-[var(--ds-surface-3)]'>
         {/* Vignette introuvable (Frigate injoignable, événement purgé) : la case grise, pas l'icône cassée. */}
         <img
           src={resolve(frigateMedia(event.id, 'thumbnail.jpg'))}
@@ -339,16 +368,67 @@ export function EventRow({
           onError={e => (e.currentTarget.style.visibility = 'hidden')}
           className='size-full object-cover'
         />
+        {event.has_clip ? (
+          <span
+            aria-hidden='true'
+            className='absolute bottom-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-[rgba(7,9,12,0.72)] text-white'
+          >
+            <Play size={11} className='ml-px fill-current' />
+          </span>
+        ) : (
+          <span className='absolute bottom-1.5 left-1.5 flex h-5 items-center gap-1 rounded-full bg-[rgba(7,9,12,0.72)] px-1.5 text-[11px] font-semibold text-white'>
+            <ImageOff size={11} aria-hidden='true' />
+            {t('layout.phone.cameras.photo')}
+          </span>
+        )}
       </span>
       <span className='min-w-0 flex-1'>
-        <span className='block truncate text-base font-semibold' style={current ? { color: HIGHLIGHT } : undefined}>
-          {frigateLabel(t, event.label)}
-          {camera && <span className='font-normal text-[var(--ds-ink-muted)]'> · {camera}</span>}
+        <span
+          aria-hidden='true'
+          className={cn(
+            'mb-1 flex size-6 items-center justify-center rounded-full text-xs font-bold',
+            who ? 'bg-[#c8643c] text-white' : 'bg-[var(--ds-surface-3)]'
+          )}
+        >
+          {who ? who[0].toUpperCase() : createElement(frigateIcon(event.label), { size: 13 })}
         </span>
-        <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{when}</span>
+        <span className='line-clamp-2 text-[15px] font-semibold leading-snug' style={current ? { color: HIGHLIGHT } : undefined}>
+          {frigateTitle(t, event)}
+        </span>
+        <span className='mt-0.5 block truncate text-[13px] text-[var(--ds-ink-muted)]'>
+          {camera && <>{camera} · </>}
+          {showDay && `${day ? t(`layout.phone.cameras.${day}`) : formatDate(new Date(at))} · `}
+          {formatTime(new Date(at))}
+        </span>
       </span>
-      <ChevronRight size={20} aria-hidden='true' className='shrink-0 text-[var(--ds-ink-muted)]' />
     </button>
+  );
+}
+
+/**
+ * Les compteurs de l'Echo Show (12 personnes, 4 voitures…). Un appui filtre sur
+ * l'étiquette, un second retire le filtre.
+ */
+export function LabelCounts({
+  events,
+  label,
+  onLabel,
+}: {
+  events: FrigateEvent[];
+  label: string | null;
+  onLabel: (label: string | null) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className='flex gap-2 overflow-x-auto scrollbar-none'>
+      {countByLabel(events).map(([l, n]) => (
+        <Chip key={l} current={label === l} onClick={() => onLabel(label === l ? null : l)}>
+          {createElement(frigateIcon(l), { size: 17, 'aria-hidden': true })}
+          <span className='ml-2 tabular-nums'>{n}</span>
+          <span className='sr-only'>{frigateLabel(t, l)}</span>
+        </Chip>
+      ))}
+    </div>
   );
 }
 
