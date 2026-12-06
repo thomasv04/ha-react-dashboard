@@ -97,6 +97,8 @@ export interface BehaviourSettings {
   phoneCameras: string[];
   /** Page de l'onglet Maison du téléphone. Vide = la page d'accueil de la tablette. */
   phoneHomePage: string;
+  /** Scènes et scripts des actions rapides de l'onglet Maison du téléphone, dans l'ordre. Vide = aucune. */
+  phoneActions: string[];
 }
 
 const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
@@ -106,6 +108,7 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   showUser: true,
   phoneCameras: [],
   phoneHomePage: '',
+  phoneActions: [],
 };
 
 /** Décor de Noël : neige qui tombe, guirlandes lumineuses autour des panneaux. */

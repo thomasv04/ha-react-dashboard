@@ -270,7 +270,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
 - Maison montre la page d'accueil du téléphone (Paramètres → Disposition,
   `phoneHomePage`, par appareil ; sinon celle de la tablette), ou celle de la
   pilule, sur la trame fluide
-  `PHONE_COLS` (4 colonnes) ; Pièces se déduit des zones HA
+  `PHONE_COLS` (4 colonnes), sous la présence (entités `person`) et les
+  actions rapides (scènes et scripts de Paramètres → Disposition,
+  `phoneActions`, par appareil) ; Pièces se déduit des zones HA
   (`room-layout.ts`) ; Caméras et l'écran d'une caméra lisent Frigate
   (`camera-timeline.ts` pour la frise).
 - Caméras : celles choisies dans Paramètres → Disposition (`phoneCameras`,

@@ -756,6 +756,19 @@
       "remove": "Retirer",
       "empty": "Rien de neuf",
       "emptyHint": "Les messages de la maison et ceux de Home Assistant arriveront ici."
+    },
+    "presence": {
+      "title": "À la maison",
+      "since": "{zone} · {duration}",
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count} j"
+    },
+    "actions": {
+      "title": "Actions rapides",
+      "done": "{name} : c’est parti",
+      "settingsTitle": "Actions rapides du téléphone",
+      "settingsHint": "Les scènes et scripts à lancer d’un appui, en haut de l’onglet Maison, dans cet ordre. Réglage propre à cet appareil."
     }
   }
 }
