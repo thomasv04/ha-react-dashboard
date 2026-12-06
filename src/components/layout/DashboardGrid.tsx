@@ -1155,6 +1155,7 @@ export function GridItem({
   const { isEditMode: ctxEditMode } = useEditMode();
   const { breakpoint, draggingId, dropTarget, startDrag, startResize, motionAllowed } = useGridCtx();
   const panelCols = useContext(PanelColsCtx);
+  const phone = useIsPhone();
   const panelEditing = useContext(PanelEditCtx);
   const { openMoreInfo, state: moreInfoState } = useMoreInfo();
   const { getWidgetConfig } = useWidgetConfig();
@@ -1250,8 +1251,9 @@ export function GridItem({
   const isWidgetModalOpen = !isEditMode && moreInfoState?.widgetId === id;
 
   const gridStyle: React.CSSProperties = {
-    // Plus large que ce que l'écran laisse au panneau : ramenée à sa largeur.
-    gridColumn: `span ${Math.min(widget.w, panelCols)}`,
+    // Plus large que ce que l'écran laisse au panneau : ramenée à sa largeur. Au téléphone, 3 colonnes
+    // sur 4 laisseraient un quart vide : toute la largeur.
+    gridColumn: `span ${phone && widget.w >= 3 ? panelCols : Math.min(widget.w, panelCols)}`,
     gridRow: `span ${widget.h}`,
     opacity: isDragging ? 0.4 : visible ? 1 : 0.35,
     transition: 'opacity 0.2s ease, box-shadow 0.2s ease',

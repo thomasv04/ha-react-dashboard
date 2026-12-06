@@ -721,6 +721,7 @@
       "exitFullscreen": "Quitter le plein écran",
       "mute": "Couper le son",
       "unmute": "Activer le son",
+      "noClip": "Pas de vidéo pour cet événement : l’enregistrement de cette caméra est coupé dans Frigate.",
       "today": "Aujourd’hui",
       "yesterday": "Hier",
       "previous": "Événement précédent",
@@ -732,7 +733,12 @@
       "settingsReset": "Revenir au choix automatique",
       "moveUp": "Monter {name}",
       "recording": "Enregistrement",
-      "noRecording": "Impossible de lire l’enregistrement à cette heure."
+      "noRecording": "Impossible de lire l’enregistrement à cette heure.",
+      "cameraEvents": "Événements caméra",
+      "seeAll": "Tout voir",
+      "allCameras": "Toutes les caméras",
+      "photo": "Photo",
+      "lastHours": "{count} dernières heures"
     }
   }
 }

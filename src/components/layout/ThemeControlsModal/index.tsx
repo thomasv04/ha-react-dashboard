@@ -5,6 +5,7 @@ import { SettingsContent } from './SettingsContent';
 import { START_TOUR_EVENT } from '@/components/onboarding/TourOverlay';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { cn } from '@/lib/utils';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /** Les réglages, en plein écran. Ils s'ouvrent depuis le lanceur d'apps. */
 export function ThemeControlsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -18,6 +19,7 @@ export function ThemeControlsModal({ open, onClose }: { open: boolean; onClose: 
   const close = () => {
     if (!guard.current?.()) onClose();
   };
+  useBackClose(open, close);
 
   // Le tour met en avant des éléments du dashboard : les réglages doivent
   // s'effacer, sinon ils les recouvrent.

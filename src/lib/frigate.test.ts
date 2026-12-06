@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countByLabel, frigateMedia, parseEvents } from './frigate';
+import { countByLabel, frigateMedia, frigateTitle, frigateWho, parseEvents } from './frigate';
 
 const ev = (id: string, label: string, start_time: number) => ({ id, camera: 'entree', label, start_time });
 
@@ -27,6 +27,15 @@ describe('frigate', () => {
       ['car', 3],
       ['bird', 1],
     ]);
+  });
+
+  it('dit qui ou quoi : la phrase GenAI, sinon le nom reconnu, sinon l’étiquette', () => {
+    const t = (key: string) => key;
+    const person = ev('1', 'person', 1);
+    expect(frigateTitle(t, { ...person, data: { description: ' Thomas arrive. ' }, sub_label: 'Thomas' })).toBe('Thomas arrive.');
+    expect(frigateTitle(t, { ...person, sub_label: ['Thomas', 0.9] })).toBe('Thomas');
+    expect(frigateWho({ ...person, sub_label: null })).toBeUndefined();
+    expect(frigateTitle(t, { ...person, data: { description: '' } })).toBe('person');
   });
 
   it('passe par le proxy de notifications de l’intégration', () => {

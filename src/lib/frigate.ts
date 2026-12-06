@@ -15,6 +15,22 @@ export interface FrigateEvent {
   start_time: number;
   end_time?: number | null;
   has_clip?: boolean;
+  /** Le nom reconnu (visage, plaque) ; un couple `[nom, score]` dans d'anciennes versions de Frigate. */
+  sub_label?: string | [string, number] | null;
+  /** `description` : la phrase de l'IA générative de Frigate (GenAI), quand elle est activée. */
+  data?: { description?: string | null } | null;
+}
+
+/** Qui Frigate a reconnu (« Thomas »), ou rien. */
+export function frigateWho(event: FrigateEvent): string | undefined {
+  const sub = Array.isArray(event.sub_label) ? event.sub_label[0] : event.sub_label;
+  return typeof sub === 'string' && sub.trim() ? sub.trim() : undefined;
+}
+
+/** Ce qui s'est passé, en une phrase : celle de GenAI, sinon qui a été reconnu, sinon l'étiquette. */
+export function frigateTitle(t: (key: string) => string, event: FrigateEvent): string {
+  const description = event.data?.description;
+  return (typeof description === 'string' && description.trim()) || frigateWho(event) || frigateLabel(t, event.label);
 }
 
 /**

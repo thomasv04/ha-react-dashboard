@@ -56,6 +56,37 @@ test.describe('Appli téléphone', () => {
     await page.getByRole('button', { name: 'Paramètres', exact: true }).click();
     await expect(page.getByRole('button', { name: /Système/ })).toBeVisible();
   });
+
+  test('le retour ferme l’écran ouvert au lieu de quitter l’appli', async ({ page }) => {
+    const tabs = await open(page);
+    const back = () => page.evaluate(() => history.back());
+
+    // Caméra → onglet Caméras → Maison.
+    await tabs.getByRole('button', { name: 'Caméras' }).click();
+    await page.getByRole('button', { name: /couloir_frigate/ }).click();
+    await expect(page.getByTestId('phone-camera-view')).toBeVisible();
+    await back();
+    await expect(page.getByTestId('phone-camera-view')).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Caméras' })).toBeVisible();
+    await back();
+    await expect(tabs.getByRole('button', { name: 'Maison' })).toHaveAttribute('aria-current', 'page');
+
+    // Section des Paramètres → leur liste → Maison.
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Paramètres' }).click();
+    await page.getByRole('button', { name: /Apparence/ }).click();
+    await expect(page.getByRole('heading', { name: 'Apparence' })).toBeVisible();
+    await back();
+    await expect(page.getByRole('button', { name: /Système/ })).toBeVisible();
+    await back();
+    await expect(page.getByRole('button', { name: /Système/ })).toBeHidden();
+    await expect(tabs).toBeVisible();
+
+    // Fermé au bouton, l'écran ne laisse pas d'entrée : un retour de plus ne rouvre rien.
+    await tabs.getByRole('button', { name: 'Pièces' }).click();
+    await tabs.getByRole('button', { name: 'Maison' }).click();
+    await expect.poll(() => page.evaluate(() => (history.state as { hrdBack?: number } | null)?.hrdBack ?? 0)).toBe(0);
+  });
 });
 
 test.describe('Caméra au téléphone', () => {

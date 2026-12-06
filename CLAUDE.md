@@ -287,6 +287,10 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   `clickAction: /<chemin-du-dashboard>#camera=sonnette`.
 - Les feuilles (`ds/Sheet`), les fiches d'appareil, les Paramètres et
   l'appli Musique ont leur version téléphone dans leur propre composant.
+- Le retour (geste Android, bouton du navigateur) ferme l'écran ouvert au lieu de
+  quitter l'appli : tout écran qui s'ouvre par-dessus (pièce, caméra, feuille,
+  menu, réglage…) appelle `useBackClose(open, onClose)` (`@/hooks/useBackClose`).
+  Sans lui, le retour sort du dashboard.
 - Vérifier en 390 × 844 **et** en 844 × 390 ; `tests/dashboard/phone.spec.ts`.
 
 ## Événements Home Assistant — toast, notification, modale (depuis une automatisation)

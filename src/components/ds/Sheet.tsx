@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { DURATION_FAST } from '@/lib/motion-tokens';
 import { registerSheet } from '@/lib/sheet-open';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /**
  * Feuille superposée sur le côté droit : le réglage détaillé d'un appareil
@@ -31,6 +32,7 @@ export function Sheet({
 }) {
   // Les toasts se rangent à gauche tant que la feuille est ouverte.
   useEffect(() => (open ? registerSheet() : undefined), [open]);
+  useBackClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;

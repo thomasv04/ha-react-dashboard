@@ -6,6 +6,7 @@ import { usePanel } from '@/context/PanelContext';
 import { useMoreInfo } from '@/context/MoreInfoContext';
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /** Remontée d'autant, ou lancée vers le haut, la feuille se ferme. */
 const DISMISS_DISTANCE = 80;
@@ -26,6 +27,7 @@ interface PanelProps {
 export function Panel({ children, title, actions }: PanelProps) {
   const { t } = useI18n();
   const { closePanel, autoCloseMs } = usePanel();
+  useBackClose(true, closePanel);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragControls = useDragControls();
 

@@ -30,7 +30,8 @@ export function usePageRouting() {
       window.location.hash = currentPageId;
     } else {
       // Supprimer le hash pour la page d'accueil
-      history.replaceState(null, '', window.location.pathname + window.location.search);
+      // L'état reste : il porte les écrans ouverts (`useBackClose`) et celui de Home Assistant.
+      history.replaceState(history.state, '', window.location.pathname + window.location.search);
     }
   }, [currentPageId]);
 

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { useAreas, useHass } from '@hakit/core';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
 import { useFrigateEvents } from '@/hooks/useFrigateEvents';
 import { useHaUrl } from '@/hooks/useHaUrl';
 import { useNow } from '@/hooks/useNow';
+import { useFormats } from '@/hooks/useFormats';
 import { friendlyName } from '@/lib/ha-service';
 import { frigateLabel, type FrigateEvent } from '@/lib/frigate';
 import { findCamera, frigateOf, shownCameras } from '@/lib/phone-cameras';
@@ -12,11 +14,16 @@ import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { Chip } from './PhoneRooms';
-import { PHONE_TOP } from './PhoneShell';
-import { CAMERA_HOURS, EventRow, PhoneCamera } from './PhoneCamera';
+import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
+import { CAMERA_HOURS, EventRow, LabelCounts, PhoneCamera } from './PhoneCamera';
+import { dayOf } from './camera-timeline';
+import { useBackClose } from '@/hooks/useBackClose';
 
 /** Les liens déjà suivis : l'onglet se démonte quand on le quitte, la demande, elle, reste. */
 const handledRequests = new WeakSet<CameraLinkRequest>();
+
+/** Les derniers événements montrés sous les caméras ; « Tout voir » ouvre les autres. */
+const LATEST = 3;
 
 /** Le filtre : toutes, un étage, ou la liste des événements de toutes les caméras. */
 type Filter = { kind: 'all' } | { kind: 'floor'; id: string } | { kind: 'events' };
@@ -33,6 +40,7 @@ type Filter = { kind: 'all' } | { kind: 'floor'; id: string } | { kind: 'events'
  */
 export function PhoneCameras({ request = null }: { request?: CameraLinkRequest | null }) {
   const { t } = useI18n();
+  const { formatDate } = useFormats();
   const { behaviourSettings } = useTheme();
   // En texte : une liste neuve à chaque mise à jour de HA relancerait tout l'onglet.
   const joined = useHass(s => shownCameras(s.entities, behaviourSettings.phoneCameras).join(','));
@@ -98,6 +106,9 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   const [first, ...others] = shown;
   const lastEvent = (id: string) => events.find(e => entityOf(e) === id);
 
+  useBackClose(filter.kind === 'events', () => setFilter({ kind: 'all' }));
+  useBackClose(!!open, () => setOpen(null));
+
   if (open)
     return (
       <PhoneCamera
@@ -112,57 +123,89 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
       />
     );
 
-  return (
-    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
-      <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.cameras')}</h1>
-      {(floors.length > 1 || events.length > 0) && (
-        <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
-          <Chip current={filter.kind === 'all'} onClick={() => setFilter({ kind: 'all' })}>
-            {t('layout.phone.rooms.all')}
-          </Chip>
-          {floors.length > 1 &&
-            floors.map(f => (
-              <Chip
-                key={f.id}
-                current={filter.kind === 'floor' && filter.id === f.id}
-                onClick={() => setFilter({ kind: 'floor', id: f.id })}
-              >
-                {f.name}
+  const openEvents = (label: string | null) => {
+    setEventLabel(label);
+    setEventCamera(null);
+    setFilter({ kind: 'events' });
+  };
+
+  if (filter.kind === 'events') {
+    const cameras = [...new Set(events.map(entityOf))];
+    const shownEvents = events.filter(e => (!eventCamera || entityOf(e) === eventCamera) && (!eventLabel || e.label === eventLabel));
+    // Rangés par jour, sous « Aujourd'hui », « Hier » ou la date.
+    const days = new Map<string, FrigateEvent[]>();
+    for (const e of shownEvents) {
+      const at = e.start_time * 1000;
+      const day = dayOf(at, now);
+      const key = day ? t(`layout.phone.cameras.${day}`) : formatDate(new Date(at));
+      days.set(key, [...(days.get(key) ?? []), e]);
+    }
+    return (
+      <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+        <div className='flex h-11 items-center gap-3'>
+          <button
+            onClick={() => setFilter({ kind: 'all' })}
+            aria-label={t('layout.phone.back')}
+            title={t('layout.phone.back')}
+            className={PHONE_ROUND}
+          >
+            <ChevronLeft size={22} aria-hidden='true' />
+          </button>
+          <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{t('layout.phone.cameras.events')}</h1>
+        </div>
+        <div className='-mr-4 pr-4'>
+          <LabelCounts events={events} label={eventLabel} onLabel={setEventLabel} />
+        </div>
+        {cameras.length > 1 && (
+          <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
+            <Chip current={!eventCamera} onClick={() => setEventCamera(null)}>
+              {t('layout.phone.cameras.allCameras')}
+            </Chip>
+            {cameras.map(id => (
+              <Chip key={id} current={eventCamera === id} onClick={() => setEventCamera(eventCamera === id ? null : id)}>
+                <CameraName entityId={id} />
               </Chip>
             ))}
-          {events.length > 0 && (
-            <Chip current={filter.kind === 'events'} onClick={() => setFilter({ kind: 'events' })}>
-              {t('layout.phone.cameras.events')}
-            </Chip>
-          )}
-        </div>
-      )}
-      {filter.kind === 'events' ? (
-        <>
-          <EventFilters
-            events={events}
-            cameraOf={entityOf}
-            camera={eventCamera}
-            label={eventLabel}
-            onCamera={setEventCamera}
-            onLabel={setEventLabel}
-          />
-          <ul className='-mx-2 flex flex-col gap-1'>
-            {events
-              .filter(e => (!eventCamera || entityOf(e) === eventCamera) && (!eventLabel || e.label === eventLabel))
-              .map(e => (
+          </div>
+        )}
+        {[...days].map(([day, list]) => (
+          <section key={day}>
+            <h2 className='mb-1 mt-2 text-xs font-bold uppercase tracking-wide text-[var(--ds-ink-muted)]'>{day}</h2>
+            <ul className='-mx-2 flex flex-col gap-1'>
+              {list.map(e => (
                 <li key={e.id}>
                   <EventRow
                     event={e}
                     now={now}
+                    showDay={false}
                     camera={<CameraName entityId={entityOf(e)} />}
                     onOpen={() => setOpen({ id: entityOf(e), eventId: e.id })}
                   />
                 </li>
               ))}
-          </ul>
-        </>
-      ) : !first ? (
+            </ul>
+          </section>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+      <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.cameras')}</h1>
+      {floors.length > 1 && (
+        <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
+          <Chip current={filter.kind === 'all'} onClick={() => setFilter({ kind: 'all' })}>
+            {t('layout.phone.rooms.all')}
+          </Chip>
+          {floors.map(f => (
+            <Chip key={f.id} current={filter.kind === 'floor' && filter.id === f.id} onClick={() => setFilter({ kind: 'floor', id: f.id })}>
+              {f.name}
+            </Chip>
+          ))}
+        </div>
+      )}
+      {!first ? (
         <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>
       ) : (
         <div className='flex flex-col gap-2'>
@@ -176,47 +219,30 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-/**
- * Les filtres des événements : par type, puis par caméra quand il y en a
- * plusieurs. Un second appui sur la pastille choisie revient à « tous ».
- */
-function EventFilters({
-  events,
-  cameraOf,
-  camera,
-  label,
-  onCamera,
-  onLabel,
-}: {
-  events: FrigateEvent[];
-  cameraOf: (event: FrigateEvent) => string;
-  camera: string | null;
-  label: string | null;
-  onCamera: (id: string | null) => void;
-  onLabel: (label: string | null) => void;
-}) {
-  const { t } = useI18n();
-  const labels = [...new Set(events.map(e => e.label))];
-  const cameras = [...new Set(events.map(cameraOf))];
-  if (labels.length < 2 && cameras.length < 2) return null;
-  return (
-    <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
-      {labels.length > 1 &&
-        labels.map(l => (
-          <Chip key={l} current={label === l} onClick={() => onLabel(label === l ? null : l)}>
-            {frigateLabel(t, l)}
-          </Chip>
-        ))}
-      {cameras.length > 1 &&
-        cameras.map(id => (
-          <Chip key={id} current={camera === id} onClick={() => onCamera(camera === id ? null : id)}>
-            <CameraName entityId={id} />
-          </Chip>
-        ))}
+      {/* Les événements de l'Echo Show : les compteurs, qui ouvrent la liste filtrée, et les derniers. */}
+      {events.length > 0 && (
+        <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
+          <div className='flex items-center justify-between'>
+            <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
+            <button onClick={() => openEvents(null)} className='text-[15px] font-semibold text-[var(--ds-accent)]'>
+              {t('layout.phone.cameras.seeAll')}
+            </button>
+          </div>
+          <LabelCounts events={events} label={null} onLabel={openEvents} />
+          <ul className='-mx-2 flex flex-col gap-1'>
+            {events.slice(0, LATEST).map(e => (
+              <li key={e.id}>
+                <EventRow
+                  event={e}
+                  now={now}
+                  camera={<CameraName entityId={entityOf(e)} />}
+                  onOpen={() => setOpen({ id: entityOf(e), eventId: e.id })}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
 import { PhoneCameras } from './PhoneCameras';
+import { useBackClose } from '@/hooks/useBackClose';
 
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
 const MusicApp = lazy(() => import('@/components/music/MusicApp'));
@@ -83,6 +84,8 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
     setTabState(next);
     window.scrollTo?.({ top: 0 });
   };
+  // Le retour depuis un autre onglet ramène à Maison ; depuis Maison, il quitte.
+  useBackClose(active !== 'home', () => setTab('home'));
 
   // Au lancement, et quand on la change dans les Paramètres. Un lien vers une page passe après
   // (`usePageRouting`, monté plus haut, lit le hash ensuite).

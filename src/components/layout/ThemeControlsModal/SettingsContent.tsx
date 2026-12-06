@@ -29,6 +29,7 @@ import { ChristmasSection } from './ChristmasSection';
 import { RegionalSection } from './RegionalSection';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { useBackClose } from '@/hooks/useBackClose';
 
 type SettingsSection =
   'appearance' | 'wallpanel' | 'layout' | 'performance' | 'sound' | 'music' | 'christmas' | 'regional' | 'language' | 'system';
@@ -56,6 +57,8 @@ export function SettingsContent({ onClose, guard }: { onClose: () => void; guard
   // Téléphone : la liste, puis une section à la fois (retour à la liste en haut à gauche).
   const phone = useIsPhone();
   const [listing, setListing] = useState(true);
+  // Téléphone : le retour revient de la section à la liste.
+  useBackClose(!listing, () => setListing(true));
   const pick = (id: SettingsSection) => {
     setSection(id);
     setListing(false);
