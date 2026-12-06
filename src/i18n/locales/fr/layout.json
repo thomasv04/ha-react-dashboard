@@ -739,6 +739,17 @@
       "allCameras": "Toutes les caméras",
       "photo": "Photo",
       "lastHours": "{count} dernières heures"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "bell": "Notifications : {count} non lues",
+      "unread": "Non lue",
+      "all": "Tout",
+      "home": "Maison",
+      "system": "Système",
+      "remove": "Retirer",
+      "empty": "Rien de neuf",
+      "emptyHint": "Les messages de la maison et ceux de Home Assistant arriveront ici."
     }
   }
 }

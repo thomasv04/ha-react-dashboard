@@ -52,7 +52,7 @@
     "demoToastTitle": "Aperçu du toast",
     "demoToastBody": "Déclenché localement — aucun événement Home Assistant impliqué.",
     "tip": "Dans Outils de développement > Événements, le type et les données sont deux champs séparés : bascule sur « Outils de dév. » ci-dessus pour obtenir la bonne forme. Coller le bloc « action: » entier ne déclenche rien.",
-    "notificationDesc": "Une notification qui reste dans le tiroir de l'écran de veille (balayage vers le bas), même après un rechargement, jusqu'à ce qu'on l'efface.",
+    "notificationDesc": "Une notification qui reste dans le tiroir de l'écran de veille (balayage vers le bas) et, sur un téléphone, sous la cloche de l'onglet Maison, même après un rechargement, jusqu'à ce qu'on l'efface.",
     "demoNotificationTitle": "Aperçu de la notification",
     "demoNotificationBody": "Déposée dans le tiroir : balayez l'écran de veille vers le bas pour la retrouver.",
     "formAutomation": "Automatisation",

@@ -739,6 +739,17 @@
       "allCameras": "All cameras",
       "photo": "Photo",
       "lastHours": "Last {count} hours"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "bell": "Notifications: {count} unread",
+      "unread": "Unread",
+      "all": "All",
+      "home": "Home",
+      "system": "System",
+      "remove": "Remove",
+      "empty": "Nothing new",
+      "emptyHint": "Messages from your home and from Home Assistant will show up here."
     }
   }
 }
