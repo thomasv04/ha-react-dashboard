@@ -51,7 +51,7 @@ function relativeTime(iso: string | undefined, language: string): string {
   return format.format(Math.round(delta / DAY), 'day');
 }
 
-export function NotificationCard({ item, onDismiss }: { item: DashboardNotification; onDismiss: () => void }) {
+export function NotificationCard({ item, onDismiss, unread }: { item: DashboardNotification; onDismiss: () => void; unread?: boolean }) {
   const { language, t } = useI18n();
   const helpers = useHass(s => s.helpers);
   const levelName = item.level ?? 'info';
@@ -84,6 +84,13 @@ export function NotificationCard({ item, onDismiss }: { item: DashboardNotificat
           />
           {when && <p className='mt-1.5 text-xs text-[var(--ds-ink-muted)]'>{when}</p>}
         </div>
+        {unread && (
+          <span
+            role='img'
+            aria-label={t('layout.phone.notifications.unread')}
+            className='mt-2 size-2 shrink-0 rounded-full bg-[var(--ds-accent)]'
+          />
+        )}
         <button
           onClick={onDismiss}
           aria-label={t('common.close')}

@@ -46,7 +46,12 @@ l'app compagnon, le geste retour ferme donc la vue.
 - Ne pas toucher au hash : `usePageRouting` et `#camera=` s'en servent.
 - Pas de maquette : c'est du comportement. Test e2e dans `tests/dashboard/phone.spec.ts`.
 
-### 2. Les notifications n'arrivent pas sur le téléphone — priorité 1
+### 2. Les notifications n'arrivent pas sur le téléphone — fait
+
+Corrigé par le centre de notifications (proposition A) : la cloche de Maison,
+`src/components/phone/PhoneNotifications.tsx` et `phone-notifications.ts`.
+
+Constat d'origine :
 
 `ha_dashboard_notification` remplit `NotificationContext`, mais le seul endroit
 qui l'affiche est le tiroir de l'écran de veille (`WallPanelOverlay` →
@@ -62,7 +67,12 @@ Profil, Paramètres, Nouveautés, et les modales réglées « dans le menu ». I
 l'Aide (la doc des événements, `EventsDoc`) et, pour un administrateur, les Outils
 de développement.
 
-### 4. Frigate injoignable : rien ne le dit
+### 4. Frigate injoignable : rien ne le dit — fait
+
+Corrigé par la proposition E : bandeau, caméras Frigate hors ligne à leur place,
+bloc des événements qui reste et le dit.
+
+Constat d'origine :
 
 Quand Frigate tombe (redémarrage, config invalide), le bloc des événements
 disparaît de l'onglet Caméras et les caméras Frigate deviennent `unavailable` :
@@ -92,7 +102,14 @@ l'onglet montre alors les autres flux sans explication.
 - Les boutons d'action d'une notification restent utilisables depuis la liste.
 - État vide : « Rien de neuf ».
 
-Où : nouveau `src/components/phone/PhoneNotifications.tsx`, réutilise
+Fait, sauf les passages à la sonnette : sur Frigate, les alertes sont trop
+nombreuses (85 en 24 h ici, dont 52 voitures devant la sonnette) et rien ne
+distingue un coup de sonnette d'un passant. Le coup de sonnette est un
+`binary_sensor` que seule l'automatisation de la maison connaît : c'est elle qui
+envoie `ha_dashboard_notification`, et l'entrée arrive sous « Maison ».
+Les filtres sont donc Tout, Maison, Système.
+
+Où : `src/components/phone/PhoneNotifications.tsx`, réutilise
 `NotificationCard` (`wallpanel/NotificationSheet.tsx`) et `useNotifications`.
 Notifications HA : `persistent_notification` se lit par
 `persistent_notification/subscribe` au WebSocket.
@@ -132,6 +149,11 @@ Notifications HA : `persistent_notification` se lit par
   Frigate grisées plutôt que remplacées par d'autres flux.
 - Aucun événement en 24 h : le bloc reste, avec « Rien de détecté depuis 24 h ».
 
+Fait. Indisponible, une caméra Frigate perd ses attributs (`camera_name`) : le
+registre de HA (`config/entity_registry/list_for_display`, plateforme
+`frigate`) la reconnaît encore. Pas de bouton « Réessayer » : l'onglet
+interroge Frigate chaque minute et le bandeau part seul.
+
 ### F. Menu complet
 
 - Ajouter l'Aide et, pour un administrateur, les Outils de développement.
@@ -140,8 +162,8 @@ Notifications HA : `persistent_notification` se lit par
 ## Ordre proposé
 
 1. Retour Android (sans maquette).
-2. Centre de notifications (A) — le manque le plus visible, et la base de C.
-3. États d'erreur Caméras (E).
+2. Centre de notifications (A) — fait.
+3. États d'erreur Caméras (E) — fait.
 4. Actions rapides et présence (B).
 5. Écran d'appel (C).
 6. Recherche (D) et menu (F).

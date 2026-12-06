@@ -1,5 +1,5 @@
 import { createElement, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlignLeft, Check, ChevronDown, Home, Layers, LayoutGrid, Music, Sparkle, Webcam, type LucideIcon } from 'lucide-react';
+import { AlignLeft, Bell, Check, ChevronDown, Home, Layers, LayoutGrid, Music, Sparkle, Webcam, type LucideIcon } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { usePages, type Page } from '@/context/PageContext';
 import { useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
@@ -20,6 +20,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
 import { PhoneCameras } from './PhoneCameras';
+import { PhoneNotifications } from './PhoneNotifications';
+import { usePhoneNotifications } from './phone-notifications';
 import { useBackClose } from '@/hooks/useBackClose';
 
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
@@ -65,6 +67,13 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   const [tab, setTabState] = useState<PhoneTab>(cameraRequest ? 'cameras' : 'home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
+  const notifications = usePhoneNotifications();
+  // Le centre de notifications, ouvert : l'heure du passage précédent, pour les pastilles « non lue ».
+  const [notificationsSeen, setNotificationsSeen] = useState<number | null>(null);
+  const openNotifications = () => {
+    setNotificationsSeen(notifications.seen);
+    notifications.markSeen();
+  };
   // Pas d'édition ici : un mode édition resté actif (tablette passée en téléphone) n'a rien pour en sortir.
   const { isEditMode, setEditMode } = useEditMode();
   useEffect(() => {
@@ -82,10 +91,12 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
     else if (currentPage?.type === 'floorplan')
       setCurrentPage(homePage ?? sortPages(pages).find(p => p.type !== 'floorplan')?.id ?? 'home');
     setTabState(next);
+    setNotificationsSeen(null);
     window.scrollTo?.({ top: 0 });
   };
   // Le retour depuis un autre onglet ramène à Maison ; depuis Maison, il quitte.
   useBackClose(active !== 'home', () => setTab('home'));
+  useBackClose(notificationsSeen !== null, () => setNotificationsSeen(null));
 
   // Au lancement, et quand on la change dans les Paramètres. Un lien vers une page passe après
   // (`usePageRouting`, monté plus haut, lit le hash ensuite).
@@ -104,7 +115,22 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
 
   return (
     <div data-testid='phone-shell' className='min-h-dvh text-[var(--ds-ink)]'>
-      {active === 'home' && <PhoneHome onMenu={() => setMenuOpen(true)} onAssist={() => setAssistOpen(true)} />}
+      {active === 'home' &&
+        (notificationsSeen !== null ? (
+          <PhoneNotifications
+            items={notifications.items}
+            seen={notificationsSeen}
+            onRemove={notifications.remove}
+            onBack={() => setNotificationsSeen(null)}
+          />
+        ) : (
+          <PhoneHome
+            onMenu={() => setMenuOpen(true)}
+            onAssist={() => setAssistOpen(true)}
+            unread={notifications.unread}
+            onNotifications={openNotifications}
+          />
+        ))}
       {active === 'rooms' && <PhoneRooms />}
       {active === 'cameras' && <PhoneCameras request={cameraRequest} />}
       {active === 'plan' && (
@@ -141,7 +167,17 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
 }
 
 /** Onglet Maison : la barre du haut, les pastilles d'état et les panneaux de la page. */
-function PhoneHome({ onMenu, onAssist }: { onMenu: () => void; onAssist: () => void }) {
+function PhoneHome({
+  onMenu,
+  onAssist,
+  unread,
+  onNotifications,
+}: {
+  onMenu: () => void;
+  onAssist: () => void;
+  unread: number;
+  onNotifications: () => void;
+}) {
   const { t } = useI18n();
   const { layout } = useDashboardLayout();
   const empty = layoutWidgets(layout).length === 0;
@@ -154,10 +190,26 @@ function PhoneHome({ onMenu, onAssist }: { onMenu: () => void; onAssist: () => v
         </button>
         <PagePill />
         <button
+          onClick={onNotifications}
+          aria-label={unread ? t('layout.phone.notifications.bell', { count: unread }) : t('layout.phone.notifications.title')}
+          title={t('layout.phone.notifications.title')}
+          className={cn(PHONE_ROUND, 'relative ml-auto')}
+        >
+          <Bell size={20} aria-hidden='true' />
+          {unread > 0 && (
+            <span
+              aria-hidden='true'
+              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert)] px-1 text-[11px] font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
+            >
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
+        </button>
+        <button
           onClick={onAssist}
           aria-label={t('layout.shell.assist')}
           title={t('layout.shell.assist')}
-          className={cn(PHONE_ROUND, 'ml-auto text-[var(--ds-cool)]')}
+          className={cn(PHONE_ROUND, 'text-[var(--ds-cool)]')}
         >
           <Sparkle size={20} aria-hidden='true' />
         </button>

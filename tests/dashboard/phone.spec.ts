@@ -89,6 +89,46 @@ test.describe('Appli téléphone', () => {
   });
 });
 
+test.describe('Notifications au téléphone', () => {
+  test('la cloche compte les non lues, ouvre le centre, et une notification s’y retire', async ({ page }) => {
+    await page.addInitScript(() => {
+      // Seulement au premier chargement : la notification retirée ne doit pas revenir au rechargement.
+      if (localStorage.getItem('ha-dashboard-notifications')) return;
+      const at = new Date().toISOString();
+      localStorage.setItem(
+        'ha-dashboard-notifications',
+        JSON.stringify([
+          { id: 'courrier', title: 'Le courrier est arrivé', message: 'Boîte aux lettres ouverte', created_at: at },
+          { id: 'linge', title: 'Lave-linge terminé', message: '', created_at: at },
+        ])
+      );
+    });
+    await open(page);
+    await page.getByRole('button', { name: 'Notifications : 2 non lues' }).click();
+    await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+    await expect(page.getByText('Le courrier est arrivé')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Non lue' })).toHaveCount(2);
+
+    // Glissée vers la gauche, la notification part.
+    const card = page.getByText('Lave-linge terminé');
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + 150, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 100, box.y + 10, { steps: 10 });
+    await page.mouse.up();
+    await expect(card).toBeHidden();
+
+    // Le retour ramène à Maison ; la cloche n'a plus rien de non lu.
+    await page.evaluate(() => history.back());
+    await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+    await expect(page.getByText('Le courrier est arrivé')).toBeVisible();
+    await expect(page.getByText('Lave-linge terminé')).toHaveCount(0);
+  });
+});
+
 test.describe('Caméra au téléphone', () => {
   async function openCamera(page: Page) {
     const tabs = await open(page);

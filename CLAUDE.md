@@ -276,7 +276,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
 - Caméras : celles choisies dans Paramètres → Disposition (`phoneCameras`,
   par appareil), sinon les caméras Frigate (`src/lib/phone-cameras.ts`). Une
   caméra Frigate se reconnaît à ses attributs `camera_name` et `client_id`,
-  jamais à son `entity_id`. Lâcher la frise lit l'enregistrement continu par le
+  jamais à son `entity_id` ; indisponible, elle perd ces attributs et seul le
+  registre de HA (plateforme `frigate`) la reconnaît : l'onglet la garde, hors
+  ligne, sous un bandeau « Frigate ne répond pas ». Lâcher la frise lit l'enregistrement continu par le
   proxy VOD de l'intégration (adresse signée par `auth/sign_path`) : pas de
   CORS depuis `localhost`, donc à vérifier servi par HA.
 - `#camera=<nom>` dans l'adresse ouvre une caméra (`useCameraLink`,
@@ -285,6 +287,10 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   défaut leur début (`sonnette` → `camera.sonnette_frigate`). Usage : le
   `clickAction` d'une notification de l'app compagnon quand on sonne,
   `clickAction: /<chemin-du-dashboard>#camera=sonnette`.
+- La cloche de Maison ouvre le centre de notifications (`PhoneNotifications`,
+  `phone-notifications.ts`) : celles du dashboard et les notifications
+  persistantes de HA. L'écran de veille n'est pas monté sur le téléphone, son
+  tiroir n'y existe pas.
 - Les feuilles (`ds/Sheet`), les fiches d'appareil, les Paramètres et
   l'appli Musique ont leur version téléphone dans leur propre composant.
 - Le retour (geste Android, bouton du navigateur) ferme l'écran ouvert au lieu de
@@ -321,7 +327,7 @@ HA lui refuse `subscribe_events` sur un événement personnalisé. Un nouvel
 | Événement                   | Affiche                                                        |
 | --------------------------- | -------------------------------------------------------------- |
 | `ha_dashboard_toast`        | une alerte discrète dans le coin, qui s'efface seule           |
-| `ha_dashboard_notification` | une entrée dans le tiroir de l'écran de veille (balayage bas) |
+| `ha_dashboard_notification` | une entrée dans le tiroir de l'écran de veille (balayage bas) et sous la cloche du téléphone |
 | `ha_dashboard_modal`        | une fenêtre centrée, avec boutons                              |
 
 Dans une automatisation, le bloc est `event:` + `event_data:` :

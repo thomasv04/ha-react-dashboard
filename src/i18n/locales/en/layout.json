@@ -738,7 +738,24 @@
       "seeAll": "See all",
       "allCameras": "All cameras",
       "photo": "Photo",
-      "lastHours": "Last {count} hours"
+      "lastHours": "Last {count} hours",
+      "frigateDown": "Frigate is not responding",
+      "frigateDownHint": "Cameras and their events will come back as soon as it restarts.",
+      "offline": "Offline",
+      "eventsDown": "Unavailable while Frigate is not responding",
+      "noEvents": "Nothing detected in the last {count} h",
+      "noEventsHint": "People, vehicles and animals seen by the cameras will show up here."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "bell": "Notifications: {count} unread",
+      "unread": "Unread",
+      "all": "All",
+      "home": "Home",
+      "system": "System",
+      "remove": "Remove",
+      "empty": "Nothing new",
+      "emptyHint": "Messages from your home and from Home Assistant will show up here."
     }
   }
 }

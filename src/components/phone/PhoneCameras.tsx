@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, CloudOff } from 'lucide-react';
 import { useAreas, useHass } from '@hakit/core';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
 import { useFrigateEvents } from '@/hooks/useFrigateEvents';
@@ -25,6 +25,32 @@ const handledRequests = new WeakSet<CameraLinkRequest>();
 /** Les derniers événements montrés sous les caméras ; « Tout voir » ouvre les autres. */
 const LATEST = 3;
 
+/** Pas de caméra Frigate connue : pas de Frigate, et rien à dire quand il ne répond pas. */
+const NO_IDS: ReadonlySet<string> = new Set();
+
+/**
+ * Les caméras de l'intégration Frigate d'après le registre de HA : quand
+ * Frigate tombe, ses caméras deviennent indisponibles et perdent leurs
+ * attributs, seul le registre les reconnaît encore.
+ */
+function useFrigateCameraIds(): ReadonlySet<string> {
+  const connection = useHass(s => s.connection);
+  const [ids, setIds] = useState(NO_IDS);
+  useEffect(() => {
+    if (!connection) return;
+    let live = true;
+    connection.sendMessagePromise<{ entities?: { ei: string; pl?: string }[] }>({ type: 'config/entity_registry/list_for_display' }).then(
+      r => live && setIds(new Set((r.entities ?? []).filter(e => e.pl === 'frigate' && e.ei.startsWith('camera.')).map(e => e.ei))),
+      // Sans le registre, les caméras Frigate se reconnaissent encore à leurs attributs.
+      () => {}
+    );
+    return () => {
+      live = false;
+    };
+  }, [connection]);
+  return ids;
+}
+
 /** Le filtre : toutes, un étage, ou la liste des événements de toutes les caméras. */
 type Filter = { kind: 'all' } | { kind: 'floor'; id: string } | { kind: 'events' };
 
@@ -43,7 +69,8 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   const { formatDate } = useFormats();
   const { behaviourSettings } = useTheme();
   // En texte : une liste neuve à chaque mise à jour de HA relancerait tout l'onglet.
-  const joined = useHass(s => shownCameras(s.entities, behaviourSettings.phoneCameras).join(','));
+  const frigateIds = useFrigateCameraIds();
+  const joined = useHass(s => shownCameras(s.entities, behaviourSettings.phoneCameras, frigateIds).join(','));
   // `entité=instance/caméra Frigate` pour chacune de ces caméras qui vient de Frigate.
   const frigateJoined = useHass(s =>
     (joined ? joined.split(',') : [])
@@ -62,7 +89,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   const areas = useAreas();
   const now = useNow().getTime();
   // Une seule interrogation de Frigate pour l'onglet et l'écran d'une caméra, limitée à ses caméras.
-  const { events: polled } = useFrigateEvents({
+  const { events: polled, status } = useFrigateEvents({
     instanceId: instance ?? 'frigate',
     cameras: frigate
       .filter(([, i]) => i === instance)
@@ -72,6 +99,9 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
     limit: 300,
   });
   const events = instance ? polled : [];
+  const hasFrigate = frigateIds.size > 0 || frigate.length > 0;
+  // Frigate tombé : ses caméras sont hors ligne et ses événements ne viennent plus.
+  const frigateDown = hasFrigate && status === 'error';
   const entityOfCamera = useMemo(() => new Map(frigate.map(([id, , camera]) => [camera, id])), [frigate]);
   const entityOf = (event: FrigateEvent) => entityOfCamera.get(event.camera) ?? `camera.${event.camera}`;
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
@@ -193,6 +223,20 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   return (
     <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
       <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.cameras')}</h1>
+      {frigateDown && (
+        <div
+          role='alert'
+          className='flex gap-3 rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-warm-light)_12%,transparent)] p-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ds-warm-light)_35%,transparent)]'
+        >
+          <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-warm-light)_20%,transparent)] text-[var(--ds-warm-light)]'>
+            <AlertTriangle size={18} aria-hidden='true' />
+          </span>
+          <div className='min-w-0'>
+            <p className='text-[15px] font-bold'>{t('layout.phone.cameras.frigateDown')}</p>
+            <p className='mt-0.5 text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.frigateDownHint')}</p>
+          </div>
+        </div>
+      )}
       {floors.length > 1 && (
         <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
           <Chip current={filter.kind === 'all'} onClick={() => setFilter({ kind: 'all' })}>
@@ -219,8 +263,28 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
           )}
         </div>
       )}
+      {/* Frigate tombé ou rien vu : le bloc reste et le dit, au lieu de disparaître. */}
+      {(frigateDown || (hasFrigate && status === 'ready' && events.length === 0)) && (
+        <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
+          <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
+          {frigateDown ? (
+            <p className='flex items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
+              <CloudOff size={16} aria-hidden='true' className='shrink-0' />
+              {t('layout.phone.cameras.eventsDown')}
+            </p>
+          ) : (
+            <div className='flex flex-col items-center gap-2 pb-2.5 pt-4 text-center'>
+              <span className='flex size-[52px] items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
+                <Check size={24} aria-hidden='true' />
+              </span>
+              <p className='text-base font-bold'>{t('layout.phone.cameras.noEvents', { count: CAMERA_HOURS })}</p>
+              <p className='max-w-[270px] text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.noEventsHint')}</p>
+            </div>
+          )}
+        </section>
+      )}
       {/* Les événements de l'Echo Show : les compteurs, qui ouvrent la liste filtrée, et les derniers. */}
-      {events.length > 0 && (
+      {!frigateDown && events.length > 0 && (
         <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
           <div className='flex items-center justify-between'>
             <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
@@ -283,30 +347,44 @@ function CameraTile({
   // Le jeton de l'image change rarement : sans ce paramètre, le navigateur garderait la même.
   const tick = Math.floor(useNow(true).getTime() / 10_000);
   const src = !live && picture ? `${resolveUrl(picture)}${picture.includes('?') ? '&' : '?'}t=${tick}` : undefined;
+  const offline = useHass(s => s.entities[entityId]?.state === 'unavailable');
   const since = useAgo(last && last.start_time * 1000, now);
   // « Personne · il y a 59 min » : l'âge du dernier événement, pas celui de l'image, qui est récente.
-  const ago = since && last && `${frigateLabel(t, last.label)} · ${since}`;
+  const ago = !offline && since && last && `${frigateLabel(t, last.label)} · ${since}`;
 
   return (
     <button
       onClick={onOpen}
-      aria-label={ago ? `${name}, ${ago}` : name}
+      disabled={offline}
+      aria-label={offline ? `${name}, ${t('layout.phone.cameras.offline')}` : ago ? `${name}, ${ago}` : name}
       className={cn(
-        'relative block overflow-hidden bg-[var(--ds-surface-3)] text-left text-white',
+        'relative block overflow-hidden text-left',
+        offline
+          ? 'bg-[repeating-linear-gradient(135deg,var(--ds-surface-2)_0_10px,var(--ds-surface-1)_10px_20px)] text-[var(--ds-ink-muted)]'
+          : 'bg-[var(--ds-surface-3)] text-white',
         live ? 'h-[196px] rounded-[var(--ds-radius-lg)]' : 'h-[104px] rounded-[var(--ds-radius-md)]'
       )}
     >
-      {live ? (
+      {offline ? (
+        live && (
+          <span className='absolute left-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-[rgba(7,9,12,0.66)] px-2.5 text-[13px] font-semibold'>
+            <CloudOff size={14} aria-hidden='true' />
+            {t('layout.phone.cameras.offline')}
+          </span>
+        )
+      ) : live ? (
         <CameraFeed entityId={entityId} className='absolute inset-0 size-full' />
       ) : (
         src && <img src={src} alt='' className='absolute inset-0 size-full object-cover' />
       )}
       {/* Un voile pour que le nom se lise sur n'importe quelle image. */}
-      <span
-        aria-hidden='true'
-        className='absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.35),transparent_40%,transparent_60%,rgba(0,0,0,0.45))]'
-      />
-      {live && (
+      {!offline && (
+        <span
+          aria-hidden='true'
+          className='absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.35),transparent_40%,transparent_60%,rgba(0,0,0,0.45))]'
+        />
+      )}
+      {live && !offline && (
         <span className='absolute left-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-[rgba(7,9,12,0.66)] px-2.5 text-[13px] font-semibold'>
           <span aria-hidden='true' className='size-2 rounded-full bg-[#ff7b93]' />
           {t('layout.phone.cameras.live')}

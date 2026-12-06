@@ -52,7 +52,7 @@
     "demoToastTitle": "Toast preview",
     "demoToastBody": "Fired locally — no Home Assistant event involved.",
     "tip": "In Developer tools > Events, the type and the data are two separate fields: switch to \"Dev tools\" above to get the right shape. Pasting the whole \"action:\" block fires nothing.",
-    "notificationDesc": "A notification that stays in the screensaver drawer (swipe down), surviving a reload, until it is dismissed.",
+    "notificationDesc": "A notification that stays in the screensaver drawer (swipe down) and, on a phone, under the bell of the Home tab, surviving a reload, until it is dismissed.",
     "demoNotificationTitle": "Notification preview",
     "demoNotificationBody": "Filed in the drawer: swipe the screensaver down to find it.",
     "formAutomation": "Automation",
