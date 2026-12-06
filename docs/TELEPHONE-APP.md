@@ -67,7 +67,12 @@ Profil, Paramètres, Nouveautés, et les modales réglées « dans le menu ». I
 l'Aide (la doc des événements, `EventsDoc`) et, pour un administrateur, les Outils
 de développement.
 
-### 4. Frigate injoignable : rien ne le dit
+### 4. Frigate injoignable : rien ne le dit — fait
+
+Corrigé par la proposition E : bandeau, caméras Frigate hors ligne à leur place,
+bloc des événements qui reste et le dit.
+
+Constat d'origine :
 
 Quand Frigate tombe (redémarrage, config invalide), le bloc des événements
 disparaît de l'onglet Caméras et les caméras Frigate deviennent `unavailable` :
@@ -144,6 +149,11 @@ Notifications HA : `persistent_notification` se lit par
   Frigate grisées plutôt que remplacées par d'autres flux.
 - Aucun événement en 24 h : le bloc reste, avec « Rien de détecté depuis 24 h ».
 
+Fait. Indisponible, une caméra Frigate perd ses attributs (`camera_name`) : le
+registre de HA (`config/entity_registry/list_for_display`, plateforme
+`frigate`) la reconnaît encore. Pas de bouton « Réessayer » : l'onglet
+interroge Frigate chaque minute et le bandeau part seul.
+
 ### F. Menu complet
 
 - Ajouter l'Aide et, pour un administrateur, les Outils de développement.
@@ -153,7 +163,7 @@ Notifications HA : `persistent_notification` se lit par
 
 1. Retour Android (sans maquette).
 2. Centre de notifications (A) — fait.
-3. États d'erreur Caméras (E).
+3. États d'erreur Caméras (E) — fait.
 4. Actions rapides et présence (B).
 5. Écran d'appel (C).
 6. Recherche (D) et menu (F).

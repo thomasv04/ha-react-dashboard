@@ -738,7 +738,13 @@
       "seeAll": "Tout voir",
       "allCameras": "Toutes les caméras",
       "photo": "Photo",
-      "lastHours": "{count} dernières heures"
+      "lastHours": "{count} dernières heures",
+      "frigateDown": "Frigate ne répond pas",
+      "frigateDownHint": "Les caméras et leurs événements reviendront dès qu’il sera relancé.",
+      "offline": "Hors ligne",
+      "eventsDown": "Indisponibles tant que Frigate ne répond pas",
+      "noEvents": "Rien de détecté depuis {count} h",
+      "noEventsHint": "Les personnes, véhicules et animaux vus par les caméras apparaîtront ici."
     },
     "notifications": {
       "title": "Notifications",

@@ -21,15 +21,24 @@ describe('caméras du téléphone', () => {
     expect(frigateOf(ENTITIES['camera.birdseye'])).toBeUndefined();
   });
 
-  it('par défaut, les caméras Frigate seulement ; sans Frigate, toutes', () => {
-    expect(shownCameras(ENTITIES, [])).toEqual(['camera.allee', 'camera.salon_frigate']);
+  it('par défaut, les caméras Frigate seulement, même hors ligne ; sans Frigate, toutes', () => {
+    expect(shownCameras(ENTITIES, [])).toEqual(['camera.allee', 'camera.hors_ligne', 'camera.salon_frigate']);
+    // Indisponible, une caméra Frigate n'a plus ses attributs : le registre la reconnaît.
+    const down = {
+      'camera.sonnette': { state: 'unavailable', attributes: {} },
+      'camera.birdseye': { state: 'idle', attributes: {} },
+      'camera.rtsp': { state: 'idle', attributes: {} },
+    };
+    expect(shownCameras(down, [], new Set(['camera.sonnette', 'camera.birdseye']))).toEqual(['camera.sonnette']);
+    expect(shownCameras(down, [])).toEqual(['camera.birdseye', 'camera.rtsp']);
     expect(shownCameras({ 'camera.a': { state: 'idle' }, 'camera.b': { state: 'idle' } }, [])).toEqual(['camera.a', 'camera.b']);
   });
 
   it('le choix des Paramètres l’emporte, dans son ordre, sans les caméras disparues', () => {
-    expect(shownCameras(ENTITIES, ['camera.salon_fluide', 'camera.disparue', 'camera.allee'])).toEqual([
+    expect(shownCameras(ENTITIES, ['camera.salon_fluide', 'camera.disparue', 'camera.allee', 'camera.hors_ligne'])).toEqual([
       'camera.salon_fluide',
       'camera.allee',
+      'camera.hors_ligne',
     ]);
   });
 

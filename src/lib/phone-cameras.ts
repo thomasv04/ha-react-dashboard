@@ -25,12 +25,23 @@ export function frigateOf(entity: CameraEntity | undefined): { camera: string; i
  * Paramètres s'il y en a ; sinon les caméras Frigate, qui ont leurs événements
  * (les autres intégrations exposent souvent chaque flux en double) ; sinon
  * toutes.
+ *
+ * Une caméra choisie ou Frigate reste, même indisponible : l'onglet la montre
+ * hors ligne au lieu de la remplacer par d'autres flux. Indisponible, une
+ * caméra Frigate perd ses attributs : `frigateIds` (le registre de HA) la
+ * reconnaît encore.
  */
-export function shownCameras(entities: Record<string, CameraEntity>, chosen: readonly string[]): string[] {
-  const all = availableCameras(entities);
-  if (chosen.length > 0) return chosen.filter(id => all.includes(id));
-  const frigate = all.filter(id => frigateOf(entities[id]));
-  return frigate.length > 0 ? frigate : all;
+export function shownCameras(
+  entities: Record<string, CameraEntity>,
+  chosen: readonly string[],
+  frigateIds: ReadonlySet<string> = new Set()
+): string[] {
+  if (chosen.length > 0) return chosen.filter(id => id in entities);
+  const frigate = Object.keys(entities)
+    // Le registre seulement pour une caméra indisponible : en ligne, Birdseye (sans nom de caméra) n'en est pas une.
+    .filter(id => id.startsWith('camera.') && (frigateOf(entities[id]) || (frigateIds.has(id) && entities[id].state === 'unavailable')))
+    .sort();
+  return frigate.length > 0 ? frigate : availableCameras(entities);
 }
 
 /**

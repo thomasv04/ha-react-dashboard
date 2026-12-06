@@ -276,7 +276,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
 - Caméras : celles choisies dans Paramètres → Disposition (`phoneCameras`,
   par appareil), sinon les caméras Frigate (`src/lib/phone-cameras.ts`). Une
   caméra Frigate se reconnaît à ses attributs `camera_name` et `client_id`,
-  jamais à son `entity_id`. Lâcher la frise lit l'enregistrement continu par le
+  jamais à son `entity_id` ; indisponible, elle perd ces attributs et seul le
+  registre de HA (plateforme `frigate`) la reconnaît : l'onglet la garde, hors
+  ligne, sous un bandeau « Frigate ne répond pas ». Lâcher la frise lit l'enregistrement continu par le
   proxy VOD de l'intégration (adresse signée par `auth/sign_path`) : pas de
   CORS depuis `localhost`, donc à vérifier servi par HA.
 - `#camera=<nom>` dans l'adresse ouvre une caméra (`useCameraLink`,
