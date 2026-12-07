@@ -25,6 +25,20 @@ describe('useBackClose', () => {
     room.rerender({ open: false });
   });
 
+  it('après un rechargement écran ouvert, le retour ferme quand même le premier écran rouvert', async () => {
+    // Le navigateur garde `history.state` au rechargement ; la pile du module, elle, repart vide.
+    history.pushState({ root: true, hrdBack: 2 }, '');
+    vi.resetModules();
+    const { useBackClose: fresh } = await import('./useBackClose');
+    const onClose = vi.fn();
+    const { rerender } = renderHook(({ open }) => fresh(open, onClose), { initialProps: { open: true } });
+
+    back();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    rerender({ open: false });
+    expect(history.state).toMatchObject({ root: true });
+  });
+
   it('fermé par un bouton, l’écran retire son entrée et garde l’état de Home Assistant', async () => {
     history.replaceState({ root: true }, '');
     const onClose = vi.fn();
