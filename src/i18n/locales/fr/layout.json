@@ -769,6 +769,38 @@
       "done": "{name} : c’est parti",
       "settingsTitle": "Actions rapides du téléphone",
       "settingsHint": "Les scènes et scripts à lancer d’un appui, en haut de l’onglet Maison, dans cet ordre. Réglage propre à cet appareil."
+    },
+    "doorbell": {
+      "title": "On sonne à la porte",
+      "ignore": "Ignorer",
+      "open": "Ouvrir",
+      "unlock": "Déverrouiller",
+      "confirm": "Déverrouiller {name} ?",
+      "openHint": "« Ouvrir » déverrouille {name}, après confirmation.",
+      "lockState": "{name} : {state}",
+      "lockStates": {
+        "locked": "verrouillée",
+        "unlocked": "déverrouillée",
+        "locking": "verrouillage…",
+        "unlocking": "déverrouillage…",
+        "jammed": "bloquée",
+        "open": "ouverte",
+        "opening": "ouverture…",
+        "unavailable": "indisponible",
+        "unknown": "état inconnu"
+      },
+      "passages": "Derniers passages",
+      "settingsTitle": "Sonnette",
+      "alertTitle": "Quand on sonne",
+      "alertHint": "Ce que fait cet appareil quand l’événement ha_dashboard_doorbell arrive, dashboard ouvert. Réglage propre à cet appareil.",
+      "alerts": {
+        "ring": "Sonner",
+        "vibrate": "Vibrer seulement",
+        "silent": "Silencieux"
+      },
+      "lockTitle": "Serrure à ouvrir",
+      "lockHint": "La serrure que le bouton « Ouvrir » de l’écran d’appel déverrouille.",
+      "noLock": "Aucune"
     }
   }
 }

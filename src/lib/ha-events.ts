@@ -13,6 +13,8 @@ export const HA_EVENT_TYPES = {
   modal: 'ha_dashboard_modal',
   toast: 'ha_dashboard_toast',
   notification: 'ha_dashboard_notification',
+  /** On sonne : l'écran d'appel de la caméra `camera` s'ouvre sur les dashboards ouverts. */
+  doorbell: 'ha_dashboard_doorbell',
 } as const;
 
 /** Commun aux trois événements. */

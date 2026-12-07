@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/context/ThemeContext';
 import { PhoneCamerasField } from './PhoneCamerasField';
 import { PhoneActionsField } from './PhoneActionsField';
+import { PhoneDoorbellField } from './PhoneDoorbellField';
 import { PhoneHomeField } from './PhoneHomeField';
 
 /**
@@ -51,6 +52,7 @@ export function LayoutSection() {
       <PhoneHomeField />
       <PhoneActionsField />
       <PhoneCamerasField />
+      <PhoneDoorbellField />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { useI18n } from '@/i18n';
 import { Chip } from './PhoneRooms';
 import { PHONE_ROUND, PHONE_TOP } from './PhoneShell';
 import { CAMERA_HOURS, EventRow, LabelCounts, PhoneCamera } from './PhoneCamera';
+import { PhoneDoorbell } from './PhoneDoorbell';
 import { dayOf } from './camera-timeline';
 import { useBackClose } from '@/hooks/useBackClose';
 
@@ -105,7 +106,8 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   const entityOfCamera = useMemo(() => new Map(frigate.map(([id, , camera]) => [camera, id])), [frigate]);
   const entityOf = (event: FrigateEvent) => entityOfCamera.get(event.camera) ?? `camera.${event.camera}`;
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
-  const [open, setOpen] = useState<{ id: string; eventId: string | null } | null>(null);
+  // `ring` : l'écran d'appel de la sonnette ; `alert` : il sonne lui-même.
+  const [open, setOpen] = useState<{ id: string; eventId: string | null; ring?: boolean; alert?: boolean } | null>(null);
   // Filtres de la liste des événements : une caméra, un type (Personne, Voiture…). `null` : tous.
   const [eventCamera, setEventCamera] = useState<string | null>(null);
   const [eventLabel, setEventLabel] = useState<string | null>(null);
@@ -116,7 +118,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   useEffect(() => {
     if (!request || !linked || handledRequests.has(request)) return;
     handledRequests.add(request);
-    setOpen({ id: linked, eventId: null });
+    setOpen({ id: linked, eventId: null, ring: request.ring, alert: request.alert });
   }, [request, linked]);
 
   const all = useMemo(() => (joined ? joined.split(',') : []), [joined]);
@@ -138,6 +140,18 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
 
   useBackClose(filter.kind === 'events', () => setFilter({ kind: 'all' }));
   useBackClose(!!open, () => setOpen(null));
+
+  if (open?.ring)
+    return (
+      <PhoneDoorbell
+        key={open.id}
+        entityId={open.id}
+        events={events.filter(e => entityOf(e) === open.id)}
+        alert={open.alert}
+        onClose={() => setOpen(null)}
+        onOpenEvent={eventId => setOpen({ id: open.id, eventId })}
+      />
+    );
 
   if (open)
     return (

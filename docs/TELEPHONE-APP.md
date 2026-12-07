@@ -140,6 +140,17 @@ choix, la rangée n'apparaît pas.
   caméra a l'audio bidirectionnel ; sinon absent), « Ignorer ».
 - Sous les boutons : les derniers passages à la porte.
 
+Fait (`src/components/phone/PhoneDoorbell.tsx`), sans « Parler » : le flux de la
+caméra n'envoie pas le micro du téléphone. Ouvert par `#doorbell=sonnette` (le
+lien de la notification) ou par l'événement `ha_dashboard_doorbell`
+(`camera: sonnette`), qui le fait sonner ou vibrer selon le réglage de
+l'appareil (`doorbellAlert`). « Ouvrir » n'apparaît que si une serrure est
+choisie dans Paramètres → Disposition (`phoneDoorLock`) et qu'elle est
+verrouillée. Une page web ne fait pas sonner un téléphone verrouillé comme un
+vrai appel : c'est la notification de l'app compagnon (canal Android de haute
+importance, `interruption-level: time-sensitive` sur iPhone) qui s'en charge,
+l'automatisation de la maison l'envoie.
+
 ### D. Recherche d'appareils
 
 - Une loupe sur Maison et sur Pièces ; un champ qui filtre les entités par nom,
@@ -171,7 +182,7 @@ interroge Frigate chaque minute et le bandeau part seul.
 2. Centre de notifications (A) — fait.
 3. États d'erreur Caméras (E) — fait.
 4. Actions rapides et présence (B) — fait.
-5. Écran d'appel (C).
+5. Écran d'appel (C) — fait.
 6. Recherche (D) et menu (F).
 
 Pour chaque écran : clés i18n `fr` et `en`, variantes `phone:`, vérification en
