@@ -125,8 +125,8 @@ Notifications HA : `persistent_notification` se lit par
   `person`, « parti il y a 2 h » pour les absents).
 - Puis des pastilles d'actions rapides : « Je pars » (arme l'alarme, éteint tout),
   « Bonne nuit », « Tout éteindre », « Je rentre ». Ce sont des scènes ou des
-  scripts choisis dans les Paramètres du téléphone (par appareil, comme les
-  caméras).
+  scripts choisis dans les Paramètres du téléphone (communs à tous les
+  téléphones, comme les caméras).
 - Un appui lance l'action, avec un retour haptique et un toast « Fait » ; un
   appui long demande confirmation pour les actions sensibles (alarme).
 

@@ -267,16 +267,27 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   CSS, les variantes `phone:` et `tablet:` (`index.css`). **Jamais** `max-sm:`
   ou `sm:hidden` pour du « téléphone » : la largeur seule rate le paysage.
 - Pas d'édition sur un téléphone : elle se fait sur la tablette.
+- Réglages du téléphone **communs à tous les téléphones** : `phoneHomePage`,
+  `phoneTabs`, `phoneActions`, `phoneCameras`, `phoneDoorLock`
+  (`src/lib/phone-shared.ts`). Rangés côté serveur sous l'appareil `phone`
+  (`useSettingsSync(…, 'phone')`), ils passent par-dessus ceux de l'appareil
+  dans `behaviourSettings` ; `setBehaviourSettings` écrit ceux qui changent dans
+  le jeu commun. `doorbellAlert` reste propre à chaque appareil. Un réglage
+  commun de plus s'ajoute à `SHARED_PHONE_KEYS`.
+- Barre du bas : Maison, Pièces, Plan, Caméras, Musique, puis les pages de
+  Paramètres → Disposition → « Onglets du téléphone » (`phoneTabs`, onglet
+  `page:<id>`). Une page en onglet s'affiche seule, sans présence, actions
+  rapides ni choix de page ; revenir à Maison ramène à sa page d'accueil.
 - Maison montre la page d'accueil du téléphone (Paramètres → Disposition,
-  `phoneHomePage`, par appareil ; sinon celle de la tablette), ou celle de la
+  `phoneHomePage` ; sinon celle de la tablette), ou celle de la
   pilule, sur la trame fluide
   `PHONE_COLS` (4 colonnes), sous la présence (entités `person`) et les
   actions rapides (scènes et scripts de Paramètres → Disposition,
-  `phoneActions`, par appareil) ; Pièces se déduit des zones HA
+  `phoneActions`) ; Pièces se déduit des zones HA
   (`room-layout.ts`) ; Caméras et l'écran d'une caméra lisent Frigate
   (`camera-timeline.ts` pour la frise).
-- Caméras : celles choisies dans Paramètres → Disposition (`phoneCameras`,
-  par appareil), sinon les caméras Frigate (`src/lib/phone-cameras.ts`). Une
+- Caméras : celles choisies dans Paramètres → Disposition (`phoneCameras`),
+  sinon les caméras Frigate (`src/lib/phone-cameras.ts`). Une
   caméra Frigate se reconnaît à ses attributs `camera_name` et `client_id`,
   jamais à son `entity_id` ; indisponible, elle perd ces attributs et seul le
   registre de HA (plateforme `frigate`) la reconnaît : l'onglet la garde, hors
@@ -291,7 +302,7 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   `clickAction: /<chemin-du-dashboard>#camera=sonnette`.
 - `#doorbell=<nom>` ouvre à la place l'écran d'appel (`PhoneDoorbell`) : le
   direct, « Ignorer », « Ouvrir » la serrure de Paramètres → Disposition
-  (`phoneDoorLock`, par appareil, après confirmation) et les derniers passages.
+  (`phoneDoorLock`, après confirmation) et les derniers passages.
   L'événement `ha_dashboard_doorbell` (`camera: sonnette`) l'ouvre sur tous les
   écrans ouverts et le fait sonner, vibrer ou rester muet selon
   `doorbellAlert` (par appareil) ; sur la tablette, il lève l'écran de veille et

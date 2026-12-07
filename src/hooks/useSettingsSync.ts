@@ -17,8 +17,9 @@ function getOrCreateDeviceId(): string {
   return id;
 }
 
-export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (settings: T) => void) {
-  const deviceId = useRef(getOrCreateDeviceId());
+/** `fixedDeviceId` : un jeu partagé par plusieurs appareils (`phone`) au lieu de celui de cet appareil. */
+export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (settings: T) => void, fixedDeviceId?: string) {
+  const deviceId = useRef(fixedDeviceId ?? getOrCreateDeviceId());
   const lastRevisionRef = useRef<number>(0);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const syncIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);

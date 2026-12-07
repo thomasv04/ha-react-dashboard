@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { THEMES, HA_THEME_ID, themeTokens, normalizeThemeId, type ThemeId, type ThemeTokens } from '@/config/themes';
 import { useSettingsSync } from '@/hooks/useSettingsSync';
+import { pickSharedPhone, sharedPhoneChanges, SHARED_PHONE_DEVICE, type SharedPhoneSettings } from '@/lib/phone-shared';
 import { accentVars, ACCENT_VAR_NAMES } from '@/lib/accent';
 
 export interface AutoThemeConfig {
@@ -97,6 +98,8 @@ export interface BehaviourSettings {
   phoneCameras: string[];
   /** Page de l'onglet Maison du téléphone. Vide = la page d'accueil de la tablette. */
   phoneHomePage: string;
+  /** Pages ajoutées comme onglets à la barre du bas du téléphone, dans l'ordre. */
+  phoneTabs: string[];
   /** Scènes et scripts des actions rapides de l'onglet Maison du téléphone, dans l'ordre. Vide = aucune. */
   phoneActions: string[];
   /** Serrure que l'écran d'appel de la sonnette propose d'ouvrir (`#doorbell=`). Vide = pas de bouton « Ouvrir ». */
@@ -115,6 +118,7 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   showUser: true,
   phoneCameras: [],
   phoneHomePage: '',
+  phoneTabs: [],
   phoneActions: [],
   phoneDoorLock: '',
   doorbellAlert: 'ring',
@@ -187,6 +191,16 @@ interface ThemeContextValue {
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = 'ha-dashboard-theme';
+/** Les réglages communs aux téléphones (`phone-shared.ts`), gardés pour démarrer hors ligne. */
+const PHONE_SHARED_KEY = 'ha-dashboard-phone-shared';
+
+function loadPhoneShared(): SharedPhoneSettings {
+  try {
+    return pickSharedPhone(JSON.parse(localStorage.getItem(PHONE_SHARED_KEY) ?? '{}'));
+  } catch {
+    return {};
+  }
+}
 /** Bumped when a stored field changes meaning — see `loadSettings`. */
 const SETTINGS_VERSION = 2;
 
@@ -300,7 +314,18 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
   const [autoTheme, setAutoThemeState] = useState<AutoThemeConfig>(saved.autoTheme);
   const [soundSettings, setSoundSettingsState] = useState<SoundSettings>(saved.soundSettings);
   const [regionalSettings, setRegionalSettingsState] = useState<RegionalSettings>(saved.regionalSettings);
-  const [behaviourSettings, setBehaviourSettingsState] = useState<BehaviourSettings>(saved.behaviourSettings);
+  // Les réglages de cet appareil ; les réglages communs aux téléphones passent par-dessus.
+  const [deviceBehaviour, setDeviceBehaviour] = useState<BehaviourSettings>(saved.behaviourSettings);
+  const [phoneShared, setPhoneShared] = useState<SharedPhoneSettings>(loadPhoneShared);
+  const behaviourSettings = useMemo(() => ({ ...deviceBehaviour, ...phoneShared }), [deviceBehaviour, phoneShared]);
+  const setBehaviourSettings = useCallback(
+    (next: BehaviourSettings) => {
+      const changed = sharedPhoneChanges(behaviourSettings, next);
+      if (Object.keys(changed).length) setPhoneShared(s => ({ ...s, ...changed }));
+      setDeviceBehaviour(next);
+    },
+    [behaviourSettings]
+  );
   const [christmasSettings, setChristmasSettingsState] = useState<ChristmasSettings>(saved.christmasSettings);
   const [importedTheme, setImportedThemeState] = useState<ImportedTheme | null>(saved.importedTheme);
 
@@ -319,11 +344,11 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       autoTheme,
       soundSettings,
       regionalSettings,
-      behaviourSettings,
+      behaviourSettings: deviceBehaviour,
       christmasSettings,
       importedTheme,
     }),
-    [themeId, accentColor, perfSettings, autoTheme, soundSettings, regionalSettings, behaviourSettings, christmasSettings, importedTheme]
+    [themeId, accentColor, perfSettings, autoTheme, soundSettings, regionalSettings, deviceBehaviour, christmasSettings, importedTheme]
   );
   const handleRemoteUpdate = useCallback((remote: typeof syncedSettings) => {
     if (remote.themeId) {
@@ -335,11 +360,18 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     if (remote.autoTheme) setAutoThemeState(withKnownThemes({ ...DEFAULT_AUTO_THEME, ...remote.autoTheme }));
     if (remote.soundSettings) setSoundSettingsState({ ...DEFAULT_SOUND_SETTINGS, ...remote.soundSettings });
     if (remote.regionalSettings) setRegionalSettingsState({ ...DEFAULT_REGIONAL_SETTINGS, ...remote.regionalSettings });
-    if (remote.behaviourSettings) setBehaviourSettingsState({ ...DEFAULT_BEHAVIOUR_SETTINGS, ...remote.behaviourSettings });
+    if (remote.behaviourSettings) setDeviceBehaviour({ ...DEFAULT_BEHAVIOUR_SETTINGS, ...remote.behaviourSettings });
     if (remote.christmasSettings) setChristmasSettingsState({ ...DEFAULT_CHRISTMAS_SETTINGS, ...remote.christmasSettings });
     if (remote.importedTheme !== undefined) setImportedThemeState(remote.importedTheme);
   }, []);
   useSettingsSync(syncedSettings, handleRemoteUpdate);
+
+  const sharedSynced = useMemo(() => ({ behaviourSettings: phoneShared }), [phoneShared]);
+  const handleSharedUpdate = useCallback((remote: typeof sharedSynced) => setPhoneShared(pickSharedPhone(remote)), []);
+  useSettingsSync(sharedSynced, handleSharedUpdate, SHARED_PHONE_DEVICE);
+  useEffect(() => {
+    localStorage.setItem(PHONE_SHARED_KEY, JSON.stringify(sharedSynced));
+  }, [sharedSynced]);
 
   // Injection CSS variables sur :root
   useEffect(() => {
@@ -408,7 +440,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       regionalSettings,
       setRegionalSettings: setRegionalSettingsState,
       behaviourSettings,
-      setBehaviourSettings: setBehaviourSettingsState,
+      setBehaviourSettings,
       christmasSettings,
       setChristmasSettings: setChristmasSettingsState,
       importedTheme,
@@ -423,6 +455,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       soundSettings,
       regionalSettings,
       behaviourSettings,
+      setBehaviourSettings,
       christmasSettings,
       importedTheme,
       setTheme,

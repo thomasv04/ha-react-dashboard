@@ -4,7 +4,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, API, type Page } from './fixtures';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -122,6 +122,44 @@ test.describe('Actions rapides au téléphone', () => {
     await expect(page.getByRole('heading', { name: 'Actions rapides' })).toBeVisible();
     await page.getByRole('button', { name: 'Bonne nuit', exact: true }).click();
     await expect(page.getByText('Bonne nuit : c’est parti')).toBeVisible();
+  });
+});
+
+test.describe('Onglets de page au téléphone', () => {
+  // Le serveur d'API sert tout le worker : les réglages communs aux téléphones repartent de zéro.
+  test.beforeEach(async () => {
+    await fetch(`${API}/api/settings/current`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ device_id: 'phone', data: {} }),
+    });
+  });
+
+  test('une page ajoutée à la barre du bas s’ouvre seule, et tous les téléphones l’ont', async ({ page }) => {
+    const tabs = await open(page);
+    await expect(tabs.getByRole('button', { name: 'Accueil' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Paramètres' }).click();
+    await page.getByRole('button', { name: /Disposition/ }).click();
+    await page.getByRole('switch', { name: 'Accueil', exact: true }).click();
+    await page.evaluate(() => history.back());
+    await page.evaluate(() => history.back());
+
+    await tabs.getByRole('button', { name: 'Accueil' }).click();
+    await expect(tabs.getByRole('button', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+    await page.evaluate(() => history.back());
+    await expect(tabs.getByRole('button', { name: 'Maison' })).toHaveAttribute('aria-current', 'page');
+
+    // Rangé côté serveur sous `phone` : un autre téléphone (autre appareil, rien en local) le retrouve.
+    await expect
+      .poll(async () => (await (await fetch(`${API}/api/settings/current?device_id=phone`)).json()).data?.behaviourSettings?.phoneTabs, {
+        timeout: 10_000,
+      })
+      .toEqual(['home']);
+    await page.evaluate(() => localStorage.clear());
+    const again = await open(page);
+    await expect(again.getByRole('button', { name: 'Accueil' })).toBeVisible();
   });
 });
 

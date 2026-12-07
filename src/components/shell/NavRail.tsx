@@ -17,6 +17,7 @@ import {
 import { usePages, type Page } from '@/context/PageContext';
 import { IconPicker } from '@/components/layout/WidgetPickers';
 import { ColorSwatches } from '@/components/layout/ColorSwatches';
+import { INPUT } from '@/components/layout/WidgetEditModal/ui';
 import { CustomPanelEditorModal } from '@/components/custom-panels';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { useCustomPanels } from '@/context/CustomPanelContext';
@@ -55,7 +56,7 @@ export function NavRail() {
   const styling = isEditMode && stylingId === currentPageId ? pages.find(p => p.id === stylingId) : undefined;
 
   // Hauteur du milieu de l'entrée ouverte, mesurée dans le `<nav>` : suit le
-  // défilement de la pilule et l'ajout de pages.
+  // défilement de la pilule, l'ajout de pages et leur déplacement.
   const navRef = useRef<HTMLElement>(null);
   const [barTop, setBarTop] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -75,7 +76,7 @@ export function NavRail() {
       pill?.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
     };
-  }, [currentPageId, pages.length, isEditMode]);
+  }, [currentPageId, pages, isEditMode]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -145,7 +146,7 @@ export function NavRail() {
             const isActive = page.id === currentPageId;
             const Icon = pageIcon(page);
             return (
-              <div key={page.id} className='relative'>
+              <div key={page.id} className='relative flex flex-col items-center gap-1.5 max-sm:flex-row'>
                 <button
                   onClick={() => setCurrentPage(page.id)}
                   title={page.label}
@@ -158,9 +159,11 @@ export function NavRail() {
                   <Icon size={22} />
                 </button>
 
-                {/* Actions de la page active : sur toutes, elles hérisseraient le rail. */}
+                {/* Actions de la page active : sur toutes, elles hérisseraient le rail. Dans la pilule,
+                    sous la page : à côté, la pilule qui défile les rognait (#123), et hors d'elle
+                    elles couvraient l'éditeur du plan, collé au rail. */}
                 {isEditMode && isActive && (
-                  <div className='absolute left-full top-1/2 ml-3 flex -translate-y-1/2 gap-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:left-1/2 max-sm:top-auto max-sm:bottom-full max-sm:ml-0 max-sm:mb-3 max-sm:-translate-x-1/2 max-sm:translate-y-0'>
+                  <div className='flex flex-col gap-0.5 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:flex-row'>
                     {index > 0 && (
                       <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(page.id, -1)} Icon={ChevronUp} />
                     )}
@@ -357,6 +360,10 @@ function TabStyleEditor({
           <p className='truncate text-[17px] font-semibold'>{page.label}</p>
           <RailAction label={t('common.close')} onClick={onClose} Icon={X} />
         </div>
+        <label className='flex flex-col gap-2'>
+          <span className='text-sm font-semibold text-[var(--ds-ink-muted)]'>{t('layout.shell.tabName')}</span>
+          <input value={page.label} onChange={e => onChange({ label: e.target.value })} className={INPUT} />
+        </label>
         <IconPicker label={t('layout.shell.tabIcon')} value={page.icon ?? ''} onChange={v => onChange({ icon: v || undefined })} />
         <div className='flex flex-col gap-2'>
           <span className='text-sm font-semibold text-[var(--ds-ink-muted)]'>{t('layout.shell.tabColor')}</span>

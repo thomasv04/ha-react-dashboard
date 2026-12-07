@@ -602,6 +602,7 @@
     "movePageDown": "Descendre",
     "deletePage": "Supprimer la page",
     "customizeTab": "Personnaliser l’onglet",
+    "tabName": "Nom de l’onglet",
     "tabIcon": "Icône de l’onglet",
     "tabColor": "Couleur de l’onglet",
     "noPanels": "Aucune modale pour l’instant",
@@ -711,7 +712,11 @@
     "home": {
       "same": "Comme la tablette",
       "settingsTitle": "Accueil du téléphone",
-      "settingsHint": "La page de l’onglet Maison de ce téléphone. Une page à lui peut être plus compacte que celle de la tablette."
+      "settingsHint": "La page de l’onglet Maison des téléphones. Une page à eux peut être plus compacte que celle de la tablette. Réglage commun à tous les téléphones."
+    },
+    "pageTabs": {
+      "settingsTitle": "Onglets du téléphone",
+      "settingsHint": "Des pages à ajouter à la barre du bas, après Maison, Pièces et Caméras : une page des volets, d’un appui. Réglage commun à tous les téléphones."
     },
     "cameras": {
       "empty": "Aucune caméra dans Home Assistant.",
@@ -728,8 +733,8 @@
       "next": "Événement suivant",
       "timeline": "Chronologie",
       "settingsTitle": "Caméras du téléphone",
-      "settingsAuto": "Automatique : les caméras Frigate. Cochez celles à montrer dans l’onglet Caméras ; la première passe en direct, en grand. Réglage propre à cet appareil.",
-      "settingsChosen": "L’onglet Caméras montre celles-ci, dans cet ordre ; la première passe en direct, en grand. Réglage propre à cet appareil.",
+      "settingsAuto": "Automatique : les caméras Frigate. Cochez celles à montrer dans l’onglet Caméras ; la première passe en direct, en grand. Réglage commun à tous les téléphones.",
+      "settingsChosen": "L’onglet Caméras montre celles-ci, dans cet ordre ; la première passe en direct, en grand. Réglage commun à tous les téléphones.",
       "settingsReset": "Revenir au choix automatique",
       "moveUp": "Monter {name}",
       "recording": "Enregistrement",
@@ -768,7 +773,7 @@
       "title": "Actions rapides",
       "done": "{name} : c’est parti",
       "settingsTitle": "Actions rapides du téléphone",
-      "settingsHint": "Les scènes et scripts à lancer d’un appui, en haut de l’onglet Maison, dans cet ordre. Réglage propre à cet appareil."
+      "settingsHint": "Les scènes et scripts à lancer d’un appui, en haut de l’onglet Maison, dans cet ordre. Réglage commun à tous les téléphones."
     },
     "doorbell": {
       "title": "On sonne à la porte",
@@ -799,7 +804,7 @@
         "silent": "Silencieux"
       },
       "lockTitle": "Serrure à ouvrir",
-      "lockHint": "La serrure que le bouton « Ouvrir » de l’écran d’appel déverrouille.",
+      "lockHint": "La serrure que le bouton « Ouvrir » de l’écran d’appel déverrouille. Réglage commun à tous les téléphones.",
       "noLock": "Aucune"
     },
     "search": {
