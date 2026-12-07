@@ -61,7 +61,12 @@ invisible.
 
 Réponse : le centre de notifications (proposition A ci-dessous).
 
-### 3. Le menu est maigre
+### 3. Le menu est maigre — fait
+
+Corrigé par la proposition F : Notifications, Aide et Outils de développement
+au menu.
+
+Constat d'origine :
 
 Profil, Paramètres, Nouveautés, et les modales réglées « dans le menu ». Il manque
 l'Aide (la doc des événements, `EventsDoc`) et, pour un administrateur, les Outils
