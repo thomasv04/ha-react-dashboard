@@ -835,6 +835,11 @@
         "scene": "scene",
         "script": "script"
       }
-    }
+    },
+    "menuSections": {
+      "apps": "Apps",
+      "settings": "Settings"
+    },
+    "admin": "Admin"
   }
 }

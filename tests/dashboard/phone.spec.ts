@@ -57,6 +57,23 @@ test.describe('Appli téléphone', () => {
     await expect(page.getByRole('button', { name: /Système/ })).toBeVisible();
   });
 
+  test('le menu ouvre l’Aide (sans visites guidées) et les notifications', async ({ page }) => {
+    await open(page);
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(menu.getByRole('button', { name: /Outils de développement/ })).toBeVisible();
+    await menu.getByRole('button', { name: 'Aide' }).click();
+    await expect(page.getByTestId('help-modal')).toBeVisible();
+    await expect(page.getByTestId('help-launch-basics')).toHaveCount(0);
+    await expect(page.getByTestId('help-gestures-toggle')).toHaveCount(0);
+    await page.evaluate(() => history.back());
+    await expect(page.getByTestId('help-modal')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await menu.getByRole('button', { name: /Notifications/ }).click();
+    await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  });
+
   test('le retour ferme l’écran ouvert au lieu de quitter l’appli', async ({ page }) => {
     const tabs = await open(page);
     const back = () => page.evaluate(() => history.back());
