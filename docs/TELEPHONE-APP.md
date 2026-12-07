@@ -61,7 +61,12 @@ invisible.
 
 Réponse : le centre de notifications (proposition A ci-dessous).
 
-### 3. Le menu est maigre
+### 3. Le menu est maigre — fait
+
+Corrigé par la proposition F : Notifications, Aide et Outils de développement
+au menu.
+
+Constat d'origine :
 
 Profil, Paramètres, Nouveautés, et les modales réglées « dans le menu ». Il manque
 l'Aide (la doc des événements, `EventsDoc`) et, pour un administrateur, les Outils
@@ -180,6 +185,12 @@ interroge Frigate chaque minute et le bandeau part seul.
 - Ajouter l'Aide et, pour un administrateur, les Outils de développement.
 - La cloche du centre de notifications y figure aussi, pour qui a masqué Maison.
 
+Fait (`src/components/shell/Launcher.tsx`, branche téléphone) : Notifications
+avec le compteur des non lues, Applis (les modales du lanceur), Réglages
+(Paramètres, Aide, Outils de développement marqués « Admin », Nouveautés).
+L'Aide du téléphone n'a ni les visites guidées ni l'accueil (ils montrent
+l'édition, absente du téléphone), ni les gestes de l'écran de veille.
+
 ## Ordre proposé
 
 1. Retour Android (sans maquette).
@@ -187,7 +198,7 @@ interroge Frigate chaque minute et le bandeau part seul.
 3. États d'erreur Caméras (E) — fait.
 4. Actions rapides et présence (B) — fait.
 5. Écran d'appel (C) — fait.
-6. Recherche (D) — fait — et menu (F).
+6. Recherche (D) et menu (F) — faits.
 
 Pour chaque écran : clés i18n `fr` et `en`, variantes `phone:`, vérification en
 390 × 844 **et** 844 × 390, test e2e dans `tests/dashboard/phone.spec.ts`.

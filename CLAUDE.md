@@ -302,6 +302,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   nom, la pièce (zones HA) ou les mots du domaine (`layout.phone.search.keywords`,
   « lampe » trouve les `light`), accents ignorés ; un interrupteur pour ce qui
   s'allume, un appui ouvre la fiche, les recherches récentes en `localStorage`.
+- Le menu (`Launcher`, branche téléphone) : Notifications, Applis, puis
+  Paramètres, Aide (sans visites guidées ni gestes de veille), Outils de
+  développement pour un administrateur, Nouveautés.
 - La cloche de Maison ouvre le centre de notifications (`PhoneNotifications`,
   `phone-notifications.ts`) : celles du dashboard et les notifications
   persistantes de HA. L'écran de veille n'est pas monté sur le téléphone, son

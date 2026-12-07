@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import {
+  Bell,
   ChevronRight,
+  CircleHelp,
   Compass,
   Layers,
   LayoutGrid,
@@ -26,6 +28,7 @@ import { DURATION_FAST } from '@/lib/motion-tokens';
 import { START_TOUR_EVENT } from '@/components/onboarding/TourOverlay';
 import { SHOW_RELEASE_NOTES_EVENT } from '@/components/onboarding/ReleaseNotesModal';
 import { CustomPanelEditorModal } from '@/components/custom-panels';
+import { HelpModal } from '@/components/onboarding/HelpModal';
 import { AssistSheet } from '@/components/assist/AssistSheet';
 import { DevToolsSheet } from '@/components/devtools/DevToolsSheet';
 import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
@@ -35,14 +38,25 @@ import { pageColor, pageIcon, sortPages } from './page-icon';
 import { useI18n } from '@/i18n';
 import { useBackClose } from '@/hooks/useBackClose';
 
-type Dialog = 'settings' | 'panels' | 'gallery' | 'assist' | 'devtools' | null;
+type Dialog = 'settings' | 'panels' | 'gallery' | 'assist' | 'devtools' | 'help' | null;
 
 /**
  * Lanceur d'apps : une feuille qui recouvre l'écran, les pages en favoris à
  * gauche, les panneaux et les outils à droite. C'est aussi la seule porte vers
  * les réglages — la barre du haut ne garde que le bouton qui l'ouvre.
  */
-export function Launcher({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function Launcher({
+  open,
+  onClose,
+  onNotifications,
+  unread = 0,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Téléphone : le centre de notifications, pour qui a masqué Maison. */
+  onNotifications?: () => void;
+  unread?: number;
+}) {
   useIconCatalog();
   const { t } = useI18n();
   const isAdmin = useIsAdmin();
@@ -112,21 +126,58 @@ export function Launcher({ open, onClose }: { open: boolean; onClose: () => void
                   <h1 className='text-[22px] font-bold'>{t('layout.phone.menu')}</h1>
                 </div>
                 <PhoneUserCard onClick={run(() => setDialog('settings'))} />
-                <div className='flex flex-col'>
-                  {panels.map(panel => (
+                {onNotifications && (
+                  <div className='flex flex-col'>
                     <LauncherItem
-                      key={panel.id}
                       phone
-                      Icon={resolveIcon(panel.icon) ?? LayoutGrid}
-                      color='var(--ds-accent)'
-                      onClick={run(() => openPanel(`custom:${panel.id}`))}
+                      Icon={Bell}
+                      color='var(--ds-alert)'
+                      onClick={run(onNotifications)}
+                      trailing={unread > 0 && <Count>{unread > 9 ? '9+' : unread}</Count>}
                     >
-                      {panel.name}
+                      {t('layout.phone.notifications.title')}
                     </LauncherItem>
-                  ))}
+                  </div>
+                )}
+                {panels.length > 0 && (
+                  <section className='flex flex-col'>
+                    <h2 className={MENU_HEADING}>{t('layout.phone.menuSections.apps')}</h2>
+                    {panels.map(panel => (
+                      <LauncherItem
+                        key={panel.id}
+                        phone
+                        Icon={resolveIcon(panel.icon) ?? LayoutGrid}
+                        color='var(--ds-accent)'
+                        onClick={run(() => openPanel(`custom:${panel.id}`))}
+                      >
+                        {panel.name}
+                      </LauncherItem>
+                    ))}
+                  </section>
+                )}
+                <section className='flex flex-col'>
+                  <h2 className={MENU_HEADING}>{t('layout.phone.menuSections.settings')}</h2>
                   <LauncherItem phone Icon={Settings} color='var(--ds-control)' onClick={run(() => setDialog('settings'))}>
                     {t('layout.shell.settings')}
                   </LauncherItem>
+                  <LauncherItem phone Icon={CircleHelp} color='var(--ds-good)' onClick={run(() => setDialog('help'))}>
+                    {t('help.title')}
+                  </LauncherItem>
+                  {isAdmin && (
+                    <LauncherItem
+                      phone
+                      Icon={Wrench}
+                      color='var(--ds-app-tv)'
+                      onClick={run(() => setDialog('devtools'))}
+                      trailing={
+                        <span className='shrink-0 rounded-full bg-[var(--ds-surface-3)] px-2.5 py-1 text-xs font-semibold text-[var(--ds-ink-muted)]'>
+                          {t('layout.phone.admin')}
+                        </span>
+                      }
+                    >
+                      {t('layout.shell.devTools')}
+                    </LauncherItem>
+                  )}
                   <LauncherItem
                     phone
                     Icon={Sparkles}
@@ -135,7 +186,7 @@ export function Launcher({ open, onClose }: { open: boolean; onClose: () => void
                   >
                     {t('layout.shell.releaseNotes')}
                   </LauncherItem>
-                </div>
+                </section>
               </motion.div>
             ) : (
               <motion.div
@@ -234,6 +285,7 @@ export function Launcher({ open, onClose }: { open: boolean; onClose: () => void
       </AnimatePresence>
 
       <AssistSheet open={dialog === 'assist'} onClose={() => setDialog(null)} />
+      <AnimatePresence>{dialog === 'help' && <HelpModal onClose={() => setDialog(null)} />}</AnimatePresence>
       {isAdmin && <DevToolsSheet open={dialog === 'devtools'} onClose={() => setDialog(null)} />}
       <ThemeControlsModal open={dialog === 'settings'} onClose={() => setDialog(null)} />
       <AnimatePresence>{dialog === 'gallery' && <AddWidgetModal onClose={() => setDialog(null)} />}</AnimatePresence>
@@ -264,12 +316,25 @@ function PhoneUserCard({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Le titre d'une rubrique du menu du téléphone. */
+const MENU_HEADING = 'mb-1 mt-1 text-[13px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]';
+
+/** Le compteur rouge des notifications non lues. */
+function Count({ children }: { children: ReactNode }) {
+  return (
+    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert)] px-1.5 text-[13px] font-bold text-white'>
+      {children}
+    </span>
+  );
+}
+
 function LauncherItem({
   Icon,
   color,
   onClick,
   tour,
   phone = false,
+  trailing,
   children,
 }: {
   Icon: LucideIcon;
@@ -278,6 +343,8 @@ function LauncherItem({
   tour?: string;
   /** La ligne du menu du téléphone : plus basse, sans survol. */
   phone?: boolean;
+  /** Après le libellé, à droite : un compteur, une étiquette. */
+  trailing?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -298,7 +365,8 @@ function LauncherItem({
       >
         <Icon size={phone ? 20 : 22} />
       </span>
-      <span className='truncate'>{children}</span>
+      <span className='min-w-0 flex-1 truncate'>{children}</span>
+      {trailing}
     </button>
   );
 }

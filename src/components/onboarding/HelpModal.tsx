@@ -9,6 +9,7 @@ import { EventsDoc } from './EventsDoc';
 import { GesturesDoc } from './GesturesDoc';
 import { START_ONBOARDING_EVENT } from './Onboarding';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { useIsPhone } from '@/hooks/useIsMobile';
 
 const TOUR_SECTIONS: { id: TourId; Icon: typeof Compass }[] = [
   { id: 'basics', Icon: Compass },
@@ -74,6 +75,8 @@ function DocSection({ id, Icon, color, children }: { id: string; Icon: typeof Ra
 export function HelpModal({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const isAdmin = useIsAdmin();
+  // Les visites guidées et l'accueil montrent l'édition, qui n'existe que sur la tablette ; les gestes, l'écran de veille.
+  const phone = useIsPhone();
 
   const launch = (id: TourId) => {
     // Fermer d'abord : le projecteur de la visite éclairerait sinon le dos de
@@ -85,28 +88,32 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
   return (
     <Sheet open onClose={onClose} title={t('help.title')} subtitle={t('help.subtitle')} closeLabel={t('common.close')}>
       <div data-testid='help-modal' className='flex flex-col gap-3'>
-        {TOUR_SECTIONS.map(({ id, Icon }) => (
-          <div key={id} className={ROW}>
-            <div className='flex items-start gap-4'>
-              <AppIcon Icon={Icon} color='var(--ds-tile-on)' />
-              <div className='min-w-0 flex-1'>
-                <RowText id={id} />
-                <button
-                  onClick={() => launch(id)}
-                  data-testid={`help-launch-${id}`}
-                  className='mt-3 flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
-                >
-                  <Play size={16} /> {t('help.launch')}
-                </button>
+        {!phone &&
+          TOUR_SECTIONS.map(({ id, Icon }) => (
+            <div key={id} className={ROW}>
+              <div className='flex items-start gap-4'>
+                <AppIcon Icon={Icon} color='var(--ds-tile-on)' />
+                <div className='min-w-0 flex-1'>
+                  <RowText id={id} />
+                  <button
+                    onClick={() => launch(id)}
+                    data-testid={`help-launch-${id}`}
+                    className='mt-3 flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
+                  >
+                    <Play size={16} /> {t('help.launch')}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
 
         {/* ── Gestes de l'écran de veille ── */}
-        <DocSection id='gestures' Icon={Hand} color='var(--ds-good)'>
-          <GesturesDoc />
-        </DocSection>
+        {/* L'écran de veille n'est pas monté sur le téléphone. */}
+        {!phone && (
+          <DocSection id='gestures' Icon={Hand} color='var(--ds-good)'>
+            <GesturesDoc />
+          </DocSection>
+        )}
 
         {/* ── Événements Home Assistant ── */}
         <DocSection id='events' Icon={Radio} color='var(--ds-app-music)'>
@@ -114,7 +121,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
         </DocSection>
 
         {/* ── Accueil, relancé : il ajoute une page, rien d'autre ── */}
-        {isAdmin && (
+        {isAdmin && !phone && (
           <button
             onClick={() => {
               onClose();

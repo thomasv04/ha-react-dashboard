@@ -181,7 +181,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
       )}
       <PhoneTabBar active={active} onChange={setTab} hasPlan={!!plan} hasMusic={!!musicPlayer} />
 
-      <Launcher open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Launcher open={menuOpen} onClose={() => setMenuOpen(false)} onNotifications={openNotifications} unread={notifications.unread} />
       <AssistSheet open={assistOpen} onClose={() => setAssistOpen(false)} />
     </div>
   );
