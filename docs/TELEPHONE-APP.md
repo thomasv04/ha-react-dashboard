@@ -159,6 +159,10 @@ l'automatisation de la maison l'envoie.
   pour un volet ; un appui ouvre la fiche de l'appareil.
 - Les recherches récentes sous le champ.
 
+Fait (`src/components/phone/PhoneSearch.tsx`, logique dans `device-search.ts`).
+Un volet montre sa position (« 40 % ») sans curseur dans la liste : il se règle
+dans sa fiche, d'un appui. Pas de surlignage des mots trouvés.
+
 ### E. États d'erreur et d'attente
 
 - Frigate injoignable : un bandeau dans l'onglet Caméras (« Frigate ne répond
@@ -183,7 +187,7 @@ interroge Frigate chaque minute et le bandeau part seul.
 3. États d'erreur Caméras (E) — fait.
 4. Actions rapides et présence (B) — fait.
 5. Écran d'appel (C) — fait.
-6. Recherche (D) et menu (F).
+6. Recherche (D) — fait — et menu (F).
 
 Pour chaque écran : clés i18n `fr` et `en`, variantes `phone:`, vérification en
 390 × 844 **et** 844 × 390, test e2e dans `tests/dashboard/phone.spec.ts`.

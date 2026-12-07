@@ -297,6 +297,11 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   `doorbellAlert` (par appareil) ; sur la tablette, il lève l'écran de veille et
   ouvre la fiche de la caméra. Une page web ne sonne pas téléphone verrouillé :
   ça, c'est la notification de l'app compagnon.
+- La loupe de Maison et de Pièces ouvre la recherche d'appareils
+  (`PhoneSearch`, `device-search.ts`) : chaque mot tapé doit se trouver dans le
+  nom, la pièce (zones HA) ou les mots du domaine (`layout.phone.search.keywords`,
+  « lampe » trouve les `light`), accents ignorés ; un interrupteur pour ce qui
+  s'allume, un appui ouvre la fiche, les recherches récentes en `localStorage`.
 - La cloche de Maison ouvre le centre de notifications (`PhoneNotifications`,
   `phone-notifications.ts`) : celles du dashboard et les notifications
   persistantes de HA. L'écran de veille n'est pas monté sur le téléphone, son

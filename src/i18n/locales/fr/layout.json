@@ -801,6 +801,40 @@
       "lockTitle": "Serrure à ouvrir",
       "lockHint": "La serrure que le bouton « Ouvrir » de l’écran d’appel déverrouille.",
       "noLock": "Aucune"
+    },
+    "search": {
+      "title": "Rechercher un appareil",
+      "placeholder": "Lampe, volet, pièce…",
+      "clear": "Effacer",
+      "recent": "Recherches récentes",
+      "empty": "Aucun appareil pour « {query} »",
+      "hint": "Un appui sur un appareil ouvre sa fiche",
+      "domains": {
+        "light": "Lumières",
+        "switch": "Prises et interrupteurs",
+        "cover": "Volets",
+        "fan": "Ventilateurs",
+        "climate": "Chauffage",
+        "lock": "Serrures",
+        "media_player": "Lecteurs",
+        "vacuum": "Aspirateurs",
+        "input_boolean": "Interrupteurs virtuels",
+        "scene": "Scènes",
+        "script": "Scripts"
+      },
+      "keywords": {
+        "light": "lumière lampe éclairage",
+        "switch": "prise interrupteur",
+        "cover": "volet store rideau",
+        "fan": "ventilateur",
+        "climate": "chauffage thermostat climatisation radiateur",
+        "lock": "serrure porte",
+        "media_player": "lecteur enceinte télé musique",
+        "vacuum": "aspirateur robot",
+        "input_boolean": "interrupteur",
+        "scene": "scène ambiance",
+        "script": "script"
+      }
     }
   }
 }

@@ -801,6 +801,40 @@
       "lockTitle": "Lock to open",
       "lockHint": "The lock the call screen’s “Open” button unlocks.",
       "noLock": "None"
+    },
+    "search": {
+      "title": "Search devices",
+      "placeholder": "Lamp, blind, room…",
+      "clear": "Clear",
+      "recent": "Recent searches",
+      "empty": "No device for “{query}”",
+      "hint": "Tap a device to open its card",
+      "domains": {
+        "light": "Lights",
+        "switch": "Plugs and switches",
+        "cover": "Blinds",
+        "fan": "Fans",
+        "climate": "Heating",
+        "lock": "Locks",
+        "media_player": "Players",
+        "vacuum": "Vacuums",
+        "input_boolean": "Virtual switches",
+        "scene": "Scenes",
+        "script": "Scripts"
+      },
+      "keywords": {
+        "light": "light lamp lighting",
+        "switch": "plug switch outlet",
+        "cover": "blind shutter curtain cover",
+        "fan": "fan",
+        "climate": "heating thermostat climate radiator",
+        "lock": "lock door",
+        "media_player": "player speaker tv music",
+        "vacuum": "vacuum robot",
+        "input_boolean": "switch",
+        "scene": "scene",
+        "script": "script"
+      }
     }
   }
 }
