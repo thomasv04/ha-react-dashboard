@@ -90,7 +90,6 @@ export function NavRail() {
 
   const sorted = sortPages(pages);
   const [home, ...others] = sorted;
-  const activeIndex = others.findIndex(p => p.id === currentPageId);
   // Un panneau supprimé disparaît du rail sans laisser de trou.
   const pinned = dock.panels.map(id => panels.find(p => p.id === id)).filter((p): p is (typeof panels)[number] => !!p);
 
@@ -147,7 +146,7 @@ export function NavRail() {
             const isActive = page.id === currentPageId;
             const Icon = pageIcon(page);
             return (
-              <div key={page.id} className='relative'>
+              <div key={page.id} className='relative flex flex-col items-center gap-1.5 max-sm:flex-row'>
                 <button
                   onClick={() => setCurrentPage(page.id)}
                   title={page.label}
@@ -159,6 +158,28 @@ export function NavRail() {
                 >
                   <Icon size={22} />
                 </button>
+
+                {/* Actions de la page active : sur toutes, elles hérisseraient le rail. Dans la pilule,
+                    sous la page : à côté, la pilule qui défile les rognait (#123), et hors d'elle
+                    elles couvraient l'éditeur du plan, collé au rail. */}
+                {isEditMode && isActive && (
+                  <div className='flex flex-col gap-0.5 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:flex-row'>
+                    {index > 0 && (
+                      <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(page.id, -1)} Icon={ChevronUp} />
+                    )}
+                    {index < others.length - 1 && (
+                      <RailAction label={t('layout.shell.movePageDown')} onClick={() => movePage(page.id, 1)} Icon={ChevronDown} />
+                    )}
+                    <RailAction
+                      label={t('layout.shell.customizeTab')}
+                      onClick={() => setStylingId(id => (id === page.id ? null : page.id))}
+                      Icon={Palette}
+                    />
+                    {page.id !== 'home' && (
+                      <RailAction label={t('layout.shell.deletePage')} onClick={() => deletePage(page.id)} Icon={X} danger />
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -219,30 +240,6 @@ export function NavRail() {
             </>
           )}
         </div>
-
-        {/* Actions de la page active : sur toutes, elles hérisseraient le rail. Hors de la pilule,
-            qui défile et les rognait (#123) : à la hauteur de la page, comme le trait. */}
-        {isEditMode && activeIndex >= 0 && barTop !== null && (
-          <div
-            className='absolute left-full ml-3 flex -translate-y-1/2 gap-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1'
-            style={{ top: barTop }}
-          >
-            {activeIndex > 0 && (
-              <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(others[activeIndex].id, -1)} Icon={ChevronUp} />
-            )}
-            {activeIndex < others.length - 1 && (
-              <RailAction label={t('layout.shell.movePageDown')} onClick={() => movePage(others[activeIndex].id, 1)} Icon={ChevronDown} />
-            )}
-            <RailAction
-              label={t('layout.shell.customizeTab')}
-              onClick={() => setStylingId(id => (id === others[activeIndex].id ? null : others[activeIndex].id))}
-              Icon={Palette}
-            />
-            {others[activeIndex].id !== 'home' && (
-              <RailAction label={t('layout.shell.deletePage')} onClick={() => deletePage(others[activeIndex].id)} Icon={X} danger />
-            )}
-          </div>
-        )}
 
         {styling && (
           <TabStyleEditor
