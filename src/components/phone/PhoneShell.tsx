@@ -45,7 +45,8 @@ const MusicApp = lazy(() => import('@/components/music/MusicApp'));
 /** Combien de temps un titre en pause garde le mini-lecteur : de quoi relancer après une interruption. */
 const PAUSED_SHOWN_MS = 10 * 60_000;
 
-export type PhoneTab = 'home' | 'rooms' | 'plan' | 'cameras' | 'music';
+/** `page:<id>` : une page ajoutée à la barre (Paramètres → Disposition, `phoneTabs`). */
+export type PhoneTab = 'home' | 'rooms' | 'plan' | 'cameras' | 'music' | `page:${string}`;
 
 /** Bouton rond de 44 px des en-têtes de la maquette « Téléphone ». */
 export const PHONE_ROUND =
@@ -78,6 +79,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   // Le mini-lecteur ne montre que la musique en cours : un titre en pause depuis longtemps n'en est plus.
   const musicOn = musicState === 'playing' || (!!musicState && now - Date.parse(musicState) < PAUSED_SHOWN_MS);
   const plan = sortPages(pages).find(p => p.type === 'floorplan');
+  const tabPages = phoneTabPages(pages, behaviourSettings.phoneTabs);
   // Un lien `#camera=…` (la notification de la sonnette) ouvre l'onglet Caméras.
   const [tab, setTabState] = useState<PhoneTab>(cameraRequest ? 'cameras' : 'home');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -99,12 +101,19 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   // Le plan est une page : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
   // (lien `#maison`, retour du navigateur, écran de veille sur le plan). Un onglet qui disparaît
   // (plus de Music Assistant) ramène à la maison.
-  const active: PhoneTab = currentPage?.type === 'floorplan' ? 'plan' : tab === 'plan' || (tab === 'music' && !musicPlayer) ? 'home' : tab;
+  const active: PhoneTab =
+    currentPage?.type === 'floorplan'
+      ? 'plan'
+      : tab === 'plan' || (tab === 'music' && !musicPlayer) || (tab.startsWith('page:') && !tabPages.some(p => `page:${p.id}` === tab))
+        ? 'home'
+        : tab;
+  const onPageTab = active.startsWith('page:');
 
   const setTab = (next: PhoneTab) => {
     // Le plan est une page : y aller, c'est l'ouvrir ; en revenir, retrouver une page à tuiles.
     if (next === 'plan' && plan) setCurrentPage(plan.id);
-    else if (currentPage?.type === 'floorplan')
+    else if (next.startsWith('page:')) setCurrentPage(next.slice(5));
+    else if (currentPage?.type === 'floorplan' || onPageTab)
       setCurrentPage(homePage ?? sortPages(pages).find(p => p.type !== 'floorplan')?.id ?? 'home');
     setTabState(next);
     setNotificationsSeen(null);
@@ -135,7 +144,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
     <div data-testid='phone-shell' className='min-h-dvh text-[var(--ds-ink)]'>
       {searchOpen && <PhoneSearch onBack={() => setSearchOpen(false)} />}
       {!searchOpen &&
-        active === 'home' &&
+        (active === 'home' || onPageTab) &&
         (notificationsSeen !== null ? (
           <PhoneNotifications
             items={notifications.items}
@@ -150,6 +159,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
             onSearch={() => setSearchOpen(true)}
             unread={notifications.unread}
             onNotifications={openNotifications}
+            bare={onPageTab}
           />
         ))}
       {!searchOpen && active === 'rooms' && <PhoneRooms onSearch={() => setSearchOpen(true)} />}
@@ -179,7 +189,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
           <MusicMiniPlayer entityId={musicPlayer} />
         </div>
       )}
-      <PhoneTabBar active={active} onChange={setTab} hasPlan={!!plan} hasMusic={!!musicPlayer} />
+      <PhoneTabBar active={active} onChange={setTab} hasPlan={!!plan} hasMusic={!!musicPlayer} pages={tabPages} />
 
       <Launcher open={menuOpen} onClose={() => setMenuOpen(false)} onNotifications={openNotifications} unread={notifications.unread} />
       <AssistSheet open={assistOpen} onClose={() => setAssistOpen(false)} />
@@ -187,19 +197,24 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   );
 }
 
-/** Onglet Maison : la barre du haut, les pastilles d'état et les panneaux de la page. */
+/**
+ * Onglet Maison : la barre du haut, les pastilles d'état et les panneaux de la page. `bare` : un
+ * onglet de page, sa page seule, sans présence ni actions rapides ni choix de page.
+ */
 function PhoneHome({
   onMenu,
   onAssist,
   onSearch,
   unread,
   onNotifications,
+  bare = false,
 }: {
   onMenu: () => void;
   onAssist: () => void;
   onSearch: () => void;
   unread: number;
   onNotifications: () => void;
+  bare?: boolean;
 }) {
   const { t } = useI18n();
   const { layout } = useDashboardLayout();
@@ -211,7 +226,7 @@ function PhoneHome({
         <button onClick={onMenu} aria-label={t('layout.phone.menu')} title={t('layout.phone.menu')} className={PHONE_ROUND}>
           <AlignLeft size={18} aria-hidden='true' />
         </button>
-        <PagePill />
+        <PagePill fixed={bare} />
         <button
           onClick={onSearch}
           aria-label={t('layout.phone.search.title')}
@@ -245,8 +260,8 @@ function PhoneHome({
           <Sparkle size={20} aria-hidden='true' />
         </button>
       </div>
-      <PhonePresence />
-      <PhoneQuickActions />
+      {!bare && <PhonePresence />}
+      {!bare && <PhoneQuickActions />}
       <PageBadges />
       {layout.panels.length > 0 && <DashboardGrid />}
       {empty && <DashboardEmptyState />}
@@ -262,12 +277,13 @@ const renderPageIcon = (page: Page, className: string, size: number) =>
  * La pilule « Maison principale » de la maquette : la page affichée, et la
  * liste des autres d'un appui. Le plan a son onglet, il n'y figure pas.
  */
-function PagePill() {
+function PagePill({ fixed = false }: { fixed?: boolean }) {
   const { t } = useI18n();
   const { pages, currentPage, setCurrentPage } = usePages();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const choices = sortPages(pages).filter(p => p.type !== 'floorplan');
+  // `fixed` : la page d'un onglet, sans liste des autres.
+  const choices = fixed ? [] : sortPages(pages).filter(p => p.type !== 'floorplan');
 
   useEffect(() => {
     if (!open) return;
@@ -333,11 +349,13 @@ function PhoneTabBar({
   onChange,
   hasPlan,
   hasMusic,
+  pages,
 }: {
   active: PhoneTab;
   onChange: (tab: PhoneTab) => void;
   hasPlan: boolean;
   hasMusic: boolean;
+  pages: Page[];
 }) {
   const { t } = useI18n();
   const tabs: { id: PhoneTab; Icon: LucideIcon; show: boolean }[] = [
@@ -350,7 +368,8 @@ function PhoneTabBar({
   return (
     <nav
       aria-label={t('layout.phone.navigation')}
-      className='fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+24px)] z-30 flex h-16 items-center justify-between rounded-[32px] bg-[var(--ds-surface-1)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+      // Des onglets de page en plus peuvent dépasser la largeur : la barre défile alors.
+      className='fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+24px)] z-30 flex h-16 items-center justify-between overflow-x-auto rounded-[32px] bg-[var(--ds-surface-1)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.08)] scrollbar-none'
     >
       {tabs
         .filter(tab => tab.show)
@@ -363,6 +382,15 @@ function PhoneTabBar({
             </TabButton>
           );
         })}
+      {pages.map(page => {
+        const id: PhoneTab = `page:${page.id}`;
+        const current = id === active;
+        return (
+          <TabButton key={id} current={current} label={page.label} onClick={() => onChange(id)}>
+            {renderPageIcon(page, '', 22)}
+          </TabButton>
+        );
+      })}
     </nav>
   );
 }
@@ -394,7 +422,7 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
           current ? 'ml-2 grid-cols-[1fr] opacity-100' : 'ml-0 grid-cols-[0fr] opacity-0'
         )}
       >
-        <span className='min-w-0 overflow-hidden whitespace-nowrap'>{label}</span>
+        <span className='min-w-0 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap'>{label}</span>
       </span>
     </button>
   );
@@ -403,4 +431,9 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
 /** La page d'accueil choisie pour le téléphone, si elle existe encore et n'est pas le plan (il a son onglet). */
 export function phoneHomePage(pages: Page[], chosen: string): string | undefined {
   return pages.some(p => p.id === chosen && p.type !== 'floorplan') ? chosen : undefined;
+}
+
+/** Les pages ajoutées à la barre du bas, dans l'ordre choisi : celles qui existent encore, hors plan (il a son onglet). */
+export function phoneTabPages(pages: Page[], chosen: string[]): Page[] {
+  return chosen.flatMap(id => pages.filter(p => p.id === id && p.type !== 'floorplan'));
 }

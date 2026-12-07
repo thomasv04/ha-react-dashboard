@@ -4,7 +4,7 @@ import { SwitchTrack } from '@/components/ds/Switch';
 /**
  * Des entités à cocher, dans l'ordre choisi : les cochées d'abord, chacune
  * montée d'un cran à la flèche ; les autres ensuite. Sert aux réglages du
- * téléphone (caméras, actions rapides).
+ * téléphone (caméras, actions rapides, onglets).
  */
 export function EntityPickList({
   all,
@@ -12,6 +12,7 @@ export function EntityPickList({
   shown,
   onChange,
   moveUpLabel,
+  showIds = true,
 }: {
   all: string[];
   nameOf: (id: string) => string;
@@ -19,6 +20,8 @@ export function EntityPickList({
   shown: string[];
   onChange: (next: string[]) => void;
   moveUpLabel: (name: string) => string;
+  /** L'identifiant sous le nom : utile pour une entité, pas pour une page. */
+  showIds?: boolean;
 }) {
   const toggle = (id: string) => onChange(shown.includes(id) ? shown.filter(c => c !== id) : [...shown, id]);
   const moveUp = (id: string) => {
@@ -45,7 +48,7 @@ export function EntityPickList({
               <SwitchTrack on={on} />
               <span className='min-w-0'>
                 <span className='block truncate text-[17px] font-semibold'>{nameOf(id)}</span>
-                <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{id}</span>
+                {showIds && <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{id}</span>}
               </span>
             </button>
             {on && index > 0 && (

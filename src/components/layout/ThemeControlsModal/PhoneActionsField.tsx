@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Les actions rapides de l'onglet Maison du téléphone : des scènes et des
- * scripts de Home Assistant, dans l'ordre. Réglage propre à l'appareil.
+ * scripts de Home Assistant, dans l'ordre. Réglage commun à tous les téléphones.
  */
 export function PhoneActionsField() {
   const { t } = useI18n();

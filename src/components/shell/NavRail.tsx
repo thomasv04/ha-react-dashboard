@@ -17,6 +17,7 @@ import {
 import { usePages, type Page } from '@/context/PageContext';
 import { IconPicker } from '@/components/layout/WidgetPickers';
 import { ColorSwatches } from '@/components/layout/ColorSwatches';
+import { INPUT } from '@/components/layout/WidgetEditModal/ui';
 import { CustomPanelEditorModal } from '@/components/custom-panels';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { useCustomPanels } from '@/context/CustomPanelContext';
@@ -55,7 +56,7 @@ export function NavRail() {
   const styling = isEditMode && stylingId === currentPageId ? pages.find(p => p.id === stylingId) : undefined;
 
   // Hauteur du milieu de l'entrée ouverte, mesurée dans le `<nav>` : suit le
-  // défilement de la pilule et l'ajout de pages.
+  // défilement de la pilule, l'ajout de pages et leur déplacement.
   const navRef = useRef<HTMLElement>(null);
   const [barTop, setBarTop] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -75,7 +76,7 @@ export function NavRail() {
       pill?.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
     };
-  }, [currentPageId, pages.length, isEditMode]);
+  }, [currentPageId, pages, isEditMode]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -89,6 +90,7 @@ export function NavRail() {
 
   const sorted = sortPages(pages);
   const [home, ...others] = sorted;
+  const activeIndex = others.findIndex(p => p.id === currentPageId);
   // Un panneau supprimé disparaît du rail sans laisser de trou.
   const pinned = dock.panels.map(id => panels.find(p => p.id === id)).filter((p): p is (typeof panels)[number] => !!p);
 
@@ -157,26 +159,6 @@ export function NavRail() {
                 >
                   <Icon size={22} />
                 </button>
-
-                {/* Actions de la page active : sur toutes, elles hérisseraient le rail. */}
-                {isEditMode && isActive && (
-                  <div className='absolute left-full top-1/2 ml-3 flex -translate-y-1/2 gap-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:left-1/2 max-sm:top-auto max-sm:bottom-full max-sm:ml-0 max-sm:mb-3 max-sm:-translate-x-1/2 max-sm:translate-y-0'>
-                    {index > 0 && (
-                      <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(page.id, -1)} Icon={ChevronUp} />
-                    )}
-                    {index < others.length - 1 && (
-                      <RailAction label={t('layout.shell.movePageDown')} onClick={() => movePage(page.id, 1)} Icon={ChevronDown} />
-                    )}
-                    <RailAction
-                      label={t('layout.shell.customizeTab')}
-                      onClick={() => setStylingId(id => (id === page.id ? null : page.id))}
-                      Icon={Palette}
-                    />
-                    {page.id !== 'home' && (
-                      <RailAction label={t('layout.shell.deletePage')} onClick={() => deletePage(page.id)} Icon={X} danger />
-                    )}
-                  </div>
-                )}
               </div>
             );
           })}
@@ -237,6 +219,30 @@ export function NavRail() {
             </>
           )}
         </div>
+
+        {/* Actions de la page active : sur toutes, elles hérisseraient le rail. Hors de la pilule,
+            qui défile et les rognait (#123) : à la hauteur de la page, comme le trait. */}
+        {isEditMode && activeIndex >= 0 && barTop !== null && (
+          <div
+            className='absolute left-full ml-3 flex -translate-y-1/2 gap-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1'
+            style={{ top: barTop }}
+          >
+            {activeIndex > 0 && (
+              <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(others[activeIndex].id, -1)} Icon={ChevronUp} />
+            )}
+            {activeIndex < others.length - 1 && (
+              <RailAction label={t('layout.shell.movePageDown')} onClick={() => movePage(others[activeIndex].id, 1)} Icon={ChevronDown} />
+            )}
+            <RailAction
+              label={t('layout.shell.customizeTab')}
+              onClick={() => setStylingId(id => (id === others[activeIndex].id ? null : others[activeIndex].id))}
+              Icon={Palette}
+            />
+            {others[activeIndex].id !== 'home' && (
+              <RailAction label={t('layout.shell.deletePage')} onClick={() => deletePage(others[activeIndex].id)} Icon={X} danger />
+            )}
+          </div>
+        )}
 
         {styling && (
           <TabStyleEditor
@@ -357,6 +363,10 @@ function TabStyleEditor({
           <p className='truncate text-[17px] font-semibold'>{page.label}</p>
           <RailAction label={t('common.close')} onClick={onClose} Icon={X} />
         </div>
+        <label className='flex flex-col gap-2'>
+          <span className='text-sm font-semibold text-[var(--ds-ink-muted)]'>{t('layout.shell.tabName')}</span>
+          <input value={page.label} onChange={e => onChange({ label: e.target.value })} className={INPUT} />
+        </label>
         <IconPicker label={t('layout.shell.tabIcon')} value={page.icon ?? ''} onChange={v => onChange({ icon: v || undefined })} />
         <div className='flex flex-col gap-2'>
           <span className='text-sm font-semibold text-[var(--ds-ink-muted)]'>{t('layout.shell.tabColor')}</span>

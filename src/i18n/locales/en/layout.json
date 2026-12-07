@@ -602,6 +602,7 @@
     "movePageDown": "Move down",
     "deletePage": "Delete page",
     "customizeTab": "Customize tab",
+    "tabName": "Tab name",
     "tabIcon": "Tab icon",
     "tabColor": "Tab color",
     "noPanels": "No modal yet",
@@ -711,7 +712,11 @@
     "home": {
       "same": "Same as the tablet",
       "settingsTitle": "Phone home page",
-      "settingsHint": "The page shown in the Home tab of this phone. A dedicated page can be more compact than the tablet one."
+      "settingsHint": "The page shown in the Home tab of the phones. A dedicated page can be more compact than the tablet one. Shared by all phones."
+    },
+    "pageTabs": {
+      "settingsTitle": "Phone tabs",
+      "settingsHint": "Pages to add to the bottom bar, after Home, Rooms and Cameras: a covers page, one tap away. Shared by all phones."
     },
     "cameras": {
       "empty": "No camera in Home Assistant.",
@@ -728,8 +733,8 @@
       "next": "Next event",
       "timeline": "Timeline",
       "settingsTitle": "Phone cameras",
-      "settingsAuto": "Automatic: the Frigate cameras. Tick the ones to show in the Cameras tab; the first one plays live, large. Setting for this device only.",
-      "settingsChosen": "The Cameras tab shows these, in this order; the first one plays live, large. Setting for this device only.",
+      "settingsAuto": "Automatic: the Frigate cameras. Tick the ones to show in the Cameras tab; the first one plays live, large. Shared by all phones.",
+      "settingsChosen": "The Cameras tab shows these, in this order; the first one plays live, large. Shared by all phones.",
       "settingsReset": "Back to automatic",
       "moveUp": "Move {name} up",
       "recording": "Recording",
@@ -768,7 +773,7 @@
       "title": "Quick actions",
       "done": "{name}: started",
       "settingsTitle": "Phone quick actions",
-      "settingsHint": "Scenes and scripts to run with one tap, at the top of the Home tab, in this order. Setting specific to this device."
+      "settingsHint": "Scenes and scripts to run with one tap, at the top of the Home tab, in this order. Shared by all phones."
     },
     "doorbell": {
       "title": "Someone is at the door",
@@ -799,7 +804,7 @@
         "silent": "Silent"
       },
       "lockTitle": "Lock to open",
-      "lockHint": "The lock the call screen’s “Open” button unlocks.",
+      "lockHint": "The lock the call screen’s “Open” button unlocks. Shared by all phones.",
       "noLock": "None"
     },
     "search": {
