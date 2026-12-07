@@ -21,6 +21,7 @@ import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
 import { PhoneCameras } from './PhoneCameras';
 import { PhoneNotifications } from './PhoneNotifications';
+import { PhonePresence, PhoneQuickActions } from './PhoneHomeTop';
 import { usePhoneNotifications } from './phone-notifications';
 import { useBackClose } from '@/hooks/useBackClose';
 
@@ -214,6 +215,8 @@ function PhoneHome({
           <Sparkle size={20} aria-hidden='true' />
         </button>
       </div>
+      <PhonePresence />
+      <PhoneQuickActions />
       <PageBadges />
       {layout.panels.length > 0 && <DashboardGrid />}
       {empty && <DashboardEmptyState />}

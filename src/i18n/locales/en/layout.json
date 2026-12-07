@@ -756,6 +756,19 @@
       "remove": "Remove",
       "empty": "Nothing new",
       "emptyHint": "Messages from your home and from Home Assistant will show up here."
+    },
+    "presence": {
+      "title": "At home",
+      "since": "{zone} · {duration}",
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count} d"
+    },
+    "actions": {
+      "title": "Quick actions",
+      "done": "{name}: started",
+      "settingsTitle": "Phone quick actions",
+      "settingsHint": "Scenes and scripts to run with one tap, at the top of the Home tab, in this order. Setting specific to this device."
     }
   }
 }

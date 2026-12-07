@@ -149,6 +149,9 @@ export const MOCK_ENTITIES: Record<string, MockEntityState> = {
   'input_boolean.display_notification_trash': entity('input_boolean.display_notification_trash', 'on', {}),
   'input_boolean.display_notification_washing_machine': entity('input_boolean.display_notification_washing_machine', 'off', {}),
 
+  // Actions rapides du téléphone
+  'scene.bonne_nuit': entity('scene.bonne_nuit', 'scening', { friendly_name: 'Bonne nuit' }),
+
   // Camera panel
   'camera.sonnette_frigate': entity('camera.sonnette_frigate', 'idle', {}),
   'camera.cuisine': entity('camera.cuisine', 'idle', {}),

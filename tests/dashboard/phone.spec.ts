@@ -89,6 +89,25 @@ test.describe('Appli téléphone', () => {
   });
 });
 
+test.describe('Actions rapides au téléphone', () => {
+  test('choisies dans les Paramètres, elles se lancent d’un appui depuis Maison', async ({ page }) => {
+    const tabs = await open(page);
+    await expect(page.getByRole('heading', { name: 'Actions rapides' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Paramètres' }).click();
+    await page.getByRole('button', { name: /Disposition/ }).click();
+    await page.getByRole('switch', { name: 'Bonne nuit scene.bonne_nuit' }).click();
+    await page.evaluate(() => history.back());
+    await page.evaluate(() => history.back());
+    await expect(tabs).toBeVisible();
+
+    await expect(page.getByRole('heading', { name: 'Actions rapides' })).toBeVisible();
+    await page.getByRole('button', { name: 'Bonne nuit', exact: true }).click();
+    await expect(page.getByText('Bonne nuit : c’est parti')).toBeVisible();
+  });
+});
+
 test.describe('Notifications au téléphone', () => {
   test('la cloche compte les non lues, ouvre le centre, et une notification s’y retire', async ({ page }) => {
     await page.addInitScript(() => {

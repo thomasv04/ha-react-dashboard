@@ -7,6 +7,7 @@ import { SECTION_HEADING } from './typography';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/context/ThemeContext';
 import { PhoneCamerasField } from './PhoneCamerasField';
+import { PhoneActionsField } from './PhoneActionsField';
 import { PhoneHomeField } from './PhoneHomeField';
 
 /**
@@ -48,6 +49,7 @@ export function LayoutSection() {
         description={t('settings.layout_section.showUserDesc')}
       />
       <PhoneHomeField />
+      <PhoneActionsField />
       <PhoneCamerasField />
     </div>
   );

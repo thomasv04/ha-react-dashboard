@@ -125,6 +125,12 @@ Notifications HA : `persistent_notification` se lit par
 - Un appui lance l'action, avec un retour haptique et un toast « Fait » ; un
   appui long demande confirmation pour les actions sensibles (alarme).
 
+Fait (`src/components/phone/PhoneHomeTop.tsx`), sauf l'appui long : rien ne dit
+qu'un script est « sensible », et un script qui arme l'alarme se relance sans
+risque. Les personnes sans traceur (état `unknown`) n'apparaissent pas. Les
+actions se choisissent dans Paramètres → Disposition (`phoneActions`) ; sans
+choix, la rangée n'apparaît pas.
+
 ### C. Écran d'appel quand on sonne
 
 - Plein écran, ouvert par le lien `#camera=sonnette` de la notification de l'app
@@ -164,7 +170,7 @@ interroge Frigate chaque minute et le bandeau part seul.
 1. Retour Android (sans maquette).
 2. Centre de notifications (A) — fait.
 3. États d'erreur Caméras (E) — fait.
-4. Actions rapides et présence (B).
+4. Actions rapides et présence (B) — fait.
 5. Écran d'appel (C).
 6. Recherche (D) et menu (F).
 
