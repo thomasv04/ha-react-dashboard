@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { usePages } from '@/context/PageContext';
+import { useIsPhone } from '@/hooks/useIsMobile';
 
 /**
  * Synchronise la page active avec le hash de l'URL.
@@ -11,6 +12,7 @@ export function usePageRouting() {
   // La page où l'on a navigué, pas celle que montre l'écran de veille : la
   // veille ne réécrit pas l'URL, et le retour de `hashchange` ne l'y fige pas.
   const { navigatedPageId: currentPageId, setCurrentPage, pages } = usePages();
+  const phone = useIsPhone();
 
   // Lire la page depuis le hash au montage
   useEffect(() => {
@@ -27,13 +29,16 @@ export function usePageRouting() {
   // Mettre à jour le hash quand la page change
   useEffect(() => {
     if (currentPageId !== 'home') {
-      window.location.hash = currentPageId;
+      // Téléphone : le retour passe par les onglets (`useBackClose`). Une entrée d'historique de plus
+      // émettrait un `popstate` sans état, qui refermerait l'onglet qu'on vient d'ouvrir.
+      if (phone) history.replaceState(history.state, '', `#${currentPageId}`);
+      else window.location.hash = currentPageId;
     } else {
       // Supprimer le hash pour la page d'accueil
       // L'état reste : il porte les écrans ouverts (`useBackClose`) et celui de Home Assistant.
       history.replaceState(history.state, '', window.location.pathname + window.location.search);
     }
-  }, [currentPageId]);
+  }, [currentPageId, phone]);
 
   // Écouter les changements de hash (bouton back du navigateur)
   useEffect(() => {

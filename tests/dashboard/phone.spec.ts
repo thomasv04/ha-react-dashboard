@@ -126,40 +126,58 @@ test.describe('Actions rapides au téléphone', () => {
 });
 
 test.describe('Onglets de page au téléphone', () => {
-  // Le serveur d'API sert tout le worker : les réglages communs aux téléphones repartent de zéro.
+  // Le serveur d'API sert tout le worker : une page « Volets » le temps du test, et les réglages
+  // communs aux téléphones repartis de zéro.
+  let seed: unknown;
+  const put = (path: string, body: unknown) =>
+    fetch(`${API}${path}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   test.beforeEach(async () => {
-    await fetch(`${API}/api/settings/current`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ device_id: 'phone', data: {} }),
-    });
+    seed = await (await fetch(`${API}/api/config`)).json();
+    const config = structuredClone(seed) as {
+      pages: object[];
+      layouts: Record<string, unknown>;
+      widgetConfigs: Record<string, unknown>;
+    };
+    config.pages.push({ id: 'volets', label: 'Volets', icon: 'Blinds', type: 'grid', order: 1 });
+    config.layouts.volets = { panels: [{ id: 'volets-panel', cols: 4, widgets: [{ id: 'volets-light', type: 'light', w: 2, h: 2 }] }] };
+    config.widgetConfigs.volets = { 'volets-light': { type: 'light', entityId: 'light.salon' } };
+    await put('/api/config', config);
+    await put('/api/settings/current', { device_id: 'phone', data: {} });
+  });
+  test.afterEach(async () => {
+    await put('/api/config', seed);
   });
 
   test('une page ajoutée à la barre du bas s’ouvre seule, et tous les téléphones l’ont', async ({ page }) => {
     const tabs = await open(page);
-    await expect(tabs.getByRole('button', { name: 'Accueil' })).toHaveCount(0);
+    await expect(tabs.getByRole('button', { name: 'Volets' })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Paramètres' }).click();
     await page.getByRole('button', { name: /Disposition/ }).click();
-    await page.getByRole('switch', { name: 'Accueil', exact: true }).click();
+    await page.getByRole('switch', { name: 'Volets', exact: true }).click();
     await page.evaluate(() => history.back());
     await page.evaluate(() => history.back());
 
-    await tabs.getByRole('button', { name: 'Accueil' }).click();
-    await expect(tabs.getByRole('button', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+    // Une autre page que celle de Maison : l'adresse change, et l'onglet ne doit pas se refermer.
+    await tabs.getByRole('button', { name: 'Volets' }).click();
+    await expect(page).toHaveURL(/#volets$/);
+    await page.waitForTimeout(500);
+    await expect(tabs.getByRole('button', { name: 'Volets' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-widget-id="volets-light"]')).toBeVisible();
     await page.evaluate(() => history.back());
     await expect(tabs.getByRole('button', { name: 'Maison' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-widget-id="volets-light"]')).toHaveCount(0);
 
     // Rangé côté serveur sous `phone` : un autre téléphone (autre appareil, rien en local) le retrouve.
     await expect
       .poll(async () => (await (await fetch(`${API}/api/settings/current?device_id=phone`)).json()).data?.behaviourSettings?.phoneTabs, {
         timeout: 10_000,
       })
-      .toEqual(['home']);
+      .toEqual(['volets']);
     await page.evaluate(() => localStorage.clear());
     const again = await open(page);
-    await expect(again.getByRole('button', { name: 'Accueil' })).toBeVisible();
+    await expect(again.getByRole('button', { name: 'Volets' })).toBeVisible();
   });
 });
 
