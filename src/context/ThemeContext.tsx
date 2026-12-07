@@ -99,6 +99,13 @@ export interface BehaviourSettings {
   phoneHomePage: string;
   /** Scènes et scripts des actions rapides de l'onglet Maison du téléphone, dans l'ordre. Vide = aucune. */
   phoneActions: string[];
+  /** Serrure que l'écran d'appel de la sonnette propose d'ouvrir (`#doorbell=`). Vide = pas de bouton « Ouvrir ». */
+  phoneDoorLock: string;
+  /**
+   * Quand l'événement `ha_dashboard_doorbell` arrive, cet appareil sonne en boucle (`ring`), vibre
+   * seulement (`vibrate`) ou montre l'écran d'appel sans bruit (`silent`).
+   */
+  doorbellAlert: 'ring' | 'vibrate' | 'silent';
 }
 
 const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
@@ -109,6 +116,8 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   phoneCameras: [],
   phoneHomePage: '',
   phoneActions: [],
+  phoneDoorLock: '',
+  doorbellAlert: 'ring',
 };
 
 /** Décor de Noël : neige qui tombe, guirlandes lumineuses autour des panneaux. */

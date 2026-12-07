@@ -36,6 +36,7 @@ import { ReleaseNotesHost } from '@/components/onboarding/ReleaseNotesModal';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
 import { QuickBar } from '@/components/dashboard/QuickBar';
 import { useTheme } from '@/context/ThemeContext';
+import { playSound } from '@/lib/sounds';
 import { usePages } from '@/context/PageContext';
 import { usePanel } from '@/context/PanelContext';
 import { useMoreInfo } from '@/context/MoreInfoContext';
@@ -97,13 +98,24 @@ function ScreensaverPlanWatcher() {
   return null;
 }
 
-/** Tablette : un lien `#camera=…` ouvre la fiche de la caméra, son direct en grand. */
+/**
+ * Tablette : un lien `#camera=…` ouvre la fiche de la caméra, son direct en grand. Quand on sonne
+ * (`ha_dashboard_doorbell`), l'écran de veille se lève et la tablette sonne une fois, si elle est réglée
+ * pour sonner.
+ */
 function TabletCameraLink({ request }: { request: CameraLinkRequest | null }) {
   const { openMoreInfo } = useMoreInfo();
+  const { isActive, deactivate } = useWallPanel();
+  const { behaviourSettings } = useTheme();
   const camera = useHass(s => (request ? findCamera(s.entities, request.name) : undefined));
   useEffect(() => {
     // Attend que les entités soient là : `camera` reste vide tant que HA n'a pas répondu.
-    if (camera) openMoreInfo(camera, 'camera', camera);
+    if (!camera) return;
+    if (request?.alert) {
+      if (isActive) deactivate();
+      if (behaviourSettings.doorbellAlert === 'ring') playSound('chime');
+    }
+    openMoreInfo(camera, 'camera', camera);
     // Une fois par demande : rouvrir à chaque rendu empêcherait de fermer la fiche.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request, camera]);

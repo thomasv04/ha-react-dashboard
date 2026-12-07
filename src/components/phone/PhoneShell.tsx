@@ -1,5 +1,18 @@
 import { createElement, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlignLeft, Bell, Check, ChevronDown, Home, Layers, LayoutGrid, Music, Sparkle, Webcam, type LucideIcon } from 'lucide-react';
+import {
+  AlignLeft,
+  Bell,
+  Check,
+  ChevronDown,
+  Home,
+  Layers,
+  LayoutGrid,
+  Music,
+  Search,
+  Sparkle,
+  Webcam,
+  type LucideIcon,
+} from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { usePages, type Page } from '@/context/PageContext';
 import { useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
@@ -21,6 +34,7 @@ import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
 import { PhoneCameras } from './PhoneCameras';
 import { PhoneNotifications } from './PhoneNotifications';
+import { PhoneSearch } from './PhoneSearch';
 import { PhonePresence, PhoneQuickActions } from './PhoneHomeTop';
 import { usePhoneNotifications } from './phone-notifications';
 import { useBackClose } from '@/hooks/useBackClose';
@@ -68,6 +82,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   const [tab, setTabState] = useState<PhoneTab>(cameraRequest ? 'cameras' : 'home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const notifications = usePhoneNotifications();
   // Le centre de notifications, ouvert : l'heure du passage précédent, pour les pastilles « non lue ».
   const [notificationsSeen, setNotificationsSeen] = useState<number | null>(null);
@@ -93,11 +108,13 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
       setCurrentPage(homePage ?? sortPages(pages).find(p => p.type !== 'floorplan')?.id ?? 'home');
     setTabState(next);
     setNotificationsSeen(null);
+    setSearchOpen(false);
     window.scrollTo?.({ top: 0 });
   };
   // Le retour depuis un autre onglet ramène à Maison ; depuis Maison, il quitte.
   useBackClose(active !== 'home', () => setTab('home'));
   useBackClose(notificationsSeen !== null, () => setNotificationsSeen(null));
+  useBackClose(searchOpen, () => setSearchOpen(false));
 
   // Au lancement, et quand on la change dans les Paramètres. Un lien vers une page passe après
   // (`usePageRouting`, monté plus haut, lit le hash ensuite).
@@ -116,7 +133,9 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
 
   return (
     <div data-testid='phone-shell' className='min-h-dvh text-[var(--ds-ink)]'>
-      {active === 'home' &&
+      {searchOpen && <PhoneSearch onBack={() => setSearchOpen(false)} />}
+      {!searchOpen &&
+        active === 'home' &&
         (notificationsSeen !== null ? (
           <PhoneNotifications
             items={notifications.items}
@@ -128,11 +147,12 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
           <PhoneHome
             onMenu={() => setMenuOpen(true)}
             onAssist={() => setAssistOpen(true)}
+            onSearch={() => setSearchOpen(true)}
             unread={notifications.unread}
             onNotifications={openNotifications}
           />
         ))}
-      {active === 'rooms' && <PhoneRooms />}
+      {!searchOpen && active === 'rooms' && <PhoneRooms onSearch={() => setSearchOpen(true)} />}
       {active === 'cameras' && <PhoneCameras request={cameraRequest} />}
       {active === 'plan' && (
         // Le plan tient dans l'écran : sa marge du bas laisse la place des barres, pas plus.
@@ -171,11 +191,13 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
 function PhoneHome({
   onMenu,
   onAssist,
+  onSearch,
   unread,
   onNotifications,
 }: {
   onMenu: () => void;
   onAssist: () => void;
+  onSearch: () => void;
   unread: number;
   onNotifications: () => void;
 }) {
@@ -191,10 +213,18 @@ function PhoneHome({
         </button>
         <PagePill />
         <button
+          onClick={onSearch}
+          aria-label={t('layout.phone.search.title')}
+          title={t('layout.phone.search.title')}
+          className={cn(PHONE_ROUND, 'ml-auto')}
+        >
+          <Search size={20} aria-hidden='true' />
+        </button>
+        <button
           onClick={onNotifications}
           aria-label={unread ? t('layout.phone.notifications.bell', { count: unread }) : t('layout.phone.notifications.title')}
           title={t('layout.phone.notifications.title')}
-          className={cn(PHONE_ROUND, 'relative ml-auto')}
+          className={cn(PHONE_ROUND, 'relative')}
         >
           <Bell size={20} aria-hidden='true' />
           {unread > 0 && (

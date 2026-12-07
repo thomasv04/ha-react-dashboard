@@ -17,7 +17,12 @@ from homeassistant.core import Event, HomeAssistant, callback
 from .const import DOMAIN
 
 # Mêmes noms que `HA_EVENT_TYPES` (`src/lib/ha-events.ts`).
-EVENT_TYPES = ("ha_dashboard_toast", "ha_dashboard_notification", "ha_dashboard_modal")
+EVENT_TYPES = (
+    "ha_dashboard_toast",
+    "ha_dashboard_notification",
+    "ha_dashboard_modal",
+    "ha_dashboard_doorbell",
+)
 
 
 def _is_for(data: dict[str, Any], user: Any) -> bool:

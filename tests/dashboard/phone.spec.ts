@@ -148,6 +148,53 @@ test.describe('Notifications au téléphone', () => {
   });
 });
 
+test.describe('Recherche au téléphone', () => {
+  test('la loupe trouve un appareil, ouvre sa fiche et garde la recherche en récente', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Rechercher un appareil' }).click();
+    const field = page.getByRole('searchbox', { name: 'Rechercher un appareil' });
+    await field.fill('lumiere bandeau');
+    await expect(page.getByRole('heading', { name: 'Lumières' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'light.bandeau_led_cuisine' })).toHaveAttribute('aria-checked', 'true');
+
+    await field.fill('introuvable');
+    await expect(page.getByText('Aucun appareil pour « introuvable »')).toBeVisible();
+
+    await field.fill('bandeau');
+    await page.getByRole('button', { name: /light\.bandeau_led_cuisine/ }).click();
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => history.back());
+    await expect(field).toBeHidden();
+
+    await page.getByRole('button', { name: 'Rechercher un appareil' }).click();
+    await page.getByRole('button', { name: 'bandeau', exact: true }).click();
+    await expect(field).toHaveValue('bandeau');
+  });
+});
+
+test.describe('Sonnette au téléphone', () => {
+  test('le lien #doorbell= ouvre l’écran d’appel ; « Ouvrir » demande confirmation', async ({ page }) => {
+    await open(page);
+    // La serrure de l'écran d'appel se choisit dans les Paramètres.
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Paramètres' }).click();
+    await page.getByRole('button', { name: /Disposition/ }).click();
+    await page.getByRole('radiogroup', { name: 'Serrure à ouvrir' }).getByRole('radio', { name: "Porte d'entrée" }).click();
+    await page.evaluate(() => history.back());
+    await page.evaluate(() => history.back());
+
+    await page.evaluate(() => (location.hash = 'doorbell=couloir'));
+    const call = page.getByTestId('phone-doorbell');
+    await expect(call.getByRole('heading', { name: 'On sonne à la porte' })).toBeVisible();
+    await call.getByRole('button', { name: 'Ouvrir' }).click();
+    const confirm = page.getByRole('alertdialog', { name: "Déverrouiller Porte d'entrée ?" });
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Annuler' }).click();
+    await call.getByRole('button', { name: 'Ignorer' }).click();
+    await expect(call).toBeHidden();
+  });
+});
+
 test.describe('Caméra au téléphone', () => {
   async function openCamera(page: Page) {
     const tabs = await open(page);

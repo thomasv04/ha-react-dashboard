@@ -769,6 +769,72 @@
       "done": "{name}: started",
       "settingsTitle": "Phone quick actions",
       "settingsHint": "Scenes and scripts to run with one tap, at the top of the Home tab, in this order. Setting specific to this device."
+    },
+    "doorbell": {
+      "title": "Someone is at the door",
+      "ignore": "Ignore",
+      "open": "Open",
+      "unlock": "Unlock",
+      "confirm": "Unlock {name}?",
+      "openHint": "“Open” unlocks {name}, after confirmation.",
+      "lockState": "{name}: {state}",
+      "lockStates": {
+        "locked": "locked",
+        "unlocked": "unlocked",
+        "locking": "locking…",
+        "unlocking": "unlocking…",
+        "jammed": "jammed",
+        "open": "open",
+        "opening": "opening…",
+        "unavailable": "unavailable",
+        "unknown": "unknown state"
+      },
+      "passages": "Recent visitors",
+      "settingsTitle": "Doorbell",
+      "alertTitle": "When someone rings",
+      "alertHint": "What this device does when the ha_dashboard_doorbell event arrives while the dashboard is open. Setting specific to this device.",
+      "alerts": {
+        "ring": "Ring",
+        "vibrate": "Vibrate only",
+        "silent": "Silent"
+      },
+      "lockTitle": "Lock to open",
+      "lockHint": "The lock the call screen’s “Open” button unlocks.",
+      "noLock": "None"
+    },
+    "search": {
+      "title": "Search devices",
+      "placeholder": "Lamp, blind, room…",
+      "clear": "Clear",
+      "recent": "Recent searches",
+      "empty": "No device for “{query}”",
+      "hint": "Tap a device to open its card",
+      "domains": {
+        "light": "Lights",
+        "switch": "Plugs and switches",
+        "cover": "Blinds",
+        "fan": "Fans",
+        "climate": "Heating",
+        "lock": "Locks",
+        "media_player": "Players",
+        "vacuum": "Vacuums",
+        "input_boolean": "Virtual switches",
+        "scene": "Scenes",
+        "script": "Scripts"
+      },
+      "keywords": {
+        "light": "light lamp lighting",
+        "switch": "plug switch outlet",
+        "cover": "blind shutter curtain cover",
+        "fan": "fan",
+        "climate": "heating thermostat climate radiator",
+        "lock": "lock door",
+        "media_player": "player speaker tv music",
+        "vacuum": "vacuum robot",
+        "input_boolean": "switch",
+        "scene": "scene",
+        "script": "script"
+      }
     }
   }
 }

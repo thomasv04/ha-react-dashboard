@@ -46,11 +46,12 @@ export function shownCameras(
 
 /**
  * `#camera=sonnette` : la caméra qu'un lien demande d'ouvrir — typiquement le
- * `clickAction` d'une notification de l'app compagnon quand on sonne.
+ * `clickAction` d'une notification de l'app compagnon. `#doorbell=sonnette` :
+ * la même, en écran d'appel, parce qu'on vient de sonner (`ring`).
  */
-export function cameraLink(hash: string): string | null {
-  const m = hash.match(/^#?camera=(.+)$/);
-  return m ? decodeURIComponent(m[1]) : null;
+export function cameraLink(hash: string): { name: string; ring: boolean } | null {
+  const m = hash.match(/^#?(camera|doorbell)=(.+)$/);
+  return m ? { name: decodeURIComponent(m[2]), ring: m[1] === 'doorbell' } : null;
 }
 
 /**

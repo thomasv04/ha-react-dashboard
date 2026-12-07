@@ -289,6 +289,19 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   défaut leur début (`sonnette` → `camera.sonnette_frigate`). Usage : le
   `clickAction` d'une notification de l'app compagnon quand on sonne,
   `clickAction: /<chemin-du-dashboard>#camera=sonnette`.
+- `#doorbell=<nom>` ouvre à la place l'écran d'appel (`PhoneDoorbell`) : le
+  direct, « Ignorer », « Ouvrir » la serrure de Paramètres → Disposition
+  (`phoneDoorLock`, par appareil, après confirmation) et les derniers passages.
+  L'événement `ha_dashboard_doorbell` (`camera: sonnette`) l'ouvre sur tous les
+  écrans ouverts et le fait sonner, vibrer ou rester muet selon
+  `doorbellAlert` (par appareil) ; sur la tablette, il lève l'écran de veille et
+  ouvre la fiche de la caméra. Une page web ne sonne pas téléphone verrouillé :
+  ça, c'est la notification de l'app compagnon.
+- La loupe de Maison et de Pièces ouvre la recherche d'appareils
+  (`PhoneSearch`, `device-search.ts`) : chaque mot tapé doit se trouver dans le
+  nom, la pièce (zones HA) ou les mots du domaine (`layout.phone.search.keywords`,
+  « lampe » trouve les `light`), accents ignorés ; un interrupteur pour ce qui
+  s'allume, un appui ouvre la fiche, les recherches récentes en `localStorage`.
 - La cloche de Maison ouvre le centre de notifications (`PhoneNotifications`,
   `phone-notifications.ts`) : celles du dashboard et les notifications
   persistantes de HA. L'écran de veille n'est pas monté sur le téléphone, son
@@ -331,6 +344,7 @@ HA lui refuse `subscribe_events` sur un événement personnalisé. Un nouvel
 | `ha_dashboard_toast`        | une alerte discrète dans le coin, qui s'efface seule           |
 | `ha_dashboard_notification` | une entrée dans le tiroir de l'écran de veille (balayage bas) et sous la cloche du téléphone |
 | `ha_dashboard_modal`        | une fenêtre centrée, avec boutons                              |
+| `ha_dashboard_doorbell`     | l'écran d'appel de la sonnette (`camera:` obligatoire), voir « Téléphone » |
 
 Dans une automatisation, le bloc est `event:` + `event_data:` :
 

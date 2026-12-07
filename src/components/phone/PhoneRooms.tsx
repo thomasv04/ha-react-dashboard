@@ -1,5 +1,5 @@
 import { createElement, useMemo, useState } from 'react';
-import { ChevronLeft, Lightbulb } from 'lucide-react';
+import { ChevronLeft, Lightbulb, Search } from 'lucide-react';
 import { useAreas, useHass, type Area } from '@hakit/core';
 import { PageProvider, type Page } from '@/context/PageContext';
 import { WidgetConfigProvider } from '@/context/WidgetConfigContext';
@@ -45,7 +45,7 @@ function useRoomState(area: Area) {
  * Home Assistant, filtrables par étage ; un appui ouvre la pièce et ses
  * appareils.
  */
-export function PhoneRooms() {
+export function PhoneRooms({ onSearch }: { onSearch: () => void }) {
   const { t } = useI18n();
   const areas = useAreas();
   const [floor, setFloor] = useState<string | null>(null);
@@ -77,7 +77,17 @@ export function PhoneRooms() {
 
   return (
     <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
-      <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.rooms')}</h1>
+      <div className='flex items-center justify-between'>
+        <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.rooms')}</h1>
+        <button
+          onClick={onSearch}
+          aria-label={t('layout.phone.search.title')}
+          title={t('layout.phone.search.title')}
+          className={PHONE_ROUND}
+        >
+          <Search size={20} aria-hidden='true' />
+        </button>
+      </div>
       {floors.length > 0 && (
         <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
           <Chip current={!floor} onClick={() => setFloor(null)}>

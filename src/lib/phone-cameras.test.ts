@@ -43,8 +43,9 @@ describe('caméras du téléphone', () => {
   });
 
   it('lit le lien d’une notification', () => {
-    expect(cameraLink('#camera=sonnette')).toBe('sonnette');
-    expect(cameraLink('#camera=Entr%C3%A9e')).toBe('Entrée');
+    expect(cameraLink('#camera=sonnette')).toEqual({ name: 'sonnette', ring: false });
+    expect(cameraLink('#camera=Entr%C3%A9e')).toEqual({ name: 'Entrée', ring: false });
+    expect(cameraLink('#doorbell=sonnette')).toEqual({ name: 'sonnette', ring: true });
     expect(cameraLink('#salon')).toBeNull();
   });
 
