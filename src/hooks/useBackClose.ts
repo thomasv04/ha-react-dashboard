@@ -25,6 +25,9 @@ let listening = false;
 function listen() {
   if (listening) return;
   listening = true;
+  // Rechargée écran ouvert, la page garde `hrdBack` dans `history.state` alors que la pile repart
+  // vide : l'entrée courante redevient la base, sinon le premier retour ne fermerait rien.
+  if (depthOf(history.state) > 0) history.replaceState({ ...(history.state as object), [KEY]: 0 }, '');
   // Le retour (geste Android, bouton du navigateur) ramène à une entrée moins profonde : on ferme
   // les écrans de trop, le plus récent d'abord.
   window.addEventListener('popstate', e => {
