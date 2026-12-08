@@ -1,4 +1,4 @@
-import { useDashboardLayout, useEditMode, type GridWidget, type LayoutPanel } from '@/context/DashboardLayoutContext';
+import { useDashboardLayout, useEditMode, type DashboardLayout, type GridWidget, type LayoutPanel } from '@/context/DashboardLayoutContext';
 import { useState, useEffect, useLayoutEffect, useRef, createContext, useContext, memo, useCallback, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useHass } from '@hakit/core';
@@ -261,6 +261,12 @@ export function WidgetIdProvider({ id, children }: { id: string; children: React
   return <WidgetIdCtx.Provider value={id}>{children}</WidgetIdCtx.Provider>;
 }
 
+/**
+ * Une vue de la disposition, sans l'écrire : Maison du téléphone selon le moment (`home-rules.ts`).
+ * Sans édition : les déplacements visent la disposition enregistrée.
+ */
+export const LayoutViewCtx = createContext<((layout: DashboardLayout) => DashboardLayout) | null>(null);
+
 const FitHeightCtx = createContext<{ id: string; report: (px: number) => void } | null>(null);
 /**
  * Téléphone : la card suit son contenu et la tuile prend autant de rangées qu'il en faut. Sinon une
@@ -305,7 +311,9 @@ const MAP_MIN_SCALE = 0.6;
  * coordonnées, rien à tasser.
  */
 export function DashboardGrid({ readonly, className }: { readonly?: boolean; className?: string }) {
-  const { layout, moveWidget, movePanelTo, updateWidget, addPanel } = useDashboardLayout();
+  const { layout: stored, moveWidget, movePanelTo, updateWidget, addPanel } = useDashboardLayout();
+  const viewOf = useContext(LayoutViewCtx);
+  const layout = useMemo(() => (viewOf ? viewOf(stored) : stored), [viewOf, stored]);
   const { isEditMode: ctxEditMode, editPanelId } = useEditMode();
   const isEditMode = ctxEditMode && !readonly;
   // Le crayon du haut ouvre la carte des panneaux ; celui d'un panneau, ses tuiles seulement.

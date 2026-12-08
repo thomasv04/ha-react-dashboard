@@ -42,6 +42,7 @@ import { usePanel } from '@/context/PanelContext';
 import { useMoreInfo } from '@/context/MoreInfoContext';
 import { layoutWidgets } from '@/lib/panel-grid';
 import { useIsPhone } from '@/hooks/useIsMobile';
+import { useHomeView } from '@/hooks/useHomeView';
 import { PhoneShell, phoneHomePage } from '@/components/phone/PhoneShell';
 import { useCameraLink, type CameraLinkRequest } from '@/hooks/useCameraLink';
 import { findCamera } from '@/lib/phone-cameras';
@@ -66,7 +67,8 @@ function ReturnHomeWatcher() {
 
   // Sur le téléphone, sa propre page d'accueil s'il en a choisi une.
   const phone = useIsPhone();
-  const home = (phone && phoneHomePage(pages, behaviourSettings.phoneHomePage)) || pages[0]?.id;
+  const view = useHomeView(phone);
+  const home = (phone && (phoneHomePage(pages, view.page ?? '') ?? phoneHomePage(pages, behaviourSettings.phoneHomePage))) || pages[0]?.id;
 
   useIdleDetector({
     // Le réglage est en minutes, le détecteur en secondes.

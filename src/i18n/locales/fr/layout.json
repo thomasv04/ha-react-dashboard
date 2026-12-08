@@ -848,5 +848,155 @@
       "settings": "Réglages"
     },
     "admin": "Admin"
+  },
+  "homeRules": {
+    "title": "Maison selon le moment",
+    "hint": "Maison change avec l’heure, le soleil et qui est là : des cards passent en haut, d’autres disparaissent. Pour tous les téléphones.",
+    "add": "Nouveau moment",
+    "edit": "Modifier {name}",
+    "enable": "Activer {name}",
+    "activeNow": "En ce moment",
+    "nowSummary": "En ce moment : {names}",
+    "moveUp": "Monter la priorité de {name}",
+    "chooseTemplate": "Nouveau moment",
+    "templatesHint": "Partez d’un exemple, tout se change ensuite.",
+    "templates": {
+      "morning": "Matin",
+      "evening": "Soir",
+      "night": "Nuit",
+      "away": "Absents",
+      "blank": "Vierge"
+    },
+    "templateDesc": {
+      "morning": "De 6 h à 10 h",
+      "evening": "Du coucher du soleil (30 min avant) jusqu’à 23 h 30",
+      "night": "De 23 h 30 à 6 h",
+      "away": "Quand personne n’est à la maison",
+      "blank": "Tout choisir soi-même"
+    },
+    "untitled": "Sans nom",
+    "name": "Nom du moment",
+    "enabled": "Moment actif",
+    "addCondition": "Ajouter une condition",
+    "addAction": "Ajouter un changement",
+    "appliesNow": "S’applique en ce moment",
+    "notNow": "Ne s’applique pas en ce moment",
+    "off": "Moment désactivé",
+    "delete": "Supprimer ce moment",
+    "deleteConfirm": "Supprimer « {name} » ?",
+    "preview": "Aperçu de Maison",
+    "pinned": "En haut",
+    "pickCards": "Cards de la page {page}",
+    "noCards": "Cette page n’a pas encore de card.",
+    "daysShort": ["D", "L", "M", "M", "J", "V", "S"],
+    "daysLong": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+    "conditions": {
+      "time": {
+        "label": "Heure et jours",
+        "desc": "Une plage horaire, certains jours",
+        "from": "De",
+        "to": "À",
+        "days": "Les jours",
+        "everyDay": "Tous les jours",
+        "weekdays": "en semaine",
+        "weekend": "le week-end",
+        "text": "de {from} à {to}",
+        "textDays": "{days}, de {from} à {to}",
+        "overnight": "Une plage qui passe minuit (22:00 à 06:00) compte pour le jour où elle commence.",
+        "short": "Heure"
+      },
+      "sun": {
+        "label": "Soleil",
+        "desc": "Le jour ou la nuit, d’après le lever et le coucher",
+        "day": "Le jour",
+        "night": "La nuit",
+        "offset": "Décalage (minutes)",
+        "offsetHint": "Négatif : avant le lever et le coucher. −30 : la nuit commence 30 min avant le coucher.",
+        "textDay": "le soleil est levé",
+        "textNight": "le soleil est couché",
+        "before": "{n} min avant",
+        "after": "{n} min après",
+        "short": "Soleil"
+      },
+      "presence": {
+        "label": "Présence",
+        "desc": "Qui est à la maison, ou absent",
+        "who": "Qui",
+        "anyone": "Quelqu’un",
+        "home": "À la maison",
+        "away": "Absent",
+        "textAnyoneHome": "quelqu’un est là",
+        "textNobody": "personne n’est là",
+        "textHome": "{name} est là",
+        "textAway": "{name} est absent",
+        "short": "Présence"
+      },
+      "state": {
+        "label": "État d’un appareil",
+        "desc": "N’importe quelle entité de Home Assistant",
+        "entity": "Entité",
+        "is": "est",
+        "isNot": "n’est pas",
+        "value": "État",
+        "text": "{name} est {state}",
+        "textNot": "{name} n’est pas {state}",
+        "short": "Appareil"
+      }
+    },
+    "actions": {
+      "pin": {
+        "label": "Mettre en haut",
+        "desc": "Ces cards passent en tête de Maison",
+        "summary": "{names} en haut"
+      },
+      "hide": {
+        "label": "Masquer des cards",
+        "desc": "Ces cards disparaissent de Maison",
+        "summary": "sans {names}"
+      },
+      "page": {
+        "label": "Montrer une autre page",
+        "desc": "Maison montre cette page à la place de la page d’accueil",
+        "summary": "page {names}"
+      },
+      "actions": {
+        "label": "Changer les actions rapides",
+        "desc": "D’autres scènes et scripts en haut de Maison",
+        "none": "Aucune",
+        "empty": "Aucune scène ni aucun script dans Home Assistant.",
+        "summary": "actions : {names}"
+      }
+    },
+    "priority": "Priorité {position} sur {count}",
+    "moveDown": "Baisser la priorité de {name}",
+    "sheetTitle": "Moment",
+    "whenTitle": "Quand…",
+    "kind": "Type de condition",
+    "ok": "OK",
+    "addConfirm": "Ajouter",
+    "reads": "Se lit :",
+    "removeCondition": "Retirer cette condition",
+    "removeAction": "Retirer ce changement",
+    "previewHidden": "Sans {names}",
+    "priorityBefore": "{name} passe avant",
+    "priorityFirst": "passe avant les autres",
+    "pickCardsOrdered": "Cards de la page {page}, dans l’ordre où vous les touchez",
+    "hiddenHere": "Masquée par ce moment",
+    "pinnedHere": "Mise en haut par ce moment",
+    "domains": {
+      "scene": "Scène",
+      "script": "Script"
+    },
+    "sentence": {
+      "when": "Quand",
+      "and": "et",
+      "always": "à tout moment",
+      "home": "Maison",
+      "nothing": "ne change rien pour l’instant",
+      "pin": "met en haut",
+      "hide": "masque",
+      "page": "montre la page",
+      "actions": "propose"
+    }
   }
 }

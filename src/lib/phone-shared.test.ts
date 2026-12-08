@@ -13,6 +13,7 @@ const base: BehaviourSettings = {
   phoneHomePage: '',
   phoneTabs: [],
   phoneActions: [],
+  phoneHomeRules: [],
   phoneDoorLock: '',
   doorbellAlert: 'ring',
 };
@@ -33,6 +34,7 @@ describe('réglages communs aux téléphones', () => {
       phoneHomePage: '',
       phoneTabs: [],
       phoneActions: [],
+      phoneHomeRules: [],
       phoneCameras: ['camera.sonnette'],
       phoneDoorLock: '',
     });
