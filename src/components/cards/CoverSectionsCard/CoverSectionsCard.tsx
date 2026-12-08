@@ -137,7 +137,8 @@ function SectionHeader({ section, onCommand }: { section: ResolvedSection; onCom
   const { t } = useI18n();
   const summary = useOpenSummary(section.covers);
   return (
-    <div className='flex items-center justify-between gap-3 @2xl:w-44 @2xl:shrink-0 @2xl:flex-col @2xl:items-start @2xl:pt-2'>
+    // `px-4` : aligné sur le texte des volets, et hors du coin arrondi de la tuile, qui rognait le titre.
+    <div className='flex items-center justify-between gap-3 px-4 @2xl:w-44 @2xl:shrink-0 @2xl:flex-col @2xl:items-start @2xl:pt-2'>
       <div className='min-w-0'>
         {section.name && <h3 className='truncate text-xl font-semibold leading-snug'>{section.name}</h3>}
         <span className='block text-sm text-[var(--ds-ink-muted)]'>{summary}</span>
