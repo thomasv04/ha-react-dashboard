@@ -4,26 +4,11 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, moveIntoShadowRoot, type Page } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
 });
-
-/**
- * Range `#root` dans la shadow root d'un hôte, avec une copie des feuilles de
- * style : le contexte de `ha-card.ts`. React suit, ses écouteurs sont sur `#root`.
- */
-async function moveIntoShadowRoot(page: Page) {
-  await page.evaluate(() => {
-    const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;inset:0;';
-    document.body.append(host);
-    const shadow = host.attachShadow({ mode: 'open' });
-    document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach(s => shadow.append(s.cloneNode(true)));
-    shadow.append(document.getElementById('root')!);
-  });
-}
 
 async function openPanelEditor(page: Page) {
   await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
