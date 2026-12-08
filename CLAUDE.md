@@ -268,7 +268,7 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   ou `sm:hidden` pour du « téléphone » : la largeur seule rate le paysage.
 - Pas d'édition sur un téléphone : elle se fait sur la tablette.
 - Réglages du téléphone **communs à tous les téléphones** : `phoneHomePage`,
-  `phoneTabs`, `phoneActions`, `phoneCameras`, `phoneDoorLock`
+  `phoneTabs`, `phoneActions`, `phoneHomeRules`, `phoneCameras`, `phoneDoorLock`
   (`src/lib/phone-shared.ts`). Rangés côté serveur sous l'appareil `phone`
   (`useSettingsSync(…, 'phone')`), ils passent par-dessus ceux de l'appareil
   dans `behaviourSettings` ; `setBehaviourSettings` écrit ceux qui changent dans
@@ -290,6 +290,17 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   `phoneActions`) ; Pièces se déduit des zones HA
   (`room-layout.ts`) ; Caméras et l'écran d'une caméra lisent Frigate
   (`camera-timeline.ts` pour la frise).
+- « Maison selon le moment » (`phoneHomeRules`, `src/lib/home-rules.ts`) : des
+  moments qui changent Maison selon l'heure, le soleil (`sun.sun`), la présence
+  ou l'état d'une entité. Toutes les conditions d'un moment doivent tenir ; ses
+  effets : cards mises en haut, cards masquées, autre page, autres actions
+  rapides. Plusieurs moments à la fois : ils se cumulent dans leur ordre, le
+  premier l'emporte pour la page et les actions, masquer passe avant mettre en
+  haut. La vue est calculée (`useHomeView`, `applyHomeView` via
+  `LayoutViewCtx`), jamais écrite dans la disposition. L'éditeur
+  (`src/components/home-rules/`) est une phrase à trous : un trou s'ouvre dans
+  la même feuille et ne s'applique qu'à « OK ». Maquettes : page « Maison selon
+  le moment » de `HA Dashboard v2`. `tests/dashboard/home-rules.spec.ts`.
 - Caméras : celles choisies dans Paramètres → Disposition (`phoneCameras`),
   sinon les caméras Frigate (`src/lib/phone-cameras.ts`). Une
   caméra Frigate se reconnaît à ses attributs `camera_name` et `client_id`,

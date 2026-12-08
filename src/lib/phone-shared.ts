@@ -5,7 +5,7 @@ import type { BehaviourSettings } from '@/context/ThemeContext';
  * l'appareil `phone` au lieu de celui de chaque téléphone. La sonnerie de la
  * sonnette (`doorbellAlert`) reste propre à chaque appareil.
  */
-export const SHARED_PHONE_KEYS = ['phoneHomePage', 'phoneTabs', 'phoneActions', 'phoneCameras', 'phoneDoorLock'] as const;
+export const SHARED_PHONE_KEYS = ['phoneHomePage', 'phoneTabs', 'phoneActions', 'phoneHomeRules', 'phoneCameras', 'phoneDoorLock'] as const;
 
 export type SharedPhoneKey = (typeof SHARED_PHONE_KEYS)[number];
 export type SharedPhoneSettings = Partial<Pick<BehaviourSettings, SharedPhoneKey>>;

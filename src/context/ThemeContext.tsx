@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo, t
 import { THEMES, HA_THEME_ID, themeTokens, normalizeThemeId, type ThemeId, type ThemeTokens } from '@/config/themes';
 import { useSettingsSync } from '@/hooks/useSettingsSync';
 import { pickSharedPhone, sharedPhoneChanges, SHARED_PHONE_DEVICE, type SharedPhoneSettings } from '@/lib/phone-shared';
+import type { HomeRule } from '@/lib/home-rules';
 import { accentVars, ACCENT_VAR_NAMES } from '@/lib/accent';
 
 export interface AutoThemeConfig {
@@ -102,6 +103,8 @@ export interface BehaviourSettings {
   phoneTabs: string[];
   /** Scènes et scripts des actions rapides de l'onglet Maison du téléphone, dans l'ordre. Vide = aucune. */
   phoneActions: string[];
+  /** « Maison selon le moment » : règles qui adaptent l'onglet Maison du téléphone (`home-rules.ts`), par priorité. */
+  phoneHomeRules: HomeRule[];
   /** Serrure que l'écran d'appel de la sonnette propose d'ouvrir (`#doorbell=`). Vide = pas de bouton « Ouvrir ». */
   phoneDoorLock: string;
   /**
@@ -120,6 +123,7 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   phoneHomePage: '',
   phoneTabs: [],
   phoneActions: [],
+  phoneHomeRules: [],
   phoneDoorLock: '',
   doorbellAlert: 'ring',
 };

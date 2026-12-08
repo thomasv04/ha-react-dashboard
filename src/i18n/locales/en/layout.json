@@ -848,5 +848,155 @@
       "settings": "Settings"
     },
     "admin": "Admin"
+  },
+  "homeRules": {
+    "title": "Home by the moment",
+    "hint": "Home changes with the time, the sun and who is in: some cards move to the top, others disappear. Shared by all phones.",
+    "add": "New moment",
+    "edit": "Edit {name}",
+    "enable": "Enable {name}",
+    "activeNow": "Now",
+    "nowSummary": "Right now: {names}",
+    "moveUp": "Raise the priority of {name}",
+    "chooseTemplate": "New moment",
+    "templatesHint": "Start from an example, then change anything.",
+    "templates": {
+      "morning": "Morning",
+      "evening": "Evening",
+      "night": "Night",
+      "away": "Away",
+      "blank": "Blank"
+    },
+    "templateDesc": {
+      "morning": "From 6 am to 10 am",
+      "evening": "From sunset (30 min before) until 11:30 pm",
+      "night": "From 11:30 pm to 6 am",
+      "away": "When nobody is home",
+      "blank": "Choose everything yourself"
+    },
+    "untitled": "Untitled",
+    "name": "Moment name",
+    "enabled": "Moment on",
+    "addCondition": "Add a condition",
+    "addAction": "Add a change",
+    "appliesNow": "Applies right now",
+    "notNow": "Doesn’t apply right now",
+    "off": "Moment off",
+    "delete": "Delete this moment",
+    "deleteConfirm": "Delete “{name}”?",
+    "preview": "Home preview",
+    "pinned": "On top",
+    "pickCards": "Cards of the {page} page",
+    "noCards": "This page has no card yet.",
+    "daysShort": ["S", "M", "T", "W", "T", "F", "S"],
+    "daysLong": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "conditions": {
+      "time": {
+        "label": "Time and days",
+        "desc": "A time range, on some days",
+        "from": "From",
+        "to": "To",
+        "days": "Days",
+        "everyDay": "Every day",
+        "weekdays": "on weekdays",
+        "weekend": "on weekends",
+        "text": "from {from} to {to}",
+        "textDays": "{days}, from {from} to {to}",
+        "overnight": "A range across midnight (22:00 to 06:00) counts for the day it starts.",
+        "short": "Time"
+      },
+      "sun": {
+        "label": "Sun",
+        "desc": "Day or night, from sunrise and sunset",
+        "day": "Day",
+        "night": "Night",
+        "offset": "Offset (minutes)",
+        "offsetHint": "Negative: before sunrise and sunset. −30: night starts 30 min before sunset.",
+        "textDay": "the sun is up",
+        "textNight": "the sun is down",
+        "before": "{n} min before",
+        "after": "{n} min after",
+        "short": "Sun"
+      },
+      "presence": {
+        "label": "Presence",
+        "desc": "Who is home, or away",
+        "who": "Who",
+        "anyone": "Anyone",
+        "home": "Home",
+        "away": "Away",
+        "textAnyoneHome": "someone is home",
+        "textNobody": "nobody is home",
+        "textHome": "{name} is home",
+        "textAway": "{name} is away",
+        "short": "Presence"
+      },
+      "state": {
+        "label": "Device state",
+        "desc": "Any Home Assistant entity",
+        "entity": "Entity",
+        "is": "is",
+        "isNot": "is not",
+        "value": "State",
+        "text": "{name} is {state}",
+        "textNot": "{name} is not {state}",
+        "short": "Device"
+      }
+    },
+    "actions": {
+      "pin": {
+        "label": "Put on top",
+        "desc": "These cards go to the top of Home",
+        "summary": "{names} on top"
+      },
+      "hide": {
+        "label": "Hide cards",
+        "desc": "These cards disappear from Home",
+        "summary": "without {names}"
+      },
+      "page": {
+        "label": "Show another page",
+        "desc": "Home shows this page instead of the home page",
+        "summary": "page {names}"
+      },
+      "actions": {
+        "label": "Change quick actions",
+        "desc": "Other scenes and scripts at the top of Home",
+        "none": "None",
+        "empty": "No scene or script in Home Assistant.",
+        "summary": "actions: {names}"
+      }
+    },
+    "priority": "Priority {position} of {count}",
+    "moveDown": "Lower the priority of {name}",
+    "sheetTitle": "Moment",
+    "whenTitle": "When…",
+    "kind": "Condition type",
+    "ok": "OK",
+    "addConfirm": "Add",
+    "reads": "Reads:",
+    "removeCondition": "Remove this condition",
+    "removeAction": "Remove this change",
+    "previewHidden": "Without {names}",
+    "priorityBefore": "{name} comes first",
+    "priorityFirst": "comes before the others",
+    "pickCardsOrdered": "Cards of the {page} page, in the order you tap them",
+    "hiddenHere": "Hidden by this moment",
+    "pinnedHere": "Moved to the top by this moment",
+    "domains": {
+      "scene": "Scene",
+      "script": "Script"
+    },
+    "sentence": {
+      "when": "When",
+      "and": "and",
+      "always": "at any time",
+      "home": "Home",
+      "nothing": "changes nothing yet",
+      "pin": "puts on top",
+      "hide": "hides",
+      "page": "shows the page",
+      "actions": "offers"
+    }
   }
 }

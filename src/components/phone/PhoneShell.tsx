@@ -1,4 +1,4 @@
-import { createElement, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createElement, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AlignLeft,
   Bell,
@@ -15,8 +15,8 @@ import {
 } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { usePages, type Page } from '@/context/PageContext';
-import { useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
-import { DashboardGrid } from '@/components/layout/DashboardGrid';
+import { useDashboardLayout, useEditMode, type DashboardLayout } from '@/context/DashboardLayoutContext';
+import { DashboardGrid, LayoutViewCtx } from '@/components/layout/DashboardGrid';
 import { DashboardEmptyState } from '@/components/dashboard/DashboardEmptyState';
 import { PageBadges } from '@/components/layout/PageBadges';
 import { Launcher } from '@/components/shell/Launcher';
@@ -28,6 +28,8 @@ import { pickMassPlayer, rememberedPlayer } from '@/lib/music-assistant';
 import { layoutWidgets } from '@/lib/panel-grid';
 import { cn } from '@/lib/utils';
 import { useNow } from '@/hooks/useNow';
+import { useHomeView } from '@/hooks/useHomeView';
+import { applyHomeView, type HomeView } from '@/lib/home-rules';
 import type { CameraLinkRequest } from '@/hooks/useCameraLink';
 import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/i18n';
@@ -67,8 +69,10 @@ export const PHONE_TOP = 'pt-[calc(env(safe-area-inset-top)+16px)]';
 export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLinkRequest | null }) {
   const { pages, setCurrentPage, currentPage } = usePages();
   const { behaviourSettings } = useTheme();
-  // La page d'accueil du téléphone, choisie dans ses Paramètres ; à défaut, celle de la tablette.
-  const homePage = phoneHomePage(pages, behaviourSettings.phoneHomePage);
+  // La page d'une règle « Maison selon le moment » qui s'applique ; sinon celle des Paramètres du
+  // téléphone ; à défaut, celle de la tablette.
+  const view = useHomeView();
+  const homePage = phoneHomePage(pages, view.page ?? '') ?? phoneHomePage(pages, behaviourSettings.phoneHomePage);
   const musicPlayer = useHass(s => pickMassPlayer(s.entities, rememberedPlayer()));
   // « playing », l'heure de la mise en pause, ou rien.
   const musicState = useHass(s => {
@@ -160,6 +164,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
             unread={notifications.unread}
             onNotifications={openNotifications}
             bare={onPageTab}
+            view={view}
           />
         ))}
       {!searchOpen && active === 'rooms' && <PhoneRooms onSearch={() => setSearchOpen(true)} />}
@@ -208,6 +213,7 @@ function PhoneHome({
   unread,
   onNotifications,
   bare = false,
+  view,
 }: {
   onMenu: () => void;
   onAssist: () => void;
@@ -215,9 +221,12 @@ function PhoneHome({
   unread: number;
   onNotifications: () => void;
   bare?: boolean;
+  /** Ce que les règles « Maison selon le moment » font de Maison ; sans effet sur un onglet de page. */
+  view: HomeView;
 }) {
   const { t } = useI18n();
   const { layout } = useDashboardLayout();
+  const viewOf = useCallback((stored: DashboardLayout) => applyHomeView(stored, view), [view]);
   const empty = layoutWidgets(layout).length === 0;
 
   return (
@@ -261,9 +270,13 @@ function PhoneHome({
         </button>
       </div>
       {!bare && <PhonePresence />}
-      {!bare && <PhoneQuickActions />}
+      {!bare && <PhoneQuickActions override={view.actions} />}
       <PageBadges />
-      {layout.panels.length > 0 && <DashboardGrid />}
+      {layout.panels.length > 0 && (
+        <LayoutViewCtx.Provider value={bare ? null : viewOf}>
+          <DashboardGrid />
+        </LayoutViewCtx.Provider>
+      )}
       {empty && <DashboardEmptyState />}
     </div>
   );

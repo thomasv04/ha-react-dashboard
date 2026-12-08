@@ -11,6 +11,7 @@ import { PhoneActionsField } from './PhoneActionsField';
 import { PhoneDoorbellField } from './PhoneDoorbellField';
 import { PhoneHomeField } from './PhoneHomeField';
 import { PhoneTabsField } from './PhoneTabsField';
+import { HomeRulesField } from '@/components/home-rules/HomeRulesField';
 
 /**
  * Plein écran — réglage **par appareil**, donc hors du thème partagé : la
@@ -53,6 +54,7 @@ export function LayoutSection() {
       <PhoneHomeField />
       <PhoneTabsField />
       <PhoneActionsField />
+      <HomeRulesField />
       <PhoneCamerasField />
       <PhoneDoorbellField />
     </div>

@@ -74,10 +74,13 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
 }
 
 /** Les actions rapides choisies dans les Paramètres du téléphone : une scène ou un script, d'un appui. */
-export function PhoneQuickActions() {
+export function PhoneQuickActions({ override }: { override?: string[] }) {
   const { t } = useI18n();
   const { behaviourSettings } = useTheme();
-  const ids = useHass(s => behaviourSettings.phoneActions.filter(id => s.entities[id] && s.entities[id].state !== 'unavailable').join(','));
+  // `override` : celles d'une règle « Maison selon le moment » qui s'applique.
+  const ids = useHass(s =>
+    (override ?? behaviourSettings.phoneActions).filter(id => s.entities[id] && s.entities[id].state !== 'unavailable').join(',')
+  );
   if (!ids) return null;
   return (
     <section>
