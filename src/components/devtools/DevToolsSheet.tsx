@@ -29,6 +29,7 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { ActionsEditor } from './ActionsEditor';
 import { Recipients } from './Recipients';
+import { StartupTimings } from './StartupTimings';
 import { automationYaml, buildEventData, canSendEvent, DEFAULT_FORM, type ContentType, type EventForm, type EventKind } from './event-data';
 
 /** Les préréglages de son, tels que le code les nomme (`sound: success`). */
@@ -364,6 +365,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
         )}
 
         <Snippet automation={automationYaml(kind, data)} eventType={HA_EVENT_TYPES[kind]} />
+        <StartupTimings />
       </div>
     </Sheet>
   );

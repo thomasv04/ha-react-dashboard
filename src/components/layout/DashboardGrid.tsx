@@ -36,6 +36,7 @@ import { useWidgetConfig, WidgetConfigOverride } from '@/context/WidgetConfigCon
 import type { WidgetConfig, WidgetConfigs } from '@/types/widget-configs';
 import { CARD_CONTROLS, MORE_INFO_ON_HOLD, MORE_INFO_WIDGET_TYPES } from '@/components/modals/more-info-registry';
 import { useLongPress } from '@/hooks/useLongPress';
+import { markStartup } from '@/lib/startup-timing';
 import { useCardActions } from '@/hooks/useCardActions';
 import { isVisible, visibilityEntityIds } from '@/types/card-visibility';
 import { matchStateStyle, stateStyleEntityIds } from '@/types/card-state-styles';
@@ -1183,6 +1184,8 @@ export function GridItem({
   // Hauteur du contenu d'une card qui le suit au téléphone (`useFitHeight`), 0 sinon.
   const [fitPx, setFitPx] = useState(0);
   const fitHeight = useMemo(() => ({ id, report: setFitPx }), [id]);
+  // Relevé du démarrage : la première card affichée (Outils de développement).
+  useEffect(() => markStartup('widget'), []);
   const panelEditing = useContext(PanelEditCtx);
   const { openMoreInfo, state: moreInfoState } = useMoreInfo();
   const { getWidgetConfig } = useWidgetConfig();

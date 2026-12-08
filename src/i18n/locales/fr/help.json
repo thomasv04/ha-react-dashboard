@@ -169,7 +169,28 @@
     "actionData": "Autres données du service (JSON)",
     "jsonInvalid": "JSON invalide : un objet est attendu, par exemple {\"brightness_pct\": 40}.",
     "keep": "Garder après l’action",
-    "keepDesc": "keep: true — la notification reste dans le tiroir une fois le bouton pressé."
+    "keepDesc": "keep: true — la notification reste dans le tiroir une fois le bouton pressé.",
+    "startup": {
+      "title": "Démarrage de cet écran",
+      "hint": "Fermez complètement l’app ou l’onglet, rouvrez le dashboard, puis revenez ici. Chaque ouverture ajoute un relevé, gardé sur cet appareil.",
+      "toFirstCard": "jusqu’à la première card",
+      "steps": {
+        "ha": "Home Assistant prêt",
+        "bundle": "Code du dashboard",
+        "paint": "Première card"
+      },
+      "config": "Réponse du serveur (disposition)",
+      "configCached": "Réponse du serveur (le cache a peint avant)",
+      "previous": "Démarrages précédents",
+      "copy": "Copier le relevé",
+      "copied": "Copié",
+      "clear": "Effacer",
+      "empty": "Aucun relevé : rouvrez le dashboard depuis zéro, puis revenez ici.",
+      "companion": "app",
+      "browser": "navigateur",
+      "warm": "déjà ouvert",
+      "cache": "cache"
+    }
   },
   "onboarding": {
     "label": "Accueil",

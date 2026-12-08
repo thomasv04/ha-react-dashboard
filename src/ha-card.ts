@@ -12,6 +12,7 @@
  */
 import type { DashboardHandle } from './ha-panel';
 import { isKioskEnabled, registerKioskHost, setKiosk } from './lib/kiosk';
+import { markStartup } from './lib/startup-timing';
 
 // Résolue depuis l'URL de ce module : marche sous HA
 // (`/ha_react_dashboard_static/`) comme en développement, sans rien coder en dur.
@@ -70,6 +71,7 @@ class HaReactDashboardPanel extends HTMLElement {
     // pensé pour la SPA où le `body` est transparent. Dans une vue Lovelace,
     // HA peint un `hui-view-background` opaque — sans contexte d'empilement
     // propre à la carte, le fond passait derrière et n'apparaissait jamais.
+    markStartup('card');
     this.style.cssText = 'display:block;position:relative;isolation:isolate;width:100%;';
     attachStylesheet(document);
     const root = this.getRootNode();
@@ -87,6 +89,7 @@ class HaReactDashboardPanel extends HTMLElement {
   }
 
   set hass(hass: Record<string, unknown>) {
+    markStartup('hass');
     this._hass = hass;
     this._handle?.setHass(hass);
   }
@@ -107,6 +110,7 @@ class HaReactDashboardPanel extends HTMLElement {
     this._loading = true;
     try {
       const { mountDashboard } = await import('./ha-panel');
+      markStartup('bundle');
       // L'élément a pu être retiré du DOM pendant le chargement du bundle.
       if (!this.isConnected) return;
       this._handle = mountDashboard(this);

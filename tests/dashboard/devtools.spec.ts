@@ -72,7 +72,7 @@ test('« Copier » fonctionne en HTTP, sans navigator.clipboard', async ({ page 
   });
 
   const sheet = page.getByTestId('devtools-sheet');
-  await sheet.getByRole('button', { name: 'Copier' }).click();
+  await sheet.getByRole('button', { name: 'Copier', exact: true }).click();
   await expect(sheet.getByText('Copié', { exact: true })).toBeVisible();
   const copied = await page.evaluate(() => (window as unknown as { __copied?: string }).__copied);
   expect(copied).toContain('event: ha_dashboard_modal');
@@ -144,4 +144,14 @@ test('le son propose les préréglages, le silence et une adresse', async ({ pag
   await sound.selectOption('url');
   await sheet.getByRole('textbox', { name: 'Adresse du son' }).fill('/local/sonnette.mp3');
   await expect(sheet.locator('pre')).toContainText('sound: "/local/sonnette.mp3"');
+});
+
+test('le relevé du démarrage montre la première card et la réponse du serveur', async ({ page }) => {
+  const startup = page.getByTestId('devtools-startup');
+  await startup.scrollIntoViewIfNeeded();
+  await expect(startup.getByText('jusqu’à la première card')).toBeVisible();
+  await expect(startup.getByText(/Réponse du serveur/)).toBeVisible();
+  await startup.getByRole('button', { name: 'Effacer' }).click();
+  await expect(startup.getByText(/Aucun relevé/)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('hrd-startup-runs'))).toBeNull();
 });
