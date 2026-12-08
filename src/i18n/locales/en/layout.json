@@ -603,6 +603,8 @@
     "deletePage": "Delete page",
     "customizeTab": "Customize tab",
     "tabName": "Tab name",
+    "phoneOnly": "Phone only",
+    "phoneOnlyHint": "The tablet hides it from the rail and the favourites. It stays in the phone settings.",
     "tabIcon": "Tab icon",
     "tabColor": "Tab color",
     "noPanels": "No modal yet",

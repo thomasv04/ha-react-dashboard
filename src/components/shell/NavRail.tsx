@@ -24,7 +24,8 @@ import { useCustomPanels } from '@/context/CustomPanelContext';
 import { usePanel, type PanelId } from '@/context/PanelContext';
 import { resolveIcon, useIconCatalog } from '@/lib/lucide-icon-map';
 import { cn } from '@/lib/utils';
-import { pageColor, pageIcon, sortPages, tabStyle } from './page-icon';
+import { pageColor, pageIcon, sortPages, tabletPages, tabStyle } from './page-icon';
+import { SwitchTrack } from '@/components/ds/Switch';
 import { useI18n } from '@/i18n';
 import { useHass } from '@hakit/core';
 import type { CustomPanel } from '@/types/custom-panel';
@@ -88,7 +89,9 @@ export function NavRail() {
   const togglePin = (id: string) =>
     setDock({ ...dock, panels: dock.panels.includes(id) ? dock.panels.filter(p => p !== id) : [...dock.panels, id] });
 
-  const sorted = sortPages(pages);
+  const sorted = tabletPages(pages, isEditMode);
+  // La couleur par défaut d'une page suit sa place parmi toutes : masquer une page ne la change pas.
+  const order = sortPages(pages);
   const [home, ...others] = sorted;
   // Un panneau supprimé disparaît du rail sans laisser de trou.
   const pinned = dock.panels.map(id => panels.find(p => p.id === id)).filter((p): p is (typeof panels)[number] => !!p);
@@ -153,8 +156,13 @@ export function NavRail() {
                   aria-label={page.label}
                   aria-current={isActive ? 'page' : undefined}
                   // Une pastille de couleur par page, comme les apps du lanceur ; la page ouverte est cerclée.
-                  style={tabStyle(page.color, pageColor(index + 1))}
-                  className={cn(RAIL_BUTTON, isActive && 'outline-[3px] outline-offset-2 outline-[var(--ds-ink)]')}
+                  style={tabStyle(page.color, pageColor(order.indexOf(page)))}
+                  className={cn(
+                    RAIL_BUTTON,
+                    isActive && 'outline-[3px] outline-offset-2 outline-[var(--ds-ink)]',
+                    // Visible en édition seulement, pour la régler : estompée.
+                    page.phoneOnly && 'opacity-50'
+                  )}
                 >
                   <Icon size={22} />
                 </button>
@@ -244,7 +252,7 @@ export function NavRail() {
         {styling && (
           <TabStyleEditor
             page={styling}
-            defaultColor={pageColor(others.indexOf(styling) + 1)}
+            defaultColor={pageColor(order.indexOf(styling))}
             onChange={updates => updatePage(styling.id, updates)}
             onClose={() => setStylingId(null)}
           />
@@ -364,6 +372,18 @@ function TabStyleEditor({
           <span className='text-sm font-semibold text-[var(--ds-ink-muted)]'>{t('layout.shell.tabName')}</span>
           <input value={page.label} onChange={e => onChange({ label: e.target.value })} className={INPUT} />
         </label>
+        <button
+          role='switch'
+          aria-checked={!!page.phoneOnly}
+          onClick={() => onChange({ phoneOnly: !page.phoneOnly || undefined })}
+          className='flex items-center gap-3 text-left'
+        >
+          <span className='min-w-0 flex-1'>
+            <span className='block text-[15px] font-semibold'>{t('layout.shell.phoneOnly')}</span>
+            <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.shell.phoneOnlyHint')}</span>
+          </span>
+          <SwitchTrack on={!!page.phoneOnly} />
+        </button>
         <IconPicker label={t('layout.shell.tabIcon')} value={page.icon ?? ''} onChange={v => onChange({ icon: v || undefined })} />
         <div className='flex flex-col gap-2'>
           <span className='text-sm font-semibold text-[var(--ds-ink-muted)]'>{t('layout.shell.tabColor')}</span>

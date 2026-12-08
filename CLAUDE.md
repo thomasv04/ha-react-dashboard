@@ -278,6 +278,10 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   Paramètres → Disposition → « Onglets du téléphone » (`phoneTabs`, onglet
   `page:<id>`). Une page en onglet s'affiche seule, sans présence, actions
   rapides ni choix de page ; revenir à Maison ramène à sa page d'accueil.
+- Une page « Téléphone seulement » (`Page.phoneOnly`, réglée dans
+  « Personnaliser l'onglet ») n'apparaît sur la tablette ni dans le rail ni dans
+  les favoris du lanceur (`tabletPages`), sauf en édition, estompée. Le
+  téléphone la propose toujours.
 - Maison montre la page d'accueil du téléphone (Paramètres → Disposition,
   `phoneHomePage` ; sinon celle de la tablette), ou celle de la
   pilule, sur la trame fluide

@@ -73,6 +73,48 @@ test.describe('Dashboard smoke', () => {
   });
 });
 
+test.describe('Pages du téléphone', () => {
+  // Le serveur d'API sert tout le worker : une page « Volets » le temps du test.
+  let seed: unknown;
+  const putConfig = (body: unknown) =>
+    fetch(`${API}/api/config`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  test.beforeEach(async () => {
+    seed = await (await fetch(`${API}/api/config`)).json();
+    const config = structuredClone(seed) as { pages: object[]; layouts: Record<string, unknown> };
+    config.pages.push({ id: 'volets', label: 'Volets', icon: 'Blinds', type: 'grid', order: 1 });
+    config.layouts.volets = { panels: [] };
+    await putConfig(config);
+  });
+  test.afterEach(async () => {
+    await putConfig(seed);
+  });
+
+  test('une page marquée « Téléphone seulement » quitte le rail et les favoris de la tablette', async ({ page }) => {
+    await page.goto('/');
+    await waitForDashboard(page);
+    const rail = page.getByRole('navigation', { name: 'Pages' });
+    await expect(rail.getByRole('button', { name: 'Volets' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    await rail.getByRole('button', { name: 'Volets' }).click();
+    await rail.getByRole('button', { name: 'Personnaliser l’onglet' }).click();
+    await page.getByRole('switch', { name: /Téléphone seulement/ }).click();
+    await page.getByRole('button', { name: 'Fermer' }).first().click();
+    // En édition, elle reste là pour qu'on puisse la régler.
+    await expect(rail.getByRole('button', { name: 'Volets' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Terminer' }).click();
+    await expect(rail.getByRole('button', { name: 'Volets' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
+    await expect(page.getByRole('dialog', { name: 'Toutes les apps' }).getByRole('button', { name: 'Accueil' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Toutes les apps' }).getByRole('button', { name: 'Volets' })).toHaveCount(0);
+
+    // Enregistrée avec la page.
+    const saved = (await (await fetch(`${API}/api/config`)).json()) as { pages: { id: string; phoneOnly?: boolean }[] };
+    expect(saved.pages.find(p => p.id === 'volets')?.phoneOnly).toBe(true);
+  });
+});
+
 // ── Edit mode ─────────────────────────────────────────────────────────────────
 
 test.describe('Edit mode', () => {

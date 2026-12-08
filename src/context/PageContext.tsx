@@ -79,6 +79,8 @@ export interface Page {
   badges?: string[];
   /** Pages `floorplan` uniquement. Portée par la page pour la même raison que `badges`. */
   floorplan?: FloorplanConfig;
+  /** Page pensée pour le téléphone : la tablette ne la montre ni dans le rail ni dans les favoris, hors édition. */
+  phoneOnly?: boolean;
 }
 
 interface PageContextValue {
