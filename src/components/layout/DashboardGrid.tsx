@@ -260,6 +260,30 @@ export function WidgetIdProvider({ id, children }: { id: string; children: React
   return <WidgetIdCtx.Provider value={id}>{children}</WidgetIdCtx.Provider>;
 }
 
+const FitHeightCtx = createContext<{ id: string; report: (px: number) => void } | null>(null);
+/**
+ * Téléphone : la card suit son contenu et la tuile prend autant de rangées qu'il en faut. Sinon une
+ * card plus haute que l'écran défile dans la page qui défile. `fit` : la card doit alors quitter
+ * `h-full` et ne plus défiler. Faux dans un groupe ou hors grille : la case reste celle de la tuile.
+ */
+export function useFitHeight<T extends HTMLElement>() {
+  const tile = useContext(FitHeightCtx);
+  const id = useWidgetId();
+  const phone = useIsPhone();
+  const [el, ref] = useState<T | null>(null);
+  const report = phone && tile?.id === id ? tile.report : undefined;
+  useLayoutEffect(() => {
+    if (!el || !report) return;
+    const ro = new ResizeObserver(() => report(el.offsetHeight));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      report(0);
+    };
+  }, [el, report]);
+  return { ref, fit: !!report };
+}
+
 /** Sous cette largeur d'écran (`md`), les panneaux s'empilent et la page défile. */
 const STACK_BELOW = 768;
 /** Marge intérieure d'un panneau, de chaque côté. */
@@ -1156,6 +1180,9 @@ export function GridItem({
   const { breakpoint, draggingId, dropTarget, startDrag, startResize, motionAllowed } = useGridCtx();
   const panelCols = useContext(PanelColsCtx);
   const phone = useIsPhone();
+  // Hauteur du contenu d'une card qui le suit au téléphone (`useFitHeight`), 0 sinon.
+  const [fitPx, setFitPx] = useState(0);
+  const fitHeight = useMemo(() => ({ id, report: setFitPx }), [id]);
   const panelEditing = useContext(PanelEditCtx);
   const { openMoreInfo, state: moreInfoState } = useMoreInfo();
   const { getWidgetConfig } = useWidgetConfig();
@@ -1254,7 +1281,7 @@ export function GridItem({
     // Plus large que ce que l'écran laisse au panneau : ramenée à sa largeur. Au téléphone, 3 colonnes
     // sur 4 laisseraient un quart vide : toute la largeur.
     gridColumn: `span ${phone && widget.w >= 3 ? panelCols : Math.min(widget.w, panelCols)}`,
-    gridRow: `span ${widget.h}`,
+    gridRow: `span ${phone && fitPx ? Math.ceil((fitPx + PHONE_GAP) / (GRID_ROW + PHONE_GAP)) : widget.h}`,
     opacity: isDragging ? 0.4 : visible ? 1 : 0.35,
     transition: 'opacity 0.2s ease, box-shadow 0.2s ease',
     boxShadow: isDropTarget ? '-6px 0 0 0 var(--ds-accent)' : isSelected ? '0 0 0 3px var(--ds-accent)' : 'none',
@@ -1281,18 +1308,20 @@ export function GridItem({
       }}
     >
       <WidgetIdCtx.Provider value={id}>
-        {/* Style d'état : la config vue par la card est celle de l'utilisateur
+        <FitHeightCtx.Provider value={fitHeight}>
+          {/* Style d'état : la config vue par la card est celle de l'utilisateur
             avec l'icône et la couleur de la règle satisfaite par-dessus. Passer
             par la surcharge de config déjà en place évite d'inventer un second
             canal, et laisse les trente composants inchangés. */}
-        <StateStyled id={id} override={styleOverride} config={conditionalConfig}>
-          <WidgetErrorBoundary label={label}>
-            <MemoChildren isEditMode={isEditMode} dimmed={isWidgetModalOpen} onClick={memoOnClick} onLongPress={memoOnLongPress}>
-              {children}
-            </MemoChildren>
-          </WidgetErrorBoundary>
-          {unavailable && !isEditMode && <UnavailableVeil />}
-        </StateStyled>
+          <StateStyled id={id} override={styleOverride} config={conditionalConfig}>
+            <WidgetErrorBoundary label={label}>
+              <MemoChildren isEditMode={isEditMode} dimmed={isWidgetModalOpen} onClick={memoOnClick} onLongPress={memoOnLongPress}>
+                {children}
+              </MemoChildren>
+            </WidgetErrorBoundary>
+            {unavailable && !isEditMode && <UnavailableVeil />}
+          </StateStyled>
+        </FitHeightCtx.Provider>
       </WidgetIdCtx.Provider>
       {isEditMode && <GridItemOverlay label={label} widget={widget} onDragStart={startDrag} onResizeStart={startResize} />}
     </motion.div>

@@ -181,6 +181,61 @@ test.describe('Onglets de page au téléphone', () => {
   });
 });
 
+test.describe('Volets par section au téléphone', () => {
+  let seed: unknown;
+  const put = (body: unknown) =>
+    fetch(`${API}/api/config`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  test.beforeEach(async () => {
+    seed = await (await fetch(`${API}/api/config`)).json();
+    const config = structuredClone(seed) as {
+      layouts: Record<string, { panels: { widgets: object[] }[] }>;
+      widgetConfigs: Record<string, Record<string, unknown>>;
+    };
+    // Deux rangées pour huit volets : bien trop court, la card défilerait dans la page.
+    config.layouts.home.panels[0].widgets.unshift({ id: 'volets-sections', type: 'cover_sections', w: 4, h: 2 });
+    config.widgetConfigs.home = {
+      ...config.widgetConfigs.home,
+      'volets-sections': {
+        type: 'cover_sections',
+        sections: [
+          { name: 'Pièces de vie', covers: ['cover.volet_salon', 'cover.volet_cuisine', 'cover.volet_cellier', 'cover.volet_baie_salon'] },
+          {
+            name: 'Chambres',
+            covers: ['cover.volet_chambre', 'cover.volet_chambre_invites', 'cover.volet_bureau', 'cover.volet_salle_de_bain'],
+          },
+        ],
+      },
+    };
+    await put(config);
+  });
+  test.afterEach(async () => {
+    await put(seed);
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+  ]) {
+    test(`la tuile prend la hauteur des volets : seule la page défile (${viewport.width} × ${viewport.height})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      const tile = page.locator('[data-widget-id="volets-sections"]');
+      await expect(tile.getByText('Chambres')).toBeAttached();
+      // La card ne défile pas, et la tuile la contient en entier.
+      await expect
+        .poll(() =>
+          tile.evaluate(el => {
+            const card = el.querySelector('.\\@container')!;
+            return card.scrollHeight <= card.clientHeight && el.getBoundingClientRect().height >= card.getBoundingClientRect().height;
+          })
+        )
+        .toBe(true);
+      const card = tile.locator('.\\@container').first();
+      expect(await card.evaluate(el => getComputedStyle(el).overflowY)).toBe('visible');
+    });
+  }
+});
+
 test.describe('Notifications au téléphone', () => {
   test('la cloche compte les non lues, ouvre le centre, et une notification s’y retire', async ({ page }) => {
     await page.addInitScript(() => {
