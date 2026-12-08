@@ -287,7 +287,9 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
 
   useEffect(() => {
     if (!open) return;
-    const close = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    // `composedPath` : sous Home Assistant, `e.target` vu de `window` est l'hôte de la shadow root. Le
+    // menu se fermait au doigt posé, avant le `click` du choix.
+    const close = (e: PointerEvent) => !(ref.current && e.composedPath().includes(ref.current)) && setOpen(false);
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
   }, [open]);

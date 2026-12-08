@@ -11,7 +11,7 @@
  * Les specs importent `test` et `expect` d'ici, et `API` pour appeler leur
  * serveur directement.
  */
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -107,4 +107,19 @@ export const test = base.extend<object, { apiServer: void }>({
 });
 
 export { expect };
+
+/**
+ * Range `#root` dans la shadow root d'un hôte, avec une copie des feuilles de
+ * style : le contexte de `ha-card.ts`. React suit, ses écouteurs sont sur `#root`.
+ */
+export async function moveIntoShadowRoot(page: Page) {
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;inset:0;';
+    document.body.append(host);
+    const shadow = host.attachShadow({ mode: 'open' });
+    document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach(s => shadow.append(s.cloneNode(true)));
+    shadow.append(document.getElementById('root')!);
+  });
+}
 export type { APIRequestContext, Page } from '@playwright/test';

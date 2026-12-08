@@ -4,7 +4,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, API, type Page } from './fixtures';
+import { test, expect, API, moveIntoShadowRoot, type Page } from './fixtures';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -179,6 +179,18 @@ test.describe('Onglets de page au téléphone', () => {
     const again = await open(page);
     await expect(again.getByRole('button', { name: 'Volets' })).toBeVisible();
   });
+
+  for (const shadow of [false, true]) {
+    test(`la pilule de Maison change de page${shadow ? ', dans une shadow root' : ''}`, async ({ page }) => {
+      await open(page);
+      if (shadow) await moveIntoShadowRoot(page);
+      await page.getByRole('button', { name: 'Accueil' }).click();
+      // Un vrai appui : le menu ne doit pas se fermer au doigt posé, avant le choix.
+      await page.getByRole('option', { name: 'Volets' }).click();
+      await expect(page.locator('[data-widget-id="volets-light"]')).toBeVisible();
+      await expect(page.getByRole('listbox')).toHaveCount(0);
+    });
+  }
 });
 
 test.describe('Volets par section au téléphone', () => {
