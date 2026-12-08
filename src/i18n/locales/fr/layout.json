@@ -603,6 +603,8 @@
     "deletePage": "Supprimer la page",
     "customizeTab": "Personnaliser l’onglet",
     "tabName": "Nom de l’onglet",
+    "phoneOnly": "Téléphone seulement",
+    "phoneOnlyHint": "La tablette ne la montre ni dans le rail ni dans les favoris. Elle reste dans les réglages du téléphone.",
     "tabIcon": "Icône de l’onglet",
     "tabColor": "Couleur de l’onglet",
     "noPanels": "Aucune modale pour l’instant",

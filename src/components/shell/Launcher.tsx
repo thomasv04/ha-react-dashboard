@@ -34,7 +34,7 @@ import { DevToolsSheet } from '@/components/devtools/DevToolsSheet';
 import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
 import { ThemeControlsModal } from '@/components/layout/ThemeControlsModal';
 import { cn } from '@/lib/utils';
-import { pageColor, pageIcon, sortPages } from './page-icon';
+import { pageColor, pageIcon, sortPages, tabletPages } from './page-icon';
 import { useI18n } from '@/i18n';
 import { useBackClose } from '@/hooks/useBackClose';
 
@@ -80,7 +80,9 @@ export function Launcher({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  const sorted = sortPages(pages);
+  const sorted = tabletPages(pages, false);
+  // La couleur par défaut d'une page suit sa place parmi toutes : masquer une page ne la change pas.
+  const order = sortPages(pages);
 
   /** Ferme la feuille avant d'agir : l'action ouvre un écran qui la remplace. */
   const run = (action: () => void) => () => {
@@ -202,13 +204,13 @@ export function Launcher({
               >
                 <section className='sm:w-[340px] shrink-0 overflow-y-auto bg-black/15 p-7 flex flex-col gap-1'>
                   <h2 className='mb-3 text-2xl font-semibold'>{t('layout.shell.favorites')}</h2>
-                  {sorted.map((page, index) => {
+                  {sorted.map(page => {
                     const Icon = pageIcon(page);
                     return (
                       <LauncherItem
                         key={page.id}
                         Icon={Icon}
-                        color={page.color || pageColor(index)}
+                        color={page.color || pageColor(order.indexOf(page))}
                         onClick={run(() => setCurrentPage(page.id))}
                       >
                         {page.label}
