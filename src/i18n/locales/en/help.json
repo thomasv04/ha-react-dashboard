@@ -169,7 +169,28 @@
     "actionData": "Other service data (JSON)",
     "jsonInvalid": "Invalid JSON: an object is expected, for example {\"brightness_pct\": 40}.",
     "keep": "Keep after the action",
-    "keepDesc": "keep: true — the notification stays in the drawer once the button is pressed."
+    "keepDesc": "keep: true — the notification stays in the drawer once the button is pressed.",
+    "startup": {
+      "title": "Startup of this screen",
+      "hint": "Fully close the app or tab, reopen the dashboard, then come back here. Each launch adds a record, kept on this device.",
+      "toFirstCard": "to the first card",
+      "steps": {
+        "ha": "Home Assistant ready",
+        "bundle": "Dashboard code",
+        "paint": "First card"
+      },
+      "config": "Server response (layout)",
+      "configCached": "Server response (the cache painted first)",
+      "previous": "Previous launches",
+      "copy": "Copy the record",
+      "copied": "Copied",
+      "clear": "Clear",
+      "empty": "No record yet: reopen the dashboard from scratch, then come back here.",
+      "companion": "app",
+      "browser": "browser",
+      "warm": "already open",
+      "cache": "cache"
+    }
   },
   "onboarding": {
     "label": "Welcome",

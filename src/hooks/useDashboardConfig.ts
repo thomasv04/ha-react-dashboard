@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n';
 import { apiFetch } from '@/lib/api-base';
 import { EMPTY_LAYOUT, layoutWidgets, toPanelLayout } from '@/lib/panel-grid';
 import { withDemoFloorplan } from '@/mocks/demoFloorplan';
+import { markStartup, markStartupCached } from '@/lib/startup-timing';
 
 /** Au-delà, on considère le serveur injoignable et on rend depuis le cache. */
 const FETCH_TIMEOUT_MS = 8_000;
@@ -269,6 +270,7 @@ export function useDashboardConfig() {
     let attempt = 0;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     const hadCache = cached !== null;
+    if (hadCache) markStartupCached();
 
     const apply = (loaded: DashboardConfigV2) => {
       const v2 = withDemo(loaded);
@@ -291,6 +293,7 @@ export function useDashboardConfig() {
         if (cancelled) return;
 
         serverRevision = revision;
+        markStartup('config');
         toastsShown.delete('offline');
 
         if (data && typeof data === 'object' && 'message' in data) {
