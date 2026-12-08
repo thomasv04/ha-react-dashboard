@@ -232,6 +232,9 @@ test.describe('Volets par section au téléphone', () => {
         .toBe(true);
       const card = tile.locator('.\\@container').first();
       expect(await card.evaluate(el => getComputedStyle(el).overflowY)).toBe('visible');
+      // Le titre de la première section reste hors du coin arrondi (22 px) qui rogne la tuile.
+      const title = (await tile.getByRole('heading', { name: 'Pièces de vie' }).boundingBox())!;
+      expect(title.x - (await tile.boundingBox())!.x).toBeGreaterThanOrEqual(16);
     });
   }
 });
