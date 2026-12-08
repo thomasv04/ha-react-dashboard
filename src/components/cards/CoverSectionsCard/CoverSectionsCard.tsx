@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Blinds, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, Square } from 'lucide-react';
 import { useAreas, useHass } from '@hakit/core';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
-import { useWidgetId } from '@/components/layout/DashboardGrid';
+import { useFitHeight, useWidgetId } from '@/components/layout/DashboardGrid';
 import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { coverArrowMotion } from '@/lib/cover-motion';
@@ -33,6 +33,7 @@ export function CoverSectionsCard() {
   const areas = useAreas();
   const helpers = useHass(s => s.helpers);
   const playFeedback = useSoundFeedback();
+  const { ref, fit } = useFitHeight<HTMLDivElement>();
 
   const sections = useMemo(() => resolveSections(config?.sections, areas), [config?.sections, areas]);
   const targets = useMemo(() => allTargets(config?.allCovers, sections), [config?.allCovers, sections]);
@@ -73,8 +74,11 @@ export function CoverSectionsCard() {
 
   return (
     <div
+      ref={ref}
       className={cn(
-        '@container flex h-full select-none flex-col overflow-y-auto text-[var(--ds-ink)]',
+        '@container flex select-none flex-col text-[var(--ds-ink)]',
+        // Téléphone : la tuile s'allonge à la hauteur des volets, seule la page défile.
+        !fit && 'h-full overflow-y-auto',
         separator === 'line' ? 'divide-y divide-[var(--ds-surface-3)]' : separator === 'space' ? 'gap-8' : 'gap-3'
       )}
     >
