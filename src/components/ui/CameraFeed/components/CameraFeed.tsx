@@ -343,8 +343,11 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
         <img src={posterUrl} className='absolute inset-0 w-full h-full [object-fit:inherit]' alt='' referrerPolicy='no-referrer' />
       )}
 
+      {/* Le repli MJPEG obéit au même garde-fou que `MjpegFeed` : hors champ ou
+          écran éteint, il faisait tirer à Home Assistant deux images par seconde
+          à la caméra, sans fin. */}
       {fallback &&
-        (mjpegUrl ? (
+        (mjpegUrl && active ? (
           <img src={mjpegUrl} className='absolute inset-0 w-full h-full [object-fit:inherit]' alt='' referrerPolicy='no-referrer' />
         ) : (
           !posterUrl && (
