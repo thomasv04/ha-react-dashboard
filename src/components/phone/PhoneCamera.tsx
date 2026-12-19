@@ -671,9 +671,7 @@ function RecordingVideo({
         onError={() => setFailed(true)}
         className='size-full object-contain'
       />
-      {failed && (
-        <p className='absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80'>{failedText}</p>
-      )}
+      {failed && <p className='absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80'>{failedText}</p>}
     </>
   );
 }
