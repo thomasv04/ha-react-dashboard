@@ -134,6 +134,22 @@ describe('HLS — cible de l’observateur de visibilité', () => {
     expect(container.querySelector('img')).toBeInTheDocument();
   });
 
+  it('coupe le repli MJPEG quand la card est inactive (page masquée)', () => {
+    // Régression : le repli tournait même écran éteint, soit deux images par
+    // seconde demandées sans fin à la caméra par Home Assistant.
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    mockUseCamera.mockReturnValue({
+      attributes: { access_token: 'abc' },
+      stream: { url: undefined, loading: true, error: undefined },
+      mjpeg: { url: 'https://ha/api/camera_proxy_stream/camera.front_door?token=abc' },
+      poster: { url: undefined },
+    });
+    const { container } = render(<CameraFeed entityId='camera.front_door' streamMode='hls' />);
+    hidden.mockRestore();
+
+    expect(container.querySelector('img[src*="camera_proxy_stream"]')).not.toBeInTheDocument();
+  });
+
   it('redemande une URL de flux à chaque réactivation', () => {
     // Régression : Home Assistant démonte le flux après quelques minutes sans
     // requête. Rattacher hls.js sur l'URL gardée en cache — au retour sur

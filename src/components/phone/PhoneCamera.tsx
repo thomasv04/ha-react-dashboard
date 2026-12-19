@@ -180,24 +180,25 @@ export function PhoneCamera({
                 onPlay={() => setPaused(false)}
                 onPause={() => setPaused(true)}
                 onTime={setPosition}
+                failedText={t('layout.phone.cameras.noRecording')}
               />
             ) : !selected ? (
               <CameraFeed entityId={entityId} className='size-full object-contain' />
-            ) : selected.has_clip ? (
-              <video
+            ) : selected.has_clip && frigate ? (
+              // Pas `clip.mp4` : le proxy le renvoie sans `Range`, et l'iPhone refuse un MP4 sans `206`.
+              <RecordingVideo
                 key={selected.id}
-                ref={videoRef}
-                src={resolve(frigateMedia(selected.id, 'clip.mp4'))}
-                autoPlay
+                instance={frigate.instance}
+                eventId={selected.id}
+                videoRef={videoRef}
                 muted={muted}
-                playsInline
                 onPlay={() => setPaused(false)}
                 onPause={() => setPaused(true)}
-                onTimeUpdate={e => setPosition(e.currentTarget.currentTime)}
-                onDurationChange={e => setDuration(e.currentTarget.duration)}
+                onTime={setPosition}
+                onDuration={setDuration}
                 // À la suite : le clip fini, le suivant plus récent démarre — revoir une matinée d'un geste.
                 onEnded={() => index > 0 && select(events[index - 1].id)}
-                className='size-full object-contain'
+                failedText={t('layout.phone.cameras.noClip')}
               />
             ) : (
               <img src={resolve(frigateMedia(selected.id, 'snapshot.jpg'))} alt='' className='size-full object-contain' />
@@ -584,31 +585,39 @@ function CameraTimeline({
 }
 
 /**
- * L'enregistrement continu de Frigate depuis `start` (secondes), une heure au
- * plus : le proxy VOD de l'intégration, en HLS. Une `<video>` ne porte pas
- * d'en-tête d'authentification : Home Assistant signe l'adresse, et Frigate
- * ajoute la signature aux segments de la liste de lecture.
+ * Une vidéo Frigate par le proxy VOD de l'intégration, en HLS : le clip d'un
+ * événement (`eventId`), ou l'enregistrement continu de `camera` depuis `start`
+ * (secondes), une heure au plus. Une `<video>` ne porte pas d'en-tête
+ * d'authentification : Home Assistant signe l'adresse, et Frigate ajoute la
+ * signature aux segments de la liste de lecture.
  */
 function RecordingVideo({
   instance,
   camera,
   start,
+  eventId,
   videoRef,
   muted,
   onPlay,
   onPause,
   onTime,
+  onDuration,
+  onEnded,
+  failedText,
 }: {
   instance: string;
-  camera: string;
-  start: number;
+  camera?: string;
+  start?: number;
+  eventId?: string;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   muted: boolean;
   onPlay: () => void;
   onPause: () => void;
   onTime: (seconds: number) => void;
+  onDuration?: (seconds: number) => void;
+  onEnded?: () => void;
+  failedText: string;
 }) {
-  const { t } = useI18n();
   const connection = useHass(s => s.connection);
   const resolve = useHaUrl();
   const [failed, setFailed] = useState(false);
@@ -618,8 +627,10 @@ function RecordingVideo({
     if (!video || !connection) return;
     let cancelled = false;
     let hls: { destroy: () => void } | null = null;
-    const end = Math.min(start + 3600, Math.floor(Date.now() / 1000));
-    const path = `/api/frigate/${instance}/vod/${camera}/start/${start}/end/${end}/index.m3u8`;
+    const source = eventId
+      ? `event/${encodeURIComponent(eventId)}`
+      : `${camera}/start/${start}/end/${Math.min((start ?? 0) + 3600, Math.floor(Date.now() / 1000))}`;
+    const path = `/api/frigate/${instance}/vod/${source}/index.m3u8`;
     connection
       .sendMessagePromise<{ path: string }>({ type: 'auth/sign_path', path, expires: 3600 })
       .then(async ({ path: signed }) => {
@@ -643,7 +654,7 @@ function RecordingVideo({
       cancelled = true;
       hls?.destroy();
     };
-  }, [connection, instance, camera, start, resolve, videoRef]);
+  }, [connection, instance, camera, start, eventId, resolve, videoRef]);
 
   return (
     <>
@@ -655,14 +666,12 @@ function RecordingVideo({
         onPlay={onPlay}
         onPause={onPause}
         onTimeUpdate={e => onTime(e.currentTarget.currentTime)}
+        onDurationChange={e => onDuration?.(e.currentTarget.duration)}
+        onEnded={onEnded}
         onError={() => setFailed(true)}
         className='size-full object-contain'
       />
-      {failed && (
-        <p className='absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80'>
-          {t('layout.phone.cameras.noRecording')}
-        </p>
-      )}
+      {failed && <p className='absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80'>{failedText}</p>}
     </>
   );
 }
