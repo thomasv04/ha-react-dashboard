@@ -101,6 +101,10 @@ class _ConfigWriter(_Base):
     async def _write(self, config: dict[str, Any], label: str | None = None) -> int:
         """Archive l'état courant puis écrit le nouveau. Renvoie la révision."""
         current = self.store.get("config")
+        # Une seule écriture : quatre d'affilée rendaient la main entre la
+        # vérification de la révision et sa mise à jour, et deux tablettes
+        # passaient alors toutes les deux.
+        values: dict[str, Any] = {}
 
         # Deux enregistrements identiques d'affilée ne méritent pas deux
         # entrées : les places disponibles seraient consommées sans qu'aucun
@@ -118,12 +122,11 @@ class _ConfigWriter(_Base):
                     "created_at": dt_util.utcnow().isoformat(),
                 }
             )
-            await self.store.async_set("config_history", history[-CONFIG_HISTORY_LIMIT:])
-            await self.store.async_set("config_history_seq", entry_id)
+            values["config_history"] = history[-CONFIG_HISTORY_LIMIT:]
+            values["config_history_seq"] = entry_id
 
         revision = self.store.get("config_revision", 0) + 1
-        await self.store.async_set("config", config)
-        await self.store.async_set("config_revision", revision)
+        await self.store.async_update({**values, "config": config, "config_revision": revision})
         return revision
 
 

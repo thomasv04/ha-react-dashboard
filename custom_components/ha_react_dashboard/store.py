@@ -30,7 +30,11 @@ class DashboardStore:
         return self._data.get(key, default)
 
     async def async_set(self, key: str, value: Any) -> None:
-        self._data[key] = value
+        await self.async_update({key: value})
+
+    async def async_update(self, values: dict[str, Any]) -> None:
+        """Change plusieurs clés d'un coup : elles vont ensemble en mémoire et sur le disque."""
+        self._data.update(values)
         await self._store.async_save(self._data)
 
     # ── Sous-dictionnaires (profils, réglages par appareil) ──────────────────

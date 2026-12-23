@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import os
+import time
 from pathlib import Path
 
 import aiohttp
 import pytest
 
-from custom_components.ha_react_dashboard.api import CONFIG_HISTORY_LIMIT
+from custom_components.ha_react_dashboard import api
+from custom_components.ha_react_dashboard.api import (
+    CONFIG_HISTORY_LIMIT,
+    async_prune_orphan_uploads,
+)
 from custom_components.ha_react_dashboard.const import DOMAIN, UPLOAD_DIR
 
 BASE = f"/api/{DOMAIN}"
@@ -111,6 +118,36 @@ async def test_config_rejects_a_stale_revision(hass, entry, hass_client):
 
     # Le point de tout l'exercice : rien n'a été écrasé.
     assert (await (await client.get(f"{BASE}/config")).json())["pages"] == ["b"]
+
+
+async def test_config_accepts_only_one_of_two_simultaneous_saves(
+    hass, entry, hass_client, monkeypatch
+):
+    """Entre la vérification de la révision et sa mise à jour, rien ne doit passer."""
+    client = await hass_client()
+    await client.put(f"{BASE}/config", json={"version": 2, "pages": []})
+
+    # Une écriture disque lente rend la main : c'est là que la seconde passait.
+    store = hass.data[DOMAIN][entry.entry_id]
+    saves = []
+
+    async def slow_save(data):
+        saves.append(data)
+        await asyncio.sleep(0.05)
+
+    monkeypatch.setattr(store._store, "async_save", slow_save)
+    responses = await asyncio.gather(
+        *(
+            client.put(
+                f"{BASE}/config",
+                json={"version": 2, "pages": [name]},
+                headers={"X-Expected-Revision": "1"},
+            )
+            for name in ("a", "b")
+        )
+    )
+    assert sorted(r.status for r in responses) == [200, 409]
+    assert len(saves) == 1
 
 
 async def test_config_history_archives_and_restores(hass, entry, hass_client):
