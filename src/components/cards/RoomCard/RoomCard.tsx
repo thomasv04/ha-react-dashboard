@@ -197,7 +197,7 @@ export function RoomCard() {
     // ouvrait deux fiches — celle du bouton visé et celle de la card.
     <div
       className={cn(
-        'flex h-full cursor-default flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] text-[var(--ds-ink)]',
+        '@container/room flex h-full cursor-default flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] text-[var(--ds-ink)]',
         embedded ? 'bg-[var(--ds-surface-2)] p-3' : 'bg-[var(--ds-surface-2)] p-[var(--ds-space-4)]'
       )}
       onClick={e => e.stopPropagation()}
@@ -229,8 +229,9 @@ export function RoomCard() {
       </div>
 
       {hasControls && (
-        // Au-delà de ce que la largeur permet à 36 px par bouton, la rangée défile.
-        <div className='mt-auto flex gap-2 overflow-x-auto scrollbar-none'>
+        // Sous 124 px (téléphone de 320 px), la rangée mord sur les marges pour garder trois boutons entiers.
+        // Au-delà de ce que la largeur permet à 36 px par bouton, elle défile.
+        <div className='mt-auto flex gap-2 overflow-x-auto scrollbar-none @max-[7.75rem]/room:-mx-1.5 @max-[7.75rem]/room:gap-1'>
           {lightEntities.length > 0 && controls.length === 0 && (
             <LightToggle entityIds={lightEntities} embedded={embedded} soundOverrides={config?.soundOverrides} />
           )}

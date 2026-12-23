@@ -43,6 +43,7 @@ for (const [name, width, height] of [
   ['grand écran', 1920, 1080],
   ['téléphone debout', 390, 844],
   ['petit téléphone', 360, 740],
+  ['téléphone étroit', 320, 568],
   ['téléphone couché', 844, 390],
 ] as const) {
   test(`${name} : aucune commande de la pièce n'est coupée`, async ({ page }) => {
