@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { callHAService, friendlyName } from '@/lib/ha-service';
@@ -10,7 +9,7 @@ import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { AlarmKeypadCardConfig } from '@/types/widget-configs';
-import { MODE_CONFIGS, Numpad, PEBBLE, alarmModes, getVisual } from '../AlarmCard/AlarmCard';
+import { MODE_CONFIGS, Numpad, PEBBLE, alarmModes, getVisual, useAlarmCode } from '../AlarmCard/AlarmCard';
 
 const KEY =
   'flex min-h-0 items-center justify-center rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] text-xl font-semibold active:scale-95 transition-transform';
@@ -25,7 +24,7 @@ export function AlarmKeypadCard() {
   const playFeedback = useSoundFeedback();
   const config = getWidgetConfig<AlarmKeypadCardConfig>(widgetId || 'alarm_keypad');
   const alarm = useSafeEntity(config?.entityId ?? '');
-  const [code, setCode] = useState('');
+  const [code, setCode] = useAlarmCode();
 
   if (!alarm) {
     return (

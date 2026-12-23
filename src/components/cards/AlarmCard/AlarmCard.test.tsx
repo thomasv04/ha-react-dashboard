@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { vi, test, expect } from 'vitest';
 
 vi.mock('@/i18n', () => ({
@@ -110,6 +110,37 @@ test('shows state label and numpad, handles code input and disarm', () => {
 
   expect(mockCallService).toHaveBeenCalled();
   expect(mockCallService).toHaveBeenCalledWith(expect.objectContaining({ service: 'alarm_disarm', serviceData: { code: '12' } }));
+});
+
+test('fermer le clavier efface le code saisi', () => {
+  render(<AlarmCard />);
+  fireEvent.click(screen.getAllByRole('button')[0]);
+  fireEvent.click(screen.getByText('1'));
+  fireEvent.click(screen.getByText('2'));
+  expect(screen.getByText('••')).toBeDefined();
+
+  fireEvent.click(screen.getByLabelText('common.close'));
+  fireEvent.click(screen.getAllByRole('button')[0]);
+  expect(screen.getByText('widgets.alarm.pinPlaceholder')).toBeDefined();
+});
+
+test('un code commencé puis abandonné s’efface seul', () => {
+  vi.useFakeTimers();
+  try {
+    render(<AlarmCard />);
+    fireEvent.click(screen.getAllByRole('button')[0]);
+    fireEvent.click(screen.getByText('1'));
+    act(() => void vi.advanceTimersByTime(20_000));
+    // Une touche de plus relance le délai.
+    fireEvent.click(screen.getByText('2'));
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(screen.getByText('••')).toBeDefined();
+
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(screen.getByText('widgets.alarm.pinPlaceholder')).toBeDefined();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('the mode window of an alarm offers only the modes the alarm supports', () => {

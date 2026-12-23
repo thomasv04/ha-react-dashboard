@@ -128,7 +128,7 @@ function AlarmKeypadModal({
 }: AlarmKeypadModalProps) {
   const helpers = useHass(s => s.helpers);
   const playFeedback = useSoundFeedback();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useAlarmCode();
   const [selected, setSelected] = useState<ArmMode>(pendingMode ?? 'disarm');
 
   // Sync selected when pendingMode changes
@@ -136,13 +136,17 @@ function AlarmKeypadModal({
     if (pendingMode) setSelected(pendingMode);
   }, [pendingMode]);
 
+  // La fenêtre reste montée une fois fermée : sans ça, le code saisi attendait la personne suivante.
+  useEffect(() => {
+    if (!open) setCode('');
+  }, [open, setCode]);
+
   const visibleModes = MODE_CONFIGS.filter(m => activeModes.includes(m.mode));
   const selectedCfg = MODE_CONFIGS.find(m => m.mode === selected) ?? MODE_CONFIGS[0];
 
   function callAlarm() {
     callHAService(helpers, 'alarm_control_panel', selectedCfg.service, { entity_id: entityId }, requireCode && code ? { code } : undefined);
     playFeedback(selected === 'disarm' ? 'disarm' : 'arm');
-    setCode('');
     onClose();
   }
 
@@ -268,6 +272,20 @@ function AlarmKeypadModal({
 /** Longueur maximale d'un code d'alarme. */
 const MAX_CODE = 8;
 
+/** Sans touche pendant ce délai, un code commencé s'efface. */
+const CODE_IDLE_MS = 30_000;
+
+/** Le code en cours de saisie. Abandonné sur un pavé toujours affiché, il attendrait la personne suivante. */
+export function useAlarmCode() {
+  const [code, setCode] = useState('');
+  useEffect(() => {
+    if (!code) return;
+    const timer = setTimeout(() => setCode(''), CODE_IDLE_MS);
+    return () => clearTimeout(timer);
+  }, [code]);
+  return [code, setCode] as const;
+}
+
 /**
  * Les touches du code : 1 à 9, puis effacer, 0 et `submit` ; sans `submit`,
  * une case vide, 0 et effacer. Partagé par la fenêtre et la card déclenchée,
@@ -328,7 +346,7 @@ function TriggeredAlarm({
   const { t } = useI18n();
   const helpers = useHass(s => s.helpers);
   const playFeedback = useSoundFeedback();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useAlarmCode();
   // Alarmo expose les capteurs ouverts (`open_sensors`) ; HA n'a pas d'attribut standard pour ça.
   const openSensors = alarm.attributes.open_sensors;
   const cause = openSensors && typeof openSensors === 'object' ? Object.keys(openSensors)[0] : '';
