@@ -102,6 +102,7 @@ describe('useSettingsSync — deux téléphones', () => {
     server.down = true;
     await advance(500);
     expect(saved).toBe(false);
+    expect(result.current.settings.phoneDoorLock).not.toBe('lock.b'); // refusé : pas appliqué ici
   });
 
   it('la relecture périodique n’efface pas un changement pas encore envoyé', async () => {

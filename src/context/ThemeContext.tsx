@@ -190,7 +190,7 @@ interface ThemeContextValue {
   /** Thème importé de Home Assistant, `null` si aucun */
   importedTheme: ImportedTheme | null;
   setImportedTheme: (t: ImportedTheme | null) => void;
-  /** Applique les réglages d'une configuration importée et les envoie aussitôt au serveur. Faux s'il ne les a pas enregistrés. */
+  /** Envoie au serveur les réglages d'une configuration importée, puis les applique. Faux, et rien ne change, s'il les refuse. */
   importSettings: (s: { themeId: ThemeId; perfSettings: PerfSettings; autoTheme: AutoThemeConfig }) => Promise<boolean>;
 }
 
@@ -356,7 +356,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     }),
     [themeId, accentColor, perfSettings, autoTheme, soundSettings, regionalSettings, deviceBehaviour, christmasSettings, importedTheme]
   );
-  const handleRemoteUpdate = useCallback((remote: typeof syncedSettings) => {
+  const handleRemoteUpdate = useCallback((remote: Partial<typeof syncedSettings>) => {
     if (remote.themeId) {
       const id = normalizeThemeId(remote.themeId);
       setThemeId(id);
@@ -431,10 +431,12 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
 
   // La page se recharge juste après : sans envoi immédiat, elle relirait l'ancien thème sur le serveur.
   const importSettings = useCallback(
-    (imported: Pick<typeof syncedSettings, 'themeId' | 'perfSettings' | 'autoTheme'>) => {
-      const next = { ...syncedSettings, ...imported, themeId: normalizeThemeId(imported.themeId) };
-      handleRemoteUpdate(next);
-      return pushSettings(next);
+    async (settings: Pick<typeof syncedSettings, 'themeId' | 'perfSettings' | 'autoTheme'>) => {
+      const imported = { ...settings, themeId: normalizeThemeId(settings.themeId) };
+      // Appliqués avant la réponse, ils repartaient seuls quelques secondes après un refus.
+      const saved = await pushSettings({ ...syncedSettings, ...imported });
+      if (saved) handleRemoteUpdate(imported);
+      return saved;
     },
     [syncedSettings, handleRemoteUpdate, pushSettings]
   );

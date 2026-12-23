@@ -54,28 +54,24 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
 
   /**
    * Reprend la version du serveur si elle est plus récente. Ce qui a changé ici sans être encore envoyé est réappliqué
-   * par-dessus : sinon le réglage de l'autre appareil effaçait celui-ci sans rien dire. `local` n'est lu qu'une fois la
-   * réponse arrivée, pour ne pas perdre un choix fait pendant l'attente.
+   * par-dessus : sinon le réglage de l'autre appareil effaçait celui-ci sans rien dire.
    */
-  const pullFromServer = useCallback(
-    async (local = () => settingsRef.current): Promise<T | undefined> => {
-      try {
-        const res = await apiFetch(`/api/settings/current?device_id=${deviceId.current}`);
-        if (!res.ok) return;
-        const { revision, data } = (await res.json()) as { revision?: number; data?: T };
-        if (!data || revision === undefined || revision <= lastRevisionRef.current) return;
-        const base = lastPushedRef.current;
-        const merged = base ? mergeSettings(JSON.parse(base) as T, local(), data) : data;
-        lastRevisionRef.current = revision;
-        lastPushedRef.current = JSON.stringify(data);
-        onRemoteUpdate(merged);
-        return merged;
-      } catch {
-        // ignore network errors
-      }
-    },
-    [onRemoteUpdate]
-  );
+  const pullFromServer = useCallback(async (): Promise<T | undefined> => {
+    try {
+      const res = await apiFetch(`/api/settings/current?device_id=${deviceId.current}`);
+      if (!res.ok) return;
+      const { revision, data } = (await res.json()) as { revision?: number; data?: T };
+      if (!data || revision === undefined || revision <= lastRevisionRef.current) return;
+      const base = lastPushedRef.current;
+      const merged = base ? mergeSettings(JSON.parse(base) as T, settingsRef.current, data) : data;
+      lastRevisionRef.current = revision;
+      lastPushedRef.current = JSON.stringify(data);
+      onRemoteUpdate(merged);
+      return merged;
+    } catch {
+      // ignore network errors
+    }
+  }, [onRemoteUpdate]);
 
   const pushToServer = useCallback(
     async (data: T): Promise<boolean> => {
@@ -103,8 +99,9 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
         const atSend = settingsRef.current;
         let status = await send(data);
         if (status === 409) {
-          const merged = await pullFromServer(() => mergeSettings(atSend, settingsRef.current, data));
-          if (merged) status = await send(merged);
+          const current = await pullFromServer();
+          // Un import n'est pas encore dans `current` : il n'est appliqué ici qu'une fois enregistré.
+          if (current) status = await send(mergeSettings(atSend, data, current));
         }
         return status < 400;
       } catch {

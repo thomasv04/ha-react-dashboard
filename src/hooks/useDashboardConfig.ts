@@ -357,8 +357,10 @@ export function useDashboardConfig({ feedsDashboard = false }: { feedsDashboard?
   // Save full config v2 (pages + all layouts + all widget configs)
   // Renvoie `true` seulement si le serveur a accepté : les appelants ne ferment
   // une modale ou ne quittent l'édition qu'à cette condition.
+  // `reloads` (import) : la page va se recharger, l'écran garde l'ancien tableau d'ici là. La révision n'avance donc pas,
+  // et une sauvegarde partie de cet écran est refusée (409) au lieu d'effacer l'import.
   const saveConfig = useCallback(
-    async (config: DashboardConfigV2): Promise<boolean> => {
+    async (config: DashboardConfigV2, { reloads = false } = {}): Promise<boolean> => {
       setIsSaving(true);
       try {
         const response = await apiFetch('/api/config', {
@@ -390,6 +392,11 @@ export function useDashboardConfig({ feedsDashboard = false }: { feedsDashboard?
         if (!response.ok) {
           addToast({ title: t('common.error'), description: t('dashboard.saveFailed'), sound: false });
           return false;
+        }
+
+        if (reloads) {
+          writeCache(config);
+          return true;
         }
 
         const revision = response.headers.get('X-Config-Revision');

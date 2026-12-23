@@ -179,6 +179,22 @@ describe('useDashboardConfig', () => {
     expect((global.fetch as Mock).mock.lastCall?.[1].headers['X-Expected-Revision']).toBe('5');
   });
 
+  it("après un import, l'écran encore sur l'ancien tableau garde l'ancienne révision", async () => {
+    mockFetch({ version: 2, pages: [{ id: 'ancien' }], layouts: {}, widgetConfigs: {} }, true, '5');
+    const dashboard = renderHook(() => useDashboardConfig({ feedsDashboard: true }));
+    await waitFor(() => expect(dashboard.result.current.pages[0].id).toBe('ancien'));
+    const settings = renderHook(() => useDashboardConfig());
+    await act(async () => {});
+
+    mockFetch({}, true, '6');
+    const imported = { version: 2, pages: [{ id: 'importe' }], layouts: {}, widgetConfigs: {} } as unknown as DashboardConfigV2;
+    await act(async () => void (await settings.result.current.saveConfig(imported, { reloads: true })));
+    await act(async () => void (await dashboard.result.current.savePart({ customPanels: [] })));
+
+    // Révision 5 face à 6 : le serveur refuse, l'import reste.
+    expect((global.fetch as Mock).mock.lastCall?.[1].headers['X-Expected-Revision']).toBe('5');
+  });
+
   it('prévient sans rien écraser quand un autre appareil a enregistré (409)', async () => {
     mockFetch({ message: 'No config found' });
 

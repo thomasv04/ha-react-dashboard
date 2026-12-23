@@ -45,7 +45,7 @@ describe("import d'une configuration", () => {
 
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['config', 'theme', 'reload']);
-    expect(saveConfig).toHaveBeenCalledWith(snapshot.dashboard);
+    expect(saveConfig).toHaveBeenCalledWith(snapshot.dashboard, { reloads: true });
     expect(importSettings).toHaveBeenCalledWith(snapshot.theme);
   });
 

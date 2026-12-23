@@ -138,7 +138,7 @@ export function SystemSection() {
     }
 
     setImportStatus('busy');
-    if (!settingsOnly && !(await saveConfig(snapshot.dashboard))) {
+    if (!settingsOnly && !(await saveConfig(snapshot.dashboard, { reloads: true }))) {
       setImportStatus('error');
       setImportError(t('dashboard.saveFailed'));
       setConfirmImport(false);
