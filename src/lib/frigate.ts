@@ -34,11 +34,12 @@ export function frigateTitle(t: (key: string) => string, event: FrigateEvent): s
 }
 
 /**
- * Vignette, photo ou clip d'un événement, par le proxy de l'intégration.
+ * Vignette ou photo d'un événement, par le proxy de l'intégration ; son clip
+ * se lit en HLS, par `RecordingVideo`.
  * Le chemin `notifications` ne demande pas de jeton : c'est celui des
  * notifications mobiles, et un `<img>` ne sait pas en porter.
  */
-export const frigateMedia = (id: string, kind: 'thumbnail.jpg' | 'snapshot.jpg' | 'clip.mp4') =>
+export const frigateMedia = (id: string, kind: 'thumbnail.jpg' | 'snapshot.jpg') =>
   `/api/frigate/notifications/${encodeURIComponent(id)}/${kind}`;
 
 const LABEL_ICONS: Record<string, LucideIcon> = {
