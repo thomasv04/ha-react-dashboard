@@ -12,7 +12,8 @@ import { cn } from '@/lib/utils';
 import { friendlyName } from '@/lib/ha-service';
 import { PillSlider } from '@/components/ds/PillSlider';
 import { useHaUrl } from '@/hooks/useHaUrl';
-import { isMediaOff } from '@/lib/media-player';
+import { useNow } from '@/hooks/useNow';
+import { interpolatePosition, isMediaOff } from '@/lib/media-player';
 import { useAutoMassPlayer } from '@/hooks/useMusicAssistant';
 
 interface PlayerProps {
@@ -182,6 +183,11 @@ export function MediaPlayerCard() {
   const playFeedback = useSoundFeedback();
   const resolveUrl = useHaUrl();
 
+  // La barre n'existe qu'avec une durée, et pas en compact : rien à faire avancer sinon.
+  const isCompact = config?.compact === true || config?.disposition === 'compact';
+  const ticking = !isCompact && entity?.state === 'playing' && Number(entity.attributes.media_duration) > 0;
+  const now = useNow(ticking).getTime();
+
   const haVolume = (entity?.attributes.volume_level as number | undefined) ?? 0;
   const [localVolume, setLocalVolume] = useState<number | null>(null);
 
@@ -214,7 +220,8 @@ export function MediaPlayerCard() {
   const title = attrs.media_title as string | undefined;
   const artist = attrs.media_artist as string | undefined;
   const cover = resolveUrl(attrs.entity_picture as string | undefined);
-  const position = (attrs.media_position as number | undefined) ?? 0;
+  // HA ne republie pas la position pendant la lecture : elle se déduit de son horodatage.
+  const position = interpolatePosition(attrs, isPlaying, now);
   const duration = (attrs.media_duration as number | undefined) ?? 0;
   const volume = localVolume ?? haVolume;
   // En automatique, le nom est celui de l'enceinte du moment : un nom fixé mentirait dès qu'elle change.
@@ -238,7 +245,6 @@ export function MediaPlayerCard() {
   };
 
   const disposition = config?.disposition ?? 'horizontal';
-  const isCompact = config?.compact === true;
 
   const props: PlayerProps = {
     name,
@@ -258,7 +264,7 @@ export function MediaPlayerCard() {
 
   return (
     <div className='@container/media h-full overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'>
-      {isCompact || disposition === 'compact' ? (
+      {isCompact ? (
         <CompactLayout {...props} />
       ) : disposition === 'vertical' ? (
         <VerticalLayout {...props} />
