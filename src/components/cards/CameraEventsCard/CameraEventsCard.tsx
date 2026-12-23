@@ -17,9 +17,9 @@ import { EventViewer } from './EventViewer';
 
 /** `now` vient de la card : une seule horloge pour toutes les vignettes. */
 function EventTile({ event, now, onOpen }: { event: FrigateEvent; now: number; onOpen: () => void }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const resolve = useHaUrl();
-  const since = relativeTime(event.start_time * 1000, now);
+  const since = relativeTime(event.start_time * 1000, language, now);
   return (
     <button
       onClick={onOpen}
