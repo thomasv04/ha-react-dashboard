@@ -502,7 +502,7 @@ class _UploadBase(_Base):
         if magic is not None and not payload.startswith(magic):
             return None, self.json({"error": "Not a .glb file."}, status_code=400)
         used = sum(f.get("size", 0) for kind in UPLOAD_KINDS for f in self.store.get(kind, []))
-        if used + len(payload) > MAX_TOTAL_BYTES:
+        if used + self.store.pending_upload_bytes + len(payload) > MAX_TOTAL_BYTES:
             limit = MAX_TOTAL_BYTES // (1024 * 1024)
             return None, self.json(
                 {
@@ -519,7 +519,13 @@ class _UploadBase(_Base):
             directory.mkdir(parents=True, exist_ok=True)
             (directory / filename).write_bytes(payload)
 
-        await self.hass.async_add_executor_job(_write)
+        # Place réservée pendant l'écriture : sinon deux envois simultanés voyaient
+        # le même espace libre. L'appelant inscrit le fichier sans rendre la main.
+        self.store.pending_upload_bytes += len(payload)
+        try:
+            await self.hass.async_add_executor_job(_write)
+        finally:
+            self.store.pending_upload_bytes -= len(payload)
         return (
             {
                 "filename": filename,

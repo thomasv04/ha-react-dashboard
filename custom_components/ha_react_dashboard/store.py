@@ -22,6 +22,8 @@ class DashboardStore:
     def __init__(self, hass: HomeAssistant) -> None:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._data: dict[str, Any] = {}
+        #: Octets des téléversements en cours d'écriture, pas encore inscrits.
+        self.pending_upload_bytes = 0
 
     async def async_load(self) -> None:
         self._data = await self._store.async_load() or {}

@@ -414,6 +414,32 @@ async def test_upload_refuses_to_go_past_the_quota(hass, entry, hass_client, mon
     assert len(list(Path(hass.config.path(UPLOAD_DIR, "uploads")).glob("*.png"))) == 1
 
 
+async def test_simultaneous_uploads_share_the_quota(hass, entry, hass_client, monkeypatch):
+    """Le second envoi compte la place du premier, encore en cours d'écriture."""
+    monkeypatch.setattr(api, "MAX_TOTAL_BYTES", len(PNG))
+    client = await hass_client()
+    write_bytes = Path.write_bytes
+
+    async def send(kind, field):
+        data = _upload(field, PNG, "f.png", "image/png")
+        return (await client.post(f"{BASE}/uploads/{kind}", data=data)).status
+
+    def _full_disk(path, data):
+        raise OSError("disque plein")
+
+    # Une écriture ratée rend sa place.
+    monkeypatch.setattr(Path, "write_bytes", _full_disk)
+    assert await send("background", "image") == 500
+
+    def _slow(path, data):
+        time.sleep(0.5)
+        return write_bytes(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", _slow)
+    statuses = await asyncio.gather(send("background", "image"), send("icons", "icon"))
+    assert sorted(statuses) == [201, 507]
+
+
 async def test_prune_removes_only_old_unreferenced_files(hass, entry, hass_client):
     client = await hass_client()
     store = hass.data[DOMAIN][entry.entry_id]
