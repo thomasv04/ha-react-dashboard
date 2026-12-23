@@ -51,7 +51,7 @@ export default defineWidget({
     { key: 'gridInputPowerEntity', label: 'widgets.energy.fields.gridInputPowerEntity.label', fieldType: 'entity', domain: 'sensor' },
     { key: 'homeOutputPowerEntity', label: 'widgets.energy.fields.homeOutputPowerEntity.label', fieldType: 'entity', domain: 'sensor' },
     { key: 'solarProductionEntity', label: 'widgets.energy.fields.solarProductionEntity.label', fieldType: 'entity', domain: 'sensor' },
-    { key: 'showInfoPanel', label: 'widgets.energy.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.energy.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

@@ -33,6 +33,7 @@ import { SwitchTrack } from '@/components/ds/Switch';
 import { TilePreview } from './TilePreview';
 import { useI18n } from '@/i18n';
 import { FIELD_CARD } from './ui';
+import { useSwitchValue } from './useSwitchValue';
 
 type Tab = 'config' | 'widgets' | 'advanced' | 'layout' | 'sound' | 'actions' | 'visibility';
 
@@ -41,6 +42,7 @@ export function WidgetEditModal() {
   const { editingWidgetId, setEditingWidgetId, widgetConfigs, updateWidgetConfig, setPreviewConfig, clearPreviewConfig } =
     useWidgetConfig();
   const { layout } = useDashboardLayout();
+  const switchValue = useSwitchValue();
 
   const config = editingWidgetId ? widgetConfigs[editingWidgetId] : null;
   const fields = config ? WIDGET_FIELD_DEFS[config.type] : null;
@@ -182,7 +184,7 @@ export function WidgetEditModal() {
       );
     }
     if (field.fieldType === 'boolean') {
-      const on = (draft[field.key] as boolean) ?? true;
+      const on = switchValue(field, draft);
       return (
         <button
           key={field.key}
