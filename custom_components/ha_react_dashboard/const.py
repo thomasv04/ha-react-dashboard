@@ -40,6 +40,10 @@ STORAGE_VERSION = 1
 UPLOAD_DIR = DOMAIN
 MAX_IMAGE_SIZE = 10 * 1024 * 1024
 MAX_ICON_SIZE = 2 * 1024 * 1024
+# Tous fichiers confondus : chaque sauvegarde de Home Assistant les emporte.
+# Même plafond et même délai que `server/routes/uploads.js`.
+MAX_TOTAL_BYTES = 200 * 1024 * 1024
+ORPHAN_GRACE_SECONDS = 24 * 60 * 60
 IMAGE_TYPES = {
     "image/jpeg": ".jpg",
     "image/png": ".png",

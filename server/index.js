@@ -68,9 +68,12 @@ app.use(
   })
 );
 
-// Body parsing with tight per-route limits (set below per router)
-// Global fallback kept small — only /api/config gets 2 MB
-app.use(express.json({ limit: '50kb' }));
+// Petite limite par défaut. Les routes qui portent plus lisent leur corps elles-mêmes, plus bas, une fois
+// l'appelant authentifié : le premier parseur qui passe impose sa limite, ce repli leur refusait plus de 50 Ko.
+const LARGE_BODY = /^\/api\/(config|profiles|settings|translations)(\/|$)/i;
+const smallJson = express.json({ limit: '50kb' });
+const largeJson = express.json({ limit: '2mb' });
+app.use((req, res, next) => (LARGE_BODY.test(req.path) ? next() : smallJson(req, res, next)));
 
 // ── Database ──────────────────────────────────────────────────────────────────
 // Initialisée avant les middlewares d'authentification et de débit : la sonde
@@ -183,11 +186,11 @@ if (process.env.NODE_ENV !== 'test') {
 // foyer entier. `/api/settings` en est délibérément exempt — thème,
 // performances et mode kiosque sont propres à un appareil, et chacun doit
 // pouvoir régler le sien.
-app.use('/api/config', express.json({ limit: '2mb' }), adminWrites, configRouter(db));
-app.use('/api/profiles', adminWrites, profilesRouter(db));
-app.use('/api/settings', settingsRouter(db));
+app.use('/api/config', adminWrites, largeJson, configRouter(db));
+app.use('/api/profiles', adminWrites, largeJson, profilesRouter(db));
+app.use('/api/settings', largeJson, settingsRouter(db));
 app.use('/api/uploads', adminWrites, uploadsRouter(db, UPLOADS_DIR));
-app.use('/api/translations', adminWrites, translationsRouter(db));
+app.use('/api/translations', adminWrites, largeJson, translationsRouter(db));
 
 // File d'attente complète de Music Assistant : le jeton MA reste dans l'add-on (voir music.js).
 // Ses réglages se saisissent dans les Paramètres, réservés aux administrateurs ; piloter la file, non.

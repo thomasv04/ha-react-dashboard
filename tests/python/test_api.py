@@ -399,6 +399,53 @@ async def test_background_upload_and_delete(hass, entry, hass_client):
     assert (await client.delete(f"{BASE}/uploads/background/{filename}")).status == 404
 
 
+async def test_upload_refuses_to_go_past_the_quota(hass, entry, hass_client, monkeypatch):
+    """Images et icônes partagent le même plafond ; le fichier refusé n'est pas écrit."""
+    monkeypatch.setattr(api, "MAX_TOTAL_BYTES", 2 * len(PNG))
+    client = await hass_client()
+
+    async def send(kind: str, field: str) -> int:
+        data = _upload(field, PNG, "f.png", "image/png")
+        return (await client.post(f"{BASE}/uploads/{kind}", data=data)).status
+
+    assert await send("background", "image") == 201
+    assert await send("icons", "icon") == 201
+    assert await send("background", "image") == 507
+    assert len(list(Path(hass.config.path(UPLOAD_DIR, "uploads")).glob("*.png"))) == 1
+
+
+async def test_prune_removes_only_old_unreferenced_files(hass, entry, hass_client):
+    client = await hass_client()
+    store = hass.data[DOMAIN][entry.entry_id]
+    folder = Path(hass.config.path(UPLOAD_DIR, "uploads"))
+
+    async def send(old: bool = True) -> str:
+        data = _upload("image", PNG, "f.png", "image/png")
+        response = await client.post(f"{BASE}/uploads/background", data=data)
+        name = (await response.json())["url"].rsplit("/", 1)[-1]
+        if old:
+            os.utime(folder / name, (time.time() - 2 * 86400,) * 2)
+        return name
+
+    used, archived, in_profile, orphan = [await send() for _ in range(4)]
+    recent = await send(old=False)
+
+    # Sans configuration, rien ne dit ce qui sert : tout reste.
+    assert await async_prune_orphan_uploads(hass, store) == 0
+
+    await client.put(f"{BASE}/config", json={"version": 2, "image": archived})
+    await client.put(f"{BASE}/config", json={"version": 2, "image": used})
+    await client.post(
+        f"{BASE}/profiles", json={"label": "Soir", "data": {"image": in_profile}}
+    )
+
+    assert await async_prune_orphan_uploads(hass, store) == 1
+    kept = {used, archived, in_profile, recent}
+    assert {f.name for f in folder.glob("*.png")} == kept
+    assert {i["filename"] for i in store.get("images")} == kept
+    assert orphan not in kept
+
+
 async def test_background_upload_rejects_other_types(hass, entry, hass_client):
     client = await hass_client()
     response = await client.post(

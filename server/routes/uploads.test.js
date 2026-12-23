@@ -28,6 +28,8 @@ beforeEach(() => {
       created_at TEXT DEFAULT (datetime('now')));
     CREATE TABLE dashboard_config (id INTEGER PRIMARY KEY, data TEXT);
     CREATE TABLE config_history (id INTEGER PRIMARY KEY, data TEXT);
+    CREATE TABLE profiles (id TEXT PRIMARY KEY, data TEXT);
+    CREATE TABLE device_settings (device_id TEXT PRIMARY KEY, data TEXT);
   `);
   app = express();
   app.use('/api/uploads', uploadsRouter(db, dir));
@@ -121,6 +123,14 @@ test("épargne une image encore citée par l'historique — sinon la restauratio
 
   expect(pruneOrphanUploads(db, dir)).toBe(0);
   expect(fs.existsSync(path.join(dir, 'ancien.png'))).toBe(true);
+});
+
+test('épargne une image citée par un profil enregistré', () => {
+  db.prepare('INSERT INTO dashboard_config (id, data) VALUES (1, ?)').run('{}');
+  db.prepare("INSERT INTO profiles (id, data) VALUES ('p', ?)").run('{"background":"/uploads/profil.png"}');
+  seedOldFile('profil.png');
+
+  expect(pruneOrphanUploads(db, dir)).toBe(0);
 });
 
 test("épargne un fichier récent — il vient peut-être d'être choisi", () => {
