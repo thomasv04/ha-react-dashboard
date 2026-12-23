@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 const sendMessagePromise = vi.fn();
@@ -10,6 +10,7 @@ vi.mock('@hakit/core', () => ({
 }));
 
 import { useEntityHistory } from './useEntityHistory';
+import { useSensorHistory } from './useSensorHistory';
 
 describe('useEntityHistory', () => {
   beforeEach(() => {
@@ -54,5 +55,21 @@ describe('useEntityHistory', () => {
 
     await waitFor(() => expect(result.current.data).toHaveLength(2));
     expect(result.current.data.map(p => p.value)).toEqual([20, 21]);
+  });
+
+  it.each([
+    ['useEntityHistory', (h: number) => useEntityHistory('sensor.temp', h, 60_000).data.map(p => p.value)],
+    ['useSensorHistory', (h: number) => useSensorHistory('sensor.temp', h, 60_000).data],
+  ])('%s ignore la réponse d’une période quittée, arrivée en dernier', async (_name, useHistory) => {
+    const answers: ((v: string) => void)[] = [];
+    sendMessagePromise.mockImplementation(
+      () => new Promise(resolve => answers.push(v => resolve({ 'sensor.temp': [{ s: v, lu: 1000 }] })))
+    );
+    const { result, rerender } = renderHook(({ hours }) => useHistory(hours), { initialProps: { hours: 168 } });
+    rerender({ hours: 24 });
+
+    await act(async () => answers[1]('24'));
+    await act(async () => answers[0]('168'));
+    expect(result.current).toEqual([24]);
   });
 });
