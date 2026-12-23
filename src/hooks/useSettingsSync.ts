@@ -36,7 +36,7 @@ export function mergeSettings<T extends object>(base: T, local: T, remote: T): T
 
 /**
  * `fixedDeviceId` : un jeu partagé par plusieurs appareils (`phone`) au lieu de celui de cet appareil.
- * Renvoie l'envoi immédiat, pour qui va recharger la page avant la fin du délai.
+ * Renvoie l'envoi immédiat, pour qui va recharger la page avant la fin du délai : vrai une fois le serveur à jour.
  */
 export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (settings: T) => void, fixedDeviceId?: string) {
   const deviceId = useRef(fixedDeviceId ?? getOrCreateDeviceId());
@@ -54,17 +54,18 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
 
   /**
    * Reprend la version du serveur si elle est plus récente. Ce qui a changé ici sans être encore envoyé est réappliqué
-   * par-dessus : sinon le réglage de l'autre appareil effaçait celui-ci sans rien dire.
+   * par-dessus : sinon le réglage de l'autre appareil effaçait celui-ci sans rien dire. `local` n'est lu qu'une fois la
+   * réponse arrivée, pour ne pas perdre un choix fait pendant l'attente.
    */
   const pullFromServer = useCallback(
-    async (local?: T): Promise<T | undefined> => {
+    async (local = () => settingsRef.current): Promise<T | undefined> => {
       try {
         const res = await apiFetch(`/api/settings/current?device_id=${deviceId.current}`);
         if (!res.ok) return;
         const { revision, data } = (await res.json()) as { revision?: number; data?: T };
         if (!data || revision === undefined || revision <= lastRevisionRef.current) return;
         const base = lastPushedRef.current;
-        const merged = base ? mergeSettings(JSON.parse(base) as T, local ?? settingsRef.current, data) : data;
+        const merged = base ? mergeSettings(JSON.parse(base) as T, local(), data) : data;
         lastRevisionRef.current = revision;
         lastPushedRef.current = JSON.stringify(data);
         onRemoteUpdate(merged);
@@ -77,10 +78,10 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
   );
 
   const pushToServer = useCallback(
-    async (data: T) => {
-      const send = async (next: T) => {
+    async (data: T): Promise<boolean> => {
+      const send = async (next: T): Promise<number> => {
         const serialized = JSON.stringify(next);
-        if (serialized === lastPushedRef.current) return;
+        if (serialized === lastPushedRef.current) return 200;
         const res = await apiFetch('/api/settings/current', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -99,12 +100,16 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
       };
       try {
         // Refusé parce qu'un autre appareil a écrit entre-temps : reprendre sa version, réappliquer la nôtre, renvoyer une fois.
-        if ((await send(data)) === 409) {
-          const merged = await pullFromServer(data);
-          if (merged) await send(merged);
+        const atSend = settingsRef.current;
+        let status = await send(data);
+        if (status === 409) {
+          const merged = await pullFromServer(() => mergeSettings(atSend, settingsRef.current, data));
+          if (merged) status = await send(merged);
         }
+        return status < 400;
       } catch {
         // network error — retry next debounce cycle
+        return false;
       }
     },
     [pullFromServer]

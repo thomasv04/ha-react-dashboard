@@ -190,8 +190,8 @@ interface ThemeContextValue {
   /** Thème importé de Home Assistant, `null` si aucun */
   importedTheme: ImportedTheme | null;
   setImportedTheme: (t: ImportedTheme | null) => void;
-  /** Applique les réglages d'une configuration importée et les envoie aussitôt au serveur. */
-  importSettings: (s: { themeId: ThemeId; perfSettings: PerfSettings; autoTheme: AutoThemeConfig }) => Promise<void>;
+  /** Applique les réglages d'une configuration importée et les envoie aussitôt au serveur. Faux s'il ne les a pas enregistrés. */
+  importSettings: (s: { themeId: ThemeId; perfSettings: PerfSettings; autoTheme: AutoThemeConfig }) => Promise<boolean>;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
