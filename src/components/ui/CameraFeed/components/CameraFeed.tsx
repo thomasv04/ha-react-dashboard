@@ -161,6 +161,9 @@ interface HlsInstance {
 /** Un flux figé au-delà de ce délai est relancé. */
 const STALL_TIMEOUT_MS = 8_000;
 
+/** En repli MJPEG, délai avant de retenter le HLS : une tablette murale ne quitte jamais l'écran, rien d'autre ne le relance. */
+const HLS_RETRY_MS = 60_000;
+
 /**
  * HLS feed — uses hls.js to play an HLS stream in a `<video>` element.
  * Better compression (H.264) but higher latency (~2-5s buffer).
@@ -206,26 +209,39 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
   useEffect(() => {
     refreshRef.current = cam.stream.refresh;
   });
-  const [freshUrl, setFreshUrl] = useState(false);
+  /** Le numéro de l'essai en cours, et celui dont l'URL a été redemandée. */
+  const [attempt, setAttempt] = useState(0);
+  const [freshAttempt, setFreshAttempt] = useState<number | null>(null);
+  const freshUrl = freshAttempt === attempt;
+
+  // Une réactivation repart d'une ardoise propre : l'échec précédent venait
+  // d'une URL périmée, pas d'une caméra en panne.
+  useEffect(() => {
+    if (active) setHlsFailed(false);
+  }, [active]);
+
+  // Le MJPEG reste affiché pendant l'essai : seule la première image du HLS le remplace.
+  useEffect(() => {
+    if (!active || !hlsFailed) return;
+    const timer = setTimeout(() => setAttempt(n => n + 1), HLS_RETRY_MS);
+    return () => clearTimeout(timer);
+  }, [active, hlsFailed, attempt]);
 
   useEffect(() => {
     if (!active) {
-      setFreshUrl(false);
+      setFreshAttempt(null);
       return;
     }
-    // Une réactivation repart d'une ardoise propre : l'échec précédent venait
-    // d'une URL périmée, pas d'une caméra en panne.
-    setHlsFailed(false);
     let cancelled = false;
     // `Promise.resolve` : une caméra sans `refresh` (mock, version de @hakit
     // plus ancienne) ne doit pas empêcher le flux de démarrer.
     void Promise.resolve(refreshRef.current?.()).finally(() => {
-      if (!cancelled) setFreshUrl(true);
+      if (!cancelled) setFreshAttempt(attempt);
     });
     return () => {
       cancelled = true;
     };
-  }, [active]);
+  }, [active, attempt]);
 
   // Le badge doit refléter ce qui est affiché, pas ce qui est en train de se
   // charger. Le signaler depuis le corps du rendu déclenchait un `setState` du
@@ -378,7 +394,10 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
         autoPlay
         muted
         playsInline
-        onLoadedData={() => setReady(true)}
+        onLoadedData={() => {
+          setReady(true);
+          setHlsFailed(false);
+        }}
         className={cn('w-full h-full [object-fit:inherit]', fallback && 'opacity-0')}
       />
     </div>

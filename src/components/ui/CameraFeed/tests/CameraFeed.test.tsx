@@ -1,4 +1,4 @@
-import { render, fireEvent } from '@testing-library/react';
+import { act, render, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 const mockUseCamera = vi.fn();
@@ -20,8 +20,23 @@ vi.mock('@hakit/core', () => ({
     }),
 }));
 
+/** hls.js, coupé par défaut ; `hls.supported` le rend utilisable, et `hls.fail()` lève une erreur fatale. */
+const hls = vi.hoisted(() => ({ supported: false, starts: 0, fail: () => {} }));
 vi.mock('hls.js', () => ({
-  default: { isSupported: () => false },
+  default: class {
+    static isSupported = () => hls.supported;
+    static Events = { ERROR: 'error' };
+    constructor() {
+      hls.starts++;
+    }
+    on(_event: string, cb: (e: string, data: { fatal: boolean }) => void) {
+      hls.fail = () => cb('error', { fatal: true });
+    }
+    loadSource() {}
+    attachMedia() {}
+    startLoad() {}
+    destroy() {}
+  },
 }));
 
 const { CameraFeed } = await import('../components/CameraFeed');
@@ -199,6 +214,49 @@ describe('HLS — voile de chargement', () => {
 
     expect(container.querySelector('img')).not.toBeInTheDocument();
     expect(container.querySelector('.animate-spin')).not.toBeInTheDocument();
+  });
+
+  it('en repli MJPEG, retente le HLS et y revient dès qu’il donne une image', async () => {
+    vi.useFakeTimers();
+    hls.supported = true;
+    hls.starts = 0;
+    try {
+      const refresh = vi.fn().mockResolvedValue(undefined);
+      mockUseCamera.mockReturnValue({
+        attributes: { access_token: 'abc' },
+        stream: { url: 'https://ha/api/hls/token/master_playlist.m3u8', loading: false, error: undefined, refresh },
+        mjpeg: { url: 'https://ha/api/camera_proxy_stream/camera.kitchen?token=abc', shouldRenderMJPEG: false },
+        poster: { url: undefined },
+      });
+      const onProtocol = vi.fn();
+      const { container } = render(<CameraFeed entityId='camera.kitchen' streamMode='hls' onProtocol={onProtocol} />);
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(hls.starts).toBe(1);
+
+      act(() => hls.fail());
+      expect(onProtocol).toHaveBeenLastCalledWith('MJPEG');
+      expect(container.querySelector('img[src*="camera_proxy_stream"]')).toBeInTheDocument();
+
+      // Une adresse neuve à chaque essai : l'ancienne répond 404. Le MJPEG reste affiché en attendant.
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(hls.starts).toBe(2);
+      expect(refresh).toHaveBeenCalledTimes(2);
+      expect(container.querySelector('img[src*="camera_proxy_stream"]')).toBeInTheDocument();
+
+      // Raté encore : il réessaie une minute plus tard.
+      act(() => hls.fail());
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(hls.starts).toBe(3);
+
+      fireEvent.loadedData(container.querySelector('video')!);
+      expect(onProtocol).toHaveBeenLastCalledWith('HLS');
+      expect(container.querySelector('img[src*="camera_proxy_stream"]')).not.toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(120_000));
+      expect(hls.starts).toBe(3);
+    } finally {
+      hls.supported = false;
+      vi.useRealTimers();
+    }
   });
 
   it('retire l’indicateur une fois la vidéo prête', () => {

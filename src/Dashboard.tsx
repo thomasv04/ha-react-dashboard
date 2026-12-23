@@ -35,8 +35,8 @@ import { useI18n } from '@/i18n';
 import { ReleaseNotesHost } from '@/components/onboarding/ReleaseNotesModal';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
 import { QuickBar } from '@/components/dashboard/QuickBar';
+import { TabletCameraLink } from '@/components/dashboard/TabletCameraLink';
 import { useTheme } from '@/context/ThemeContext';
-import { playSound } from '@/lib/sounds';
 import { usePages } from '@/context/PageContext';
 import { usePanel } from '@/context/PanelContext';
 import { useMoreInfo } from '@/context/MoreInfoContext';
@@ -44,9 +44,7 @@ import { layoutWidgets } from '@/lib/panel-grid';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { useHomeView } from '@/hooks/useHomeView';
 import { PhoneShell, phoneHomePage } from '@/components/phone/PhoneShell';
-import { useCameraLink, type CameraLinkRequest } from '@/hooks/useCameraLink';
-import { findCamera } from '@/lib/phone-cameras';
-import { useHass } from '@hakit/core';
+import { useCameraLink } from '@/hooks/useCameraLink';
 
 // La page plan ne se télécharge qu'à sa première visite : sans plan, rien à payer.
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
@@ -97,30 +95,6 @@ function ScreensaverPlanWatcher() {
   const plan = useScreensaverPlan();
   const { showPage } = usePages();
   useEffect(() => showPage(isActive && plan ? plan : null), [isActive, plan, showPage]);
-  return null;
-}
-
-/**
- * Tablette : un lien `#camera=…` ouvre la fiche de la caméra, son direct en grand. Quand on sonne
- * (`ha_dashboard_doorbell`), l'écran de veille se lève et la tablette sonne une fois, si elle est réglée
- * pour sonner.
- */
-function TabletCameraLink({ request }: { request: CameraLinkRequest | null }) {
-  const { openMoreInfo } = useMoreInfo();
-  const { isActive, deactivate } = useWallPanel();
-  const { behaviourSettings } = useTheme();
-  const camera = useHass(s => (request ? findCamera(s.entities, request.name) : undefined));
-  useEffect(() => {
-    // Attend que les entités soient là : `camera` reste vide tant que HA n'a pas répondu.
-    if (!camera) return;
-    if (request?.alert) {
-      if (isActive) deactivate();
-      if (behaviourSettings.doorbellAlert === 'ring') playSound('chime');
-    }
-    openMoreInfo(camera, 'camera', camera);
-    // Une fois par demande : rouvrir à chaque rendu empêcherait de fermer la fiche.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [request, camera]);
   return null;
 }
 

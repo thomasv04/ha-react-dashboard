@@ -51,23 +51,35 @@ export function shownCameras(
  */
 export function cameraLink(hash: string): { name: string; ring: boolean } | null {
   const m = hash.match(/^#?(camera|doorbell)=(.+)$/);
-  return m ? { name: decodeURIComponent(m[2]), ring: m[1] === 'doorbell' } : null;
+  if (!m) return null;
+  try {
+    return { name: decodeURIComponent(m[2]), ring: m[1] === 'doorbell' };
+  } catch {
+    // Un `%` mal formé : le lien est ignoré, plutôt que de faire planter l'affichage.
+    return null;
+  }
 }
 
 /**
  * La caméra que désigne un lien : son identifiant (avec ou sans `camera.`),
  * son nom Frigate ou son nom affiché, casse ignorée ; à défaut, un nom qui
  * commence par lui (`sonnette` → `sonnette_frigate`). Une caméra Frigate passe
- * devant son double d'une autre intégration.
+ * devant son double d'une autre intégration. `offline` : à défaut, une caméra indisponible.
  */
-export function findCamera(entities: Record<string, CameraEntity>, name: string): string | undefined {
+export function findCamera(entities: Record<string, CameraEntity>, name: string, offline = false): string | undefined {
   const want = name.trim().toLowerCase();
   const names = (id: string) =>
     [id, id.slice('camera.'.length), frigateOf(entities[id])?.camera, entities[id].attributes?.friendly_name].filter(
       (v): v is string => typeof v === 'string'
     );
   const frigateFirst = (a: string, b: string) => Number(!frigateOf(entities[a])) - Number(!frigateOf(entities[b]));
-  const all = availableCameras(entities);
-  const pick = (match: (v: string) => boolean) => all.filter(id => names(id).some(v => match(v.toLowerCase()))).sort(frigateFirst)[0];
-  return pick(v => v === want) ?? pick(v => v.startsWith(want));
+  const find = (ids: string[]) => {
+    const pick = (match: (v: string) => boolean) => ids.filter(id => names(id).some(v => match(v.toLowerCase()))).sort(frigateFirst)[0];
+    return pick(v => v === want) ?? pick(v => v.startsWith(want));
+  };
+  const cameras = () =>
+    Object.keys(entities)
+      .filter(id => id.startsWith('camera.'))
+      .sort();
+  return find(availableCameras(entities)) ?? (offline ? find(cameras()) : undefined);
 }
