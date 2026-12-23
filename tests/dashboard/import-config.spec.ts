@@ -15,14 +15,14 @@ test('import partiel : rien ne repart seul, et « Terminer » n’efface pas le 
     await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
     await page.goto('/');
     await page.waitForSelector('[data-widget-id]');
-    // Le premier envoi des réglages, 3,5 s après l'ouverture, n'a rien à voir avec l'import.
-    await page.waitForResponse(r => r.request().method() === 'PUT' && r.url().endsWith('/api/settings/current') && r.ok());
 
-    const sent: string[] = [];
+    // Les envois des réglages importés, reconnus à leur thème : le premier échoue. Les autres (démarrage, réglages communs
+    // aux téléphones) passent.
+    let sent = 0;
     await page.route('**/api/settings/current*', route => {
-      if (route.request().method() !== 'PUT') return route.continue();
-      sent.push(route.request().postDataJSON().data.themeId);
-      return sent.length === 1 ? route.fulfill({ status: 500, body: '{}' }) : route.continue();
+      const imports = route.request().method() === 'PUT' && route.request().postDataJSON().data.themeId === 'light';
+      if (imports && ++sent === 1) return route.fulfill({ status: 500, body: '{}' });
+      return route.continue();
     });
 
     await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
@@ -36,7 +36,7 @@ test('import partiel : rien ne repart seul, et « Terminer » n’efface pas le 
 
     // Le serveur est revenu : sans clic, les réglages ne doivent pas partir.
     await page.waitForTimeout(4_500);
-    expect(sent).toEqual(['light']);
+    expect(sent).toBe(1);
 
     await settings.getByRole('button', { name: 'Fermer' }).first().click();
     await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
