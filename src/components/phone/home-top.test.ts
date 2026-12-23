@@ -18,4 +18,9 @@ describe('haut de Maison au téléphone', () => {
     expect(sinceUnit(2.5 * 3_600_000)).toEqual({ unit: 'hours', count: 2 });
     expect(sinceUnit(50 * 3_600_000)).toEqual({ unit: 'days', count: 2 });
   });
+
+  it('ne dit rien sans date lisible, plutôt que « NaN j »', () => {
+    expect(sinceUnit(Date.now() - Date.parse(undefined as unknown as string))).toBeNull();
+    expect(sinceUnit(Date.now() - Date.parse('hier'))).toBeNull();
+  });
 });
