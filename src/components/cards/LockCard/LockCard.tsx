@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 /** `LockEntityFeature.OPEN` — le pêne peut être escamoté (gâche électrique) */
 const FEATURE_OPEN = 1;
 
-/** Délai avant que la confirmation de déverrouillage retombe */
+/** Délai avant que la confirmation retombe */
 const CONFIRM_MS = 4000;
 
 export function LockCard() {
@@ -35,14 +35,14 @@ export function LockCard() {
   const entity = useSafeEntity(entityId);
   const helpers = useHass(s => s.helpers);
   const playFeedback = useSoundFeedback();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<'unlock' | 'open' | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   // La confirmation retombe seule : une card laissée « armée » sur un mur
   // finirait par déverrouiller sur un frôlement.
   useEffect(() => {
     if (!confirming) return;
-    const id = setTimeout(() => setConfirming(false), CONFIRM_MS);
+    const id = setTimeout(() => setConfirming(null), CONFIRM_MS);
     return () => clearTimeout(id);
   }, [confirming]);
 
@@ -50,7 +50,7 @@ export function LockCard() {
 
   // La confirmation ne survit pas à un changement d'état venu de la serrure.
   useEffect(() => {
-    setConfirming(false);
+    setConfirming(null);
   }, [state]);
 
   if (!entity) {
@@ -75,23 +75,30 @@ export function LockCard() {
     playFeedback(service === 'lock' ? 'lock' : 'unlock');
   };
 
-  const handleToggle = () => {
-    if (isLocked) {
-      // Déverrouiller est l'action irréversible : elle seule peut demander deux
-      // appuis. Verrouiller reste immédiat.
-      if ((config?.confirmUnlock ?? false) && !confirming) {
-        setConfirming(true);
-        playFeedback('warning');
-        return;
-      }
-      call('unlock');
-    } else {
-      call('lock');
+  /**
+   * Déverrouiller et ouvrir donnent accès à la maison : eux seuls peuvent demander deux appuis, chacun
+   * les siens. Verrouiller reste immédiat. Renvoie `true` si l'action est partie.
+   */
+  const callConfirmed = (service: 'unlock' | 'open') => {
+    if ((config?.confirmUnlock ?? false) && confirming !== service) {
+      setConfirming(service);
+      playFeedback('warning');
+      return false;
     }
-    setConfirming(false);
+    call(service);
+    setConfirming(null);
+    return true;
   };
 
-  const label = confirming
+  const handleToggle = () => {
+    if (isLocked) return void callConfirmed('unlock');
+    call('lock');
+    setConfirming(null);
+  };
+
+  const confirmingUnlock = confirming === 'unlock';
+  const openLabel = confirming === 'open' ? t('common.confirm') : t('widgets.lock.openAction');
+  const label = confirmingUnlock
     ? t('widgets.lock.confirmUnlock')
     : isJammed
       ? t('widgets.lock.jammed')
@@ -104,14 +111,14 @@ export function LockCard() {
   const StateIcon = isJammed ? TriangleAlert : isLocked ? Lock : LockOpen;
   // Verrouillée = état sûr, mis en avant. Une demande de confirmation
   // repasse la tuile en neutre : on voit que le prochain appui ouvre.
-  const secured = isLocked && !confirming;
+  const secured = isLocked && !confirmingUnlock;
 
   // Trois rangées et plus : la tuile de l'Echo Show, en grand. Un bouton rond au
   // centre porte l'action ; orange quand la porte est ouverte, pour qu'on le voie
   // de loin. Plus bas, la tuile reste celle d'une seule icône.
   if (!size.squat && (size.h === 'normal' || size.h === 'tall')) {
     const tall = size.h === 'tall';
-    const hint = confirming || isJammed || isMoving ? undefined : t(isLocked ? 'widgets.lock.tapToUnlock' : 'widgets.lock.tapToLock');
+    const hint = confirmingUnlock || isJammed || isMoving ? undefined : t(isLocked ? 'widgets.lock.tapToUnlock' : 'widgets.lock.tapToLock');
     const tone = isJammed
       ? 'border-[3px] border-[var(--ds-alert)] bg-[color-mix(in_srgb,var(--ds-alert)_24%,transparent)] text-[var(--ds-alert)] [--halo:var(--ds-alert)]'
       : secured
@@ -139,7 +146,7 @@ export function LockCard() {
               'shadow-[0_0_0_14px_color-mix(in_srgb,var(--halo)_16%,transparent),0_0_0_30px_color-mix(in_srgb,var(--halo)_7%,transparent)]',
               tall ? 'size-32' : 'size-24',
               tone,
-              (isMoving || confirming) && 'animate-pulse'
+              (isMoving || confirmingUnlock) && 'animate-pulse'
             )}
           >
             <StateIcon size={tall ? 56 : 42} strokeWidth={1.75} aria-hidden='true' />
@@ -152,7 +159,7 @@ export function LockCard() {
         </div>
         {supportsOpen && (
           <div className='flex justify-center'>
-            <Chip icon={DoorOpen} label={t('widgets.lock.openAction')} onClick={() => call('open')} />
+            <Chip icon={DoorOpen} label={openLabel} onClick={() => callConfirmed('open')} />
           </div>
         )}
       </div>
@@ -174,25 +181,24 @@ export function LockCard() {
         moreAt='bottom'
       >
         {/* Ouverture du pêne : action distincte, jamais fusionnée au bouton */}
-        {supportsOpen && !size.compact && <Chip icon={DoorOpen} label={t('widgets.lock.openAction')} onClick={() => call('open')} />}
+        {supportsOpen && !size.compact && <Chip icon={DoorOpen} label={openLabel} onClick={() => callConfirmed('open')} />}
       </DeviceTile>
       {/* Les actions de la serrure en grand, dont l'ouverture du pêne que la tuile compacte n'a pas la place d'afficher. */}
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={name} subtitle={label} closeLabel={t('common.close')}>
         <div className='flex flex-col gap-3'>
           <button onClick={handleToggle} className={cn(BUTTON_PRIMARY, 'w-full justify-center')}>
             {isLocked ? <LockOpen size={20} /> : <Lock size={20} />}
-            {confirming ? t('widgets.lock.confirmUnlock') : isLocked ? t('widgets.lock.unlockAction') : t('widgets.lock.lockAction')}
+            {confirmingUnlock ? t('widgets.lock.confirmUnlock') : isLocked ? t('widgets.lock.unlockAction') : t('widgets.lock.lockAction')}
           </button>
           {supportsOpen && (
             <button
               onClick={() => {
-                call('open');
-                setSheetOpen(false);
+                if (callConfirmed('open')) setSheetOpen(false);
               }}
               className={cn(BUTTON_SECONDARY, 'w-full justify-center')}
             >
               <DoorOpen size={20} />
-              {t('widgets.lock.openDoor')}
+              {t(confirming === 'open' ? 'widgets.lock.confirmUnlock' : 'widgets.lock.openDoor')}
             </button>
           )}
         </div>

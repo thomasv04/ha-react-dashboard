@@ -47,6 +47,8 @@ export function useEntityHistory(
       return;
     }
 
+    // La réponse d'une demande remplacée (autre période, autre entité) peut arriver après la bonne.
+    let cancelled = false;
     const fetchHistory = async () => {
       setLoading(true);
       setError(null);
@@ -64,6 +66,7 @@ export function useEntityHistory(
           // an attribute can move while the state stays put (weather stays "cloudy")
           significant_changes_only: !attribute,
         });
+        if (cancelled) return;
 
         let points: HistoryPoint[] = [];
 
@@ -147,17 +150,19 @@ export function useEntityHistory(
 
         setData(points);
       } catch (err) {
+        if (cancelled) return;
         console.error(`[useEntityHistory] Error for ${entityId}:`, err);
         setError(err instanceof Error ? err.message : 'Unknown error');
         setData([]);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchHistory();
     intervalRef.current = setInterval(fetchHistory, refreshInterval);
     return () => {
+      cancelled = true;
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [connection, entityId, hours, refreshInterval, ready, attribute]);

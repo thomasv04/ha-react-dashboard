@@ -79,13 +79,23 @@ async function furnishRooms(baseURL: string, token: string) {
   try {
     const areas = await ha.call<{ area_id: string }[]>({ type: 'config/area_registry/list' });
     // Seulement les entités que `demo` enregistre dans cette version de HA.
-    const registered = new Set((await ha.call<{ entity_id: string }[]>({ type: 'config/entity_registry/list' })).map(e => e.entity_id));
+    const registered = new Map(
+      (await ha.call<{ entity_id: string; device_id: string | null }[]>({ type: 'config/entity_registry/list' })).map(e => [e.entity_id, e])
+    );
     for (const [pattern, entities] of ROOMS) {
       const area = areas.find(a => pattern.test(a.area_id));
       expect(area, `pièce ${pattern} absente : ${areas.map(a => a.area_id)}`).toBeTruthy();
       const present = entities.filter(id => registered.has(id));
       expect(present, `aucune entité de ${pattern} enregistrée`).not.toHaveLength(0);
-      for (const entity_id of present) await ha.call({ type: 'config/entity_registry/update', entity_id, area_id: area!.area_id });
+      for (const entity_id of present) {
+        // La pièce va à l'appareil, dont l'entité hérite : HA refuse désormais
+        // une pièce propre à une entité sans nom propre.
+        const device_id = registered.get(entity_id)!.device_id;
+        const target = device_id
+          ? { type: 'config/device_registry/update', device_id }
+          : { type: 'config/entity_registry/update', entity_id };
+        await ha.call({ ...target, area_id: area!.area_id });
+      }
     }
   } finally {
     ha.close();

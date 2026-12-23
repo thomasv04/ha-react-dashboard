@@ -31,32 +31,6 @@ const STORIES: { id: string; label: string }[] = [
   // Les sept panneaux intégrés ont disparu avec leurs stories : ils visaient
   // les entités d'une seule maison. `Layout/Panel` reste — c'est le composant
   // générique dont se servent les panneaux personnalisés.
-  // ── UI: Button ────────────────────────────────────────────────────────────
-  { id: 'ui-button--default', label: 'Button/Default' },
-  { id: 'ui-button--outline', label: 'Button/Outline' },
-  { id: 'ui-button--secondary', label: 'Button/Secondary' },
-  { id: 'ui-button--ghost', label: 'Button/Ghost' },
-  { id: 'ui-button--destructive', label: 'Button/Destructive' },
-  { id: 'ui-button--link', label: 'Button/Link' },
-  { id: 'ui-button--with-icon', label: 'Button/WithIcon' },
-  { id: 'ui-button--icon-only', label: 'Button/IconOnly' },
-  { id: 'ui-button--small', label: 'Button/Small' },
-  { id: 'ui-button--large', label: 'Button/Large' },
-  { id: 'ui-button--disabled', label: 'Button/Disabled' },
-  { id: 'ui-button--all-variants', label: 'Button/AllVariants' },
-  { id: 'ui-button--all-sizes', label: 'Button/AllSizes' },
-  // ── UI: Card ──────────────────────────────────────────────────────────────
-  { id: 'ui-card--default', label: 'Card/Default' },
-  { id: 'ui-card--small', label: 'Card/Small' },
-  { id: 'ui-card--with-action', label: 'Card/WithAction' },
-  { id: 'ui-card--with-footer', label: 'Card/WithFooter' },
-  // ── UI: Slider ────────────────────────────────────────────────────────────
-  { id: 'ui-slider--default', label: 'Slider/Default' },
-  { id: 'ui-slider--range', label: 'Slider/Range' },
-  { id: 'ui-slider--disabled', label: 'Slider/Disabled' },
-  { id: 'ui-slider--with-steps', label: 'Slider/WithSteps' },
-  { id: 'ui-slider--controlled', label: 'Slider/Controlled' },
-  { id: 'ui-slider--brightness', label: 'Slider/Brightness' },
   // ── UI: Toast ─────────────────────────────────────────────────────────────
   { id: 'ui-toast--simple-dismiss', label: 'Toast/SimpleDismiss' },
   { id: 'ui-toast--courier-arrived', label: 'Toast/CourierArrived' },

@@ -6,7 +6,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, moveIntoShadowRoot, type Page } from './fixtures';
 
 async function waitForDashboard(page: Page) {
   await page.waitForSelector('[data-widget-id]', { timeout: 15_000 });
@@ -69,6 +69,18 @@ test.describe('Visite guidée', () => {
 
     await page.getByRole('button', { name: 'Passer' }).click();
     await expect(page.locator('.dashboard-editing')).toHaveCount(0);
+  });
+
+  // En carte Lovelace, le dashboard vit dans une shadow root : la visite n'y trouvait aucune ancre et ne s'affichait pas.
+  test('trouve ses ancres dans une shadow root', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
+    await page.goto('/');
+    await waitForDashboard(page);
+    await moveIntoShadowRoot(page);
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('ha-dashboard:start-tour', { detail: 'basics' })));
+
+    await expect(page.getByTestId('tour-progress')).toHaveText('1/7');
+    await spotlightCovers(page, '[data-tour="pages"]');
   });
 
   test('Échap ferme le tour', async ({ page }) => {

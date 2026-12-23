@@ -190,6 +190,8 @@ interface ThemeContextValue {
   /** Thème importé de Home Assistant, `null` si aucun */
   importedTheme: ImportedTheme | null;
   setImportedTheme: (t: ImportedTheme | null) => void;
+  /** Envoie au serveur les réglages d'une configuration importée, puis les applique. Faux, et rien ne change, s'il les refuse. */
+  importSettings: (s: { themeId: ThemeId; perfSettings: PerfSettings; autoTheme: AutoThemeConfig }) => Promise<boolean>;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -354,7 +356,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     }),
     [themeId, accentColor, perfSettings, autoTheme, soundSettings, regionalSettings, deviceBehaviour, christmasSettings, importedTheme]
   );
-  const handleRemoteUpdate = useCallback((remote: typeof syncedSettings) => {
+  const handleRemoteUpdate = useCallback((remote: Partial<typeof syncedSettings>) => {
     if (remote.themeId) {
       const id = normalizeThemeId(remote.themeId);
       setThemeId(id);
@@ -368,7 +370,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     if (remote.christmasSettings) setChristmasSettingsState({ ...DEFAULT_CHRISTMAS_SETTINGS, ...remote.christmasSettings });
     if (remote.importedTheme !== undefined) setImportedThemeState(remote.importedTheme);
   }, []);
-  useSettingsSync(syncedSettings, handleRemoteUpdate);
+  const pushSettings = useSettingsSync(syncedSettings, handleRemoteUpdate);
 
   const sharedSynced = useMemo(() => ({ behaviourSettings: phoneShared }), [phoneShared]);
   const handleSharedUpdate = useCallback((remote: typeof sharedSynced) => setPhoneShared(pickSharedPhone(remote)), []);
@@ -427,6 +429,18 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     setThemeId(id);
   }, []);
 
+  // La page se recharge juste après : sans envoi immédiat, elle relirait l'ancien thème sur le serveur.
+  const importSettings = useCallback(
+    async (settings: Pick<typeof syncedSettings, 'themeId' | 'perfSettings' | 'autoTheme'>) => {
+      const imported = { ...settings, themeId: normalizeThemeId(settings.themeId) };
+      // Appliqués avant la réponse, ils repartaient seuls quelques secondes après un refus.
+      const saved = await pushSettings({ ...syncedSettings, ...imported });
+      if (saved) handleRemoteUpdate(imported);
+      return saved;
+    },
+    [syncedSettings, handleRemoteUpdate, pushSettings]
+  );
+
   // Les setters de `useState` sont déjà stables : passés tels quels.
   const value = useMemo(
     () => ({
@@ -449,6 +463,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       setChristmasSettings: setChristmasSettingsState,
       importedTheme,
       setImportedTheme: setImportedThemeState,
+      importSettings,
     }),
     [
       themeId,
@@ -463,6 +478,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       christmasSettings,
       importedTheme,
       setTheme,
+      importSettings,
     ]
   );
 

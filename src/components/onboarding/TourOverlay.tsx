@@ -107,8 +107,9 @@ export function markTourSeen() {
 
 type Box = { top: number; left: number; width: number; height: number };
 
-function measure(selector: string): Box | null {
-  const el = document.querySelector(selector);
+/** En mode carte, le dashboard vit dans une shadow root que `document.querySelector` ne traverse pas. */
+function measure(root: ParentNode, selector: string): Box | null {
+  const el = root.querySelector(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();
   if (r.width === 0 && r.height === 0) return null;
@@ -124,7 +125,8 @@ function cardPosition(box: Box): { top: number; left: number } {
   return { top, left };
 }
 
-export function TourOverlay({ tourId, onClose }: { tourId: TourId; onClose: () => void }) {
+/** `root` : la racine où vit le dashboard — le document, ou la shadow root en mode carte. */
+export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: ParentNode; onClose: () => void }) {
   const { t } = useI18n();
   const { isEditMode, setEditMode } = useEditMode();
   const { pages, currentPage, setCurrentPage } = usePages();
@@ -176,7 +178,7 @@ export function TourOverlay({ tourId, onClose }: { tourId: TourId; onClose: () =
 
     const poll = () => {
       if (cancelled) return;
-      const m = measure(step.anchor);
+      const m = measure(root, step.anchor);
       if (m) setBox(m);
       else if (frames++ < MAX_FRAMES) raf = requestAnimationFrame(poll);
       else next();
@@ -185,7 +187,7 @@ export function TourOverlay({ tourId, onClose }: { tourId: TourId; onClose: () =
 
     // Une ancre mesurée une seule fois se désaligne au premier resize.
     const sync = () => {
-      const m = measure(step.anchor);
+      const m = measure(root, step.anchor);
       if (m) setBox(m);
     };
     window.addEventListener('resize', sync);
@@ -196,7 +198,7 @@ export function TourOverlay({ tourId, onClose }: { tourId: TourId; onClose: () =
       window.removeEventListener('resize', sync);
       window.removeEventListener('scroll', sync, true);
     };
-  }, [step, next, setEditMode, openPlan]);
+  }, [root, step, next, setEditMode, openPlan]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -295,12 +297,15 @@ export function TourOverlay({ tourId, onClose }: { tourId: TourId; onClose: () =
  * Le délai laisse le dashboard peindre — les ancres n'existent pas avant.
  */
 export function TourHost() {
-  const [active, setActive] = useState<TourId | null>(null);
+  const [active, setActive] = useState<{ id: TourId; root: ParentNode } | null>(null);
+  // Toujours montée : elle sert à retrouver la racine de l'application, comme dans `QuickBar`.
+  const anchorRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const start = (e: Event) => setActive(((e as CustomEvent).detail as TourId) ?? 'basics');
+    const open = (id: TourId) => setActive({ id, root: (anchorRef.current?.getRootNode() ?? document) as Document | ShadowRoot });
+    const start = (e: Event) => open(((e as CustomEvent).detail as TourId) ?? 'basics');
     window.addEventListener(START_TOUR_EVENT, start);
-    const timer = hasSeenTour() ? undefined : window.setTimeout(() => setActive('basics'), 1200);
+    const timer = hasSeenTour() ? undefined : window.setTimeout(() => open('basics'), 1200);
     return () => {
       window.removeEventListener(START_TOUR_EVENT, start);
       if (timer) clearTimeout(timer);
@@ -308,5 +313,10 @@ export function TourHost() {
   }, []);
 
   // `key` : relancer un tour depuis le début même s'il tourne déjà.
-  return active ? <TourOverlay key={active} tourId={active} onClose={() => setActive(null)} /> : null;
+  return (
+    <>
+      <span ref={anchorRef} hidden />
+      {active && <TourOverlay key={active.id} tourId={active.id} root={active.root} onClose={() => setActive(null)} />}
+    </>
+  );
 }

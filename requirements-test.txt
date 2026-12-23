@@ -21,3 +21,7 @@ pytest-homeassistant-custom-component==0.13.355
 # Le composant `frontend`, dont dépend l'intégration, importe ce paquet ; la
 # version est celle épinglée par HA 2026.8.1.
 home-assistant-frontend==20260729.6
+
+# Le harnais remplace une fonction de ce paquet sans en fixer la version : la 10
+# ne l'a plus, et tous les tests échouent à la mise en place. Même règle.
+habluetooth==6.26.5

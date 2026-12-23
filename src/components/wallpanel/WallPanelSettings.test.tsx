@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DEFAULT_WALLPANEL_CONFIG } from '@/types/wallpanel';
 
-const saveConfig = vi.fn();
+const savePart = vi.fn();
 const updateConfig = vi.fn();
 const activate = vi.fn();
 
@@ -18,10 +18,7 @@ vi.mock('@/context/WallPanelContext', () => ({
   }),
 }));
 vi.mock('@/context/PageContext', () => ({ usePages: () => ({ pages: [] }) }));
-vi.mock('@/context/DashboardLayoutContext', () => ({ useDashboardLayout: () => ({ allLayouts: {} }) }));
-vi.mock('@/context/WidgetConfigContext', () => ({ useWidgetConfig: () => ({ allWidgetConfigsByPage: {} }) }));
-vi.mock('@/context/CustomPanelContext', () => ({ useCustomPanels: () => ({ panels: [], dock: undefined }) }));
-vi.mock('@/hooks/useDashboardConfig', () => ({ useDashboardConfig: () => ({ saveConfig }) }));
+vi.mock('@/hooks/useDashboardConfig', () => ({ useDashboardConfig: () => ({ savePart }) }));
 vi.mock('@/lib/panel-grid', () => ({ layoutWidgets: () => [] }));
 // L'aperçu monte le diaporama, l'horloge et une grille : hors sujet ici.
 vi.mock('./WallPanelPreview', () => ({ WallPanelPreview: () => <div data-testid='preview' /> }));
@@ -57,23 +54,23 @@ describe('WallPanelSettings — enregistrement automatique', () => {
   });
 
   it('enregistre ~800 ms après la dernière modification', async () => {
-    saveConfig.mockResolvedValue(true);
+    savePart.mockResolvedValue(true);
     const { status, edit } = setup();
 
     edit();
     expect(status()).toBe('pending');
     await act(async () => void vi.advanceTimersByTime(799));
-    expect(saveConfig).not.toHaveBeenCalled();
+    expect(savePart).not.toHaveBeenCalled();
 
     await act(async () => void vi.advanceTimersByTime(1));
-    expect(saveConfig).toHaveBeenCalledTimes(1);
-    expect(saveConfig.mock.calls[0][0].wallPanel.config.enabled).toBe(!DEFAULT_WALLPANEL_CONFIG.enabled);
+    expect(savePart).toHaveBeenCalledTimes(1);
+    expect(savePart.mock.calls[0][0].wallPanel.config.enabled).toBe(!DEFAULT_WALLPANEL_CONFIG.enabled);
     expect(updateConfig).toHaveBeenCalled();
     expect(status()).toBe('saved');
   });
 
   it('propose de réessayer après un échec', async () => {
-    saveConfig.mockResolvedValueOnce(false).mockResolvedValue(true);
+    savePart.mockResolvedValueOnce(false).mockResolvedValue(true);
     const { status, edit } = setup();
 
     edit();
@@ -82,7 +79,7 @@ describe('WallPanelSettings — enregistrement automatique', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /layout.wallPanel.autosave.retry/ }));
     await settle();
-    expect(saveConfig).toHaveBeenCalledTimes(2);
+    expect(savePart).toHaveBeenCalledTimes(2);
     expect(status()).toBe('saved');
   });
 });
@@ -94,7 +91,7 @@ describe('WallPanelSettings — garde de fermeture', () => {
   });
 
   it('retient la fermeture pendant le délai, enregistre aussitôt, puis ferme', async () => {
-    saveConfig.mockResolvedValue(true);
+    savePart.mockResolvedValue(true);
     const { guard, onClose, edit } = setup();
 
     edit();
@@ -105,13 +102,13 @@ describe('WallPanelSettings — garde de fermeture', () => {
 
     // Pas besoin d'attendre le délai : la fermeture envoie tout de suite.
     await settle();
-    expect(saveConfig).toHaveBeenCalledTimes(1);
+    expect(savePart).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('retient la fermeture tant que la requête est en vol', async () => {
     let resolve!: (ok: boolean) => void;
-    saveConfig.mockImplementation(() => new Promise<boolean>(r => (resolve = r)));
+    savePart.mockImplementation(() => new Promise<boolean>(r => (resolve = r)));
     const { guard, onClose, edit, status } = setup();
 
     edit();
@@ -128,7 +125,7 @@ describe('WallPanelSettings — garde de fermeture', () => {
   });
 
   it("après un échec, retient la fermeture et propose de réessayer ou d'abandonner", async () => {
-    saveConfig.mockResolvedValue(false);
+    savePart.mockResolvedValue(false);
     const { guard, onClose, edit } = setup();
 
     edit();
@@ -152,7 +149,7 @@ describe('WallPanelSettings — garde de fermeture', () => {
   });
 
   it('« Réessayer » depuis la fermeture retenue enregistre puis ferme', async () => {
-    saveConfig.mockResolvedValueOnce(false).mockResolvedValueOnce(false).mockResolvedValue(true);
+    savePart.mockResolvedValueOnce(false).mockResolvedValueOnce(false).mockResolvedValue(true);
     const { guard, onClose, edit } = setup();
 
     edit();
@@ -168,20 +165,20 @@ describe('WallPanelSettings — garde de fermeture', () => {
   });
 
   it('« Voir la veille » enregistre avant de fermer et de lancer la veille', async () => {
-    saveConfig.mockResolvedValue(true);
+    savePart.mockResolvedValue(true);
     const { onClose, edit } = setup();
 
     edit();
     fireEvent.click(screen.getByRole('button', { name: /layout.wallPanel.preview.show/ }));
     await settle();
-    expect(saveConfig).toHaveBeenCalledTimes(1);
+    expect(savePart).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
     act(() => void vi.advanceTimersByTime(300));
     expect(activate).toHaveBeenCalled();
   });
 
   it('« Voir la veille » reste sur les réglages si l’enregistrement échoue', async () => {
-    saveConfig.mockResolvedValue(false);
+    savePart.mockResolvedValue(false);
     const { onClose, edit } = setup();
 
     edit();

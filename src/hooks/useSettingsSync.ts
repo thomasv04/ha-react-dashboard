@@ -17,7 +17,27 @@ function getOrCreateDeviceId(): string {
   return id;
 }
 
-/** `fixedDeviceId` : un jeu partagé par plusieurs appareils (`phone`) au lieu de celui de cet appareil. */
+/** Les réglages regroupés (`behaviourSettings`…) se comparent champ par champ ; une liste, en entier. */
+const isGroup = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** `remote`, avec par-dessus ce que `local` a changé depuis `base`, la dernière version commune. */
+export function mergeSettings<T extends object>(base: T, local: T, remote: T): T {
+  const merged = { ...remote } as Record<string, unknown>;
+  for (const [key, mine] of Object.entries(local)) {
+    const before = (base as Record<string, unknown>)[key];
+    if (same(mine, before)) continue;
+    const theirs = merged[key];
+    if (!isGroup(mine) || !isGroup(before) || !isGroup(theirs)) merged[key] = mine;
+    else merged[key] = { ...theirs, ...Object.fromEntries(Object.entries(mine).filter(([k, v]) => !same(v, before[k]))) };
+  }
+  return merged as T;
+}
+
+/**
+ * `fixedDeviceId` : un jeu partagé par plusieurs appareils (`phone`) au lieu de celui de cet appareil.
+ * Renvoie l'envoi immédiat, pour qui va recharger la page avant la fin du délai : vrai une fois le serveur à jour.
+ */
 export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (settings: T) => void, fixedDeviceId?: string) {
   const deviceId = useRef(fixedDeviceId ?? getOrCreateDeviceId());
   const lastRevisionRef = useRef<number>(0);
@@ -27,46 +47,70 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
   const lastPushedRef = useRef<string>('');
   // Track whether we've done the initial pull
   const initialPullDoneRef = useRef(false);
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
-  const pushToServer = useCallback(async (data: T) => {
-    const serialized = JSON.stringify(data);
-    if (serialized === lastPushedRef.current) return;
-    try {
-      const res = await apiFetch('/api/settings/current', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          device_id: deviceId.current,
-          data,
-          expected_revision: lastRevisionRef.current,
-        }),
-      });
-      if (res.ok) {
-        const { revision } = (await res.json()) as { revision: number };
-        lastRevisionRef.current = revision;
-        lastPushedRef.current = serialized;
-      }
-    } catch {
-      // network error — retry next debounce cycle
-    }
-  }, []);
-
-  const pullFromServer = useCallback(async () => {
+  /**
+   * Reprend la version du serveur si elle est plus récente. Ce qui a changé ici sans être encore envoyé est réappliqué
+   * par-dessus : sinon le réglage de l'autre appareil effaçait celui-ci sans rien dire.
+   */
+  const pullFromServer = useCallback(async (): Promise<T | undefined> => {
     try {
       const res = await apiFetch(`/api/settings/current?device_id=${deviceId.current}`);
       if (!res.ok) return;
-      const json = (await res.json()) as { revision?: number; data?: T };
-      const { revision, data } = json;
-      if (!data || revision === undefined) return;
-      if (revision > lastRevisionRef.current) {
-        lastRevisionRef.current = revision;
-        lastPushedRef.current = JSON.stringify(data);
-        onRemoteUpdate(data);
-      }
+      const { revision, data } = (await res.json()) as { revision?: number; data?: T };
+      if (!data || revision === undefined || revision <= lastRevisionRef.current) return;
+      const base = lastPushedRef.current;
+      const merged = base ? mergeSettings(JSON.parse(base) as T, settingsRef.current, data) : data;
+      lastRevisionRef.current = revision;
+      lastPushedRef.current = JSON.stringify(data);
+      onRemoteUpdate(merged);
+      return merged;
     } catch {
       // ignore network errors
     }
   }, [onRemoteUpdate]);
+
+  const pushToServer = useCallback(
+    async (data: T): Promise<boolean> => {
+      const send = async (next: T): Promise<number> => {
+        const serialized = JSON.stringify(next);
+        if (serialized === lastPushedRef.current) return 200;
+        const res = await apiFetch('/api/settings/current', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            device_id: deviceId.current,
+            data: next,
+            expected_revision: lastRevisionRef.current,
+          }),
+        });
+        if (res.ok) {
+          const { revision } = (await res.json()) as { revision: number };
+          lastRevisionRef.current = revision;
+          lastPushedRef.current = serialized;
+        }
+        return res.status;
+      };
+      try {
+        // Refusé parce qu'un autre appareil a écrit entre-temps : reprendre sa version, réappliquer la nôtre, renvoyer une fois.
+        const atSend = settingsRef.current;
+        let status = await send(data);
+        if (status === 409) {
+          const current = await pullFromServer();
+          // Un import n'est pas encore dans `current` : il n'est appliqué ici qu'une fois enregistré.
+          if (current) status = await send(mergeSettings(atSend, data, current));
+        }
+        return status < 400;
+      } catch {
+        // network error — retry next debounce cycle
+        return false;
+      }
+    },
+    [pullFromServer]
+  );
 
   // Initial pull on mount — load persisted settings from server
   useEffect(() => {
@@ -86,9 +130,11 @@ export function useSettingsSync<T extends object>(settings: T, onRemoteUpdate: (
 
   // Poll server for changes from other devices
   useEffect(() => {
-    syncIntervalRef.current = setInterval(pullFromServer, SYNC_INTERVAL_MS);
+    syncIntervalRef.current = setInterval(() => void pullFromServer(), SYNC_INTERVAL_MS);
     return () => {
       if (syncIntervalRef.current) clearInterval(syncIntervalRef.current);
     };
   }, [pullFromServer]);
+
+  return pushToServer;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 
 // Home Assistant : les entités, et une connexion qui répond au registre et à Frigate.
 const hass = vi.hoisted(() => ({
@@ -31,6 +31,7 @@ vi.mock('@/context/ThemeContext', async importOriginal => ({
   useTheme: () => ({ behaviourSettings: { phoneCameras: [] } }),
 }));
 vi.mock('@/components/ui/CameraFeed/components/CameraFeed', () => ({ CameraFeed: () => null }));
+vi.mock('./PhoneDoorbell', () => ({ PhoneDoorbell: ({ entityId }: { entityId: string }) => <div data-testid='call'>{entityId}</div> }));
 vi.mock('@/hooks/useHaUrl', () => ({ useHaUrl: () => (url: string) => url }));
 
 import { PhoneCameras } from './PhoneCameras';
@@ -56,5 +57,22 @@ describe('onglet Caméras du téléphone', () => {
     render(<PhoneCameras />);
     expect(await screen.findByText('layout.phone.cameras.noEvents')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('on sonne, caméra hors ligne : l’écran d’appel s’ouvre tout de suite', async () => {
+    hass.state.entities = { 'camera.sonnette': { state: 'unavailable', attributes: {} } };
+    render(<PhoneCameras request={{ name: 'sonnette', ring: true, alert: true }} />);
+    expect(await screen.findByTestId('call')).toHaveTextContent('camera.sonnette');
+  });
+
+  it('on sonne, caméra inconnue : elle ne sonne pas quand elle apparaît plus tard', async () => {
+    hass.state.entities = {};
+    const request = { name: 'sonnette', ring: true, alert: true };
+    const { rerender } = render(<PhoneCameras request={request} />);
+    await act(async () => {});
+    hass.state.entities = { 'camera.sonnette': { state: 'idle', attributes: { camera_name: 'sonnette' } } };
+    rerender(<PhoneCameras request={request} />);
+    await act(async () => {});
+    expect(screen.queryByTestId('call')).toBeNull();
   });
 });

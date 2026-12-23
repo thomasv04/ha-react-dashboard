@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, Radio } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
+import { RecordingVideo } from '@/components/ui/RecordingVideo';
 import { useHaUrl } from '@/hooks/useHaUrl';
 import { useFormats } from '@/hooks/useFormats';
 import { useI18n } from '@/i18n';
@@ -14,13 +15,25 @@ import { frigateLabel, frigateMedia, type FrigateEvent } from '@/lib/frigate';
  * clip de l'événement choisi, les filtres par étiquette, la chronologie des
  * événements, et « Direct » pour le flux en temps réel.
  */
-export function EventViewer({ events, initialId, onClose }: { events: FrigateEvent[]; initialId: string; onClose: () => void }) {
+export function EventViewer({
+  events,
+  instance,
+  initialId,
+  onClose,
+}: {
+  events: FrigateEvent[];
+  /** L'instance Frigate d'où viennent les événements. */
+  instance: string;
+  initialId: string;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
   const { formatTime } = useFormats();
   const resolve = useHaUrl();
   const [selectedId, setSelectedId] = useState(initialId);
   const [label, setLabel] = useState<string | null>(null);
   const [live, setLive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const selected = events.find(e => e.id === selectedId) ?? events[0];
   const cameraEntity = `camera.${selected?.camera}`;
@@ -44,14 +57,15 @@ export function EventViewer({ events, initialId, onClose }: { events: FrigateEve
       {live && hasLive ? (
         <CameraFeed entityId={cameraEntity} className='absolute inset-0 size-full object-contain' />
       ) : selected.has_clip ? (
-        <video
+        <RecordingVideo
           key={selected.id}
-          src={resolve(frigateMedia(selected.id, 'clip.mp4'))}
-          autoPlay
+          instance={instance}
+          eventId={selected.id}
+          videoRef={videoRef}
           muted
           controls
-          playsInline
           className='absolute inset-0 size-full object-contain'
+          failedText={t('layout.phone.cameras.noClip')}
         />
       ) : (
         <img src={resolve(frigateMedia(selected.id, 'snapshot.jpg'))} alt='' className='absolute inset-0 size-full object-contain' />

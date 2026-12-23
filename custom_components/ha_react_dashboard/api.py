@@ -7,7 +7,10 @@ de l'add-on n'est plus joignable. Ces vues rejouent le même contrat REST sous
 
 from __future__ import annotations
 
+import json
+import logging
 import re
+import time
 import uuid
 from functools import wraps
 from pathlib import Path
@@ -27,11 +30,15 @@ from .const import (
     MAX_ICON_SIZE,
     MAX_IMAGE_SIZE,
     MAX_MODEL_SIZE,
+    MAX_TOTAL_BYTES,
     MODEL_TYPES,
+    ORPHAN_GRACE_SECONDS,
     UPLOAD_DIR,
 )
 from .music import async_register_music_views
 from .store import DashboardStore
+
+_LOGGER = logging.getLogger(__name__)
 
 BASE = f"/api/{DOMAIN}"
 DEVICE_ID_RE = re.compile(r"^[\w-]{1,128}$")
@@ -101,6 +108,10 @@ class _ConfigWriter(_Base):
     async def _write(self, config: dict[str, Any], label: str | None = None) -> int:
         """Archive l'état courant puis écrit le nouveau. Renvoie la révision."""
         current = self.store.get("config")
+        # Une seule écriture : quatre d'affilée rendaient la main entre la
+        # vérification de la révision et sa mise à jour, et deux tablettes
+        # passaient alors toutes les deux.
+        values: dict[str, Any] = {}
 
         # Deux enregistrements identiques d'affilée ne méritent pas deux
         # entrées : les places disponibles seraient consommées sans qu'aucun
@@ -118,12 +129,11 @@ class _ConfigWriter(_Base):
                     "created_at": dt_util.utcnow().isoformat(),
                 }
             )
-            await self.store.async_set("config_history", history[-CONFIG_HISTORY_LIMIT:])
-            await self.store.async_set("config_history_seq", entry_id)
+            values["config_history"] = history[-CONFIG_HISTORY_LIMIT:]
+            values["config_history_seq"] = entry_id
 
         revision = self.store.get("config_revision", 0) + 1
-        await self.store.async_set("config", config)
-        await self.store.async_set("config_revision", revision)
+        await self.store.async_update({**values, "config": config, "config_revision": revision})
         return revision
 
 
@@ -407,6 +417,60 @@ class TranslationsView(_Base):
 # ── Téléversements ────────────────────────────────────────────────────────────
 
 
+#: Clé du store → sous-dossier des fichiers.
+UPLOAD_KINDS = {"images": "", "icons": "icons"}
+
+
+async def async_prune_orphan_uploads(hass: HomeAssistant, store: DashboardStore) -> int:
+    """Supprime les fichiers que plus rien ne référence. Renvoie leur nombre.
+
+    Même règle que `pruneOrphanUploads` de l'add-on : le nom du fichier, un UUID,
+    est cherché dans tout ce que le dashboard enregistre, historique compris.
+    """
+    # Pas de configuration : installation neuve, ou store perdu. Ne rien supprimer.
+    if store.get("config") is None:
+        return 0
+    saved = [
+        store.get(key)
+        for key in ("config", "config_history", "profiles", "settings")
+    ]
+    files = {kind: list(store.get(kind, [])) for kind in UPLOAD_KINDS}
+    root = _uploads_path(hass)
+
+    def _prune() -> dict[str, list[dict[str, Any]]]:
+        haystack = json.dumps(saved)
+        cutoff = time.time() - ORPHAN_GRACE_SECONDS
+
+        def _keep(file: dict[str, Any], subdir: str) -> bool:
+            if file["filename"] in haystack:
+                return True
+            path = root / subdir / file["filename"]
+            try:
+                # Téléversé avant d'être enregistré dans la configuration : un
+                # fichier récent vient peut-être d'être choisi.
+                if path.stat().st_mtime > cutoff:
+                    return True
+                path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as err:
+                _LOGGER.warning("Fichier inutilisé non supprimé, %s : %s", path, err)
+                return True
+            return False
+
+        return {
+            kind: [f for f in files[kind] if _keep(f, subdir)]
+            for kind, subdir in UPLOAD_KINDS.items()
+        }
+
+    kept = await hass.async_add_executor_job(_prune)
+    removed = sum(len(files[kind]) - len(kept[kind]) for kind in UPLOAD_KINDS)
+    if removed:
+        await store.async_update(kept)
+        _LOGGER.info("%s fichier(s) inutilisé(s) supprimé(s)", removed)
+    return removed
+
+
 class _UploadBase(_Base):
     """Écriture et suppression de fichiers, hors boucle d'événements."""
 
@@ -437,6 +501,16 @@ class _UploadBase(_Base):
             return None, self.json({"error": "File too large."}, status_code=413)
         if magic is not None and not payload.startswith(magic):
             return None, self.json({"error": "Not a .glb file."}, status_code=400)
+        used = sum(f.get("size", 0) for kind in UPLOAD_KINDS for f in self.store.get(kind, []))
+        if used + self.store.pending_upload_bytes + len(payload) > MAX_TOTAL_BYTES:
+            limit = MAX_TOTAL_BYTES // (1024 * 1024)
+            return None, self.json(
+                {
+                    "error": "Storage quota exceeded.",
+                    "message": f"Delete existing images first — the {limit} MB limit is reached.",
+                },
+                status_code=507,
+            )
 
         filename = f"{uuid.uuid4()}{extension}"
         directory = _uploads_path(self.hass) / subdir
@@ -445,7 +519,13 @@ class _UploadBase(_Base):
             directory.mkdir(parents=True, exist_ok=True)
             (directory / filename).write_bytes(payload)
 
-        await self.hass.async_add_executor_job(_write)
+        # Place réservée pendant l'écriture : sinon deux envois simultanés voyaient
+        # le même espace libre. L'appelant inscrit le fichier sans rendre la main.
+        self.store.pending_upload_bytes += len(payload)
+        try:
+            await self.hass.async_add_executor_job(_write)
+        finally:
+            self.store.pending_upload_bytes -= len(payload)
         return (
             {
                 "filename": filename,

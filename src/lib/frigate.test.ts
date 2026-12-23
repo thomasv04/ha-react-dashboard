@@ -39,6 +39,6 @@ describe('frigate', () => {
   });
 
   it('passe par le proxy de notifications de l’intégration', () => {
-    expect(frigateMedia('1699.5-abc', 'clip.mp4')).toBe('/api/frigate/notifications/1699.5-abc/clip.mp4');
+    expect(frigateMedia('1699.5-abc', 'snapshot.jpg')).toBe('/api/frigate/notifications/1699.5-abc/snapshot.jpg');
   });
 });

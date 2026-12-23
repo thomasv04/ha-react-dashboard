@@ -104,11 +104,13 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
 
   // Le plan est une page : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
   // (lien `#maison`, retour du navigateur, écran de veille sur le plan). Un onglet qui disparaît
-  // (plus de Music Assistant) ramène à la maison.
+  // (plus de Music Assistant) ramène à la maison ; un onglet de page dont la page n'est plus affichée aussi.
   const active: PhoneTab =
     currentPage?.type === 'floorplan'
       ? 'plan'
-      : tab === 'plan' || (tab === 'music' && !musicPlayer) || (tab.startsWith('page:') && !tabPages.some(p => `page:${p.id}` === tab))
+      : tab === 'plan' ||
+          (tab === 'music' && !musicPlayer) ||
+          (tab.startsWith('page:') && !tabPages.some(p => `page:${p.id}` === tab && p.id === currentPage?.id))
         ? 'home'
         : tab;
   const onPageTab = active.startsWith('page:');
@@ -129,11 +131,15 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   useBackClose(notificationsSeen !== null, () => setNotificationsSeen(null));
   useBackClose(searchOpen, () => setSearchOpen(false));
 
-  // Au lancement, et quand on la change dans les Paramètres. Un lien vers une page passe après
-  // (`usePageRouting`, monté plus haut, lit le hash ensuite).
+  // Au lancement, et quand elle change (Paramètres, « Maison selon le moment »). Un lien vers une page passe après
+  // (`usePageRouting`, monté plus haut, lit le hash ensuite). Sous un autre onglet, elle attend le retour à Maison ;
+  // `appliedHome` évite de la réimposer à chaque rechargement des pages.
+  const appliedHome = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (homePage) setCurrentPage(homePage);
-  }, [homePage, setCurrentPage]);
+    if (!homePage || active !== 'home' || appliedHome.current === homePage) return;
+    appliedHome.current = homePage;
+    setCurrentPage(homePage);
+  }, [homePage, active, setCurrentPage]);
 
   const seenRequest = useRef(cameraRequest);
   useEffect(() => {

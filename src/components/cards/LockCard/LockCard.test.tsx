@@ -7,9 +7,10 @@ vi.mock('@/hooks/useWidgetSize', () => ({ useWidgetSize: () => sizeMock.current 
 const lockState = vi.hoisted(() => ({ current: 'locked' }));
 const callServiceMock = vi.hoisted(() => vi.fn());
 const features = vi.hoisted(() => ({ current: 0 }));
+const confirmUnlock = vi.hoisted(() => ({ current: false }));
 
 vi.mock('@/context/WidgetConfigContext', () => ({
-  useWidgetConfig: () => ({ getWidgetConfig: () => ({ entityId: 'lock.front_door', confirmUnlock: false }) }),
+  useWidgetConfig: () => ({ getWidgetConfig: () => ({ entityId: 'lock.front_door', confirmUnlock: confirmUnlock.current }) }),
 }));
 vi.mock('@/components/layout/DashboardGrid', () => ({ useWidgetId: () => 'lock' }));
 vi.mock('@/hooks/useSoundFeedback', () => ({ useSoundFeedback: () => vi.fn() }));
@@ -30,6 +31,7 @@ beforeEach(() => {
   callServiceMock.mockClear();
   lockState.current = 'locked';
   features.current = 0;
+  confirmUnlock.current = false;
   sizeMock.current = { w: 'lg', h: 'tall', compact: false, squat: false };
 });
 
@@ -77,4 +79,41 @@ test('sur une seule rangée, pas de menu ⋮ : la place manque', () => {
   sizeMock.current = { w: 'lg', h: 'squat', compact: true, squat: true };
   render(<LockCard />);
   expect(screen.queryByRole('button', { name: 'widgets.lock.more' })).toBeNull();
+});
+
+test('« Ouvrir » demande la même confirmation que le déverrouillage', () => {
+  confirmUnlock.current = true;
+  features.current = 1;
+  render(<LockCard />);
+
+  fireEvent.click(screen.getByText('widgets.lock.openAction'));
+  expect(callServiceMock).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByText('common.confirm'));
+  expect(callServiceMock).toHaveBeenCalledTimes(1);
+  expect(callServiceMock).toHaveBeenCalledWith({ domain: 'lock', service: 'open', target: { entity_id: 'lock.front_door' } });
+});
+
+test('une confirmation ne vaut que pour l’action demandée', () => {
+  confirmUnlock.current = true;
+  features.current = 1;
+  render(<LockCard />);
+
+  // « Déverrouiller » attend sa confirmation : « Ouvrir » doit demander la sienne.
+  fireEvent.click(screen.getByRole('button', { name: 'widgets.lock.tapToUnlock' }));
+  fireEvent.click(screen.getByText('widgets.lock.openAction'));
+  expect(callServiceMock).not.toHaveBeenCalled();
+});
+
+test('dans la feuille, « Ouvrir la porte » se confirme et la feuille reste ouverte en attendant', () => {
+  confirmUnlock.current = true;
+  features.current = 1;
+  sizeMock.current = { w: 'lg', h: 'short', compact: true, squat: false };
+  render(<LockCard />);
+  fireEvent.click(screen.getByRole('button', { name: 'widgets.lock.more' }));
+
+  fireEvent.click(screen.getByText('widgets.lock.openDoor'));
+  expect(callServiceMock).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('widgets.lock.confirmUnlock'));
+  expect(callServiceMock).toHaveBeenCalledWith({ domain: 'lock', service: 'open', target: { entity_id: 'lock.front_door' } });
 });

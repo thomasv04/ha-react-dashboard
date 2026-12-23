@@ -24,7 +24,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .api import async_register_views
+from .api import async_prune_orphan_uploads, async_register_views
 from .const import (
     DASHBOARD_FILENAME,
     DASHBOARD_ICON,
@@ -93,6 +93,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 StaticPathConfig(FILES_URL, str(uploads_dir), True),
             ]
         )
+        # Avant les vues, donc une fois par démarrage : personne ne peut être en
+        # train de choisir une image.
+        await async_prune_orphan_uploads(hass, store)
         async_register_views(hass, store)
         async_register_commands(hass)
         hass.data[DOMAIN][_HTTP_READY] = True

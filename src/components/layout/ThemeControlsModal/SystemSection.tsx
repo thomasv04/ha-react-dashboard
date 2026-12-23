@@ -19,13 +19,14 @@ export function SystemSection() {
   const [copied, setCopied] = useState(false);
 
   // ── Config string state ──
-  const { themeId, perfSettings, autoTheme, setTheme, setPerfSettings, setAutoTheme } = useTheme();
+  const { themeId, perfSettings, autoTheme, importSettings } = useTheme();
   const { pages, allLayouts, allWidgetConfigs, wallPanelConfig, wallPanelLayout, wallPanelWidgetConfigs, customPanels, dock, saveConfig } =
     useDashboardConfig();
   const [exportString, setExportString] = useState('');
   const [importString, setImportString] = useState('');
   const [exportCopied, setExportCopied] = useState(false);
-  const [importStatus, setImportStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  // `partial` : le tableau de bord est enregistré, pas les réglages. Réessayer ne renvoie qu'eux.
+  const [importStatus, setImportStatus] = useState<'idle' | 'busy' | 'success' | 'error' | 'partial'>('idle');
   const [importError, setImportError] = useState('');
   const [confirmImport, setConfirmImport] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -109,6 +110,7 @@ export function SystemSection() {
 
   // ── Import ──
   const handleImport = async () => {
+    const settingsOnly = importStatus === 'partial';
     setImportStatus('idle');
     setImportError('');
 
@@ -135,23 +137,23 @@ export function SystemSection() {
       return;
     }
 
-    // Apply theme settings
-    setTheme(snapshot.theme.themeId);
-    setPerfSettings(snapshot.theme.perfSettings);
-    setAutoTheme(snapshot.theme.autoTheme);
-
-    // Apply dashboard config
-    if (!(await saveConfig(snapshot.dashboard))) {
+    setImportStatus('busy');
+    if (!settingsOnly && !(await saveConfig(snapshot.dashboard, { reloads: true }))) {
       setImportStatus('error');
       setImportError(t('dashboard.saveFailed'));
       setConfirmImport(false);
       return;
     }
 
+    if (!(await importSettings(snapshot.theme))) {
+      setImportStatus('partial');
+      setImportError(t('settings.system_section.configImportPartial'));
+      return;
+    }
+
     setImportStatus('success');
-    setConfirmImport(false);
-    setImportString('');
-    setTimeout(() => setImportStatus('idle'), 2500);
+    // Le dashboard garde l'ancienne configuration en mémoire : le prochain « Terminer » l'aurait réécrite.
+    window.location.reload();
   };
 
   const block = cn(SETTINGS_CARD, 'flex flex-col gap-3');
@@ -267,9 +269,9 @@ export function SystemSection() {
           <input type='file' accept='.hadash,.txt' className='hidden' onChange={e => loadImportFile(e.target.files?.[0])} />
         </label>
 
-        {importStatus === 'error' && (
+        {(importStatus === 'error' || importStatus === 'partial') && (
           <div className='flex items-center gap-2 text-[15px] text-[var(--ds-alert)]'>
-            <AlertTriangle size={16} />
+            <AlertTriangle size={16} className='shrink-0' />
             {importError}
           </div>
         )}
@@ -290,13 +292,15 @@ export function SystemSection() {
 
         <button
           onClick={handleImport}
-          disabled={!importString.trim() || importStatus === 'success'}
+          disabled={!importString.trim() || importStatus === 'busy' || importStatus === 'success'}
           className={cn(BUTTON_PRIMARY, 'self-start')}
         >
           <Upload size={18} />
-          {confirmImport && importStatus === 'idle'
-            ? t('settings.system_section.configImportConfirmBtn')
-            : t('settings.system_section.configImportBtn')}
+          {importStatus === 'partial'
+            ? t('settings.system_section.configImportRetrySettings')
+            : confirmImport && importStatus === 'idle'
+              ? t('settings.system_section.configImportConfirmBtn')
+              : t('settings.system_section.configImportBtn')}
         </button>
       </section>
 

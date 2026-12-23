@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
 import { DURATION_HERO, EASE_OUT } from '@/lib/motion-tokens';
 import { useScreensaverPlan, useWallPanel } from '@/context/WallPanelContext';
@@ -16,10 +16,6 @@ import { useMoreInfoOptional } from '@/context/MoreInfoContext';
 import { useI18n } from '@/i18n';
 import { useUser } from '@hakit/core';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
-import { usePages } from '@/context/PageContext';
-import { useDashboardLayout } from '@/context/DashboardLayoutContext';
-import { useWidgetConfig } from '@/context/WidgetConfigContext';
-import { useCustomPanels } from '@/context/CustomPanelContext';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import type { WallPanelSave } from './WallPanelEditShell';
 import { layoutWidgets } from '@/lib/panel-grid';
@@ -30,36 +26,16 @@ type Sheet = 'quick' | 'notifications';
  * Coque d'édition, plus l'enregistrement sur le serveur.
  *
  * Montée seulement pendant une session d'édition : `useDashboardConfig` ouvre
- * sa propre requête de configuration, inutile tant que personne n'édite. Ici et
- * non dans la coque elle-même, dont les providers isolés masquent justement la
- * configuration du dashboard (pages, dispositions, panneaux) qu'il faut
- * réenregistrer avec.
+ * sa propre requête de configuration, inutile tant que personne n'édite.
  */
 function WallPanelEditSession() {
   const { config } = useWallPanel();
-  const { pages } = usePages();
-  const { allLayouts } = useDashboardLayout();
-  const { allWidgetConfigsByPage } = useWidgetConfig();
-  const { panels: customPanels, dock } = useCustomPanels();
-  const { saveConfig } = useDashboardConfig();
+  const { savePart } = useDashboardConfig();
 
   // « Enregistrer » n'écrivait que dans le contexte : il fallait ensuite
   // repasser le dashboard en édition et l'enregistrer *aussi*, faute de quoi
   // les widgets de la veille disparaissaient au rechargement.
-  const persist: WallPanelSave = useCallback(
-    (layout, widgetConfigs) => {
-      return saveConfig({
-        version: 2,
-        pages,
-        layouts: allLayouts,
-        widgetConfigs: allWidgetConfigsByPage,
-        wallPanel: { config, layout, widgetConfigs },
-        customPanels,
-        dock,
-      });
-    },
-    [saveConfig, pages, allLayouts, allWidgetConfigsByPage, config, customPanels, dock]
-  );
+  const persist: WallPanelSave = (layout, widgetConfigs) => savePart({ wallPanel: { config, layout, widgetConfigs } });
 
   return <WallPanelEditShell onSave={persist} />;
 }

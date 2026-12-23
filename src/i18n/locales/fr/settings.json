@@ -99,6 +99,8 @@
     "configImportConfirm": "Cela va écraser votre configuration actuelle. Cliquez à nouveau sur Importer pour confirmer.",
     "configImportConfirmBtn": "Confirmer l'import",
     "configImportSuccess": "Configuration importée avec succès !",
+    "configImportPartial": "Le tableau de bord est importé, mais pas le thème ni les réglages d'affichage. Réessayez, ou rechargez la page pour continuer sans eux.",
+    "configImportRetrySettings": "Réessayer les réglages",
     "configImportErrPrefix": "Chaîne invalide — doit commencer par HADASH1:",
     "configImportErrBase64": "Chaîne invalide — données corrompues.",
     "configImportErrCompressed": "Chaîne invalide — décompression échouée.",

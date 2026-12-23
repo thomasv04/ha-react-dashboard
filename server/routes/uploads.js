@@ -83,15 +83,12 @@ export function pruneOrphanUploads(db, uploadsDir) {
   // moment pour se tromper.
   if (!row?.data) return 0;
 
-  // L'historique compte : une image encore citée par un état archivé doit
-  // survivre, sinon la restauration rendrait un dashboard aux cadres vides.
-  const haystack = [
-    row.data,
-    ...db
-      .prepare('SELECT data FROM config_history')
-      .all()
-      .map(h => h.data),
-  ].join('');
+  // L'historique et les profils comptent : une image encore citée par un état
+  // archivé doit survivre, sinon le rappeler rendrait un dashboard aux cadres vides.
+  const haystack = ['dashboard_config', 'config_history', 'profiles', 'device_settings']
+    .flatMap(table => db.prepare(`SELECT data FROM ${table}`).all())
+    .map(r => r.data)
+    .join('');
   const cutoff = Date.now() - ORPHAN_GRACE_MS;
   let removed = 0;
 

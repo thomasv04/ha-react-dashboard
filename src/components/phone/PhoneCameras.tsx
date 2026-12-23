@@ -114,11 +114,14 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
 
   // Un lien `#camera=…` ouvre sa caméra en direct dès que HA l'a fait connaître — une fois par
   // demande, même si l'onglet est quitté puis rouvert.
-  const linked = useHass(s => (request ? (findCamera(s.entities, request.name) ?? '') : ''));
+  // On sonne : l'écran d'appel s'ouvre même si la caméra est hors ligne, pour répondre et ouvrir la porte.
+  const linked = useHass(s => (request ? (findCamera(s.entities, request.name, request.ring) ?? '') : ''));
   useEffect(() => {
-    if (!request || !linked || handledRequests.has(request)) return;
+    if (!request || handledRequests.has(request)) return;
+    // Un lien attend que les entités soient là. Un coup de sonnette, non : il sonnerait plus tard, sans personne à la porte.
+    if (!linked && !request.alert) return;
     handledRequests.add(request);
-    setOpen({ id: linked, eventId: null, ring: request.ring, alert: request.alert });
+    if (linked) setOpen({ id: linked, eventId: null, ring: request.ring, alert: request.alert });
   }, [request, linked]);
 
   const all = useMemo(() => (joined ? joined.split(',') : []), [joined]);

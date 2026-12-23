@@ -50,7 +50,8 @@ export function CameraEventsCard() {
   const cardRef = useRef<HTMLDivElement>(null);
   const size = useWidgetSize(cardRef);
   const hours = config?.hours ?? 12;
-  const { events, status } = useFrigateEvents({ instanceId: config?.instanceId || 'frigate', cameras: config?.cameras ?? '', hours });
+  const instanceId = config?.instanceId || 'frigate';
+  const { events, status } = useFrigateEvents({ instanceId, cameras: config?.cameras ?? '', hours });
   const [openId, setOpenId] = useState<string | null>(null);
   const now = useNow().getTime();
 
@@ -112,7 +113,7 @@ export function CameraEventsCard() {
         )
       )}
 
-      {openId && <EventViewer events={events} initialId={openId} onClose={() => setOpenId(null)} />}
+      {openId && <EventViewer events={events} instance={instanceId} initialId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

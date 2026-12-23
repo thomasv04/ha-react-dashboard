@@ -47,6 +47,8 @@ describe('caméras du téléphone', () => {
     expect(cameraLink('#camera=Entr%C3%A9e')).toEqual({ name: 'Entrée', ring: false });
     expect(cameraLink('#doorbell=sonnette')).toEqual({ name: 'sonnette', ring: true });
     expect(cameraLink('#salon')).toBeNull();
+    // Un `%` mal formé fait lever `decodeURIComponent`.
+    expect(cameraLink('#camera=100%')).toBeNull();
   });
 
   it('retrouve la caméra par son identifiant, son nom Frigate ou son nom affiché', () => {
@@ -59,6 +61,7 @@ describe('caméras du téléphone', () => {
     expect(findCamera(entities, 'allee_cam')).toBe('camera.allee');
     expect(findCamera(entities, 'SONNETTE')).toBe('camera.sonnette_frigate');
     expect(findCamera(entities, 'hors_ligne')).toBeUndefined();
+    expect(findCamera(entities, 'hors_ligne', true)).toBe('camera.hors_ligne');
     expect(findCamera(entities, 'inconnue')).toBeUndefined();
   });
 

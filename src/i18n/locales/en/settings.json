@@ -99,6 +99,8 @@
     "configImportConfirm": "This will overwrite your current configuration. Click Import again to confirm.",
     "configImportConfirmBtn": "Confirm import",
     "configImportSuccess": "Configuration imported successfully!",
+    "configImportPartial": "The dashboard was imported, but not the theme and display settings. Try again, or reload the page to continue without them.",
+    "configImportRetrySettings": "Retry settings",
     "configImportErrPrefix": "Invalid string — must start with HADASH1:",
     "configImportErrBase64": "Invalid string — corrupted data.",
     "configImportErrCompressed": "Invalid string — decompression failed.",

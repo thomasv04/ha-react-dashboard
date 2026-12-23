@@ -168,6 +168,8 @@ function BroadcastButton() {
         body: JSON.stringify({
           data: {
             themeId: theme.themeId,
+            accentColor: theme.accentColor,
+            importedTheme: theme.importedTheme,
             perfSettings: theme.perfSettings,
             autoTheme: theme.autoTheme,
             soundSettings: theme.soundSettings,

@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import os
+import time
 from pathlib import Path
 
 import aiohttp
 import pytest
 
-from custom_components.ha_react_dashboard.api import CONFIG_HISTORY_LIMIT
+from custom_components.ha_react_dashboard import api
+from custom_components.ha_react_dashboard.api import (
+    CONFIG_HISTORY_LIMIT,
+    async_prune_orphan_uploads,
+)
 from custom_components.ha_react_dashboard.const import DOMAIN, UPLOAD_DIR
 
 BASE = f"/api/{DOMAIN}"
@@ -111,6 +118,36 @@ async def test_config_rejects_a_stale_revision(hass, entry, hass_client):
 
     # Le point de tout l'exercice : rien n'a été écrasé.
     assert (await (await client.get(f"{BASE}/config")).json())["pages"] == ["b"]
+
+
+async def test_config_accepts_only_one_of_two_simultaneous_saves(
+    hass, entry, hass_client, monkeypatch
+):
+    """Entre la vérification de la révision et sa mise à jour, rien ne doit passer."""
+    client = await hass_client()
+    await client.put(f"{BASE}/config", json={"version": 2, "pages": []})
+
+    # Une écriture disque lente rend la main : c'est là que la seconde passait.
+    store = hass.data[DOMAIN][entry.entry_id]
+    saves = []
+
+    async def slow_save(data):
+        saves.append(data)
+        await asyncio.sleep(0.05)
+
+    monkeypatch.setattr(store._store, "async_save", slow_save)
+    responses = await asyncio.gather(
+        *(
+            client.put(
+                f"{BASE}/config",
+                json={"version": 2, "pages": [name]},
+                headers={"X-Expected-Revision": "1"},
+            )
+            for name in ("a", "b")
+        )
+    )
+    assert sorted(r.status for r in responses) == [200, 409]
+    assert len(saves) == 1
 
 
 async def test_config_history_archives_and_restores(hass, entry, hass_client):
@@ -360,6 +397,79 @@ async def test_background_upload_and_delete(hass, entry, hass_client):
     assert (await client.delete(f"{BASE}/uploads/background/{filename}")).status == 200
     assert not on_disk.exists()
     assert (await client.delete(f"{BASE}/uploads/background/{filename}")).status == 404
+
+
+async def test_upload_refuses_to_go_past_the_quota(hass, entry, hass_client, monkeypatch):
+    """Images et icônes partagent le même plafond ; le fichier refusé n'est pas écrit."""
+    monkeypatch.setattr(api, "MAX_TOTAL_BYTES", 2 * len(PNG))
+    client = await hass_client()
+
+    async def send(kind: str, field: str) -> int:
+        data = _upload(field, PNG, "f.png", "image/png")
+        return (await client.post(f"{BASE}/uploads/{kind}", data=data)).status
+
+    assert await send("background", "image") == 201
+    assert await send("icons", "icon") == 201
+    assert await send("background", "image") == 507
+    assert len(list(Path(hass.config.path(UPLOAD_DIR, "uploads")).glob("*.png"))) == 1
+
+
+async def test_simultaneous_uploads_share_the_quota(hass, entry, hass_client, monkeypatch):
+    """Le second envoi compte la place du premier, encore en cours d'écriture."""
+    monkeypatch.setattr(api, "MAX_TOTAL_BYTES", len(PNG))
+    client = await hass_client()
+    write_bytes = Path.write_bytes
+
+    async def send(kind, field):
+        data = _upload(field, PNG, "f.png", "image/png")
+        return (await client.post(f"{BASE}/uploads/{kind}", data=data)).status
+
+    def _full_disk(path, data):
+        raise OSError("disque plein")
+
+    # Une écriture ratée rend sa place.
+    monkeypatch.setattr(Path, "write_bytes", _full_disk)
+    assert await send("background", "image") == 500
+
+    def _slow(path, data):
+        time.sleep(0.5)
+        return write_bytes(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", _slow)
+    statuses = await asyncio.gather(send("background", "image"), send("icons", "icon"))
+    assert sorted(statuses) == [201, 507]
+
+
+async def test_prune_removes_only_old_unreferenced_files(hass, entry, hass_client):
+    client = await hass_client()
+    store = hass.data[DOMAIN][entry.entry_id]
+    folder = Path(hass.config.path(UPLOAD_DIR, "uploads"))
+
+    async def send(old: bool = True) -> str:
+        data = _upload("image", PNG, "f.png", "image/png")
+        response = await client.post(f"{BASE}/uploads/background", data=data)
+        name = (await response.json())["url"].rsplit("/", 1)[-1]
+        if old:
+            os.utime(folder / name, (time.time() - 2 * 86400,) * 2)
+        return name
+
+    used, archived, in_profile, orphan = [await send() for _ in range(4)]
+    recent = await send(old=False)
+
+    # Sans configuration, rien ne dit ce qui sert : tout reste.
+    assert await async_prune_orphan_uploads(hass, store) == 0
+
+    await client.put(f"{BASE}/config", json={"version": 2, "image": archived})
+    await client.put(f"{BASE}/config", json={"version": 2, "image": used})
+    await client.post(
+        f"{BASE}/profiles", json={"label": "Soir", "data": {"image": in_profile}}
+    )
+
+    assert await async_prune_orphan_uploads(hass, store) == 1
+    kept = {used, archived, in_profile, recent}
+    assert {f.name for f in folder.glob("*.png")} == kept
+    assert {i["filename"] for i in store.get("images")} == kept
+    assert orphan not in kept
 
 
 async def test_background_upload_rejects_other_types(hass, entry, hass_client):
