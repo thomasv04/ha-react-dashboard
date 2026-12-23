@@ -143,6 +143,21 @@ test('un code commencé puis abandonné s’efface seul', () => {
   }
 });
 
+test('sur deux rangées, la card garde ses boutons de mode', () => {
+  // jsdom ne mesure rien : on donne à la card la taille d'une tuile 3 × 2.
+  const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 320, height: 176 } as DOMRect);
+  try {
+    render(<AlarmCard />);
+    for (const name of ['Désarmer', 'widgets.alarm.modeHome', 'widgets.alarm.modeAway', 'widgets.alarm.modeNight']) {
+      expect(screen.getByRole('button', { name })).toBeDefined();
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'widgets.alarm.modeNight' }));
+    expect(screen.getByRole('dialog')).toBeDefined();
+  } finally {
+    rect.mockRestore();
+  }
+});
+
 test('the mode window of an alarm offers only the modes the alarm supports', () => {
   // ARM_HOME | ARM_NIGHT : ni absent, ni vacances. Dernier test du fichier : le bouchon peut rester.
   vi.mocked(useSafeEntity).mockReturnValue({ state: 'disarmed', attributes: { supported_features: 5 } } as never);

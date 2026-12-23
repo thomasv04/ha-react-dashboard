@@ -468,8 +468,13 @@ export function AlarmCard() {
   // Une rangée de grille (80 px) ne peut pas contenir en-tête + bouclier + modes
   // empilés : sous ~120 px on bascule sur une disposition en ligne.
   const isRow = cardH < 120;
+  // Deux rangées (176 px, 170 sur téléphone) : le bouclier rejoint l'en-tête et
+  // laisse sa place aux modes. Sans eux, la card ne pouvait plus rien armer.
+  const isShort = !isRow && cardH < 200;
+  // Une demi-largeur de téléphone (174 px) : les marges cèdent aux boutons.
+  const isTight = isShort && cardW < 200;
   const isSmall = cardW < 240 || cardH < 240;
-  const showModes = cardH >= 200 && cardW >= 180;
+  const showModes = isShort || (cardH >= 200 && cardW >= 180);
   const pebble = Math.round(Math.max(56, Math.min(150, Math.min(cardW, cardH) * 0.38)));
 
   const visibleModes = MODE_CONFIGS.filter(m => activeModes.includes(m.mode));
@@ -497,7 +502,11 @@ export function AlarmCard() {
           'flex h-full cursor-pointer select-none overflow-hidden rounded-[var(--ds-radius-lg)] transition-colors',
           armed ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
           visual.tone === 'alert' && 'shadow-[inset_0_0_0_3px_var(--ds-alert)]',
-          isRow ? 'items-center gap-3 px-4' : 'flex-col gap-3 p-[var(--ds-space-4)]'
+          isRow
+            ? 'items-center gap-3 px-4'
+            : isShort
+              ? cn('flex-wrap content-between items-center gap-3', isTight ? 'p-3' : 'p-[var(--ds-space-4)]')
+              : 'flex-col gap-3 p-[var(--ds-space-4)]'
         )}
       >
         {/* Bouclier : un toucher ouvre le pavé, comme la card. Premier bouton
@@ -513,14 +522,14 @@ export function AlarmCard() {
           className={cn(
             'flex shrink-0 items-center justify-center rounded-full',
             PEBBLE[visual.tone],
-            isRow ? 'order-first size-11' : 'order-2 mx-auto my-auto'
+            isRow || isShort ? 'order-first size-11' : 'order-2 mx-auto my-auto'
           )}
-          style={isRow ? undefined : { width: pebble, height: pebble }}
+          style={isRow || isShort ? undefined : { width: pebble, height: pebble }}
         >
-          <visual.Icon size={isRow ? 20 : Math.round(pebble * 0.42)} />
+          <visual.Icon size={isRow || isShort ? 20 : Math.round(pebble * 0.42)} />
         </motion.button>
 
-        <div className={cn('min-w-0', isRow ? 'flex-1' : 'order-1')}>
+        <div className={cn('min-w-0', isRow || isShort ? 'flex-1' : 'order-1')}>
           {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
           <div
             className={cn(
@@ -537,8 +546,10 @@ export function AlarmCard() {
         {(isRow || showModes) && visibleModes.length > 0 && (
           <div
             className={cn(
-              'flex shrink-0 gap-1 rounded-[var(--ds-radius-pill)] p-1',
+              'flex shrink-0 rounded-[var(--ds-radius-pill)] p-1',
+              isTight ? 'gap-0.5' : 'gap-1',
               isRow ? 'order-last' : 'order-3',
+              isShort && 'w-full',
               armed ? 'bg-black/20' : 'bg-[var(--ds-surface-1)]'
             )}
           >
