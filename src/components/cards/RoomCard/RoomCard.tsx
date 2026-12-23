@@ -77,9 +77,10 @@ function ControlButton({
         longPress.onPointerDown(e);
       }}
       title={ctrl.label}
+      aria-label={ctrl.label}
       aria-pressed={active}
       className={cn(
-        'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
+        '@container flex min-w-9 min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
         active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]',
         embedded && 'min-h-[52px]'
       )}
@@ -90,7 +91,8 @@ function ControlButton({
         // eslint-disable-next-line react-hooks/static-components
         <IconComp size={20} aria-hidden='true' />
       ) : null}
-      <span className='max-w-full truncate px-1'>{ctrl.label}</span>
+      {/* Un libellé qui ne tiendrait pas s'efface : l'icône reste, et la commande avec. */}
+      <span className='hidden max-w-full truncate px-1 @min-[5.25rem]:block'>{ctrl.label}</span>
     </button>
   );
 }
@@ -227,7 +229,8 @@ export function RoomCard() {
       </div>
 
       {hasControls && (
-        <div className='mt-auto flex gap-2'>
+        // Au-delà de ce que la largeur permet à 36 px par bouton, la rangée défile.
+        <div className='mt-auto flex gap-2 overflow-x-auto scrollbar-none'>
           {lightEntities.length > 0 && controls.length === 0 && (
             <LightToggle entityIds={lightEntities} embedded={embedded} soundOverrides={config?.soundOverrides} />
           )}
