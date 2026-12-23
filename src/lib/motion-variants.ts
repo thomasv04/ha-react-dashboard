@@ -112,13 +112,6 @@ export const fadeCross: Variants = {
   exit: { opacity: 0, transition: { duration: DURATION_FAST, ease: EASE_OUT } },
 };
 
-// ── Scroll reveal ──
-
-export const revealOnScroll: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: DURATION_NORMAL, ease: EASE_OUT } },
-};
-
 // ── Map markers ──
 
 export const markerContainer: Variants = {
@@ -157,11 +150,6 @@ export const successRing: Variants = {
 };
 
 // ── Premium ──
-
-export const sharedHero = {
-  duration: 0.38,
-  ease: EASE_IN_OUT,
-};
 
 export const floatingIllustration: Variants = {
   float: {
