@@ -253,7 +253,7 @@ function Dashboard() {
     wallPanelWidgetConfigs,
     customPanels,
     dock,
-  } = useDashboardConfig();
+  } = useDashboardConfig({ feedsDashboard: true });
   const { t } = useI18n();
   const isAdmin = useIsAdmin();
   // Échappatoire : passer outre l'attente et afficher le dashboard tel qu'il

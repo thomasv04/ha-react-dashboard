@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const saveConfig = vi.fn().mockResolvedValue(true);
+const savePart = vi.fn().mockResolvedValue(true);
 const setDock = vi.fn();
 const onClose = vi.fn();
 const PANEL = { id: 'p1', name: 'Volets', blocks: [] };
@@ -18,7 +18,7 @@ vi.mock('@/context/WidgetConfigContext', () => ({
 vi.mock('@/context/WallPanelContext', () => ({
   useWallPanel: () => ({ config: {}, wallPanelLayout: {}, wallPanelWidgetConfigs: {} }),
 }));
-vi.mock('@/hooks/useDashboardConfig', () => ({ useDashboardConfig: () => ({ saveConfig, isSaving: false }) }));
+vi.mock('@/hooks/useDashboardConfig', () => ({ useDashboardConfig: () => ({ savePart, isSaving: false }) }));
 
 import { CustomPanelEditorModal } from './CustomPanelEditorModal';
 
@@ -34,7 +34,7 @@ describe('CustomPanelEditorModal', () => {
     await userEvent.type(screen.getByPlaceholderText('layout.customPanel.panelPlaceholder'), ' du salon');
     await userEvent.click(screen.getByText('layout.customPanel.saveAndClose'));
 
-    expect(saveConfig).toHaveBeenCalledWith(expect.objectContaining({ customPanels: [{ ...PANEL, name: 'Volets du salon' }] }));
+    expect(savePart).toHaveBeenCalledWith(expect.objectContaining({ customPanels: [{ ...PANEL, name: 'Volets du salon' }] }));
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -47,12 +47,12 @@ describe('CustomPanelEditorModal', () => {
     await userEvent.click(screen.getByLabelText('common.close'));
 
     expect(screen.getByText('layout.customPanel.unsavedWarning')).toBeInTheDocument();
-    expect(saveConfig).not.toHaveBeenCalled();
+    expect(savePart).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByText('layout.customPanel.discard'));
     expect(onClose).toHaveBeenCalled();
-    expect(saveConfig).not.toHaveBeenCalled();
+    expect(savePart).not.toHaveBeenCalled();
   });
 
   // Placer une modale dans le menu de gauche demandait d'ouvrir le lanceur en
@@ -66,7 +66,7 @@ describe('CustomPanelEditorModal', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(screen.getByText('layout.customPanel.saveAndClose'));
 
-    expect(saveConfig).toHaveBeenCalledWith(expect.objectContaining({ dock: { panels: ['p1'], labels: true } }));
+    expect(savePart).toHaveBeenCalledWith(expect.objectContaining({ dock: { panels: ['p1'], labels: true } }));
     expect(setDock).toHaveBeenCalledWith({ panels: ['p1'], labels: true });
   });
 
@@ -77,7 +77,7 @@ describe('CustomPanelEditorModal', () => {
     await userEvent.click(screen.getByRole('radio', { name: '3' }));
     expect(document.querySelector('[style*="grid-template-columns"]')).not.toBeNull();
     await userEvent.click(screen.getByText('layout.customPanel.saveAndClose'));
-    expect(saveConfig).toHaveBeenCalledWith(expect.objectContaining({ customPanels: [{ ...PANEL, columns: 3 }] }));
+    expect(savePart).toHaveBeenCalledWith(expect.objectContaining({ customPanels: [{ ...PANEL, columns: 3 }] }));
   });
 
   it("ferme sans rien demander quand rien n'a bougé", async () => {

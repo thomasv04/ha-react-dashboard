@@ -28,7 +28,7 @@ async function freshInstall(page: Page) {
       saved.push(route.request().postDataJSON());
       return route.fulfill({ status: 200, json: {}, headers: { 'X-Config-Revision': '1' } });
     }
-    return route.fulfill({ status: 404, json: { message: 'No configuration yet' } });
+    return route.fulfill({ json: { message: 'No config yet', layout: [] }, headers: { 'X-Config-Revision': '0' } });
   });
   return saved;
 }

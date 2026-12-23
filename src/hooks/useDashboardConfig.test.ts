@@ -133,7 +133,7 @@ describe('useDashboardConfig', () => {
   it('renvoie la révision reçue du serveur à la sauvegarde suivante', async () => {
     mockFetch({ message: 'No config found' }, true, '7');
 
-    const { result } = renderHook(() => useDashboardConfig());
+    const { result } = renderHook(() => useDashboardConfig({ feedsDashboard: true }));
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     (global.fetch as Mock).mockResolvedValueOnce({
@@ -160,6 +160,23 @@ describe('useDashboardConfig', () => {
       await result.current.saveConfig(NEW_CONFIG);
     });
     expect((global.fetch as Mock).mock.lastCall?.[1].headers['X-Expected-Revision']).toBe('8');
+  });
+
+  it("une instance montée plus tard ne rajeunit pas la révision : l'écran montre encore l'ancienne config", async () => {
+    mockFetch({ message: 'No config found' }, true, '5');
+    const dashboard = renderHook(() => useDashboardConfig({ feedsDashboard: true }));
+    await waitFor(() => expect(dashboard.result.current.isLoading).toBe(false));
+
+    // Un autre appareil enregistre la révision 6, puis on ouvre les Paramètres ici.
+    mockFetch({ message: 'No config found' }, true, '6');
+    const settings = renderHook(() => useDashboardConfig());
+    await waitFor(() => expect(settings.result.current.status).not.toBe('loading'));
+
+    await act(async () => {
+      await settings.result.current.saveConfig(NEW_CONFIG);
+    });
+    // Avec 6, le serveur aurait accepté l'ancienne disposition par-dessus la nouvelle.
+    expect((global.fetch as Mock).mock.lastCall?.[1].headers['X-Expected-Revision']).toBe('5');
   });
 
   it('prévient sans rien écraser quand un autre appareil a enregistré (409)', async () => {
@@ -210,6 +227,31 @@ describe('useDashboardConfig', () => {
     expect(saved).toBe(false);
     expect(mockAddToast).toHaveBeenCalledWith(expect.objectContaining({ description: 'dashboard.saveFailed' }));
     expect(result.current.pages).toEqual(pagesBefore);
+  });
+
+  it('savePart() garde les pages du serveur : le brouillon affiché ne part pas', async () => {
+    const onServer = { ...NEW_CONFIG, customPanels: [{ id: 'p1', name: 'Volets', blocks: [] }] };
+    mockFetch(onServer, true, '3');
+    renderHook(() => useDashboardConfig({ feedsDashboard: true }));
+    const editor = renderHook(() => useDashboardConfig());
+    await waitFor(() => expect(editor.result.current.status).toBe('ready'));
+
+    await act(async () => {
+      await editor.result.current.savePart({ dock: { panels: ['p1'], labels: true } });
+    });
+    const sent = JSON.parse((global.fetch as Mock).mock.lastCall?.[1].body);
+    expect(sent).toEqual({ ...onServer, dock: { panels: ['p1'], labels: true } });
+  });
+
+  it("une erreur du serveur n'est pas lue comme une configuration vide", async () => {
+    localStorage.setItem('ha-dashboard-config-cache', JSON.stringify(NEW_CONFIG));
+    mockFetch({ error: 'Internal Server Error' }, false);
+    const { result } = renderHook(() => useDashboardConfig());
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+
+    expect(result.current.status).toBe('cached');
+    expect(result.current.pages).toEqual(NEW_CONFIG.pages);
+    expect(JSON.parse(localStorage.getItem('ha-dashboard-config-cache')!)).toEqual(NEW_CONFIG);
   });
 
   it('écarte les widgets illisibles au lieu de laisser planter le rendu', async () => {

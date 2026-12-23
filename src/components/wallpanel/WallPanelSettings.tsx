@@ -4,9 +4,6 @@ import { SwitchTrack } from '@/components/ds/Switch';
 import { BUTTON_PRIMARY, INPUT, Segmented } from '@/components/layout/ThemeControlsModal/controls';
 import { useWallPanel } from '@/context/WallPanelContext';
 import { usePages } from '@/context/PageContext';
-import { useDashboardLayout } from '@/context/DashboardLayoutContext';
-import { useWidgetConfig } from '@/context/WidgetConfigContext';
-import { useCustomPanels } from '@/context/CustomPanelContext';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { EntityPicker } from '@/components/layout/WidgetEditModal/EntityPicker';
 import { PanelSelectField } from '@/components/layout/WidgetEditModal/PanelSelectField';
@@ -131,10 +128,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
   const { config, updateConfig, activate, enterWallPanelEditMode, wallPanelLayout, wallPanelWidgetConfigs } = useWallPanel();
   const widgetTotal = layoutWidgets(wallPanelLayout).length;
   const { pages } = usePages();
-  const { allLayouts } = useDashboardLayout();
-  const { allWidgetConfigsByPage } = useWidgetConfig();
-  const { panels: customPanels, dock } = useCustomPanels();
-  const { saveConfig } = useDashboardConfig();
+  const { savePart } = useDashboardConfig();
 
   const [tab, setTab] = useState<Tab>('activation');
   /** Pages Plan d'une maquette : chacune peut servir de fond, à la place des photos. */
@@ -149,21 +143,10 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
   const [draft, setDraft] = useState<WallPanelConfig>(config);
   const update = (partial: Partial<WallPanelConfig>) => setDraft(d => ({ ...d, ...partial }));
 
-  const persist = useCallback(
-    (next: WallPanelConfig) => {
-      updateConfig(next);
-      return saveConfig({
-        version: 2,
-        pages,
-        layouts: allLayouts,
-        widgetConfigs: allWidgetConfigsByPage,
-        wallPanel: { config: next, layout: wallPanelLayout, widgetConfigs: wallPanelWidgetConfigs },
-        customPanels,
-        dock,
-      });
-    },
-    [updateConfig, saveConfig, pages, allLayouts, allWidgetConfigsByPage, wallPanelLayout, wallPanelWidgetConfigs, customPanels, dock]
-  );
+  const persist = (next: WallPanelConfig) => {
+    updateConfig(next);
+    return savePart({ wallPanel: { config: next, layout: wallPanelLayout, widgetConfigs: wallPanelWidgetConfigs } });
+  };
   const autosave = useAutoSave({ value: draft, save: persist });
   const { status, isBusy, flush, lastSaved } = autosave;
 

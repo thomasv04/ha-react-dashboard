@@ -19,7 +19,7 @@ export function SystemSection() {
   const [copied, setCopied] = useState(false);
 
   // ── Config string state ──
-  const { themeId, perfSettings, autoTheme, setTheme, setPerfSettings, setAutoTheme } = useTheme();
+  const { themeId, perfSettings, autoTheme, importSettings } = useTheme();
   const { pages, allLayouts, allWidgetConfigs, wallPanelConfig, wallPanelLayout, wallPanelWidgetConfigs, customPanels, dock, saveConfig } =
     useDashboardConfig();
   const [exportString, setExportString] = useState('');
@@ -135,12 +135,6 @@ export function SystemSection() {
       return;
     }
 
-    // Apply theme settings
-    setTheme(snapshot.theme.themeId);
-    setPerfSettings(snapshot.theme.perfSettings);
-    setAutoTheme(snapshot.theme.autoTheme);
-
-    // Apply dashboard config
     if (!(await saveConfig(snapshot.dashboard))) {
       setImportStatus('error');
       setImportError(t('dashboard.saveFailed'));
@@ -149,9 +143,9 @@ export function SystemSection() {
     }
 
     setImportStatus('success');
-    setConfirmImport(false);
-    setImportString('');
-    setTimeout(() => setImportStatus('idle'), 2500);
+    await importSettings(snapshot.theme);
+    // Le dashboard garde l'ancienne configuration en mémoire : le prochain « Terminer » l'aurait réécrite.
+    window.location.reload();
   };
 
   const block = cn(SETTINGS_CARD, 'flex flex-col gap-3');

@@ -29,6 +29,12 @@ const CACHE_KEY = 'ha-dashboard-config-cache';
 let serverRevision = 0;
 
 /**
+ * La configuration que décrit `serverRevision` : la dernière chargée par le dashboard ou enregistrée d'ici.
+ * `null` tant que le serveur n'a rien rendu.
+ */
+let served: DashboardConfigV2 | null = null;
+
+/**
  * Chargement en cours, partagé par tous les appelants du hook.
  *
  * Le hook est monté par le dashboard, la barre d'édition, la veille, les
@@ -47,6 +53,8 @@ function fetchConfig(): Promise<{ data: unknown; revision: number }> {
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
       const res = await apiFetch('/api/config', { signal: controller.signal });
+      // Le corps d'une erreur n'est pas une configuration : lu comme telle, il vidait le dashboard et son cache.
+      if (!res.ok) throw new Error(`GET /api/config: ${res.status}`);
       const data: unknown = await res.json();
       return { data, revision: Number(res.headers.get('X-Config-Revision') ?? 0) };
     } finally {
@@ -63,6 +71,7 @@ const toastsShown = new Set<'offline' | 'repaired'>();
 /** Remet à zéro ce que les instances se partagent — pour les tests, qui n'ont pas de nouvelle page à chaque cas. */
 export function resetConfigLoadState() {
   inflight = null;
+  served = null;
   toastsShown.clear();
 }
 
@@ -235,7 +244,12 @@ function writeCache(config: DashboardConfigV2) {
   }
 }
 
-export function useDashboardConfig() {
+/**
+ * `feedsDashboard` : cette instance alimente l'écran (`Dashboard`), elle seule retient la révision chargée. Montée plus
+ * tard (Paramètres, éditeur de modales…), une autre lirait une révision plus récente que la disposition affichée, et la
+ * sauvegarde suivante effacerait sans conflit ce qu'un autre appareil vient d'enregistrer.
+ */
+export function useDashboardConfig({ feedsDashboard = false }: { feedsDashboard?: boolean } = {}) {
   // Initialiseur paresseux de `useState` plutôt qu'un ref : lu une seule fois,
   // stable pour la vie du hook, et légitimement consultable pendant le rendu.
   const [cached] = useState(readCache);
@@ -274,6 +288,7 @@ export function useDashboardConfig() {
 
     const apply = (loaded: DashboardConfigV2) => {
       const v2 = withDemo(loaded);
+      if (feedsDashboard) served = v2;
       setPages(v2.pages);
       setAllLayouts(v2.layouts);
       setAllWidgetConfigs(v2.widgetConfigs);
@@ -292,7 +307,7 @@ export function useDashboardConfig() {
         const { data, revision } = await fetchConfig();
         if (cancelled) return;
 
-        serverRevision = revision;
+        if (feedsDashboard) serverRevision = revision;
         markStartup('config');
         toastsShown.delete('offline');
 
@@ -379,6 +394,7 @@ export function useDashboardConfig() {
 
         const revision = response.headers.get('X-Config-Revision');
         if (revision !== null) serverRevision = Number(revision);
+        served = config;
         setPages(config.pages);
         setAllLayouts(config.layouts);
         setAllWidgetConfigs(config.widgetConfigs);
@@ -394,6 +410,25 @@ export function useDashboardConfig() {
     },
     [t]
   );
+
+  /**
+   * Enregistre une partie seulement, sur la dernière configuration du serveur. Les réglages de la veille et l'éditeur de
+   * modales s'ouvrent aussi pendant une édition : envoyer les pages à l'écran y rendait définitif un brouillon que « Abandonner »
+   * devait jeter.
+   */
+  const savePart = (part: Partial<Pick<DashboardConfigV2, 'wallPanel' | 'customPanels' | 'dock'>>) =>
+    saveConfig({
+      ...(served ?? {
+        version: 2,
+        pages,
+        layouts: allLayouts,
+        widgetConfigs: allWidgetConfigs,
+        wallPanel: { config: wallPanelConfig, layout: wallPanelLayout, widgetConfigs: wallPanelWidgetConfigs },
+        customPanels,
+        dock,
+      }),
+      ...part,
+    });
 
   return {
     pages,
@@ -412,5 +447,6 @@ export function useDashboardConfig() {
     isSaving,
     error,
     saveConfig,
+    savePart,
   };
 }

@@ -190,6 +190,8 @@ interface ThemeContextValue {
   /** Thème importé de Home Assistant, `null` si aucun */
   importedTheme: ImportedTheme | null;
   setImportedTheme: (t: ImportedTheme | null) => void;
+  /** Applique les réglages d'une configuration importée et les envoie aussitôt au serveur. */
+  importSettings: (s: { themeId: ThemeId; perfSettings: PerfSettings; autoTheme: AutoThemeConfig }) => Promise<void>;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -368,7 +370,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     if (remote.christmasSettings) setChristmasSettingsState({ ...DEFAULT_CHRISTMAS_SETTINGS, ...remote.christmasSettings });
     if (remote.importedTheme !== undefined) setImportedThemeState(remote.importedTheme);
   }, []);
-  useSettingsSync(syncedSettings, handleRemoteUpdate);
+  const pushSettings = useSettingsSync(syncedSettings, handleRemoteUpdate);
 
   const sharedSynced = useMemo(() => ({ behaviourSettings: phoneShared }), [phoneShared]);
   const handleSharedUpdate = useCallback((remote: typeof sharedSynced) => setPhoneShared(pickSharedPhone(remote)), []);
@@ -427,6 +429,16 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
     setThemeId(id);
   }, []);
 
+  // La page se recharge juste après : sans envoi immédiat, elle relirait l'ancien thème sur le serveur.
+  const importSettings = useCallback(
+    (imported: Pick<typeof syncedSettings, 'themeId' | 'perfSettings' | 'autoTheme'>) => {
+      const next = { ...syncedSettings, ...imported, themeId: normalizeThemeId(imported.themeId) };
+      handleRemoteUpdate(next);
+      return pushSettings(next);
+    },
+    [syncedSettings, handleRemoteUpdate, pushSettings]
+  );
+
   // Les setters de `useState` sont déjà stables : passés tels quels.
   const value = useMemo(
     () => ({
@@ -449,6 +461,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       setChristmasSettings: setChristmasSettingsState,
       importedTheme,
       setImportedTheme: setImportedThemeState,
+      importSettings,
     }),
     [
       themeId,
@@ -463,6 +476,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
       christmasSettings,
       importedTheme,
       setTheme,
+      importSettings,
     ]
   );
 

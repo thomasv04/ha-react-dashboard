@@ -3,10 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { topSheet } from '@/lib/motion-variants';
 import { X, Plus, Trash2, Copy, ChevronUp, ChevronDown, Loader2, LayoutGrid } from 'lucide-react';
 import { useCustomPanels, type DockConfig } from '@/context/CustomPanelContext';
-import { usePages } from '@/context/PageContext';
-import { useDashboardLayout } from '@/context/DashboardLayoutContext';
-import { useWidgetConfig } from '@/context/WidgetConfigContext';
-import { useWallPanel } from '@/context/WallPanelContext';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { IconPicker } from '@/components/layout/WidgetPickers';
 import { ColorSwatches } from '@/components/layout/ColorSwatches';
@@ -407,11 +403,7 @@ function PanelEditor({
 export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const { panels, upsertPanel, deletePanel, dock, setDock } = useCustomPanels();
-  const { pages } = usePages();
-  const { allLayouts } = useDashboardLayout();
-  const { allWidgetConfigsByPage } = useWidgetConfig();
-  const { config: wpConfig, wallPanelLayout, wallPanelWidgetConfigs } = useWallPanel();
-  const { saveConfig, isSaving } = useDashboardConfig();
+  const { savePart, isSaving } = useDashboardConfig();
 
   // Brouillons, recopiés dans le contexte à l'enregistrement.
   const [localPanels, setLocalPanels] = useState<CustomPanel[]>(() => [...panels]);
@@ -446,17 +438,9 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
     const nextDock = { ...localDock, panels: localDock.panels.filter(id => localPanels.some(p => p.id === id)) };
     syncToContext(localPanels);
     setDock(nextDock);
-    const saved = await saveConfig({
-      version: 2,
-      pages,
-      layouts: allLayouts,
-      widgetConfigs: allWidgetConfigsByPage,
-      wallPanel: { config: wpConfig, layout: wallPanelLayout, widgetConfigs: wallPanelWidgetConfigs },
-      // Les brouillons, pas le contexte : `syncToContext` et `setDock` passent
-      // par des `setState` qui n'ont pas encore été rendus.
-      customPanels: localPanels,
-      dock: nextDock,
-    });
+    // Les brouillons, pas le contexte : `syncToContext` et `setDock` passent
+    // par des `setState` qui n'ont pas encore été rendus.
+    const saved = await savePart({ customPanels: localPanels, dock: nextDock });
     if (saved) onClose();
   };
 
