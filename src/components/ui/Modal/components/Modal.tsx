@@ -52,7 +52,7 @@ function ModalCard({ modal, onClose }: ModalCardProps) {
   const variantClass: Record<NonNullable<ModalAction['variant']>, string> = {
     default: 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]',
     primary: 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
-    danger: 'bg-[var(--ds-alert)] text-white',
+    danger: 'bg-[var(--ds-alert-fill)] text-white',
   };
 
   // Handle ESC key

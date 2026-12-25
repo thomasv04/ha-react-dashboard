@@ -140,7 +140,7 @@ export function SensorCard() {
     <span
       className={cn(
         'truncate text-sm',
-        isStale ? 'text-[var(--ds-alert)]' : lit ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]'
+        isStale ? 'text-[var(--ds-alert-text)]' : lit ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]'
       )}
     >
       {isStale ? `${t('widgets.sensor.stale')} · ${staleBadgeLabel}` : staleBadgeLabel}

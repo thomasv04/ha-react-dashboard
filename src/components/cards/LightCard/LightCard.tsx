@@ -230,7 +230,7 @@ export function LightCard() {
       <div className='flex w-full items-start gap-1'>
         <button onClick={handleToggle} aria-pressed={isOn} className='min-w-0 flex-1 text-left'>
           {!hideTitle && <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>}
-          <span className={cn('block truncate text-sm', isOn ? 'text-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]')}>
+          <span className={cn('block truncate text-sm', isOn ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
             {stateLabel}
           </span>
         </button>

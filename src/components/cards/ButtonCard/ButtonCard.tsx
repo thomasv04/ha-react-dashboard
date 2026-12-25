@@ -129,8 +129,8 @@ export function ButtonCard() {
             <span
               className={cn(
                 'max-w-full truncate text-center text-[17px] font-semibold leading-tight',
-                feedback === 'success' && 'text-[var(--ds-good)]',
-                feedback === 'error' && 'text-[var(--ds-alert)]'
+                feedback === 'success' && 'text-[var(--ds-good-text)]',
+                feedback === 'error' && 'text-[var(--ds-alert-text)]'
               )}
             >
               {feedback === 'success' ? t('widgets.button.done') : feedback === 'error' ? t('widgets.button.error') : label}

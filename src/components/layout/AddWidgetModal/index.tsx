@@ -9,6 +9,7 @@ import { DEFAULT_WIDGET_CONFIGS } from '@/widgets';
 import { cn } from '@/lib/utils';
 import { CATEGORIES, type Category } from './widget-meta';
 import { WIDGET_META } from '@/widgets';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useI18n } from '@/i18n';
 import { PreviewPanel } from './PreviewPanel';
 import { WidgetCard } from './WidgetCard';
@@ -23,6 +24,7 @@ interface AddWidgetModalProps {
 
 export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProps) {
   const { t } = useI18n();
+  const dialogRef = useDialogFocus();
   const { addWidgetByType } = useDashboardLayout();
   const { setEditingWidgetId, updateWidgetConfig } = useWidgetConfig();
   const [search, setSearch] = useState('');
@@ -96,10 +98,12 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
         transition={{ duration: 0.22, ease: EASE_OUT }}
       >
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role='dialog'
           aria-modal='true'
           aria-label={t('layout.addWidget')}
-          className='pointer-events-auto grid w-full grid-cols-[minmax(0,1fr)_340px] gap-3 overflow-hidden rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-3 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] lg:grid-cols-[230px_minmax(0,1fr)_380px]'
+          className='pointer-events-auto outline-none grid w-full grid-cols-[minmax(0,1fr)_340px] gap-3 overflow-hidden rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-3 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] lg:grid-cols-[230px_minmax(0,1fr)_380px]'
           style={{ maxWidth: 1280, height: 'min(820px, calc(100dvh - 32px))' }}
         >
           {/* ── Catégories ─────────────────────────────────────────── */}
@@ -141,7 +145,11 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
                   autoFocus
                 />
                 {search && (
-                  <button onClick={() => setSearch('')} aria-label={t('common.close')} className='text-[var(--ds-ink-muted)]'>
+                  <button
+                    onClick={() => setSearch('')}
+                    aria-label={t('layout.phone.search.clear')}
+                    className='touch-target text-[var(--ds-ink-muted)]'
+                  >
                     <X size={16} />
                   </button>
                 )}
@@ -164,7 +172,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
                   onClick={() => setCategory(cat.id)}
                   aria-pressed={category === cat.id}
                   className={cn(
-                    'h-10 rounded-full px-4 text-sm font-semibold',
+                    'touch-target h-10 rounded-full px-4 text-sm font-semibold',
                     category === cat.id
                       ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                       : 'bg-[var(--ds-surface-1)] text-[var(--ds-ink-muted)]'

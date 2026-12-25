@@ -67,7 +67,7 @@ export function CameraEventsCard() {
       )}
     >
       <div className='flex shrink-0 items-center gap-3'>
-        <Cctv size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-accent)]' />
+        <Cctv size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-accent-text)]' />
         {!hideTitle && <span className='truncate text-[17px] font-semibold'>{config?.name || t('widgets.camera_events.title')}</span>}
       </div>
 
@@ -95,7 +95,7 @@ export function CameraEventsCard() {
                     title={frigateLabel(t, label)}
                     className='flex h-10 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-[15px] font-bold tabular-nums'
                   >
-                    <Icon size={18} aria-hidden='true' className='text-[var(--ds-accent)]' />
+                    <Icon size={18} aria-hidden='true' className='text-[var(--ds-accent-text)]' />
                     {n}
                   </span>
                 );

@@ -62,7 +62,7 @@ export function PhoneNotifications({
         </button>
         <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{t('layout.phone.notifications.title')}</h1>
         {shown.length > 0 && (
-          <button onClick={() => shown.forEach(onRemove)} className='text-[15px] font-semibold text-[var(--ds-accent)]'>
+          <button onClick={() => shown.forEach(onRemove)} className='text-[15px] font-semibold text-[var(--ds-accent-text)]'>
             {t('layout.wallPanel.gestures.dismissAll')}
           </button>
         )}
@@ -99,7 +99,7 @@ export function PhoneNotifications({
                 {/* En retrait d'un pixel : sinon le rouge déborde au bord arrondi de la carte. */}
                 <span
                   aria-hidden='true'
-                  className='absolute inset-px flex items-center justify-end rounded-[var(--ds-radius-lg)] bg-[var(--ds-alert)] pr-5 text-xs font-bold text-white'
+                  className='absolute inset-px flex items-center justify-end rounded-[var(--ds-radius-lg)] bg-[var(--ds-alert-fill)] pr-5 text-xs font-bold text-white'
                 >
                   <span className='flex flex-col items-center gap-0.5'>
                     <Trash2 size={20} />

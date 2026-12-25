@@ -198,7 +198,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                   type='button'
                   onClick={clearSearch}
                   aria-label={t('widgets.music.clearSearch')}
-                  className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--music-raised-2)]'
+                  className='touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--music-raised-2)]'
                 >
                   <X size={18} aria-hidden='true' />
                 </button>
@@ -270,7 +270,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                   onClick={() => setFavorite(f => !f)}
                   aria-pressed={favorite}
                   className={cn(
-                    'flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold',
+                    'touch-target flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold',
                     favorite ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
                   )}
                 >
@@ -281,7 +281,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                   type='button'
                   onClick={() => setSorting(true)}
                   aria-label={`${t('widgets.music.sort')} : ${t(`widgets.music.order.${order}`)}`}
-                  className='flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] px-3.5 text-[15px] font-semibold'
+                  className='touch-target flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] px-3.5 text-[15px] font-semibold'
                 >
                   <ArrowDownUp size={16} aria-hidden='true' className='shrink-0' />
                   <span className='min-w-0 flex-1 truncate text-left'>{t(`widgets.music.order.${order}`)}</span>
@@ -507,7 +507,7 @@ function PhoneLibraryHeader({
             type='button'
             onClick={onClear}
             aria-label={t('widgets.music.clearSearch')}
-            className='flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--music-raised-2)]'
+            className='touch-target flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--music-raised-2)]'
           >
             <X size={16} aria-hidden='true' />
           </button>

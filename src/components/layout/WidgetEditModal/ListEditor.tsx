@@ -52,7 +52,7 @@ export function ListEditor({
         <label className='text-sm text-[var(--ds-ink-muted)]'>{label}</label>
         <button
           onClick={addItem}
-          className='flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] text-sm'
+          className='touch-target flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] text-sm'
         >
           <Plus size={11} /> {t('common.add')}
         </button>
@@ -67,16 +67,24 @@ export function ListEditor({
           const isExpanded = expandedIdx === idx;
           return (
             <div key={idx} className='rounded-[var(--ds-radius-sm)] border border-[var(--ds-surface-3)] overflow-hidden'>
-              <div className='flex items-center gap-2 px-3 py-2 cursor-pointer' onClick={() => setExpandedIdx(isExpanded ? null : idx)}>
-                <span className='text-sm text-[var(--ds-ink-muted)] flex-1 truncate'>{itemLabel}</span>
+              <div className='flex min-h-11 items-center gap-2 px-3 cursor-pointer' onClick={() => setExpandedIdx(isExpanded ? null : idx)}>
+                {/* Un vrai bouton pour le clavier ; son appui remonte à la ligne, qui déplie. */}
+                <button
+                  aria-expanded={isExpanded}
+                  className='min-h-11 min-w-0 flex-1 truncate text-left text-sm text-[var(--ds-ink-muted)]'
+                >
+                  {itemLabel}
+                </button>
                 <button
                   onClick={e => {
                     e.stopPropagation();
                     removeItem(idx);
                   }}
-                  className='p-1 rounded text-[var(--ds-alert)]'
+                  aria-label={`${t('common.delete')} : ${itemLabel}`}
+                  title={t('common.delete')}
+                  className='touch-target flex size-8 items-center justify-center rounded-full text-[var(--ds-alert-text)]'
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={16} />
                 </button>
                 {isExpanded ? (
                   <ChevronUp size={13} className='text-[var(--ds-ink-muted)]' />
@@ -130,13 +138,18 @@ export function ListEditor({
                                     list.filter((_, i) => i !== eidx)
                                   )
                                 }
-                                className='p-1 text-[var(--ds-alert)]'
+                                aria-label={t('common.delete')}
+                                title={t('common.delete')}
+                                className='touch-target flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--ds-alert-text)]'
                               >
-                                <Trash2 size={11} />
+                                <Trash2 size={16} />
                               </button>
                             </div>
                           ))}
-                          <button onClick={() => updateItem(idx, field.key, [...list, ''])} className='text-sm text-[var(--ds-accent)]'>
+                          <button
+                            onClick={() => updateItem(idx, field.key, [...list, ''])}
+                            className='touch-target text-sm text-[var(--ds-accent-text)]'
+                          >
                             + {t('layout.addEntityBtn')}
                           </button>
                         </div>

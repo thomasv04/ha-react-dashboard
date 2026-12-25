@@ -77,7 +77,7 @@ export function MusicSearch({
                   <button
                     type='button'
                     onClick={() => setFilter(type)}
-                    className='flex h-11 items-center gap-1 px-2 text-[15px] font-semibold text-[var(--ds-accent)]'
+                    className='flex h-11 items-center gap-1 px-2 text-[15px] font-semibold text-[var(--ds-accent-text)]'
                   >
                     {t('widgets.music.seeAll')}
                     <ChevronRight size={16} aria-hidden='true' />

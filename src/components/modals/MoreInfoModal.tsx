@@ -1,6 +1,8 @@
 import { Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Loader2 } from 'lucide-react';
+import { useHass } from '@hakit/core';
+import { friendlyName } from '@/lib/ha-service';
 import { useMoreInfo } from '@/context/MoreInfoContext';
 import { MoreInfoReadyContext } from '@/context/MoreInfoReadyContext';
 import { useI18n } from '@/i18n';
@@ -8,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { MORE_INFO_APPS, MORE_INFO_COMPONENTS, MORE_INFO_FULLSCREEN } from './more-info-registry';
 import { useBackClose } from '@/hooks/useBackClose';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 /**
  * Le panneau d'appareil de l'Echo Show : une feuille qui glisse depuis la
@@ -20,6 +23,8 @@ export function MoreInfoModal() {
   useBackClose(!!state, closeMoreInfo);
   const [contentReady, setContentReady] = useState(false);
   const phone = useIsPhone();
+  const dialogRef = useDialogFocus();
+  const name = useHass(s => (state ? friendlyName(s.entities?.[state.entityId]) : undefined));
 
   // Reset contentReady when modal closes
   useEffect(() => {
@@ -46,10 +51,13 @@ export function MoreInfoModal() {
           <motion.div
             key={app ? 'app' : state.widgetId}
             data-testid='more-info-modal'
+            ref={dialogRef}
+            tabIndex={-1}
             role='dialog'
             aria-modal='true'
+            aria-label={name}
             className={cn(
-              'absolute flex flex-col overflow-hidden text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]',
+              'absolute flex flex-col overflow-hidden outline-none text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]',
               app
                 ? 'inset-0 bg-[var(--ds-ground)]'
                 : phone

@@ -115,7 +115,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
               onClick={() => setQuery('')}
               aria-label={t('layout.phone.search.clear')}
               title={t('layout.phone.search.clear')}
-              className='flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
+              className='touch-target flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
             >
               <X size={14} aria-hidden='true' />
             </button>
@@ -130,7 +130,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
             <button
               key={r}
               onClick={() => setQuery(r)}
-              className='h-9 shrink-0 rounded-full bg-[var(--ds-surface-2)] px-3.5 text-sm font-semibold'
+              className='h-11 shrink-0 rounded-full bg-[var(--ds-surface-2)] px-3.5 text-sm font-semibold'
             >
               {r}
             </button>

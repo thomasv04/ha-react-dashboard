@@ -23,7 +23,7 @@ function Routine({ entityId, tint }: { entityId: string; tint: string }) {
   return (
     <div className={cn('flex min-h-[64px] shrink-0 items-center gap-3 rounded-[var(--ds-radius-xl)] py-2 pl-5 pr-2', tint)}>
       <div className='min-w-0 flex-1'>
-        <div className='text-xs font-semibold opacity-80'>{t('widgets.welcome.routine')}</div>
+        <div className='text-xs font-semibold'>{t('widgets.welcome.routine')}</div>
         <div className='truncate text-lg font-bold leading-tight'>{title ?? entityId}</div>
       </div>
       <button

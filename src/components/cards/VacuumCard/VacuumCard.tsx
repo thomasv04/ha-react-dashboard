@@ -96,7 +96,10 @@ function VacuumSelectControl({ entityId, label }: VacuumSelectEntity) {
                 <button
                   key={option}
                   onClick={() => selectOption(option)}
-                  className={cn('w-full px-4 py-3 text-left text-sm', option === currentValue && 'font-semibold text-[var(--ds-accent)]')}
+                  className={cn(
+                    'w-full px-4 py-3 text-left text-sm',
+                    option === currentValue && 'font-semibold text-[var(--ds-accent-text)]'
+                  )}
                 >
                   {humanizeOption(option)}
                 </button>
@@ -151,7 +154,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
           onClick={onBack}
           aria-label={t('widgets.vacuum.back')}
           title={t('widgets.vacuum.back')}
-          className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
+          className='touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
         >
           <ChevronRight size={18} className='rotate-180' />
         </button>
@@ -401,7 +404,7 @@ export function VacuumCard() {
           {/* eslint-disable-next-line react-hooks/refs */}
           {queueActive && queueRef.current.length > 0 && (
             <div className='flex h-9 items-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3.5 text-sm font-semibold'>
-              <ListOrdered size={16} aria-hidden='true' className='text-[var(--ds-accent)]' />
+              <ListOrdered size={16} aria-hidden='true' className='text-[var(--ds-accent-text)]' />
               {/* eslint-disable-next-line react-hooks/refs */}
               {t('widgets.vacuum.queueProgress', { current: queueIndex + 1, total: queueRef.current.length })}
             </div>

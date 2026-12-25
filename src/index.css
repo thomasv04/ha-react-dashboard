@@ -302,8 +302,8 @@ select option {
     content: '';
     position: absolute;
     inset: 50%;
-    width: 44px;
-    height: 44px;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
     transform: translate(-50%, -50%);
   }
 }
@@ -450,6 +450,11 @@ select option {
   --ds-tile-on-ink: var(--ds-user-tile-on-ink);
   --ds-tile-on-muted: var(--ds-user-tile-on-muted);
   --ds-app-home: var(--ds-user-accent);
+  --ds-accent-text: var(--ds-user-accent-text);
+}
+
+.theme-custom-accent.theme-custom-accent[data-theme='light'] {
+  --ds-accent-text: var(--ds-user-accent-text-light);
 }
 
 .theme-custom-accent.theme-custom-accent:not([data-theme='light']) {
@@ -502,10 +507,16 @@ select option {
 
 /* ── Focus visibility (keyboard / HA remote navigation) ──────────────────── */
 
-:where(button, a, [role='button'], input, select, textarea):focus-visible {
-  outline: 2px solid var(--dash-accent, #3b82f6);
+:where(button, a, [role='button'], [role='slider'], [tabindex='0'], input, select, textarea):focus-visible {
+  outline: 2px solid var(--ds-accent-text, #3b82f6);
   outline-offset: 2px;
   border-radius: 8px;
+}
+/* Curseurs et nuancier : le vrai champ est transparent, le contour se pose sur
+   ce qui l'entoure. Règle à part : un navigateur sans `:has()` garde la première. */
+:where(:has(> input.opacity-0:focus-visible)) {
+  outline: 2px solid var(--ds-accent-text, #3b82f6);
+  outline-offset: 2px;
 }
 
 /* ── Reduced motion / low-power ──────────────────────────────────────────── */

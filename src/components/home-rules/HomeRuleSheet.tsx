@@ -54,9 +54,9 @@ const OFFSETS = [-60, -30, -15, 0, 15, 30, 60];
 const CARD = 'rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)]';
 const ROUND =
   'flex size-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] disabled:opacity-30';
-const PILL = 'h-9 rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] px-3 text-[13px] font-semibold';
+const PILL = 'touch-target h-9 rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] px-3 text-[13px] font-semibold';
 const PILL_ON = 'shadow-[inset_0_0_0_2px_var(--ds-accent)]';
-const DANGER = 'h-12 rounded-full text-base font-semibold text-[var(--ds-alert)]';
+const DANGER = 'h-12 rounded-full text-base font-semibold text-[var(--ds-alert-text)]';
 
 /**
  * L'éditeur d'un moment « Maison selon le moment », en phrase à trous :
@@ -293,7 +293,7 @@ function RuleView({
           />
           <p
             role='status'
-            className={cn('mt-1 text-[15px] font-semibold', applies ? 'text-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]')}
+            className={cn('mt-1 text-[15px] font-semibold', applies ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]')}
           >
             {!rule.enabled ? t('layout.homeRules.off') : applies ? t('layout.homeRules.appliesNow') : t('layout.homeRules.notNow')}
           </p>
@@ -375,7 +375,7 @@ function RuleView({
 
       <button
         onClick={() => (confirming ? onDelete() : setConfirming(true))}
-        className={cn(DANGER, confirming && 'bg-[var(--ds-alert)] text-white')}
+        className={cn(DANGER, confirming && 'bg-[var(--ds-alert-fill)] text-white')}
       >
         {confirming ? t('layout.homeRules.deleteConfirm', { name: rule.name }) : t('layout.homeRules.delete')}
       </button>

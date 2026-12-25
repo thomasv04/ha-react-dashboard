@@ -324,7 +324,7 @@ const MENU_HEADING = 'mb-1 mt-1 text-[13px] font-semibold uppercase tracking-wid
 /** Le compteur rouge des notifications non lues. */
 function Count({ children }: { children: ReactNode }) {
   return (
-    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert)] px-1.5 text-[13px] font-bold text-white'>
+    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-1.5 text-[13px] font-bold text-white'>
       {children}
     </span>
   );

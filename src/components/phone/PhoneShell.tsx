@@ -260,7 +260,7 @@ function PhoneHome({
           {unread > 0 && (
             <span
               aria-hidden='true'
-              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert)] px-1 text-[11px] font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
+              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-1 text-[11px] font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
             >
               {unread > 9 ? '9+' : unread}
             </span>

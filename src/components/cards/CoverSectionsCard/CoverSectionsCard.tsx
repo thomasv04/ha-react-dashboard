@@ -262,7 +262,7 @@ function CoverTile({ entityId, stacked }: { entityId: string; stacked: boolean }
     <div className='flex min-w-0 flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4'>
       <div className='min-w-0'>
         <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>
-        <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]')}>
+        <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
           {stateWithPosition}
         </span>
       </div>

@@ -137,7 +137,7 @@ function Bubble({ message }: { message: AssistMessage }) {
         role='alert'
         className='flex max-w-[92%] items-start gap-3 self-start rounded-[var(--ds-radius-lg)] border-2 border-[var(--ds-alert)] bg-[var(--ds-sheet-section)] px-4 py-3 text-[15px]'
       >
-        <AlertTriangle size={18} aria-hidden='true' className='mt-0.5 shrink-0 text-[var(--ds-alert)]' />
+        <AlertTriangle size={18} aria-hidden='true' className='mt-0.5 shrink-0 text-[var(--ds-alert-text)]' />
         {t(`layout.assist.errors.${message.kind}`)}
       </div>
     );

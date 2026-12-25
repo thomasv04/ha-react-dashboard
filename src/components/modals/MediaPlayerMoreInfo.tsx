@@ -240,7 +240,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             type='button'
             onClick={moreInfo?.closeMoreInfo}
             aria-label={t('common.close')}
-            className='absolute left-1/2 top-2 flex h-8 w-[130px] -translate-x-1/2 items-start justify-center pt-2.5'
+            className='absolute left-1/2 top-2 flex h-11 w-[130px] -translate-x-1/2 items-start justify-center pt-2.5'
           >
             <span className='h-1.5 w-[90px] rounded-[3px] bg-[var(--music-highlight)]' />
           </button>

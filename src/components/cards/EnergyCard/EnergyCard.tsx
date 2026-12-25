@@ -62,18 +62,28 @@ export function EnergyCard() {
 
   // La batterie se lit à sa couleur : verte chargée, orange à mi-course, rouge presque vide.
   const batteryFill = level > 60 ? 'var(--ds-good)' : level > 25 ? 'var(--ds-heat)' : 'var(--ds-alert)';
+  // `good-ink` se lit sur les trois ; le blanc, sur aucun.
+  const batteryInk = 'var(--ds-good-ink)';
 
   const pills = (
     <div className={cn('grid shrink-0 gap-2.5', isRow ? 'flex-1 grid-cols-3' : 'grid-cols-3')}>
-      <Pill icon={House} label={t('widgets.energy.home')} value={asText(home)} fill='var(--ds-tile-on)' ratio={1} />
+      <Pill
+        icon={House}
+        label={t('widgets.energy.home')}
+        value={asText(home)}
+        fill='var(--ds-tile-on)'
+        ink='var(--ds-tile-on-ink)'
+        ratio={1}
+      />
       <Pill
         icon={BatteryCharging}
         label={t('widgets.energy.battery')}
         value={`${Math.round(level)} %`}
         fill={batteryFill}
+        ink={batteryInk}
         ratio={level / 100}
       />
-      <Pill icon={Zap} label={t('widgets.energy.grid')} value={asText(grid)} fill='var(--ds-surface-3)' ratio={1} />
+      <Pill icon={Zap} label={t('widgets.energy.grid')} value={asText(grid)} fill='var(--ds-surface-3)' ink='var(--ds-ink)' ratio={1} />
     </div>
   );
 
@@ -106,7 +116,7 @@ export function EnergyCard() {
 
       {!isRow && !isTight && (
         <div className='flex min-h-0 flex-1 items-center gap-3'>
-          <Sun size={34} aria-hidden='true' className='shrink-0 text-[var(--ds-warm-light)]' />
+          <Sun size={34} aria-hidden='true' className='shrink-0 text-[var(--ds-warm-text)]' />
           <div className='min-w-0'>
             <div className='flex items-baseline gap-2'>
               <span className='text-[64px] font-light leading-none tracking-[-2px]'>{solar?.value ?? '—'}</span>
@@ -123,21 +133,37 @@ export function EnergyCard() {
 }
 
 /** Pilule d'énergie : icône et valeur, remplie à `ratio` (la batterie à son niveau). */
-function Pill({ icon: Icon, label, value, fill, ratio }: { icon: typeof Sun; label: string; value: string; fill: string; ratio: number }) {
+interface PillProps {
+  icon: typeof Sun;
+  label: string;
+  value: string;
+  fill: string;
+  /** Encre lisible sur `fill`. */
+  ink: string;
+  ratio: number;
+}
+
+function Pill({ icon: Icon, label, value, fill, ink, ratio }: PillProps) {
+  const content = (
+    <>
+      <Icon size={16} aria-hidden='true' className='shrink-0' />
+      <span className='truncate'>{value}</span>
+    </>
+  );
   return (
     <div
       role='img'
       aria-label={`${label} ${value}`}
       className='relative flex h-14 min-w-0 items-center overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'
     >
-      <div
+      <span className='flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'>{content}</span>
+      {/* Le même texte dans l'encre du remplissage, coupé au niveau : lisible de part et d'autre du bord. */}
+      <span
         aria-hidden='true'
-        className='absolute inset-y-0 left-0 rounded-[var(--ds-radius-pill)]'
-        style={{ width: `${Math.round(ratio * 100)}%`, background: fill }}
-      />
-      <span className='relative flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'>
-        <Icon size={16} aria-hidden='true' className='shrink-0' />
-        <span className='truncate'>{value}</span>
+        className='absolute inset-0 flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'
+        style={{ background: fill, color: ink, clipPath: `inset(0 ${100 - Math.round(ratio * 100)}% 0 0 round 9999px)` }}
+      >
+        {content}
       </span>
     </div>
   );

@@ -57,7 +57,7 @@ export default function CameraMoreInfo({ entityId, widgetId }: { entityId: strin
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+              className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
                 mode === m ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
               }`}
             >

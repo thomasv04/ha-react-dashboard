@@ -78,7 +78,7 @@ function HorizontalBattery({ level, state }: { level: number; state: string }) {
       <div className='flex flex-col'>
         <span className='text-4xl font-bold text-[var(--ds-ink)]'>{level}%</span>
         <span
-          className={`text-sm font-medium mt-1 ${isCharging ? 'text-[var(--ds-good)]' : isDischarging ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]'}`}
+          className={`text-sm font-medium mt-1 ${isCharging ? 'text-[var(--ds-good-text)]' : isDischarging ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]'}`}
         >
           {isCharging && <BatteryCharging size={14} className='inline mr-1' />}
           {isCharging ? 'En charge' : isDischarging ? 'En décharge' : 'Veille'}
@@ -237,7 +237,7 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
                 <button
                   key={tab.id}
                   onClick={() => setHistoryTab(tab.id)}
-                  className={`h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+                  className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
                     historyTab === tab.id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
                   }`}
                 >
@@ -274,7 +274,7 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
                       value: packState === 'charging' ? 'En charge' : packState === 'discharging' ? 'En décharge' : 'Veille',
                       color:
                         packState === 'charging'
-                          ? 'text-[var(--ds-good)]'
+                          ? 'text-[var(--ds-good-text)]'
                           : packState === 'discharging'
                             ? 'text-[var(--ds-heat-ink)]'
                             : 'text-[var(--ds-ink-muted)]',

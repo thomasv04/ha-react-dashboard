@@ -253,7 +253,7 @@ function ChildRow({ child, onRemove }: { child: GroupChild; onRemove: () => void
           onClick={onRemove}
           aria-label={t('common.delete')}
           title={t('common.delete')}
-          className={cn(ROUND, 'text-[var(--ds-alert)]')}
+          className={cn(ROUND, 'text-[var(--ds-alert-text)]')}
         >
           <Trash2 size={16} />
         </button>

@@ -144,9 +144,10 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
   const shiftMonth = (delta: number) => setCursor(addMonths(cursor, delta));
   const shiftSelected = (delta: number) => select(shiftDay(selected, delta));
 
-  const navBtn = 'flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)]';
+  const navBtn =
+    'touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)]';
   const pillBtn =
-    'flex h-10 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold text-[var(--ds-ink)]';
+    'touch-target flex h-10 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold text-[var(--ds-ink)]';
 
   const monthPane = (
     <section
@@ -157,57 +158,63 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
         <button type='button' className={navBtn} onClick={() => shiftMonth(-1)} aria-label={t('widgets.calendar.moreInfo.prevMonth')}>
           <ChevronLeft size={18} />
         </button>
-        <h3 className='truncate text-xl font-bold text-[var(--ds-accent)] first-letter:uppercase'>{monthLabel}</h3>
+        <h3 className='truncate text-xl font-bold text-[var(--ds-accent-text)] first-letter:uppercase'>{monthLabel}</h3>
         <button type='button' className={navBtn} onClick={() => shiftMonth(1)} aria-label={t('widgets.calendar.moreInfo.nextMonth')}>
           <ChevronRight size={18} />
         </button>
       </header>
 
-      <div role='grid' className='grid grid-cols-7 gap-y-1 text-center'>
-        {weekdayOrder(formats.firstDayOfWeek).map(wd => (
-          <div key={wd} role='columnheader' className='pb-1 text-xs font-semibold uppercase text-[var(--ds-ink-muted)]'>
-            {weekdayLabel(wd)}
+      <div role='grid' aria-label={monthLabel} className='grid grid-cols-7 gap-y-1 text-center'>
+        <div role='row' className='contents'>
+          {weekdayOrder(formats.firstDayOfWeek).map(wd => (
+            <div key={wd} role='columnheader' className='pb-1 text-xs font-semibold uppercase text-[var(--ds-ink-muted)]'>
+              {weekdayLabel(wd)}
+            </div>
+          ))}
+        </div>
+        {weeks.map(week => (
+          <div key={week[0].key} role='row' className='contents'>
+            {week.map(day => {
+              const events = byDay.get(day.key) ?? [];
+              const colors = [...new Set(events.map(e => e.color))].slice(0, MAX_DOTS);
+              const isToday = day.key === todayKey;
+              const isSelected = day.key === selected;
+              return (
+                <button
+                  key={day.key}
+                  type='button'
+                  role='gridcell'
+                  data-day={day.key}
+                  aria-selected={isSelected}
+                  aria-current={isToday ? 'date' : undefined}
+                  aria-label={
+                    events.length
+                      ? `${fromDayKey(day.key).toLocaleDateString(formats.locale, { dateStyle: 'full' })}, ${t('widgets.calendar.moreInfo.hasEvents', { count: events.length })}`
+                      : undefined
+                  }
+                  onClick={() => select(day.key)}
+                  className='flex h-12 flex-col items-center justify-center gap-0.5'
+                >
+                  <span
+                    className={cn(
+                      'flex size-9 items-center justify-center rounded-full text-[15px] font-semibold',
+                      !day.inMonth && 'font-normal text-[var(--ds-ink-muted)]',
+                      isSelected && 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
+                      !isSelected && isToday && 'ring-2 ring-[var(--ds-accent)]'
+                    )}
+                  >
+                    {day.date}
+                  </span>
+                  <span className='flex h-1.5 gap-0.5' aria-hidden='true'>
+                    {colors.map(c => (
+                      <span key={c} className='size-1.5 rounded-full' style={{ background: c }} />
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         ))}
-        {weeks.flat().map(day => {
-          const events = byDay.get(day.key) ?? [];
-          const colors = [...new Set(events.map(e => e.color))].slice(0, MAX_DOTS);
-          const isToday = day.key === todayKey;
-          const isSelected = day.key === selected;
-          return (
-            <button
-              key={day.key}
-              type='button'
-              role='gridcell'
-              data-day={day.key}
-              aria-selected={isSelected}
-              aria-current={isToday ? 'date' : undefined}
-              aria-label={
-                events.length
-                  ? `${fromDayKey(day.key).toLocaleDateString(formats.locale, { dateStyle: 'full' })}, ${t('widgets.calendar.moreInfo.hasEvents', { count: events.length })}`
-                  : undefined
-              }
-              onClick={() => select(day.key)}
-              className='flex h-12 flex-col items-center justify-center gap-0.5'
-            >
-              <span
-                className={cn(
-                  'flex size-9 items-center justify-center rounded-full text-[15px] font-semibold',
-                  !day.inMonth && 'text-[var(--ds-ink-muted)] opacity-50',
-                  isSelected && 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
-                  !isSelected && isToday && 'ring-2 ring-[var(--ds-accent)]'
-                )}
-              >
-                {day.date}
-              </span>
-              <span className='flex h-1.5 gap-0.5' aria-hidden='true'>
-                {colors.map(c => (
-                  <span key={c} className='size-1.5 rounded-full' style={{ background: c }} />
-                ))}
-              </span>
-            </button>
-          );
-        })}
       </div>
     </section>
   );
@@ -232,7 +239,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
         {entityIds.length === 0 ? (
           <li className='py-8 text-center text-[var(--ds-ink-muted)]'>{t('widgets.calendar.noCalendar')}</li>
         ) : error ? (
-          <li className='py-8 text-center text-[var(--ds-alert)]'>{t('widgets.calendar.error')}</li>
+          <li className='py-8 text-center text-[var(--ds-alert-text)]'>{t('widgets.calendar.error')}</li>
         ) : loading && !data ? (
           <li className='py-8 text-center text-[var(--ds-ink-muted)]'>{t('common.loading')}</li>
         ) : dayEvents.length === 0 ? (

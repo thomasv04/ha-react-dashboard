@@ -57,7 +57,7 @@ export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: s
                   {
                     label: t('common.moreInfo.state'),
                     value: isOn ? t('common.active') : t('common.inactive'),
-                    color: isOn ? 'text-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]',
+                    color: isOn ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]',
                   },
                 ],
               },

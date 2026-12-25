@@ -956,7 +956,7 @@ function HeightRow({
             aria-label={t('layout.panel.heightInput')}
             onBlur={e => commit(e.currentTarget)}
             onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
-            className='h-9 w-14 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] text-center font-semibold outline-none'
+            className='h-11 w-14 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] text-center font-semibold outline-none'
           />
           {t('layout.panel.heightSuffix')}
         </span>
@@ -1047,7 +1047,7 @@ function PanelSettings({
             onClose();
             removePanel(panel.id);
           }}
-          className='flex h-12 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert)] text-[15px] font-semibold text-white'
+          className='flex h-12 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] text-[15px] font-semibold text-white'
         >
           <Trash2 size={18} />
           {confirming ? t('layout.panel.removeConfirm') : t('layout.panel.remove')}

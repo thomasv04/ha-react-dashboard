@@ -245,7 +245,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
           role='alert'
           className='flex gap-3 rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-warm-light)_12%,transparent)] p-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ds-warm-light)_35%,transparent)]'
         >
-          <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-warm-light)_20%,transparent)] text-[var(--ds-warm-light)]'>
+          <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-warm-light)_20%,transparent)] text-[var(--ds-warm-text)]'>
             <AlertTriangle size={18} aria-hidden='true' />
           </span>
           <div className='min-w-0'>
@@ -305,7 +305,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
         <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
           <div className='flex items-center justify-between'>
             <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
-            <button onClick={() => openEvents(null)} className='text-[15px] font-semibold text-[var(--ds-accent)]'>
+            <button onClick={() => openEvents(null)} className='text-[15px] font-semibold text-[var(--ds-accent-text)]'>
               {t('layout.phone.cameras.seeAll')}
             </button>
           </div>
