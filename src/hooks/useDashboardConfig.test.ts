@@ -1,6 +1,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
-import { resetConfigLoadState, useDashboardConfig, wallPanelWidgetConfigsOf } from './useDashboardConfig';
+import { resetConfigLoadState, sanitizeConfig, useDashboardConfig, wallPanelWidgetConfigsOf } from './useDashboardConfig';
+import { DEFAULT_WALLPANEL_CONFIG } from '@/types/wallpanel';
 import type { DashboardConfigV2 } from '@/context/DashboardLayoutContext';
 
 // ── Mocks ───────────────────────────────────────────────────────────────────────
@@ -396,6 +397,45 @@ const wallPanelWith = (widgetIds: string[], widgetConfigs = {}) => ({
     cols: { lg: 12, md: 8, sm: 4 },
   } as never,
   widgetConfigs,
+});
+
+describe('sanitizeConfig', () => {
+  const repair = (part: object) =>
+    sanitizeConfig({
+      version: 2,
+      pages: [{ id: 'home', label: 'Accueil', type: 'grid', order: 0 }],
+      layouts: {},
+      widgetConfigs: {},
+      ...part,
+    } as never).config;
+
+  it.each([{}, { labels: { a: 'b' } }, { panels: 'x' }])('rend au menu de gauche une liste : %o', dock => {
+    expect(repair({ dock }).dock?.panels).toEqual([]);
+  });
+
+  it.each([{ config: {} }, {}, { config: { image_urls: 'x', style: null } }])('complète l’écran de veille : %o', wallPanel => {
+    const { config, layout } = repair({ wallPanel }).wallPanel!;
+    expect(config).toEqual({ ...DEFAULT_WALLPANEL_CONFIG, widgetExtent: undefined });
+    expect(layout).toEqual({ panels: [] });
+  });
+
+  it('garde les réglages présents, et n’invente ni menu ni écran de veille', () => {
+    const wallPanel = {
+      config: { enabled: true, idle_time: 7, image_urls: ['a.jpg'], style: { backgroundBlur: 3 }, widgetAnchor: 'left' },
+    };
+    expect(repair({ wallPanel }).wallPanel!.config).toMatchObject(wallPanel.config);
+    expect(repair({ dock: { panels: ['volets'], labels: true } }).dock).toEqual({ panels: ['volets'], labels: true });
+    expect(repair({})).toMatchObject({ dock: undefined, wallPanel: undefined, customPanels: undefined });
+  });
+
+  it('montre sans icône ni pastilles la page dont elles sont illisibles, et écarte la modale sans contenu', () => {
+    const config = repair({
+      pages: [{ id: 'home', label: 'Accueil', type: 'grid', order: 0, icon: [], badges: [{}, 'light.salon'] }],
+      customPanels: [null, { id: 'vide' }, { id: 'volets', name: 'Volets', icon: {}, blocks: [] }],
+    });
+    expect(config.pages[0]).toMatchObject({ label: 'Accueil', icon: undefined, badges: ['light.salon'] });
+    expect(config.customPanels).toEqual([{ id: 'volets', name: 'Volets', blocks: [] }]);
+  });
 });
 
 describe('wallPanelWidgetConfigsOf', () => {

@@ -2,8 +2,9 @@ import type { DashboardConfigV2, DashboardLayout, GridWidget } from '@/context/D
 import { DEFAULT_AUTO_THEME, DEFAULT_PERF_SETTINGS, withKnownThemes } from '@/context/ThemeContext';
 import { normalizeThemeId } from '@/config/themes';
 import { sanitizeConfig, wallPanelWidgetConfigsOf } from '@/hooks/useDashboardConfig';
-import { DEFAULT_WALLPANEL_CONFIG } from '@/types/wallpanel';
+import { DEFAULT_WALLPANEL_CONFIG, gesturesOf, widgetExtentOf } from '@/types/wallpanel';
 import { EMPTY_LAYOUT, layoutWidgets } from '@/lib/panel-grid';
+import { isObject } from '@/lib/utils';
 import { sortPages } from '@/components/shell/page-icon';
 import type { ConfigSnapshot, ThemeSettingsSnapshot } from '@/lib/config-string';
 
@@ -21,8 +22,14 @@ export interface ImportPreview {
   dropped: number;
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isObjectMap = (v: unknown) => isObject(v) && Object.values(v).every(isObject);
+const isTextList = (v: unknown) => Array.isArray(v) && v.every(item => typeof item === 'string');
+/** Une disposition en panneaux, ou en grilles d'avant la 4.0. */
+const isLayout = (v: unknown) =>
+  isObject(v) &&
+  (Array.isArray(v.panels)
+    ? v.panels.every(p => isObject(p) && Array.isArray(p.widgets))
+    : isObject(v.widgets) && Array.isArray(v.widgets.lg));
 
 /**
  * Vrai si le dashboard sait afficher cette configuration. Une configuration décodée peut encore être incomplète (fichier
@@ -38,12 +45,14 @@ export function isUsableSnapshot({ theme, dashboard }: ConfigSnapshot): boolean 
     dashboard.version === 2 &&
     Array.isArray(dashboard.pages) &&
     dashboard.pages.some(p => isObject(p) && typeof p.id === 'string') &&
-    isObjectMap(dashboard.layouts) &&
+    isObject(dashboard.layouts) &&
+    Object.values(dashboard.layouts).every(isLayout) &&
     isObjectMap(dashboard.widgetConfigs) &&
-    (wallPanel == null || (isObject(wallPanel) && isObject(wallPanel.config))) &&
+    (wallPanel == null ||
+      (isObject(wallPanel) && isObject(wallPanel.config) && isTextList(wallPanel.config.image_urls) && isObject(wallPanel.config.style))) &&
     (customPanels == null ||
       (Array.isArray(customPanels) && customPanels.every(p => isObject(p) && typeof p.id === 'string' && Array.isArray(p.blocks)))) &&
-    (dock == null || isObject(dock))
+    (dock == null || (isObject(dock) && isTextList(dock.panels)))
   );
 }
 
@@ -72,11 +81,14 @@ const pageContent = ({ pages, layouts, widgetConfigs }: DashboardConfigV2, id: s
   configs: widgetsOf(layouts[id]).map(w => widgetConfigs[id]?.[w.id]),
 });
 
-const wallPanelOf = (config: DashboardConfigV2) => ({
-  config: { ...DEFAULT_WALLPANEL_CONFIG, ...config.wallPanel?.config },
-  layout: config.wallPanel?.layout ?? EMPTY_LAYOUT,
-  widgetConfigs: wallPanelWidgetConfigsOf(config),
-});
+const wallPanelOf = (dashboard: DashboardConfigV2) => {
+  const config = dashboard.wallPanel?.config ?? DEFAULT_WALLPANEL_CONFIG;
+  return {
+    config: { ...config, widgetExtent: widgetExtentOf(config), gestures: gesturesOf(config) },
+    layout: dashboard.wallPanel?.layout ?? EMPTY_LAYOUT,
+    widgetConfigs: wallPanelWidgetConfigsOf(dashboard),
+  };
+};
 
 /** Compare la configuration en place à celle du fichier, lue comme le dashboard la lira au rechargement. */
 export function previewImport(

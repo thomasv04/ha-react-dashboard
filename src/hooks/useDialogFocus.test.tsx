@@ -18,11 +18,8 @@ function Dialog({ onClose, field }: { onClose: () => void; field?: boolean }) {
   );
 }
 
-function App({ field, fromMenu }: { field?: boolean; fromMenu?: boolean }) {
+function App({ field, gone }: { field?: boolean; gone?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [gone, setGone] = useState(false);
-  // Une entrée du lanceur part juste après avoir ouvert la fenêtre.
-  useEffect(() => setGone(!!fromMenu && open), [fromMenu, open]);
   return (
     <>
       <button data-focus-return>lanceur</button>
@@ -32,10 +29,11 @@ function App({ field, fromMenu }: { field?: boolean; fromMenu?: boolean }) {
   );
 }
 
-const open = (props: { field?: boolean; fromMenu?: boolean } = {}) => {
-  render(<App {...props} />);
+const open = (props: { field?: boolean } = {}) => {
+  const view = render(<App {...props} />);
   screen.getByText('ouvrir').focus();
   fireEvent.click(screen.getByText('ouvrir'));
+  return view;
 };
 
 describe('useDialogFocus', () => {
@@ -54,7 +52,8 @@ describe('useDialogFocus', () => {
   });
 
   it('revient au lanceur quand l’entrée qui l’a ouverte a disparu', () => {
-    open({ fromMenu: true });
+    // Le lanceur se referme juste après avoir ouvert la fenêtre.
+    open().rerender(<App gone />);
     fireEvent.click(screen.getByText('fermer'));
     expect(document.activeElement).toBe(screen.getByText('lanceur'));
   });

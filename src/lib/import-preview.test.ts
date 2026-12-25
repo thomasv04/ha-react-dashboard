@@ -88,6 +88,16 @@ describe('isUsableSnapshot', () => {
     expect(isUsableSnapshot(base())).toBe(true);
   });
 
+  it('accepte des dispositions d’avant la 4.0, un menu et un écran de veille complets', () => {
+    const snapshot = base();
+    Object.assign(snapshot.dashboard, {
+      layouts: { home: { widgets: { lg: [] } } },
+      dock: { panels: [], labels: true },
+      wallPanel: { config: { image_urls: [], style: {} }, layout: { panels: [] }, widgetConfigs: {} },
+    });
+    expect(isUsableSnapshot(snapshot)).toBe(true);
+  });
+
   it.each([
     ['sans page', { pages: [] }],
     ['pages sans identifiant', { pages: [{}, null] }],
@@ -96,7 +106,16 @@ describe('isUsableSnapshot', () => {
     ['sans réglages de cartes', { widgetConfigs: undefined }],
     ['version inconnue', { version: 3 }],
     ['modale sans contenu', { customPanels: [{ id: 'x' }] }],
+    ['disposition sans panneaux', { layouts: { home: {} } }],
+    ['panneaux illisibles', { layouts: { home: { panels: 'x' } } }],
     ['écran de veille sans réglages', { wallPanel: {} }],
+    ['écran de veille aux réglages vides', { wallPanel: { config: {} } }],
+    [
+      'écran de veille sans photos ni style',
+      { wallPanel: { config: { enabled: true, idleTimeout: 60 }, layout: { panels: [] }, widgetConfigs: {} } },
+    ],
+    ['menu de gauche vide', { dock: {} }],
+    ['menu de gauche sans liste', { dock: { labels: { a: 'b' } } }],
   ])('refuse un tableau incomplet : %s', (_name, part) => {
     const snapshot = base();
     Object.assign(snapshot.dashboard, part);

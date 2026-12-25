@@ -63,7 +63,8 @@ describe("aperçu avant l'import", () => {
     expect(preview).toHaveTextContent('importCardsRemoved1');
     expect(preview).toHaveTextContent('importSettings1 · settings.system_section.importSetting_theme');
     expect(preview).not.toHaveTextContent('importCardsAdded');
-    expect(preview).toHaveFocus();
+    // Le focus suit l'affichage de peu.
+    await waitFor(() => expect(preview).toHaveFocus());
     expect(saveConfig).not.toHaveBeenCalled();
     expect(importSettings).not.toHaveBeenCalled();
   });
