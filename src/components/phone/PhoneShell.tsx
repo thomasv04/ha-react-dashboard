@@ -23,7 +23,7 @@ import { Launcher } from '@/components/shell/Launcher';
 import { AssistSheet } from '@/components/assist/AssistSheet';
 import { MusicMiniPlayer } from '@/components/music/MusicMiniPlayer';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
-import { pageIcon, sortPages } from '@/components/shell/page-icon';
+import { isTilePage, pageIcon, sortPages } from '@/components/shell/page-icon';
 import { pickMassPlayer, rememberedPlayer } from '@/lib/music-assistant';
 import { layoutWidgets } from '@/lib/panel-grid';
 import { cn } from '@/lib/utils';
@@ -102,25 +102,27 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
     if (isEditMode) setEditMode(false);
   }, [isEditMode, setEditMode]);
 
-  // Le plan est une page : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
+  // Le plan est une page, celle des caméras du grand écran aussi : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
   // (lien `#maison`, retour du navigateur, écran de veille sur le plan). Un onglet qui disparaît
   // (plus de Music Assistant) ramène à la maison ; un onglet de page dont la page n'est plus affichée aussi.
   const active: PhoneTab =
     currentPage?.type === 'floorplan'
       ? 'plan'
-      : tab === 'plan' ||
-          (tab === 'music' && !musicPlayer) ||
-          (tab.startsWith('page:') && !tabPages.some(p => `page:${p.id}` === tab && p.id === currentPage?.id))
-        ? 'home'
-        : tab;
+      : currentPage?.type === 'cameras'
+        ? 'cameras'
+        : tab === 'plan' ||
+            (tab === 'music' && !musicPlayer) ||
+            (tab.startsWith('page:') && !tabPages.some(p => `page:${p.id}` === tab && p.id === currentPage?.id))
+          ? 'home'
+          : tab;
   const onPageTab = active.startsWith('page:');
 
   const setTab = (next: PhoneTab) => {
     // Le plan est une page : y aller, c'est l'ouvrir ; en revenir, retrouver une page à tuiles.
     if (next === 'plan' && plan) setCurrentPage(plan.id);
     else if (next.startsWith('page:')) setCurrentPage(next.slice(5));
-    else if (currentPage?.type === 'floorplan' || onPageTab)
-      setCurrentPage(homePage ?? sortPages(pages).find(p => p.type !== 'floorplan')?.id ?? 'home');
+    else if ((currentPage && !isTilePage(currentPage)) || onPageTab)
+      setCurrentPage(homePage ?? sortPages(pages).find(isTilePage)?.id ?? 'home');
     setTabState(next);
     setNotificationsSeen(null);
     setSearchOpen(false);
@@ -302,7 +304,7 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   // `fixed` : la page d'un onglet, sans liste des autres.
-  const choices = fixed ? [] : sortPages(pages).filter(p => p.type !== 'floorplan');
+  const choices = fixed ? [] : sortPages(pages).filter(isTilePage);
 
   useEffect(() => {
     if (!open) return;
@@ -449,12 +451,12 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
   );
 }
 
-/** La page d'accueil choisie pour le téléphone, si elle existe encore et n'est pas le plan (il a son onglet). */
+/** La page d'accueil choisie pour le téléphone, si elle existe encore et porte des tuiles (le plan et les caméras ont leur onglet). */
 export function phoneHomePage(pages: Page[], chosen: string): string | undefined {
-  return pages.some(p => p.id === chosen && p.type !== 'floorplan') ? chosen : undefined;
+  return pages.some(p => p.id === chosen && isTilePage(p)) ? chosen : undefined;
 }
 
-/** Les pages ajoutées à la barre du bas, dans l'ordre choisi : celles qui existent encore, hors plan (il a son onglet). */
+/** Les pages ajoutées à la barre du bas, dans l'ordre choisi : celles qui existent encore, hors plan et caméras (ils ont leur onglet). */
 export function phoneTabPages(pages: Page[], chosen: string[]): Page[] {
-  return chosen.flatMap(id => pages.filter(p => p.id === id && p.type !== 'floorplan'));
+  return chosen.flatMap(id => pages.filter(p => p.id === id && isTilePage(p)));
 }

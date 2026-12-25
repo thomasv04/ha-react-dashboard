@@ -24,6 +24,9 @@ export const MORE_INFO_COMPONENTS: Record<
 /** Fiches qui occupent tout l'écran au lieu de la feuille latérale. */
 export const MORE_INFO_FULLSCREEN = new Set(['calendar', 'media_player', 'music']);
 
+/** Fiches élargies au grand écran : la vidéo et la liste des événements côte à côte. */
+export const MORE_INFO_WIDE = new Set(['camera']);
+
 /** Applis plein écran : bord à bord, sans croix — elles portent leur propre bouton de fermeture. */
 export const MORE_INFO_APPS = new Set(['music', 'media_player']);
 

@@ -25,7 +25,7 @@ export function EditButton() {
   const { isEditMode, setEditMode, editPanelId, setEditPanelId } = useEditMode();
   const { saveLayout, allLayouts, undo, redo, canUndo, canRedo, removeWidgets, addPanel } = useDashboardLayout();
   const { allWidgetConfigsByPage } = useWidgetConfig();
-  const { pages } = usePages();
+  const { pages, currentPage } = usePages();
   const { config: wpConfig, wallPanelLayout, wallPanelWidgetConfigs } = useWallPanel();
   const { panels: customPanels, dock } = useCustomPanels();
   const selection = useGridSelection();
@@ -267,15 +267,18 @@ export function EditButton() {
               {/* Ajouter : un panneau sur la carte, une tuile dans un panneau.
                   `title` : sous 640 px le libellé disparaît, le bouton se
                   retrouverait sans nom accessible. */}
-              <button
-                onClick={() => (editPanelId ? setShowAddModal(true) : addPanel())}
-                data-tour='add'
-                title={editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}
-                className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[15px] font-semibold text-[var(--ds-ink)]'
-              >
-                <Plus size={18} />
-                <span className='hidden sm:inline'>{editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}</span>
-              </button>
+              {/* La page Caméras n'a pas de panneaux. */}
+              {currentPage?.type !== 'cameras' && (
+                <button
+                  onClick={() => (editPanelId ? setShowAddModal(true) : addPanel())}
+                  data-tour='add'
+                  title={editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}
+                  className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[15px] font-semibold text-[var(--ds-ink)]'
+                >
+                  <Plus size={18} />
+                  <span className='hidden sm:inline'>{editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}</span>
+                </button>
+              )}
 
               {/* Abandonner les modifications — confirmé par un second appui. */}
               <button
