@@ -27,6 +27,21 @@ test('Paramètres au clavier : le focus entre dans la fenêtre et y reste', asyn
   expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('solid');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  // L'entrée du lanceur n'existe plus : le focus revient au bouton des apps.
+  await expect(page.getByRole('button', { name: 'Ouvrir les apps' })).toBeFocused();
+});
+
+test('galerie de widgets : la recherche est prête, et le focus revient au bouton à la fermeture', async ({ page }) => {
+  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
+  const opener = page.getByRole('button', { name: 'Ajouter une tuile' }).first();
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const gallery = page.getByRole('dialog', { name: 'Ajouter un widget' });
+  await expect(gallery.getByPlaceholder('Rechercher un widget...')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(gallery).toHaveCount(0);
+  await expect(opener).toBeFocused();
 });
 
 test('un curseur au clavier montre son contour', async ({ page }) => {
@@ -55,4 +70,12 @@ test('mode édition : les commandes d’une tuile font au moins 44 px au doigt',
     const size = await button.evaluate(el => parseFloat(getComputedStyle(el, '::after').width));
     expect(size, name).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('sur le fond noir d’une caméra, le contour du focus est blanc', async ({ page }) => {
+  // Un bouton posé là exprès : la règle est la même pour toutes les images, sans dépendre d'un flux vidéo.
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', '<div class="bg-black"><button id="essai">x</button></div>'));
+  await page.keyboard.press('Tab');
+  await page.locator('#essai').focus();
+  await expect(page.locator('#essai')).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
 });

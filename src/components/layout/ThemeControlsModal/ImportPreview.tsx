@@ -23,10 +23,16 @@ export function ImportPreview({
   useEffect(() => ref.current?.focus(), []);
 
   const names = (list: string[]) => list.map(n => `« ${n} »`).join(', ');
-  const rows: { label: string; count: number; detail?: string }[] = [
+  const rows: { label: string; count: number; value?: string; detail?: string }[] = [
     { label: t('settings.system_section.importPagesAdded'), count: pages.added.length, detail: names(pages.added) },
     { label: t('settings.system_section.importPagesReplaced'), count: pages.replaced.length, detail: names(pages.replaced) },
     { label: t('settings.system_section.importPagesRemoved'), count: pages.removed.length, detail: names(pages.removed) },
+    {
+      label: t('settings.system_section.importPagesOrder'),
+      count: pages.reordered.length,
+      value: t('settings.system_section.importPagesOrderChanged'),
+      detail: names(pages.reordered),
+    },
     { label: t('settings.system_section.importCardsAdded'), count: cards.added },
     { label: t('settings.system_section.importCardsReplaced'), count: cards.replaced },
     { label: t('settings.system_section.importCardsRemoved'), count: cards.removed },
@@ -56,7 +62,7 @@ export function ImportPreview({
             <div key={row.label} className='flex flex-wrap items-baseline gap-x-2'>
               <dt>{row.label}</dt>
               <dd className='min-w-0 break-words'>
-                <strong className='tabular-nums'>{row.count}</strong>
+                <strong className='tabular-nums'>{row.value ?? row.count}</strong>
                 {row.detail && ` · ${row.detail}`}
               </dd>
             </div>

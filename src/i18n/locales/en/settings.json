@@ -114,6 +114,8 @@
     "importPagesAdded": "Pages added",
     "importPagesReplaced": "Pages replaced",
     "importPagesRemoved": "Pages removed",
+    "importPagesOrder": "Page order",
+    "importPagesOrderChanged": "changed",
     "importCardsAdded": "Cards added",
     "importCardsReplaced": "Cards changed",
     "importCardsRemoved": "Cards removed",

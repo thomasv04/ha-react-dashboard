@@ -10,8 +10,8 @@ const tabbable = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => !el.matches(':disabled') && el.checkVisibility?.() !== false);
 
 function hold(dialog: HTMLElement) {
+  const root = dialog.getRootNode() as Document | ShadowRoot;
   const opener = focusedIn(dialog);
-  // Un champ `autoFocus` a déjà pris le focus : il le garde.
   if (!dialog.contains(opener)) dialog.focus({ preventScroll: true });
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -32,7 +32,9 @@ function hold(dialog: HTMLElement) {
     // Le focus est resté dans la fenêtre qui part : il retourne là d'où il venait. Ailleurs, on n'y touche pas.
     const current = document.activeElement;
     const lost = !current || current === document.body || !current.isConnected || dialog.contains(focusedIn(dialog));
-    if (lost && opener?.isConnected && !dialog.contains(opener)) opener.focus({ preventScroll: true });
+    if (!lost || !opener) return;
+    const back = opener.isConnected && !dialog.contains(opener) ? opener : root.querySelector<HTMLElement>('[data-focus-return]');
+    back?.focus({ preventScroll: true });
   };
 }
 
@@ -41,6 +43,10 @@ function hold(dialog: HTMLElement) {
  * rond, et il revient à la fermeture sur l'élément qui l'a ouverte. Sans ça, il
  * restait sur la carte masquée derrière la fiche. À poser en `ref`, avec
  * `tabIndex={-1}` et `outline-none`, sur l'élément `role='dialog'`.
+ *
+ * Ouverte depuis le lanceur, qui se referme aussitôt, elle rend le focus au
+ * bouton marqué `data-focus-return`. Un champ à activer d'office le fait dans un
+ * `useEffect` : avec `autoFocus`, il passerait avant que l'on note d'où l'on vient.
  */
 export function useDialogFocus() {
   const release = useRef<(() => void) | null>(null);

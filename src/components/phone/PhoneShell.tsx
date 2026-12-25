@@ -238,7 +238,13 @@ function PhoneHome({
   return (
     <div className={cn('flex flex-col gap-3.5 px-4 pb-[180px]', PHONE_TOP)}>
       <div className='flex items-center gap-2.5'>
-        <button onClick={onMenu} aria-label={t('layout.phone.menu')} title={t('layout.phone.menu')} className={PHONE_ROUND}>
+        <button
+          data-focus-return
+          onClick={onMenu}
+          aria-label={t('layout.phone.menu')}
+          title={t('layout.phone.menu')}
+          className={PHONE_ROUND}
+        >
           <AlignLeft size={18} aria-hidden='true' />
         </button>
         <PagePill fixed={bare} />

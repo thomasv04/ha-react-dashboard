@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { EASE_OUT } from '@/lib/motion-tokens';
 import { X, Search } from 'lucide-react';
@@ -25,6 +25,9 @@ interface AddWidgetModalProps {
 export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProps) {
   const { t } = useI18n();
   const dialogRef = useDialogFocus();
+  const searchRef = useRef<HTMLInputElement>(null);
+  // Pas `autoFocus` : il passerait avant `useDialogFocus`, qui ne saurait plus où rendre le focus.
+  useEffect(() => searchRef.current?.focus(), []);
   const { addWidgetByType } = useDashboardLayout();
   const { setEditingWidgetId, updateWidgetConfig } = useWidgetConfig();
   const [search, setSearch] = useState('');
@@ -137,12 +140,12 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
               <label className='flex h-14 flex-1 items-center gap-3 rounded-full bg-[var(--ds-surface-1)] px-5 text-[var(--ds-ink-muted)] focus-within:outline-2 focus-within:outline-[var(--ds-accent)]'>
                 <Search size={20} className='shrink-0' />
                 <input
+                  ref={searchRef}
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder={t('layout.searchWidget')}
                   aria-label={t('layout.searchWidget')}
                   className='min-w-0 flex-1 bg-transparent text-lg text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
-                  autoFocus
                 />
                 {search && (
                   <button

@@ -4,6 +4,7 @@ import { normalizeThemeId } from '@/config/themes';
 import { sanitizeConfig, wallPanelWidgetConfigsOf } from '@/hooks/useDashboardConfig';
 import { DEFAULT_WALLPANEL_CONFIG } from '@/types/wallpanel';
 import { EMPTY_LAYOUT, layoutWidgets } from '@/lib/panel-grid';
+import { sortPages } from '@/components/shell/page-icon';
 import type { ConfigSnapshot, ThemeSettingsSnapshot } from '@/lib/config-string';
 
 /** Ce qu'un import remplace en dehors des pages. */
@@ -11,8 +12,8 @@ export type ImportSetting = 'theme' | 'display' | 'autoTheme' | 'wallPanel' | 'c
 
 /** Ce que l'import va changer, calculé sans rien enregistrer. */
 export interface ImportPreview {
-  /** Noms des pages. */
-  pages: { added: string[]; replaced: string[]; removed: string[] };
+  /** Noms des pages. `reordered` : toutes, dans leur nouvel ordre ; vide si celles qui restent gardent le leur. */
+  pages: { added: string[]; replaced: string[]; removed: string[]; reordered: string[] };
   /** Nombre de cartes, écran de veille non compris. */
   cards: { added: number; replaced: number; removed: number };
   settings: ImportSetting[];
@@ -64,9 +65,9 @@ function cardsOf({ pages, layouts, widgetConfigs }: DashboardConfigV2) {
   return cards;
 }
 
-/** Tout ce que montre une page : ses réglages, ses panneaux, et les réglages des cartes posées dessus. */
+/** Tout ce que montre une page : ses réglages, ses panneaux, et les réglages des cartes posées dessus. Sa place se compare à part. */
 const pageContent = ({ pages, layouts, widgetConfigs }: DashboardConfigV2, id: string) => ({
-  page: pages.find(p => p.id === id),
+  page: { ...pages.find(p => p.id === id), order: undefined },
   layout: layouts[id] ?? EMPTY_LAYOUT,
   configs: widgetsOf(layouts[id]).map(w => widgetConfigs[id]?.[w.id]),
 });
@@ -87,6 +88,9 @@ export function previewImport(
 
   const kept = (config: DashboardConfigV2, id: string) => config.pages.some(p => p.id === id);
   const name = (p: { id: string; label?: string }) => p.label || p.id;
+  /** L'ordre des pages communes aux deux : celui des onglets, et celui de la liste, dont la première sert d'accueil. */
+  const order = ({ pages }: DashboardConfigV2) =>
+    [sortPages(pages), pages].map(list => list.map(p => p.id).filter(id => kept(before, id) && kept(after, id)));
   const oldCards = cardsOf(before);
   const newCards = cardsOf(after);
 
@@ -107,6 +111,7 @@ export function previewImport(
       added: after.pages.filter(p => !kept(before, p.id)).map(name),
       replaced: after.pages.filter(p => kept(before, p.id) && !same(pageContent(before, p.id), pageContent(after, p.id))).map(name),
       removed: before.pages.filter(p => !kept(after, p.id)).map(name),
+      reordered: same(order(before), order(after)) ? [] : sortPages(after.pages).map(name),
     },
     cards: {
       added: [...newCards.keys()].filter(k => !oldCards.has(k)).length,

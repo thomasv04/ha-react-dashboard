@@ -518,6 +518,10 @@ select option {
   outline: 2px solid var(--ds-accent-text, #3b82f6);
   outline-offset: 2px;
 }
+/* Sur l'image d'une caméra, le fond est noir dans les deux thèmes : l'accent du thème clair s'y perdait. */
+:where(.bg-black) :where(button, a, [role='button'], [role='slider'], [tabindex='0'], input, select, textarea):focus-visible {
+  outline-color: #ffffff;
+}
 
 /* ── Reduced motion / low-power ──────────────────────────────────────────── */
 

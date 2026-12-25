@@ -21,7 +21,7 @@ const base = (): ConfigSnapshot => ({
   },
 });
 const NOTHING = {
-  pages: { added: [], replaced: [], removed: [] },
+  pages: { added: [], replaced: [], removed: [], reordered: [] },
   cards: { added: 0, replaced: 0, removed: 0 },
   settings: [],
   dropped: 0,
@@ -40,10 +40,25 @@ describe('previewImport', () => {
 
     expect(previewImport(base(), next)).toEqual({
       ...NOTHING,
-      pages: { added: ['Jardin'], replaced: ['Accueil'], removed: ['Garage'] },
+      pages: { added: ['Jardin'], replaced: ['Accueil'], removed: ['Garage'], reordered: [] },
       // Ajoutées : d, e, f. Modifiée : a (autre lampe). Supprimées : b, et c avec sa page.
       cards: { added: 3, replaced: 1, removed: 2 },
     });
+  });
+
+  it('signale des pages seulement déplacées', () => {
+    const next = base();
+    next.dashboard.pages = [page('home', 'Accueil', 1), page('garage', 'Garage')];
+
+    expect(previewImport(base(), next)).toEqual({ ...NOTHING, pages: { ...NOTHING.pages, reordered: ['Garage', 'Accueil'] } });
+  });
+
+  it('ne parle pas de déplacement quand une page s’ajoute devant les autres', () => {
+    const next = base();
+    next.dashboard.pages = [page('jardin', 'Jardin'), page('home', 'Accueil', 1), page('garage', 'Garage', 2)];
+    next.dashboard.layouts.jardin = panel();
+
+    expect(previewImport(base(), next).pages).toEqual({ ...NOTHING.pages, added: ['Jardin'] });
   });
 
   it('nomme les réglages modifiés, défauts compris', () => {

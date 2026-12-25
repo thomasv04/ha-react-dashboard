@@ -1,31 +1,39 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { useDialogFocus } from './useDialogFocus';
 
-function Dialog({ onClose, autoFocus }: { onClose: () => void; autoFocus?: boolean }) {
+function Dialog({ onClose, field }: { onClose: () => void; field?: boolean }) {
   const ref = useDialogFocus();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (field) input.current?.focus();
+  }, [field]);
   return (
     <div ref={ref} role='dialog' tabIndex={-1}>
       <button onClick={onClose}>fermer</button>
       <button disabled>inactif</button>
-      <input aria-label='champ' autoFocus={autoFocus} />
+      <input aria-label='champ' ref={input} />
     </div>
   );
 }
 
-function App({ autoFocus }: { autoFocus?: boolean }) {
+function App({ field, fromMenu }: { field?: boolean; fromMenu?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [gone, setGone] = useState(false);
+  // Une entrée du lanceur part juste après avoir ouvert la fenêtre.
+  useEffect(() => setGone(!!fromMenu && open), [fromMenu, open]);
   return (
     <>
-      <button onClick={() => setOpen(true)}>ouvrir</button>
-      {open && <Dialog onClose={() => setOpen(false)} autoFocus={autoFocus} />}
+      <button data-focus-return>lanceur</button>
+      {!gone && <button onClick={() => setOpen(true)}>ouvrir</button>}
+      {open && <Dialog onClose={() => setOpen(false)} field={field} />}
     </>
   );
 }
 
-const open = (autoFocus?: boolean) => {
-  render(<App autoFocus={autoFocus} />);
+const open = (props: { field?: boolean; fromMenu?: boolean } = {}) => {
+  render(<App {...props} />);
   screen.getByText('ouvrir').focus();
   fireEvent.click(screen.getByText('ouvrir'));
 };
@@ -38,9 +46,17 @@ describe('useDialogFocus', () => {
     expect(document.activeElement).toBe(screen.getByText('ouvrir'));
   });
 
-  it('laisse le focus au champ qui le prend de lui-même', () => {
-    open(true);
+  it('laisse le focus au champ qui le prend, et le rend quand même à la fermeture', () => {
+    open({ field: true });
     expect(document.activeElement).toBe(screen.getByLabelText('champ'));
+    fireEvent.click(screen.getByText('fermer'));
+    expect(document.activeElement).toBe(screen.getByText('ouvrir'));
+  });
+
+  it('revient au lanceur quand l’entrée qui l’a ouverte a disparu', () => {
+    open({ fromMenu: true });
+    fireEvent.click(screen.getByText('fermer'));
+    expect(document.activeElement).toBe(screen.getByText('lanceur'));
   });
 
   it('fait tourner Tab dans la fenêtre', () => {

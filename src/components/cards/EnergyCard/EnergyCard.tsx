@@ -61,9 +61,9 @@ export function EnergyCard() {
   const isTight = size.squat || size.h === 'short'; // 2 rangées : pas de grand chiffre
 
   // La batterie se lit à sa couleur : verte chargée, orange à mi-course, rouge presque vide.
-  const batteryFill = level > 60 ? 'var(--ds-good)' : level > 25 ? 'var(--ds-heat)' : 'var(--ds-alert)';
-  // `good-ink` se lit sur les trois ; le blanc, sur aucun.
-  const batteryInk = 'var(--ds-good-ink)';
+  const batteryFill = level > 60 ? 'var(--ds-good)' : level > 25 ? 'var(--ds-heat)' : 'var(--ds-alert-fill)';
+  // `good-ink` se lit sur le vert et l'orange, le blanc sur le rouge.
+  const batteryInk = level > 25 ? 'var(--ds-good-ink)' : '#ffffff';
 
   const pills = (
     <div className={cn('grid shrink-0 gap-2.5', isRow ? 'flex-1 grid-cols-3' : 'grid-cols-3')}>
