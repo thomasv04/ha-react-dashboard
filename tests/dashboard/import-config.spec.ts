@@ -87,7 +87,7 @@ test('aperçu : montre ce qui change, « Annuler » et un fichier abîmé laisse
   // Fichier coupé en route : une erreur claire, pas d'aperçu.
   await file.setInputFiles({ name: 'config.hadash', mimeType: 'text/plain', buffer: Buffer.from(text.slice(0, text.length / 2)) });
   await importer.click();
-  await expect(settings.getByRole('alert')).toContainText('Chaîne invalide');
+  await expect(settings.getByRole('alert')).toContainText('Configuration abîmée ou incomplète. Rien n');
   await expect(preview).toHaveCount(0);
 
   expect(writes).toEqual([]);
