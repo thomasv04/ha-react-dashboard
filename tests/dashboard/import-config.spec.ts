@@ -47,3 +47,49 @@ test('import partiel : rien ne repart seul, et « Terminer » n’efface pas le 
     await request.put(`${API}/api/config`, { data: before });
   }
 });
+
+test('aperçu : montre ce qui change, « Annuler » et un fichier abîmé laissent tout en place', async ({ page, request }) => {
+  const readConfig = async () => (await request.get(`${API}/api/config`)).json();
+  const before = await readConfig();
+  const home = before.pages[0];
+  const imported = {
+    ...before,
+    pages: [
+      { ...home, label: 'Maison' },
+      { ...home, id: 'jardin', label: 'Jardin', order: 1 },
+    ],
+  };
+  const theme = { themeId: 'light', perfSettings: {}, autoTheme: {} } as unknown as ConfigSnapshot['theme'];
+  const text = await encodeConfig({ v: 1, theme, dashboard: imported });
+  const writes: string[] = [];
+  page.on('request', r => {
+    if (r.method() === 'PUT' && r.url().includes('/api/config')) writes.push(r.url());
+  });
+
+  await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
+  await page.getByRole('button', { name: 'Paramètres' }).click();
+  const settings = page.getByRole('dialog');
+  await settings.getByRole('button', { name: 'Système', exact: true }).click();
+  const file = settings.locator('input[type=file]');
+  const importer = settings.getByRole('button', { name: 'Importer', exact: true });
+
+  await file.setInputFiles({ name: 'config.hadash', mimeType: 'text/plain', buffer: Buffer.from(text) });
+  await importer.click();
+  const preview = settings.getByRole('group', { name: "Aperçu de l'import" });
+  await expect(preview).toContainText('Pages ajoutées1 · « Jardin »');
+  await expect(preview).toContainText('Pages remplacées1 · « Maison »');
+  await expect(preview).toContainText('thème');
+  await preview.getByRole('button', { name: 'Annuler' }).click();
+  await expect(preview).toHaveCount(0);
+
+  // Fichier coupé en route : une erreur claire, pas d'aperçu.
+  await file.setInputFiles({ name: 'config.hadash', mimeType: 'text/plain', buffer: Buffer.from(text.slice(0, text.length / 2)) });
+  await importer.click();
+  await expect(settings.getByRole('alert')).toContainText('Chaîne invalide');
+  await expect(preview).toHaveCount(0);
+
+  expect(writes).toEqual([]);
+  expect(await readConfig()).toEqual(before);
+});

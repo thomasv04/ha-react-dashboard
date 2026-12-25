@@ -128,7 +128,7 @@ function sanitizeWidget(w: unknown): GridWidget | null {
  * barre d'onglets. Le reste du dashboard s'affiche. Renvoie le nombre
  * d'éléments retirés, pour pouvoir le dire à l'utilisateur.
  */
-function sanitizeConfig(config: DashboardConfigV2): { config: DashboardConfigV2; dropped: number } {
+export function sanitizeConfig(config: DashboardConfigV2): { config: DashboardConfigV2; dropped: number } {
   let dropped = 0;
 
   const pages = Array.isArray(config.pages) ? config.pages.filter(p => p && typeof p.id === 'string') : [...DEFAULT_PAGES];

@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import type { ConfigSnapshot } from './config-string';
+import { isUsableSnapshot, previewImport } from './import-preview';
+
+const page = (id: string, label: string, order = 0) => ({ id, label, type: 'grid' as const, order });
+const tile = (id: string) => ({ id, type: 'light' as const, w: 2, h: 2 });
+const panel = (...widgets: ReturnType<typeof tile>[]) => ({ panels: [{ id: 'p', cols: 6, widgets }] });
+
+const base = (): ConfigSnapshot => ({
+  v: 1,
+  theme: {
+    themeId: 'dark',
+    perfSettings: { reduceAnimations: false, disableShadows: false, disableModalAnimation: false, lowQualityCamera: false },
+    autoTheme: { enabled: false, lightTheme: 'light', darkTheme: 'dark' },
+  },
+  dashboard: {
+    version: 2,
+    pages: [page('home', 'Accueil'), page('garage', 'Garage', 1)],
+    layouts: { home: panel(tile('a'), tile('b')), garage: panel(tile('c')) },
+    widgetConfigs: { home: { a: { type: 'light', entityId: 'light.salon' } }, garage: {} },
+  },
+});
+const NOTHING = {
+  pages: { added: [], replaced: [], removed: [] },
+  cards: { added: 0, replaced: 0, removed: 0 },
+  settings: [],
+  dropped: 0,
+};
+
+describe('previewImport', () => {
+  it('ne trouve rien à changer dans la même configuration', () => {
+    expect(previewImport(base(), base())).toEqual(NOTHING);
+  });
+
+  it('nomme les pages ajoutées, remplacées, supprimées, et compte les cartes', () => {
+    const next = base();
+    next.dashboard.pages = [page('home', 'Accueil'), page('jardin', 'Jardin', 1)];
+    next.dashboard.layouts = { home: panel(tile('a'), tile('d')), jardin: panel(tile('e'), tile('f')) };
+    next.dashboard.widgetConfigs = { home: { a: { type: 'light', entityId: 'light.cuisine' } }, jardin: {} };
+
+    expect(previewImport(base(), next)).toEqual({
+      ...NOTHING,
+      pages: { added: ['Jardin'], replaced: ['Accueil'], removed: ['Garage'] },
+      // Ajoutées : d, e, f. Modifiée : a (autre lampe). Supprimées : b, et c avec sa page.
+      cards: { added: 3, replaced: 1, removed: 2 },
+    });
+  });
+
+  it('nomme les réglages modifiés, défauts compris', () => {
+    const next = base();
+    next.theme.themeId = 'light';
+    next.theme.perfSettings = {} as ConfigSnapshot['theme']['perfSettings'];
+    next.theme.autoTheme = { ...next.theme.autoTheme, enabled: true };
+    next.dashboard.dock = { panels: ['volets'], labels: true };
+    next.dashboard.customPanels = [{ id: 'volets', name: 'Volets', blocks: [] }];
+    next.dashboard.wallPanel = { config: { idle_time: 7 }, layout: { panels: [] }, widgetConfigs: {} } as never;
+
+    expect(previewImport(base(), next).settings).toEqual(['theme', 'autoTheme', 'wallPanel', 'customPanels', 'dock']);
+  });
+
+  it('compte les cartes illisibles, et lit les dispositions d’avant la 4.0', () => {
+    const next = base();
+    next.dashboard.layouts.home = { widgets: { lg: [{ ...tile('a'), x: 0, y: 0 }, { type: 'sans id' }] } } as never;
+
+    const preview = previewImport(base(), next);
+    expect(preview.dropped).toBe(1);
+    expect(preview.cards.removed).toBe(1);
+  });
+});
+
+describe('isUsableSnapshot', () => {
+  it('accepte une configuration exportée d’ici', () => {
+    expect(isUsableSnapshot(base())).toBe(true);
+  });
+
+  it.each([
+    ['sans page', { pages: [] }],
+    ['pages sans identifiant', { pages: [{}, null] }],
+    ['sans disposition', { layouts: undefined }],
+    ['disposition illisible', { layouts: { home: null } }],
+    ['sans réglages de cartes', { widgetConfigs: undefined }],
+    ['version inconnue', { version: 3 }],
+    ['modale sans contenu', { customPanels: [{ id: 'x' }] }],
+    ['écran de veille sans réglages', { wallPanel: {} }],
+  ])('refuse un tableau incomplet : %s', (_name, part) => {
+    const snapshot = base();
+    Object.assign(snapshot.dashboard, part);
+    expect(isUsableSnapshot(snapshot)).toBe(false);
+  });
+
+  it('refuse un thème incomplet', () => {
+    expect(isUsableSnapshot({ ...base(), theme: { themeId: 'dark' } as never })).toBe(false);
+  });
+});
