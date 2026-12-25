@@ -163,6 +163,7 @@
     "color": "Color",
     "notFound": "Light not found",
     "on": "On",
+    "groupOn": "{count} on",
     "off": "Off",
     "warm": "Warm",
     "cold": "Cold",
@@ -185,7 +186,7 @@
         "label": "Icon"
       },
       "isGroup": {
-        "label": "Light group"
+        "label": "Group: show how many lights are on"
       },
       "showBrightness": {
         "label": "Brightness control"

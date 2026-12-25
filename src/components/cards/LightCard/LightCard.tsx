@@ -61,6 +61,15 @@ export function LightCard() {
 
   const entity = useSafeEntity(entityId);
   const helpers = useHass(s => s.helpers);
+  // Groupe : « allumées/total » parmi ses lampes. Home Assistant donne la liste dans l'attribut
+  // `entity_id` du groupe ; sans liste connue, la carte reste celle d'une lampe seule.
+  const memberIds = config?.isGroup ? (config.groupEntities?.length ? config.groupEntities : entity?.attributes.entity_id) : undefined;
+  // En texte : un objet neuf à chaque mise à jour de HA re-rendrait la carte.
+  const groupCount = useHass(s =>
+    Array.isArray(memberIds) && memberIds.length > 0
+      ? `${memberIds.filter(id => s.entities[id]?.state === 'on').length}/${memberIds.length}`
+      : ''
+  );
 
   // Local state for sliders
   const haBrightness = entity?.attributes.brightness as number | undefined;
@@ -136,11 +145,8 @@ export function LightCard() {
     sendBrightness(pct);
   };
 
-  const stateLabel = isOn
-    ? isDimmable
-      ? `${t('widgets.light.on')} · ${currentBrightness} %`
-      : t('widgets.light.on')
-    : t('widgets.light.off');
+  const onLabel = groupCount ? t('widgets.light.groupOn', { count: groupCount }) : t('widgets.light.on');
+  const stateLabel = isOn ? (isDimmable ? `${onLabel} · ${currentBrightness} %` : onLabel) : t('widgets.light.off');
   const hasColorSettings = showColorTemp || showColor;
 
   const colorSheet = hasColorSettings && (
