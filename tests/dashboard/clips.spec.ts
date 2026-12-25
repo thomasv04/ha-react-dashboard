@@ -19,12 +19,12 @@ async function brokenClips(page: Page) {
 }
 
 /** La page d'accueil porte une carte « Événements caméra ». */
-async function withEventsCard(page: Page) {
+async function withEventsCard(page: Page, w = 6, h = 4) {
   await page.route('**/api/config', async route => {
     if (route.request().method() !== 'GET') return route.fallback();
     const res = await route.fetch();
     const body = await res.json();
-    body.layouts.home.panels[0].widgets.unshift({ id: 'events-seed', type: 'camera_events', w: 6, h: 4 });
+    body.layouts.home.panels[0].widgets.unshift({ id: 'events-seed', type: 'camera_events', w, h });
     body.widgetConfigs.home['events-seed'] = { type: 'camera_events' };
     await route.fulfill({ response: res, json: body });
   });
@@ -81,6 +81,56 @@ test.describe('Au grand écran', () => {
       .click();
     await photoThenRetry(page, asked);
   });
+
+  // Écran bas : la chronologie prend la moitié de la hauteur, le message garde le reste.
+  for (const height of [500, 420]) {
+    test(`à ${height} px de haut, la chronologie ne recouvre pas les boutons de secours`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height });
+      const asked = await brokenClips(page);
+      await withEventsCard(page);
+      await page.goto('/');
+      await page
+        .locator('[data-widget-id="events-seed"]')
+        .getByRole('button', { name: /^Personne sonnette/ })
+        .first()
+        .click();
+      await photoThenRetry(page, asked);
+      const retry = (await page.getByRole('button', { name: 'Réessayer' }).boundingBox())!;
+      const title = (await page
+        .getByRole('dialog')
+        .getByText(/^Personne · /)
+        .boundingBox())!;
+      expect(retry.y + retry.height).toBeLessThanOrEqual(title.y);
+      // La navigation reste accessible : la chronologie, puis la sortie.
+      await page
+        .getByRole('button', { name: /Colis$/ })
+        .last()
+        .click();
+      await page.getByRole('button', { name: 'Retour' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
+  }
+
+  for (const w of [2, 3, 6]) {
+    test(`sur deux rangées et ${w} colonnes, les filtres laissent voir les vignettes`, async ({ page }) => {
+      await withEventsCard(page, w, 2);
+      await page.goto('/');
+      const card = page.locator('[data-widget-id="events-seed"]');
+      const tile = card.getByRole('button', { name: /^Personne sonnette/ }).first();
+      const seen = async () => {
+        const [box, frame] = [(await tile.boundingBox())!, (await card.boundingBox())!];
+        return Math.min(box.y + box.height, frame.y + frame.height) - box.y;
+      };
+      await expect(tile).toBeInViewport();
+      expect(await seen()).toBeGreaterThan(40);
+      await card.getByRole('button', { name: 'Personne 3' }).click();
+      await expect(card.locator('img')).toHaveCount(3);
+      await expect(tile).toBeInViewport();
+      expect(await seen()).toBeGreaterThan(40);
+      await tile.click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+  }
 
   for (const shadow of [false, true]) {
     test(`« Personne » filtre les vignettes d’un appui, un second les rend${shadow ? ', en panneau HA' : ''}`, async ({ page }) => {

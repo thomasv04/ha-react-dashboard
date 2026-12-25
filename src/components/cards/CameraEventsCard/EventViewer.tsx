@@ -53,7 +53,7 @@ export function EventViewer({
   const labelText = (l: string) => frigateLabel(t, l);
 
   return createPortal(
-    <div role='dialog' aria-modal='true' aria-label={selected.camera} className='fixed inset-0 z-[90] bg-black text-white'>
+    <div role='dialog' aria-modal='true' aria-label={selected.camera} className='fixed inset-0 z-[90] flex flex-col bg-black text-white'>
       {live && hasLive ? (
         <CameraFeed entityId={cameraEntity} className='absolute inset-0 size-full object-contain' />
       ) : selected.has_clip ? (
@@ -66,6 +66,8 @@ export function EventViewer({
           controls
           className='absolute inset-0 size-full object-contain'
           failedText={t('layout.phone.cameras.noClip')}
+          // Au-dessus de la chronologie, qui sinon recouvrirait les boutons sur un écran bas.
+          messageClassName='relative inset-auto flex-1'
         />
       ) : (
         <img src={resolve(frigateMedia(selected.id, 'snapshot.jpg'))} alt='' className='absolute inset-0 size-full object-contain' />
@@ -84,7 +86,7 @@ export function EventViewer({
         <ChevronLeft size={26} />
       </button>
 
-      <div className='absolute inset-x-10 bottom-8 flex flex-col gap-4'>
+      <div className='relative mx-10 mb-8 mt-auto flex flex-col gap-4'>
         <p className='text-2xl font-semibold'>
           {live ? t('widgets.camera_events.live') : `${labelText(selected.label)} · ${formatTime(new Date(selected.start_time * 1000))}`}
         </p>

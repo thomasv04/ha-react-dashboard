@@ -62,6 +62,10 @@ export function CameraEventsCard() {
   const activeLabel = counts.some(([l]) => l === label) ? label : null;
   const shown = activeLabel ? events.filter(e => e.label === activeLabel) : events;
   const columns = size.w === 'xl' ? 3 : size.w === 'xs' || size.w === 'sm' ? 1 : 2;
+  // Carte basse : les compteurs tiennent sur une rangée qui défile, la hauteur va aux vignettes.
+  const tall = size.h === 'tall';
+  // Le nom quand la carte a la place ; sinon l'icône et le nombre suffisent.
+  const named = columns > 1 && (tall || size.w !== 'md');
 
   return (
     <div
@@ -91,7 +95,7 @@ export function CameraEventsCard() {
       ) : (
         !size.squat && (
           <>
-            <div className='flex shrink-0 flex-wrap gap-2'>
+            <div className={cn('flex shrink-0 gap-2', tall ? 'flex-wrap' : 'overflow-x-auto scrollbar-none')}>
               {counts.map(([l, n]) => {
                 const Icon = frigateIcon(l);
                 const active = l === activeLabel;
@@ -104,20 +108,21 @@ export function CameraEventsCard() {
                     aria-label={`${name} ${n}`}
                     title={name}
                     className={cn(
-                      'flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[15px] font-bold tabular-nums',
+                      'flex h-11 shrink-0 items-center gap-2 rounded-[var(--ds-radius-pill)] text-[15px] font-bold tabular-nums',
+                      named ? 'px-4' : 'px-3',
                       active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
                     )}
                   >
                     <Icon size={18} aria-hidden='true' className={active ? undefined : 'text-[var(--ds-accent)]'} />
-                    {/* Le nom quand la carte a la place ; sinon l'icône et le nombre suffisent. */}
-                    {columns > 1 && <span className='font-semibold'>{name}</span>}
+                    {named && <span className='font-semibold'>{name}</span>}
                     {n}
                   </button>
                 );
               })}
             </div>
+            {/* `auto-rows-max` : sans lui, les rangées se tassent et les vignettes se recouvrent. */}
             <div
-              className='grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto'
+              className='grid min-h-0 auto-rows-max flex-1 content-start gap-2.5 overflow-y-auto'
               style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, scrollbarWidth: 'none' }}
             >
               {shown.slice(0, 12).map(e => (

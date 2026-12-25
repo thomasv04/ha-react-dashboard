@@ -68,6 +68,7 @@ export function RecordingVideo({
   onDuration,
   onEnded,
   failedText,
+  messageClassName,
 }: {
   instance: string;
   camera?: string;
@@ -84,6 +85,8 @@ export function RecordingVideo({
   onDuration?: (seconds: number) => void;
   onEnded?: () => void;
   failedText: string;
+  /** La zone du message et de ses boutons ; par défaut, toute l'image. */
+  messageClassName?: string;
 }) {
   const connection = useHass(s => s.connection);
   const resolve = useHaUrl();
@@ -161,7 +164,7 @@ export function RecordingVideo({
         onEnded={onEnded}
         onLoadedData={() => setStatus('ready')}
         onError={() => setStatus('failed')}
-        className={cn(className, photo && 'invisible')}
+        className={cn(className, (photo || status === 'failed') && 'invisible')}
       />
       {photo && eventId ? (
         <>
@@ -179,7 +182,12 @@ export function RecordingVideo({
         </>
       ) : (
         waiting && (
-          <div className='absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-6 text-center text-white'>
+          <div
+            className={cn(
+              'absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-6 text-center text-white',
+              messageClassName
+            )}
+          >
             <p role='status' className='text-sm'>
               {status === 'failed' ? failedText : t('layout.phone.cameras.slowVideo')}
             </p>
