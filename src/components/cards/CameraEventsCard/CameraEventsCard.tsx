@@ -95,7 +95,7 @@ export function CameraEventsCard() {
                     title={frigateLabel(t, label)}
                     className='flex h-10 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-[15px] font-bold tabular-nums'
                   >
-                    <Icon size={18} aria-hidden='true' className='text-[var(--ds-accent-text)]' />
+                    <Icon size={18} aria-hidden='true' className='text-[var(--ds-accent)]' />
                     {n}
                   </span>
                 );
