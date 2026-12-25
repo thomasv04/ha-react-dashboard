@@ -125,6 +125,42 @@ test.describe('La page Caméras', () => {
     await expect(frame(page).getByText(/^Enregistrement/)).toBeVisible();
   });
 
+  test('un bouton lâché au-dessus de la frise : au retour, le survol ne la déplace pas', async ({ page }) => {
+    await mockFrigate(page);
+    await openPage(page);
+    await pickCamera(page, 'Sonnette');
+    const strip = timeline(page);
+    const scrollLeft = () => strip.evaluate(el => el.scrollLeft);
+    let before = -1;
+    await expect.poll(async () => before === (before = await scrollLeft())).toBe(true);
+    const box = (await strip.boundingBox())!;
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y - 60);
+    await page.mouse.up();
+    await page.mouse.move(x, box.y + 8);
+    await page.mouse.move(x + 250, box.y + 8, { steps: 5 });
+    await expect(page.getByTestId('timeline-marker')).toBeHidden();
+    expect(await scrollLeft()).toBe(before);
+  });
+
+  test('« Image », le dernier clip, puis « Suivant » : le direct revient', async ({ page }) => {
+    vodRequests(page);
+    await mockFrigate(page);
+    await openPage(page);
+    await pickCamera(page, 'Sonnette');
+    const capture = frame(page).locator('img[alt="Image"]');
+    await page.getByRole('button', { name: 'Image', exact: true }).click();
+    await expect(capture).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Direct', exact: true, pressed: true })).toHaveCount(0);
+    await timeline(page).getByRole('button').first().click();
+    await page.getByRole('button', { name: 'Événement suivant' }).click();
+    await expect(frame(page).getByText('Direct', { exact: true })).toBeVisible();
+    await expect(capture).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Direct', exact: true, pressed: true })).toHaveCount(2);
+  });
+
   test('la frise au clavier : flèches d’un événement à l’autre, Entrée le lit', async ({ page }) => {
     const asked = vodRequests(page);
     await mockFrigate(page);
@@ -182,6 +218,13 @@ test.describe('La page Caméras', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Frigate ne répond pas' })).toBeVisible();
     await expect(page.getByText('Caméra non disponible').first()).toBeVisible();
     await expect(timeline(page)).toHaveCount(0);
+  });
+
+  test('Frigate muet, sans refus : la page finit par le dire et garde le direct', async ({ page }) => {
+    await mockFrigate(page, { silent: true });
+    await openPage(page);
+    await expect(page.getByRole('status').filter({ hasText: 'Frigate ne répond pas' })).toBeVisible({ timeout: 20_000 });
+    await expect(frame(page).locator('img').first()).toBeVisible();
   });
 
   test('événements injoignables : le direct et la capture restent', async ({ page }) => {

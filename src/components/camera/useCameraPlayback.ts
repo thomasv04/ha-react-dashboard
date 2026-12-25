@@ -23,12 +23,19 @@ export function useCameraPlayback(events: FrigateEvent[], now: number, initialEv
   const [muted, setMuted] = useState(true);
   // L'enregistrement continu lu depuis cet instant (secondes) ; `null` hors enregistrement.
   const [at, setAt] = useState<number | null>(null);
+  // Le direct arrêté sur une capture. Tout autre choix, le retour au direct compris, la quitte.
+  const [image, setImage] = useState(false);
   const select = (id: string | null) => {
+    setImage(false);
     setSelectedId(id);
     setAt(null);
     setPosition(0);
     setDuration(0);
     setPaused(false);
+  };
+  const showImage = () => {
+    select(null);
+    setImage(true);
   };
   // Lâchée à moins de 30 s de maintenant, la frise revient au direct.
   const scrub = (time: number) => {
@@ -58,12 +65,14 @@ export function useCameraPlayback(events: FrigateEvent[], now: number, initialEv
     selected,
     selectedId,
     at,
+    image,
     live: !selected && at === null,
     // Un événement sans clip (enregistrement coupé dans Frigate) n'a que sa photo : rien à lire.
     noVideo: !!selected && !selected.has_clip,
     older,
     newer,
     select,
+    showImage,
     scrub,
     videoRef,
     paused,

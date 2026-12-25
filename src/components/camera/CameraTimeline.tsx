@@ -30,6 +30,7 @@ export function CameraTimeline({
   selected,
   at,
   position,
+  live = !selected && at === null,
   onSelect,
   onScrub,
   wide = false,
@@ -40,6 +41,8 @@ export function CameraTimeline({
   /** L'enregistrement lu depuis cet instant (secondes), hors événement. */
   at: number | null;
   position: number;
+  /** On regarde le direct. `false` devant une capture, qui n'est ni un événement ni le direct. */
+  live?: boolean;
   onSelect: (id: string | null) => void;
   /** Frise lâchée au doigt : l'instant (secondes) passé sous sa tête de lecture. Absent sans Frigate. */
   onScrub?: (time: number) => void;
@@ -110,6 +113,11 @@ export function CameraTimeline({
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
+    // Lâchée hors de la frise avant d'avoir glissé, donc sans capture : le geste est fini, on l'apprend au retour.
+    if (!(e.buttons & 1)) {
+      drag.current = null;
+      return showMarker(false);
+    }
     if (!d.moved) {
       if (Math.abs(e.clientX - d.x) <= DRAG_PX) return;
       d.moved = true;
@@ -300,9 +308,9 @@ export function CameraTimeline({
       )}
       <button
         onClick={() => onSelect(null)}
-        aria-pressed={!selected && at === null}
+        aria-pressed={live}
         className='flex w-[76px] shrink-0 items-center justify-center border-l border-[var(--ds-surface-3)] text-[15px] font-bold'
-        style={!selected && at === null ? { color: HIGHLIGHT } : undefined}
+        style={live ? { color: HIGHLIGHT } : undefined}
       >
         {t('layout.phone.cameras.live')}
       </button>

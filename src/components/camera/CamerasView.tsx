@@ -21,13 +21,15 @@ export function CamerasView() {
   const { all, events, status, hasFrigate, frigateDown, entityOf, frigateCamera, isFrigate, floorOf, floors } = useFrigateCameras();
   const now = useNow().getTime();
   const [picked, setPicked] = useState<string | null>(null);
-  const [floor, setFloor] = useState<string | null>(null);
+  const [pickedFloor, setFloor] = useState<string | null>(null);
   const [eventCamera, setEventCamera] = useState<string | null>(null);
   const [eventLabel, setEventLabel] = useState<string | null>(null);
 
   const cameraEvents = events.filter(e => entityOf(e) === picked);
   const playback = useCameraPlayback(cameraEvents, now);
 
+  // Un étage qui n'a plus de caméra, ou resté seul, n'a plus de bouton : son filtre tombe avec lui.
+  const floor = floors.length > 1 && floors.some(f => f.id === pickedFloor) ? pickedFloor : null;
   const onFloor = (id: string) => !floor || floorOf.get(id)?.id === floor;
   const shown = all.filter(onFloor);
   // La caméra d'office : la première qui répond. Une fois montrée, elle reste, même si elle tombe.

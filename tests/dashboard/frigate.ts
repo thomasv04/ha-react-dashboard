@@ -45,11 +45,17 @@ const picture = (id: string) => {
 /**
  * `down` : Frigate ne répond pas, et ses caméras ont perdu leurs attributs.
  * `eventsDown` : ses caméras répondent, pas ses événements.
+ * `silent` : il garde la demande des événements sans jamais répondre.
  * À appeler avant `page.goto`.
  */
 export async function mockFrigate(
   page: Page,
-  { down = false, eventsDown = down, events = EVENTS }: { down?: boolean; eventsDown?: boolean; events?: MockFrigateEvent[] } = {}
+  {
+    down = false,
+    eventsDown = down,
+    silent = false,
+    events = EVENTS,
+  }: { down?: boolean; eventsDown?: boolean; silent?: boolean; events?: MockFrigateEvent[] } = {}
 ) {
   const now = Math.floor(Date.now() / 1000);
   const list = events.map(({ ago, ...e }) => ({ has_clip: true, ...e, start_time: now - ago * 60, end_time: now - ago * 60 + 45 }));
@@ -68,6 +74,7 @@ export async function mockFrigate(
     if (msg.type === 'config/entity_registry/list_for_display') return { entities: cameras.map(([ei]) => ({ ei, pl: 'frigate' })) };
     if (msg.type === 'frigate/events/get') {
       if (${eventsDown}) throw new Error('Frigate injoignable');
+      if (${silent}) return new Promise(() => {});
       return JSON.stringify(${JSON.stringify(list)}.filter(e => !msg.cameras || msg.cameras.includes(e.camera)));
     }
     if (msg.type === 'auth/sign_path') return { path: msg.path + '?authSig=test' };

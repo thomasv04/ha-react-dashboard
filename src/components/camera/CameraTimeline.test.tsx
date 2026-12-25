@@ -66,7 +66,7 @@ describe('frise du grand écran', () => {
     const { onScrub, onSelect, strip, blocks } = setup();
     strip.scrollLeft = 5000;
     fireEvent.pointerDown(strip, { pointerType: 'mouse', button: 0, clientX: 500 });
-    fireEvent.pointerMove(strip, { pointerType: 'mouse', clientX: 800 });
+    fireEvent.pointerMove(strip, { pointerType: 'mouse', buttons: 1, clientX: 800 });
     expect(strip.scrollLeft).toBe(4700);
     expect(screen.getByTestId('timeline-marker')).toBeVisible();
     expect(onScrub).not.toHaveBeenCalled();
@@ -82,10 +82,26 @@ describe('frise du grand écran', () => {
     expect(onSelect).toHaveBeenCalledWith('a');
   });
 
+  it('un bouton lâché hors de la frise n’y laisse pas de geste en cours', () => {
+    const { onScrub, strip } = setup();
+    strip.scrollLeft = 5000;
+    for (const slid of [0, 300]) {
+      fireEvent.pointerDown(strip, { pointerType: 'mouse', button: 0, clientX: 500 });
+      if (slid) fireEvent.pointerMove(strip, { pointerType: 'mouse', buttons: 1, clientX: 500 + slid });
+      const left = strip.scrollLeft;
+      // Lâché dehors : aucun `pointerup` ici, puis la souris revient, bouton levé.
+      fireEvent.pointerMove(strip, { pointerType: 'mouse', buttons: 0, clientX: 900 });
+      fireEvent.pointerMove(strip, { pointerType: 'mouse', buttons: 0, clientX: 950 });
+      expect(strip.scrollLeft).toBe(left);
+      expect(screen.getByTestId('timeline-marker')).not.toBeVisible();
+    }
+    expect(onScrub).not.toHaveBeenCalled();
+  });
+
   it('une souris qui tremble reste un clic', () => {
     const { onSelect, blocks } = setup();
     fireEvent.pointerDown(blocks[0], { pointerType: 'mouse', button: 0, clientX: 500 });
-    fireEvent.pointerMove(blocks[0], { pointerType: 'mouse', clientX: 503 });
+    fireEvent.pointerMove(blocks[0], { pointerType: 'mouse', buttons: 1, clientX: 503 });
     fireEvent.pointerUp(blocks[0], { pointerType: 'mouse', clientX: 503 });
     fireEvent.click(blocks[0]);
     expect(onSelect).toHaveBeenCalledWith('a');

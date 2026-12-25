@@ -4,6 +4,8 @@ import { parseEvents, type FrigateEvent } from '@/lib/frigate';
 
 /** Une minute : un nouvel événement apparaît vite, sans harceler Frigate. */
 const REFRESH_MS = 60_000;
+/** Passé ce délai sans un mot, Frigate est dit injoignable. Plus court que l'intervalle : jamais deux demandes à la fois. */
+const TIMEOUT_MS = 15_000;
 /** Assez pour 12 vignettes et une chronologie par caméra. */
 const DEFAULT_LIMIT = 50;
 
@@ -52,9 +54,10 @@ export function useFrigateEvents({
       .map(c => c.trim())
       .filter(Boolean);
     let alive = true;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
       try {
-        const raw = await connection.sendMessagePromise({
+        const answer = connection.sendMessagePromise({
           type: 'frigate/events/get',
           instance_id: instanceId,
           ...(names.length > 0 && { cameras: names }),
@@ -64,11 +67,20 @@ export function useFrigateEvents({
           // alors toute la demande (« not a valid option »). La réponse arrive en texte JSON, que
           // `parseEvents` lit.
         });
+        // Une demande peut aussi rester sans réponse, ni refus : au-delà du délai, une réponse tardive ne compte plus.
+        const raw = await Promise.race([
+          answer,
+          new Promise<never>((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('Frigate ne répond pas')), TIMEOUT_MS);
+          }),
+        ]);
         const events = parseEvents(raw);
         // Rien de neuf à la minute : la card et ses vignettes ne se re-rendent pas.
         if (alive) setState(s => (s.status === 'ready' && sameEvents(s.events, events) ? s : { events, status: 'ready' }));
       } catch {
         if (alive) setState(s => ({ events: s.events, status: 'error' }));
+      } finally {
+        clearTimeout(timeout);
       }
     };
     void load();
@@ -76,6 +88,7 @@ export function useFrigateEvents({
     return () => {
       alive = false;
       clearInterval(timer);
+      clearTimeout(timeout);
     };
   }, [connection, instanceId, cameras, hours, limit, enabled]);
 

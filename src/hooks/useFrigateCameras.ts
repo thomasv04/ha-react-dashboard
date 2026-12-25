@@ -88,7 +88,8 @@ export function useFrigateCameras() {
     }
     return map;
   }, [areas]);
-  const floors = [...new Map([...floorOf.values()].map(f => [f.id, f])).values()].sort((a, b) => a.level - b.level);
+  // Les seuls étages des caméras montrées : un autre ne filtrerait que du vide.
+  const floors = [...new Map(all.flatMap(id => floorOf.get(id) ?? []).map(f => [f.id, f])).values()].sort((a, b) => a.level - b.level);
 
   /** La caméra côté Frigate, ou rien si elle n'en vient pas. */
   const frigateCamera = (id: string): { instance: string; camera: string } | undefined => {

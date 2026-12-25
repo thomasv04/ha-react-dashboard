@@ -54,7 +54,9 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
     if (linked) setOpen({ id: linked, eventId: null, ring: request.ring, alert: request.alert });
   }, [request, linked]);
 
-  const shown = filter.kind === 'floor' ? all.filter(id => floorOf.get(id)?.id === filter.id) : all;
+  // Un étage qui n'a plus de caméra, ou resté seul, n'a plus de bouton : son filtre tombe avec lui.
+  const floor = filter.kind === 'floor' && floors.length > 1 ? floors.find(f => f.id === filter.id)?.id : undefined;
+  const shown = floor ? all.filter(id => floorOf.get(id)?.id === floor) : all;
   const [first, ...others] = shown;
   const lastEvent = (id: string) => events.find(e => entityOf(e) === id);
 
@@ -153,11 +155,11 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
       )}
       {floors.length > 1 && (
         <div className='-mr-4 flex gap-2 overflow-x-auto pr-4 scrollbar-none'>
-          <Chip current={filter.kind === 'all'} onClick={() => setFilter({ kind: 'all' })}>
+          <Chip current={!floor} onClick={() => setFilter({ kind: 'all' })}>
             {t('layout.phone.rooms.all')}
           </Chip>
           {floors.map(f => (
-            <Chip key={f.id} current={filter.kind === 'floor' && filter.id === f.id} onClick={() => setFilter({ kind: 'floor', id: f.id })}>
+            <Chip key={f.id} current={floor === f.id} onClick={() => setFilter({ kind: 'floor', id: f.id })}>
               {f.name}
             </Chip>
           ))}

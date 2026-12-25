@@ -91,18 +91,17 @@ export function CameraStage({
   const resolve = useHaUrl();
   const token = useHass(s => s.entities[entityId]?.attributes?.access_token as string | undefined);
   const offline = useHass(s => !s.entities[entityId] || s.entities[entityId].state === 'unavailable');
-  const [image, setImage] = useState(false);
   // Une capture par appui ; `failed` : celle-ci n'est pas venue.
   const [shot, setShot] = useState(0);
   const shotKey = `${entityId}-${shot}`;
   const [failed, setFailed] = useState<string | null>(null);
   const { full, boxRef, enterFull, exitFull } = useFullscreen<HTMLDivElement>();
-  const { live, selected, at, position, noVideo, select } = playback;
+  const { live, selected, at, position, noVideo, image, select, showImage } = playback;
 
   const show = (next: boolean) => {
-    select(null);
-    setImage(next);
-    if (next) setShot(n => n + 1);
+    if (!next) return select(null);
+    showImage();
+    setShot(n => n + 1);
   };
   const toLive = () => show(false);
 
@@ -196,6 +195,7 @@ export function CameraStage({
               now={now}
               selected={selected}
               at={at}
+              live={live && !image}
               position={position}
               onSelect={id => (id === null ? toLive() : select(id))}
               onScrub={frigate ? playback.scrub : undefined}

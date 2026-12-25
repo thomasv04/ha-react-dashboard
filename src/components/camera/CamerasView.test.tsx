@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 // Home Assistant : les entités, le registre et Frigate, sur deux étages.
@@ -6,6 +6,9 @@ const hass = vi.hoisted(() => ({
   /** L'intégration Frigate est installée. */
   frigate: true,
   frigateUp: true,
+  /** Frigate garde la demande sans jamais répondre ; `answer` lâche la réponse, trop tard. */
+  silent: false,
+  answer: (_: string) => {},
   events: [] as object[],
   areas: [] as object[],
   phone: false,
@@ -18,6 +21,7 @@ const hass = vi.hoisted(() => ({
             entities: (hass.frigate ? ['camera.sonnette', 'camera.salon', 'camera.palier'] : []).map(ei => ({ ei, pl: 'frigate' })),
           };
         if (!hass.frigateUp) throw new Error('Frigate injoignable');
+        if (hass.silent) return new Promise<string>(resolve => (hass.answer = resolve));
         return JSON.stringify(hass.events.filter(e => msg.cameras?.includes((e as { camera: string }).camera)));
       },
     },
@@ -60,6 +64,7 @@ const area = (id: string, floor: string, level: number) => ({
 beforeEach(() => {
   hass.frigate = true;
   hass.frigateUp = true;
+  hass.silent = false;
   hass.phone = false;
   hass.areas = [area('sonnette', 'rdc', 0), area('salon', 'rdc', 0), area('palier', 'étage', 1)];
   hass.state.entities = {
@@ -80,6 +85,8 @@ const list = () => screen.getByRole('complementary', { name: 'layout.phone.camer
 const rows = () => within(list()).queryAllByRole('listitem');
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 const tiles = () => within(screen.getByRole('list', { name: 'layout.phone.cameras.allCameras' })).getAllByRole('button');
+
+afterEach(() => void vi.useRealTimers());
 
 async function open() {
   render(<CamerasView />);
@@ -147,6 +154,68 @@ describe('page Caméras du grand écran', () => {
     expect(src()).not.toBe(first);
   });
 
+  it('« Image », un clip, puis « Suivant » : on revient au direct, pas à la capture', async () => {
+    await open();
+    fireEvent.click(tiles()[2]);
+    const live = () => within(document.querySelector('section')!).getAllByRole('button', { name: 'layout.phone.cameras.live' });
+    const pressed = () => live().map(b => b.getAttribute('aria-pressed'));
+    expect(pressed()).toEqual(['true', 'true']);
+    fireEvent.click(screen.getByRole('button', { name: 'common.moreInfo.snapshot' }));
+    // Devant une capture, ni l'en-tête ni la frise n'annoncent le direct.
+    expect(pressed()).toEqual(['false', 'false']);
+    fireEvent.click(within(rows()[0]).getByRole('button'));
+    expect(screen.getByTestId('video')).toHaveTextContent('e1');
+    fireEvent.click(screen.getByRole('button', { name: 'layout.phone.cameras.next' }));
+    expect(screen.getByTestId('feed')).toHaveTextContent('camera.sonnette');
+    expect(screen.queryByRole('img', { name: 'common.moreInfo.snapshot' })).toBeNull();
+    expect(pressed()).toEqual(['true', 'true']);
+  });
+
+  it('un saut vers maintenant quitte aussi la capture', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'common.moreInfo.snapshot' }));
+    expect(screen.queryByTestId('feed')).toBeNull();
+    fireEvent.keyDown(screen.getByRole('group', { name: 'layout.phone.cameras.timeline' }), { key: 'PageDown' });
+    expect(screen.getByTestId('feed')).toBeInTheDocument();
+  });
+
+  it('un étage sans caméra montrée n’a pas de bouton, et l’étage choisi qui se vide rend tout', async () => {
+    // `camera.rtsp`, hors de Frigate, n'est pas montrée : son étage ne filtrerait que du vide.
+    hass.areas = [...hass.areas, area('rtsp', 'grenier', 2)];
+    const { rerender } = render(<CamerasView />);
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'grenier' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'étage' }));
+    expect(title()).toBe('palier');
+    hass.areas = [area('sonnette', 'rdc', 0), area('salon', 'rdc', 0), area('palier', 'rdc', 0)];
+    rerender(<CamerasView />);
+    expect(tiles()).toHaveLength(3);
+    expect(rows()).toHaveLength(4);
+  });
+
+  it('Frigate muet : le message vient après le délai, une réponse tardive ne compte pas, la suivante oui', async () => {
+    vi.useFakeTimers();
+    hass.silent = true;
+    await open();
+    const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    await wait(14_000);
+    expect(screen.queryByText('layout.phone.cameras.frigateDown')).toBeNull();
+    await wait(1_000);
+    expect(screen.getByRole('status')).toHaveTextContent('layout.phone.cameras.frigateDown');
+    expect(screen.getByTestId('feed')).toBeInTheDocument();
+    await act(async () => hass.answer(JSON.stringify(hass.events)));
+    expect(rows()).toHaveLength(0);
+    hass.silent = false;
+    await wait(45_000);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(rows()).toHaveLength(4);
+    // Muet de nouveau : le message revient, les événements déjà connus restent.
+    hass.silent = true;
+    await wait(75_000);
+    expect(screen.getByRole('status')).toHaveTextContent('layout.phone.cameras.frigateDown');
+    expect(rows()).toHaveLength(4);
+  });
+
   it('Frigate ne répond pas : un message, le direct reste, pas de frise', async () => {
     hass.frigateUp = false;
     await open();
@@ -188,6 +257,15 @@ describe('fiche d’une caméra', () => {
     fireEvent.click(within(rows()[0]).getByRole('button'));
     expect(screen.getByTestId('video')).toHaveTextContent('e1');
     fireEvent.click(screen.getByRole('button', { name: 'layout.cameras.backToLive' }));
+    expect(screen.getByTestId('feed')).toHaveTextContent('camera.sonnette');
+  });
+
+  it('Frigate muet : la fiche le dit après le délai, le direct reste', async () => {
+    vi.useFakeTimers();
+    hass.silent = true;
+    await openSheet('camera.sonnette');
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    expect(screen.getByRole('status')).toHaveTextContent('layout.phone.cameras.frigateDown');
     expect(screen.getByTestId('feed')).toHaveTextContent('camera.sonnette');
   });
 
