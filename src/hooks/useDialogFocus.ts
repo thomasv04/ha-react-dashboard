@@ -9,6 +9,20 @@ const focusedIn = (node: Node) => (node.getRootNode() as Document | ShadowRoot).
 const tabbable = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => !el.matches(':disabled') && el.checkVisibility?.() !== false);
 
+/**
+ * Fermée très vite, la fenêtre rend le focus à une entrée du lanceur dont
+ * l'animation de sortie n'est pas finie : elle disparaît ensuite avec lui. On la
+ * suit tant qu'elle a le focus, et `then` prend le relais si elle s'en va.
+ */
+function whenGone(el: HTMLElement, root: Document | ShadowRoot, then: () => void) {
+  const observer = new MutationObserver(() => {
+    if (el.isConnected && root.activeElement === el) return;
+    observer.disconnect();
+    if (!el.isConnected && (!root.activeElement || root.activeElement === document.body)) then();
+  });
+  observer.observe(root, { childList: true, subtree: true });
+}
+
 function hold(dialog: HTMLElement) {
   const root = dialog.getRootNode() as Document | ShadowRoot;
   const opener = focusedIn(dialog);
@@ -33,8 +47,10 @@ function hold(dialog: HTMLElement) {
     const current = document.activeElement;
     const lost = !current || current === document.body || !current.isConnected || dialog.contains(focusedIn(dialog));
     if (!lost || !opener) return;
-    const back = opener.isConnected && !dialog.contains(opener) ? opener : root.querySelector<HTMLElement>('[data-focus-return]');
-    back?.focus({ preventScroll: true });
+    const fallback = () => root.querySelector<HTMLElement>('[data-focus-return]')?.focus({ preventScroll: true });
+    if (!opener.isConnected || dialog.contains(opener)) return fallback();
+    opener.focus({ preventScroll: true });
+    if (opener.closest('[role="dialog"]')) whenGone(opener, root, fallback);
   };
 }
 

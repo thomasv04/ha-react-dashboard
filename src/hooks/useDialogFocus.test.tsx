@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useEffect, useRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { useDialogFocus } from './useDialogFocus';
@@ -56,6 +56,30 @@ describe('useDialogFocus', () => {
     open().rerender(<App gone />);
     fireEvent.click(screen.getByText('fermer'));
     expect(document.activeElement).toBe(screen.getByText('lanceur'));
+  });
+
+  it('revient au lanceur quand l’entrée disparaît juste après la fermeture', async () => {
+    const Closing = ({ sheet = true }: { sheet?: boolean }) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button data-focus-return>lanceur</button>
+          {sheet && (
+            <div role='dialog' aria-label='apps'>
+              <button onClick={() => setOpen(true)}>ouvrir</button>
+            </div>
+          )}
+          {open && <Dialog onClose={() => setOpen(false)} />}
+        </>
+      );
+    };
+    const view = render(<Closing />);
+    screen.getByText('ouvrir').focus();
+    fireEvent.click(screen.getByText('ouvrir'));
+    fireEvent.click(screen.getByText('fermer'));
+    expect(document.activeElement).toBe(screen.getByText('ouvrir'));
+    view.rerender(<Closing sheet={false} />);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('lanceur')));
   });
 
   it('fait tourner Tab dans la fenêtre', () => {
