@@ -7,7 +7,7 @@ import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { usePages, type Page } from '@/context/PageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { phoneHomePage } from '@/components/phone/PhoneShell';
-import { sortPages } from '@/components/shell/page-icon';
+import { isTilePage, sortPages } from '@/components/shell/page-icon';
 import { friendlyName } from '@/lib/ha-service';
 import { WIDGET_META } from '@/widgets';
 import type { HomeRule, RuleCondition, RuleConditionKind } from '@/lib/home-rules';
@@ -117,7 +117,7 @@ export function useRulePage(rule: HomeRule | undefined): Page | undefined {
   const id =
     phoneHomePage(pages, rule?.page ?? '') ??
     phoneHomePage(pages, behaviourSettings.phoneHomePage) ??
-    sortPages(pages).find(p => p.type !== 'floorplan')?.id;
+    sortPages(pages).find(isTilePage)?.id;
   return pages.find(p => p.id === id);
 }
 

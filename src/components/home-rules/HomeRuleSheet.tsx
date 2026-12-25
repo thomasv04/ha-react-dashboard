@@ -6,7 +6,7 @@ import { SwitchTrack } from '@/components/ds/Switch';
 import { BUTTON_PRIMARY, INPUT, Segmented } from '@/components/layout/ThemeControlsModal/controls';
 import { EntityPicker } from '@/components/layout/WidgetEditModal/EntityPicker';
 import { quickActionIds } from '@/components/phone/home-top';
-import { sortPages } from '@/components/shell/page-icon';
+import { isTilePage, sortPages } from '@/components/shell/page-icon';
 import { useDashboardLayout } from '@/context/DashboardLayoutContext';
 import { usePages } from '@/context/PageContext';
 import { useBackClose } from '@/hooks/useBackClose';
@@ -719,7 +719,7 @@ function ActionEditor({ rule, slot, onDone }: { rule: HomeRule; slot: ActionSlot
     body = (
       <div role='radiogroup' aria-label={t('layout.homeRules.actions.page.label')} className={cn(CARD, 'flex flex-col p-1.5')}>
         {sortPages(pages)
-          .filter(p => p.type !== 'floorplan')
+          .filter(isTilePage)
           .map(p => {
             const on = picked[0] === p.id;
             return (

@@ -28,17 +28,21 @@ export function useFrigateEvents({
   cameras,
   hours,
   limit = DEFAULT_LIMIT,
+  enabled = true,
 }: {
   instanceId: string;
   cameras: string;
   hours: number;
   /** Nombre d'événements au plus : une journée d'une maison animée en compte des centaines. */
   limit?: number;
+  /** `false` : la caméra ne vient pas de Frigate, rien à lui demander. */
+  enabled?: boolean;
 }): FrigateEventsState {
   const connection = useHass(s => s.connection);
   const [state, setState] = useState<FrigateEventsState>({ events: [], status: 'loading' });
 
   useEffect(() => {
+    if (!enabled) return;
     if (!connection || typeof connection.sendMessagePromise !== 'function') {
       setState({ events: [], status: 'error' });
       return;
@@ -73,7 +77,7 @@ export function useFrigateEvents({
       alive = false;
       clearInterval(timer);
     };
-  }, [connection, instanceId, cameras, hours, limit]);
+  }, [connection, instanceId, cameras, hours, limit, enabled]);
 
   return state;
 }

@@ -6,7 +6,7 @@ import { MoreInfoReadyContext } from '@/context/MoreInfoReadyContext';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useIsPhone } from '@/hooks/useIsMobile';
-import { MORE_INFO_APPS, MORE_INFO_COMPONENTS, MORE_INFO_FULLSCREEN } from './more-info-registry';
+import { MORE_INFO_APPS, MORE_INFO_COMPONENTS, MORE_INFO_FULLSCREEN, MORE_INFO_WIDE } from './more-info-registry';
 import { useBackClose } from '@/hooks/useBackClose';
 
 /**
@@ -56,7 +56,12 @@ export function MoreInfoModal() {
                   ? 'inset-0 bg-[var(--ds-ground)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] [--ds-sheet-section:var(--ds-surface-2)]'
                   : MORE_INFO_FULLSCREEN.has(state.widgetType)
                     ? 'inset-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] sm:inset-8'
-                    : 'bottom-4 right-4 top-4 w-[min(calc(100vw-2rem),560px)] rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] sm:bottom-10 sm:right-12 sm:top-10'
+                    : cn(
+                        'bottom-4 right-4 top-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] sm:bottom-10 sm:top-10',
+                        MORE_INFO_WIDE.has(state.widgetType)
+                          ? 'w-[min(calc(100vw-4rem),1480px)] xl:right-12'
+                          : 'w-[min(calc(100vw-2rem),560px)] sm:right-12'
+                      )
             )}
             onClick={e => e.stopPropagation()}
             initial={app ? { opacity: 0, scale: 0.985 } : { x: '110%' }}

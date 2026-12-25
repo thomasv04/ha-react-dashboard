@@ -396,6 +396,17 @@
   "weatherIconsCount": "{count} personnalisée",
   "weatherIconsCountPlural": "{count} personnalisées",
   "dispositionDefault": "Par défaut",
+  "cameras": {
+    "newPage": "Caméras",
+    "addPage": "Ajouter la page Caméras",
+    "backToLive": "Revenir au direct",
+    "hint": "Cliquez sur un événement pour le revoir, ou faites glisser la frise jusqu’à l’heure voulue.",
+    "keyboardHint": "Flèches gauche et droite : d’un événement à l’autre. Entrée : le lire. Page précédente et Page suivante : reculer ou avancer de cinq minutes dans l’enregistrement.",
+    "notFrigate": "Pas d’historique pour cette caméra",
+    "notFrigateHint": "Elle n’est pas gérée par Frigate : pas d’événements ni d’enregistrement à revoir. Le direct et la capture restent disponibles.",
+    "downHint": "Les événements reviendront dès qu’il sera relancé. Le direct et la capture restent disponibles tant que la caméra répond.",
+    "noMatch": "Aucun événement avec ces filtres."
+  },
   "floorplan": {
     "newPage": "Plan",
     "image": "Image du plan",
@@ -735,8 +746,8 @@
       "next": "Événement suivant",
       "timeline": "Chronologie",
       "settingsTitle": "Caméras du téléphone",
-      "settingsAuto": "Automatique : les caméras Frigate. Cochez celles à montrer dans l’onglet Caméras ; la première passe en direct, en grand. Réglage commun à tous les téléphones.",
-      "settingsChosen": "L’onglet Caméras montre celles-ci, dans cet ordre ; la première passe en direct, en grand. Réglage commun à tous les téléphones.",
+      "settingsAuto": "Automatique : les caméras Frigate. Cochez celles à montrer dans l’onglet Caméras (et la page Caméras du grand écran) ; la première passe en direct, en grand. Réglage commun à tous les téléphones.",
+      "settingsChosen": "L’onglet Caméras (et la page Caméras du grand écran) montre celles-ci, dans cet ordre ; la première passe en direct, en grand. Réglage commun à tous les téléphones.",
       "settingsReset": "Revenir au choix automatique",
       "moveUp": "Monter {name}",
       "recording": "Enregistrement",

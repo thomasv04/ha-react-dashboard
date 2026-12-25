@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Page } from '@/context/PageContext';
-import { tabletPages } from './page-icon';
+import { isTilePage, tabletPages } from './page-icon';
 
 const pages = [
   { id: 'volets', label: 'Volets', type: 'grid', order: 2, phoneOnly: true },
@@ -15,5 +15,12 @@ describe('tabletPages', () => {
 
   it('les montre en édition, pour les régler', () => {
     expect(tabletPages(pages, true).map(p => p.id)).toEqual(['home', 'salon', 'volets']);
+  });
+});
+
+describe('isTilePage', () => {
+  it('ni le plan ni les caméras, qui ont leur propre vue', () => {
+    const types = ['grid', 'floorplan', 'cameras', undefined];
+    expect(types.map(type => isTilePage({ id: 'p', label: 'P', order: 0, type } as Page))).toEqual([true, false, false, true]);
   });
 });

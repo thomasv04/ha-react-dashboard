@@ -396,6 +396,17 @@
   "weatherIconsCount": "{count} customised",
   "weatherIconsCountPlural": "{count} customised",
   "dispositionDefault": "Default",
+  "cameras": {
+    "newPage": "Cameras",
+    "addPage": "Add the Cameras page",
+    "backToLive": "Back to live",
+    "hint": "Click an event to replay it, or drag the timeline to the time you want.",
+    "keyboardHint": "Left and right arrows: move between events. Enter: play it. Page Up and Page Down: go back or forward five minutes in the recording.",
+    "notFrigate": "No history for this camera",
+    "notFrigateHint": "It is not managed by Frigate: no events or recordings to replay. Live view and snapshot are still available.",
+    "downHint": "Events will come back as soon as it restarts. Live view and snapshot stay available as long as the camera responds.",
+    "noMatch": "No event matches these filters."
+  },
   "floorplan": {
     "newPage": "Floorplan",
     "image": "Floorplan image",
@@ -735,8 +746,8 @@
       "next": "Next event",
       "timeline": "Timeline",
       "settingsTitle": "Phone cameras",
-      "settingsAuto": "Automatic: the Frigate cameras. Tick the ones to show in the Cameras tab; the first one plays live, large. Shared by all phones.",
-      "settingsChosen": "The Cameras tab shows these, in this order; the first one plays live, large. Shared by all phones.",
+      "settingsAuto": "Automatic: the Frigate cameras. Tick the ones to show in the Cameras tab (and the Cameras page on large screens); the first one plays live, large. Shared by all phones.",
+      "settingsChosen": "The Cameras tab (and the Cameras page on large screens) shows these, in this order; the first one plays live, large. Shared by all phones.",
       "settingsReset": "Back to automatic",
       "moveUp": "Move {name} up",
       "recording": "Recording",

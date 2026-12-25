@@ -1,4 +1,4 @@
-import { LayoutGrid, Map as MapIcon, Music, Settings, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Map as MapIcon, Music, Settings, Video, type LucideIcon } from 'lucide-react';
 import type { Page, PageType } from '@/context/PageContext';
 import { resolveIcon } from '@/lib/lucide-icon-map';
 import { readableInk } from '@/lib/accent';
@@ -8,10 +8,14 @@ const DEFAULT_ICONS: Record<PageType, LucideIcon> = {
   media: Music,
   settings: Settings,
   floorplan: MapIcon,
+  cameras: Video,
 };
 
 /** L'icône d'une page : la sienne, sinon celle de son type. Partagée par le rail et le lanceur. */
 export const pageIcon = (page: Page): LucideIcon => (page.icon ? resolveIcon(page.icon) : undefined) ?? DEFAULT_ICONS[page.type];
+
+/** Une page à tuiles : le plan et les caméras ont leur propre vue, et leur onglet au téléphone. */
+export const isTilePage = (page: Page): boolean => page.type !== 'floorplan' && page.type !== 'cameras';
 
 /** Les pages dans l'ordre choisi par l'utilisateur. */
 export const sortPages = (pages: Page[]): Page[] => [...pages].sort((a, b) => a.order - b.order);
