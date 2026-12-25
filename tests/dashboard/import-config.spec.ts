@@ -91,7 +91,8 @@ test('aperçu : montre ce qui change, « Annuler » et un fichier abîmé laisse
   await expect(preview).toHaveCount(0);
 
   // Un fichier incomplet, sinon enregistré, laissait un écran noir jusqu'à réparer la base à la main.
-  for (const part of [{ dock: {} }, { wallPanel: { config: {} } }]) {
+  const badTitle = { home: { panels: [{ ...before.layouts.home.panels[0], title: {} }] } };
+  for (const part of [{ dock: {} }, { wallPanel: { config: {} } }, { layouts: badTitle }]) {
     const broken = await encodeConfig({ v: 1, theme, dashboard: { ...before, ...part } as never });
     await file.setInputFiles({ name: 'config.hadash', mimeType: 'text/plain', buffer: Buffer.from(broken) });
     await importer.click();
@@ -109,7 +110,9 @@ test('une configuration déjà abîmée sur le serveur s’affiche quand même',
   await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
   await page.route('**/api/config', async route => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), dock: {}, wallPanel: { config: {} } } });
+    const config = await response.json();
+    config.layouts.home.panels[0].title = {};
+    await route.fulfill({ response, json: { ...config, dock: {}, wallPanel: { config: {} } } });
   });
   await page.goto('/');
   await expect(page.locator('[data-widget-id]').first()).toBeVisible();

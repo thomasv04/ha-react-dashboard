@@ -12,6 +12,16 @@ import { EMPTY_LAYOUT, layoutWidgets, toPanelLayout } from '@/lib/panel-grid';
 import { withDemoFloorplan } from '@/mocks/demoFloorplan';
 import { markStartup, markStartupCached } from '@/lib/startup-timing';
 import { isObject } from '@/lib/utils';
+import {
+  BLOCK_SHAPE,
+  CUSTOM_PANEL_SHAPE,
+  GESTURES_SHAPE,
+  PAGE_SHAPE,
+  PANEL_SHAPE,
+  STYLE_SHAPE,
+  WALLPANEL_SHAPE,
+  withoutMistyped,
+} from '@/lib/config-shape';
 
 /** Au-delà, on considère le serveur injoignable et on rend depuis le cache. */
 const FETCH_TIMEOUT_MS = 8_000;
@@ -124,34 +134,53 @@ function sanitizeWidget(w: unknown): GridWidget | null {
 
 const textsOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter(item => typeof item === 'string') : []);
 
-const textOf = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
-
 /** Une pastille ou une icône illisible ne doit pas emporter tout l'écran : la page se montre sans. */
-const sanitizePage = (page: Page): Page => ({
-  ...page,
-  label: textOf(page.label) ?? page.id,
-  icon: textOf(page.icon),
-  color: textOf(page.color),
-  badges: page.badges && textsOf(page.badges),
-});
+const sanitizePage = (page: Page): Page =>
+  withoutMistyped(
+    { ...page, label: typeof page.label === 'string' ? page.label : page.id, badges: page.badges && textsOf(page.badges) },
+    PAGE_SHAPE
+  );
+
+/** Un bloc, ou un bouton : même traitement. */
+function sanitizeBlock<T extends object>(block: T): T {
+  const kept = withoutMistyped(block, BLOCK_SHAPE);
+  return 'buttons' in kept && Array.isArray(kept.buttons) ? { ...kept, buttons: kept.buttons.map(sanitizeBlock) } : kept;
+}
+const sanitizeBlocks = <T extends object>(blocks: T[]): T[] => blocks.filter(isObject).map(b => sanitizeBlock(b as T));
+
+/** Les réglages de cartes sont tous des objets : le reste ferait planter ce qui les parcourt. */
+const sanitizeWidgetConfigs = (raw: unknown): WidgetConfigs =>
+  Object.fromEntries(Object.entries(isObject(raw) ? raw : {}).filter(([, c]) => isObject(c))) as WidgetConfigs;
 
 const sanitizePanels = (panels: unknown): CustomPanel[] =>
   (Array.isArray(panels) ? panels : [])
     .filter((p): p is CustomPanel => isObject(p) && typeof p.id === 'string' && Array.isArray(p.blocks))
-    .map(p => ({ ...p, name: textOf(p.name) ?? p.id, icon: textOf(p.icon), color: textOf(p.color) }));
+    .map(p =>
+      withoutMistyped(
+        {
+          ...p,
+          name: typeof p.name === 'string' ? p.name : p.id,
+          blocks: sanitizeBlocks(p.blocks),
+          ...(Array.isArray(p.headerButtons) && { headerButtons: sanitizeBlocks(p.headerButtons) }),
+        },
+        CUSTOM_PANEL_SHAPE
+      )
+    );
 
 /**
  * Réglages de la veille, champs manquants comblés. `widgetExtent` reste absent s'il l'était : `widgetExtentOf` lui donne
  * une valeur selon le bord choisi.
  */
 function sanitizeWallPanelConfig(raw: unknown): WallPanelConfig {
-  const saved: Partial<WallPanelConfig> = isObject(raw) ? raw : {};
+  const texts = isObject(raw) ? textsOf(raw.image_urls) : [];
+  const saved: Partial<WallPanelConfig> = isObject(raw) ? withoutMistyped(raw, WALLPANEL_SHAPE) : {};
   return {
     ...DEFAULT_WALLPANEL_CONFIG,
     widgetExtent: undefined,
     ...saved,
-    image_urls: textsOf(saved.image_urls),
-    style: { ...DEFAULT_WALLPANEL_CONFIG.style, ...(isObject(saved.style) ? saved.style : {}) },
+    image_urls: texts,
+    style: { ...DEFAULT_WALLPANEL_CONFIG.style, ...withoutMistyped(saved.style ?? {}, STYLE_SHAPE) },
+    ...(saved.gestures && { gestures: withoutMistyped(saved.gestures, GESTURES_SHAPE) }),
   };
 }
 
@@ -178,7 +207,7 @@ export function sanitizeConfig(config: DashboardConfigV2): { config: DashboardCo
       panels: panels.map(p => {
         const kept = p.widgets.map(sanitizeWidget).filter((w): w is GridWidget => w !== null);
         dropped += p.widgets.length - kept.length;
-        return { ...p, cols: typeof p.cols === 'number' && p.cols > 0 ? p.cols : 12, widgets: kept };
+        return { ...withoutMistyped(p, PANEL_SHAPE), cols: typeof p.cols === 'number' && p.cols > 0 ? p.cols : 12, widgets: kept };
       }),
     };
   };
@@ -186,8 +215,19 @@ export function sanitizeConfig(config: DashboardConfigV2): { config: DashboardCo
   const layouts: Record<string, DashboardLayout> = {};
   for (const [pageId, layout] of Object.entries(config.layouts ?? {})) layouts[pageId] = sanitizeLayout(layout);
   const wallPanel = isObject(config.wallPanel)
-    ? { ...config.wallPanel, config: sanitizeWallPanelConfig(config.wallPanel.config), layout: sanitizeLayout(config.wallPanel.layout) }
+    ? {
+        ...config.wallPanel,
+        config: sanitizeWallPanelConfig(config.wallPanel.config),
+        layout: sanitizeLayout(config.wallPanel.layout),
+        widgetConfigs: sanitizeWidgetConfigs(config.wallPanel.widgetConfigs),
+      }
     : undefined;
+  const widgetConfigs = Object.fromEntries(
+    Object.entries(isObject(config.widgetConfigs) ? config.widgetConfigs : {}).map(([pageId, configs]) => [
+      pageId,
+      sanitizeWidgetConfigs(configs),
+    ])
+  );
   const customPanels = config.customPanels && sanitizePanels(config.customPanels);
   // Une liste absente faisait planter toute la barre de gauche.
   const dock = isObject(config.dock) ? { ...config.dock, panels: textsOf(config.dock.panels) } : undefined;
@@ -195,7 +235,7 @@ export function sanitizeConfig(config: DashboardConfigV2): { config: DashboardCo
   // Aucune page valide : mieux vaut un dashboard vierge, où les réglages
   // restent accessibles, qu'un écran sans rien du tout.
   return {
-    config: { ...config, pages: pages.length ? pages : [...DEFAULT_PAGES], layouts, wallPanel, customPanels, dock },
+    config: { ...config, pages: pages.length ? pages : [...DEFAULT_PAGES], layouts, widgetConfigs, wallPanel, customPanels, dock },
     dropped,
   };
 }

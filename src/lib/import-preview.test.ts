@@ -114,6 +114,11 @@ describe('isUsableSnapshot', () => {
       'écran de veille sans photos ni style',
       { wallPanel: { config: { enabled: true, idleTimeout: 60 }, layout: { panels: [] }, widgetConfigs: {} } },
     ],
+    ['titre de panneau qui n’est pas un texte', { layouts: { home: { panels: [{ id: 'p', title: {}, cols: 6, widgets: [] }] } } }],
+    ['nom de page qui n’est pas un texte', { pages: [page('home', {} as string)] }],
+    ['réglages de carte illisibles', { widgetConfigs: { home: { a: null } } }],
+    ['bouton de modale illisible', { customPanels: [{ id: 'x', blocks: [], headerButtons: [{ label: {} }] }] }],
+    ['délai de veille qui n’est pas un nombre', { wallPanel: { config: { idle_time: '5 min', image_urls: [], style: {} } } }],
     ['menu de gauche vide', { dock: {} }],
     ['menu de gauche sans liste', { dock: { labels: { a: 'b' } } }],
   ])('refuse un tableau incomplet : %s', (_name, part) => {
@@ -122,7 +127,15 @@ describe('isUsableSnapshot', () => {
     expect(isUsableSnapshot(snapshot)).toBe(false);
   });
 
-  it('refuse un thème incomplet', () => {
+  it('accepte un champ facultatif à null, et un champ venu d’une version plus récente', () => {
+    const snapshot = base();
+    Object.assign(snapshot.dashboard.layouts.home.panels[0], { title: null, futur: {} });
+    expect(isUsableSnapshot(snapshot)).toBe(true);
+  });
+
+  it('refuse un thème incomplet, ou aux champs du mauvais type', () => {
+    const { theme } = base();
+    expect(isUsableSnapshot({ ...base(), theme: { ...theme, autoTheme: { ...theme.autoTheme, lightTheme: {} } } as never })).toBe(false);
     expect(isUsableSnapshot({ ...base(), theme: { themeId: 'dark' } as never })).toBe(false);
   });
 });

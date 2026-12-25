@@ -5,6 +5,18 @@ import { sanitizeConfig, wallPanelWidgetConfigsOf } from '@/hooks/useDashboardCo
 import { DEFAULT_WALLPANEL_CONFIG, gesturesOf, widgetExtentOf } from '@/types/wallpanel';
 import { EMPTY_LAYOUT, layoutWidgets } from '@/lib/panel-grid';
 import { isObject } from '@/lib/utils';
+import {
+  AUTO_THEME_SHAPE,
+  BLOCK_SHAPE,
+  CUSTOM_PANEL_SHAPE,
+  GESTURES_SHAPE,
+  PAGE_SHAPE,
+  PANEL_SHAPE,
+  PERF_SHAPE,
+  STYLE_SHAPE,
+  WALLPANEL_SHAPE,
+  fits,
+} from '@/lib/config-shape';
 import { sortPages } from '@/components/shell/page-icon';
 import type { ConfigSnapshot, ThemeSettingsSnapshot } from '@/lib/config-string';
 
@@ -28,8 +40,25 @@ const isTextList = (v: unknown) => Array.isArray(v) && v.every(item => typeof it
 const isLayout = (v: unknown) =>
   isObject(v) &&
   (Array.isArray(v.panels)
-    ? v.panels.every(p => isObject(p) && Array.isArray(p.widgets))
+    ? v.panels.every(p => fits(p, PANEL_SHAPE) && Array.isArray(p.widgets))
     : isObject(v.widgets) && Array.isArray(v.widgets.lg));
+
+const isWallPanel = (v: unknown) =>
+  isObject(v) &&
+  fits(v.config, WALLPANEL_SHAPE) &&
+  isTextList(v.config.image_urls) &&
+  fits(v.config.style, STYLE_SHAPE) &&
+  (v.config.gestures == null || fits(v.config.gestures, GESTURES_SHAPE)) &&
+  (v.layout == null || isLayout(v.layout)) &&
+  (v.widgetConfigs == null || isObjectMap(v.widgetConfigs));
+
+const isBlock = (v: unknown): boolean => fits(v, BLOCK_SHAPE) && (!Array.isArray(v.buttons) || v.buttons.every(isBlock));
+const isCustomPanel = (v: unknown) =>
+  fits(v, CUSTOM_PANEL_SHAPE) &&
+  typeof v.id === 'string' &&
+  Array.isArray(v.blocks) &&
+  v.blocks.every(isBlock) &&
+  (!Array.isArray(v.headerButtons) || v.headerButtons.every(isBlock));
 
 /**
  * Vrai si le dashboard sait afficher cette configuration. Une configuration décodée peut encore être incomplète (fichier
@@ -40,19 +69,19 @@ export function isUsableSnapshot({ theme, dashboard }: ConfigSnapshot): boolean 
   return (
     isObject(theme) &&
     typeof theme.themeId === 'string' &&
-    isObject(theme.perfSettings) &&
-    isObject(theme.autoTheme) &&
+    fits(theme.perfSettings, PERF_SHAPE) &&
+    fits(theme.autoTheme, AUTO_THEME_SHAPE) &&
     dashboard.version === 2 &&
     Array.isArray(dashboard.pages) &&
     dashboard.pages.some(p => isObject(p) && typeof p.id === 'string') &&
+    dashboard.pages.every(p => !isObject(p) || fits(p, PAGE_SHAPE)) &&
     isObject(dashboard.layouts) &&
     Object.values(dashboard.layouts).every(isLayout) &&
     isObjectMap(dashboard.widgetConfigs) &&
-    (wallPanel == null ||
-      (isObject(wallPanel) && isObject(wallPanel.config) && isTextList(wallPanel.config.image_urls) && isObject(wallPanel.config.style))) &&
-    (customPanels == null ||
-      (Array.isArray(customPanels) && customPanels.every(p => isObject(p) && typeof p.id === 'string' && Array.isArray(p.blocks)))) &&
-    (dock == null || (isObject(dock) && isTextList(dock.panels)))
+    Object.values(dashboard.widgetConfigs).every(isObjectMap) &&
+    (wallPanel == null || isWallPanel(wallPanel)) &&
+    (customPanels == null || (Array.isArray(customPanels) && customPanels.every(isCustomPanel))) &&
+    (dock == null || (fits(dock, { labels: 'boolean' }) && isTextList(dock.panels)))
   );
 }
 
