@@ -105,6 +105,9 @@
   "overrides": {
     "@fullcalendar/core": "~6.1.20",
     "@fullcalendar/react": "~6.1.20",
-    "fullcalendar": "~6.1.20"
+    "fullcalendar": "~6.1.20",
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "^15.0.12"
+    }
   }
 }
