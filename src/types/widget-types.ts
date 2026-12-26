@@ -226,9 +226,9 @@ export interface LightCardConfig extends WidgetConfigBase, WidgetSoundOverrides 
   entityId: string; // light.xxx ou light.group_xxx
   name?: string; // Nom affiché (sinon friendly_name)
   icon?: string; // Icône lucide custom
-  /** Si true, c'est un groupe : affiche "X/Y allumées" */
+  /** C'est un groupe : la carte affiche « X/Y allumées » quand la liste de ses lampes est connue. */
   isGroup?: boolean;
-  /** Entity IDs des sous-lumières du groupe (pour compter les actives) */
+  /** Les lampes à compter ; à défaut, celles que Home Assistant liste dans l'attribut `entity_id` du groupe. */
   groupEntities?: string[];
   showInfoPanel?: boolean;
   /** Afficher le slider de luminosité (défaut: true) */

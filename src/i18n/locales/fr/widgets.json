@@ -163,6 +163,7 @@
     "color": "Couleur",
     "notFound": "Lumière introuvable",
     "on": "Allumé",
+    "groupOn": "{count} allumées",
     "off": "Éteint",
     "warm": "Chaud",
     "cold": "Froid",
@@ -185,7 +186,7 @@
         "label": "Icône"
       },
       "isGroup": {
-        "label": "Groupe de lumières"
+        "label": "Groupe : afficher le nombre de lampes allumées"
       },
       "showBrightness": {
         "label": "Contrôle luminosité"
