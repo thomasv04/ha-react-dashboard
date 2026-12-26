@@ -11,8 +11,9 @@ const DEFAULT_ICONS: Record<PageType, LucideIcon> = {
   cameras: Video,
 };
 
-/** L'icône d'une page : la sienne, sinon celle de son type. Partagée par le rail et le lanceur. */
-export const pageIcon = (page: Page): LucideIcon => (page.icon ? resolveIcon(page.icon) : undefined) ?? DEFAULT_ICONS[page.type];
+/** L'icône d'une page : la sienne, sinon celle de son type, sinon (type absent ou inconnu) celle d'une grille. Partagée par le rail et le lanceur. */
+export const pageIcon = (page: Page): LucideIcon =>
+  (page.icon ? resolveIcon(page.icon) : undefined) ?? DEFAULT_ICONS[page.type] ?? LayoutGrid;
 
 /** Une page à tuiles : le plan et les caméras ont leur propre vue, et leur onglet au téléphone. */
 export const isTilePage = (page: Page): boolean => page.type !== 'floorplan' && page.type !== 'cameras';

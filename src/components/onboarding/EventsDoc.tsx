@@ -122,7 +122,7 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
             <button
               key={label}
               onClick={() => setDevTools(on)}
-              className={`h-9 px-3 rounded-full text-[13px] font-semibold transition-colors ${
+              className={`touch-target h-9 px-3 rounded-full text-[13px] font-semibold transition-colors ${
                 devTools === on ? 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]' : 'text-[var(--ds-ink-muted)]'
               }`}
             >
@@ -133,7 +133,7 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
         <button
           onClick={copy}
           aria-label={t('common.copy')}
-          className='flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-[13px] font-semibold transition-colors'
+          className='touch-target flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-[13px] font-semibold transition-colors'
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? t('help.events.copied') : failed ? t('help.events.copyFailed') : t('common.copy')}
@@ -199,7 +199,7 @@ export function EventsDoc() {
         <div key={id} className='rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] p-4'>
           <div className='flex items-center justify-between gap-3'>
             <div className='min-w-0'>
-              <code className='text-[var(--ds-accent)] text-xs font-semibold'>ha_dashboard_{id}</code>
+              <code className='text-[var(--ds-accent-text)] text-xs font-semibold'>ha_dashboard_{id}</code>
               <p className='text-[var(--ds-ink-muted)] text-xs mt-1 leading-relaxed'>{t(`help.events.${id}Desc`)}</p>
             </div>
             <button

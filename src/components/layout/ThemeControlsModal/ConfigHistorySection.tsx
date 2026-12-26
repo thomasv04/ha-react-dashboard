@@ -97,7 +97,7 @@ export function ConfigHistorySection() {
                 className={cn(
                   BUTTON_SECONDARY,
                   'h-11 shrink-0 bg-[var(--ds-surface-1)]',
-                  confirmId === entry.id && 'text-[var(--ds-warm-light)]'
+                  confirmId === entry.id && 'text-[var(--ds-warm-text)]'
                 )}
               >
                 {confirmId === entry.id ? <AlertTriangle size={16} /> : <RotateCcw size={16} />}

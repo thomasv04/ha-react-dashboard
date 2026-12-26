@@ -96,7 +96,7 @@ export function RegionalSection() {
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
         <div className='flex items-baseline justify-between gap-4'>
           <h3 className={SECTION_HEADING}>{t('settings.regional_section.returnHome')}</h3>
-          <span className='text-[28px] font-bold tabular-nums text-[var(--ds-accent)]'>
+          <span className='text-[28px] font-bold tabular-nums text-[var(--ds-accent-text)]'>
             {minutes === 0 ? t('settings.regional_section.never') : t('settings.regional_section.minutes', { value: minutes })}
           </span>
         </div>
@@ -109,7 +109,7 @@ export function RegionalSection() {
           value={minutes}
           aria-label={t('settings.regional_section.returnHome')}
           onChange={e => b({ returnHomeAfter: parseInt(e.target.value, 10) })}
-          className='h-8 w-full accent-[var(--ds-accent)]'
+          className='h-11 w-full accent-[var(--ds-accent)]'
         />
       </section>
 
@@ -137,7 +137,7 @@ export function RegionalSection() {
           placeholder={t('settings.regional_section.pinPlaceholder')}
           className={cn(INPUT, 'w-40 text-center font-mono tracking-[0.4em]')}
         />
-        <p className='text-[15px] leading-relaxed text-[var(--ds-warm-light)]'>{t('settings.regional_section.pinWarning')}</p>
+        <p className='text-[15px] leading-relaxed text-[var(--ds-warm-text)]'>{t('settings.regional_section.pinWarning')}</p>
       </section>
 
       <BroadcastButton />
@@ -193,19 +193,19 @@ function BroadcastButton() {
       <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.broadcastDesc')}</p>
 
       {state === 'confirm' && (
-        <p className='flex items-center gap-2 text-[15px] text-[var(--ds-warm-light)]'>
+        <p className='flex items-center gap-2 text-[15px] text-[var(--ds-warm-text)]'>
           <AlertTriangle size={16} /> {t('settings.regional_section.broadcastConfirm')}
         </p>
       )}
       {state === 'done' && (
-        <p className='text-[15px] text-[var(--ds-good)]'>{t('settings.regional_section.broadcastDone', { value: count })}</p>
+        <p className='text-[15px] text-[var(--ds-good-text)]'>{t('settings.regional_section.broadcastDone', { value: count })}</p>
       )}
-      {state === 'error' && <p className='text-[15px] text-[var(--ds-alert)]'>{t('settings.regional_section.broadcastError')}</p>}
+      {state === 'error' && <p className='text-[15px] text-[var(--ds-alert-text)]'>{t('settings.regional_section.broadcastError')}</p>}
 
       <button
         onClick={broadcast}
         disabled={state === 'done'}
-        className={cn(BUTTON_SECONDARY, 'self-start', state === 'confirm' && 'text-[var(--ds-warm-light)]')}
+        className={cn(BUTTON_SECONDARY, 'self-start', state === 'confirm' && 'text-[var(--ds-warm-text)]')}
       >
         <MonitorSmartphone size={18} />
         {state === 'confirm' ? t('settings.regional_section.broadcastConfirmBtn') : t('settings.regional_section.broadcastBtn')}

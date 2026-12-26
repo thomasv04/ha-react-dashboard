@@ -6,6 +6,8 @@ import { START_TOUR_EVENT } from '@/components/onboarding/TourOverlay';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { cn } from '@/lib/utils';
 import { useBackClose } from '@/hooks/useBackClose';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useI18n } from '@/i18n';
 
 /** Les réglages, en plein écran. Ils s'ouvrent depuis le lanceur d'apps. */
 export function ThemeControlsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -20,6 +22,8 @@ export function ThemeControlsModal({ open, onClose }: { open: boolean; onClose: 
     if (!guard.current?.()) onClose();
   };
   useBackClose(open, close);
+  const dialogRef = useDialogFocus();
+  const { t } = useI18n();
 
   // Le tour met en avant des éléments du dashboard : les réglages doivent
   // s'effacer, sinon ils les recouvrent.
@@ -41,11 +45,14 @@ export function ThemeControlsModal({ open, onClose }: { open: boolean; onClose: 
       {open && (
         <motion.div
           key='settings-modal'
+          ref={dialogRef}
+          tabIndex={-1}
           role='dialog'
           aria-modal='true'
+          aria-label={t('settings.title')}
           data-overlay
           className={cn(
-            'fixed inset-0 z-[61] text-[var(--ds-ink)]',
+            'fixed inset-0 z-[61] outline-none text-[var(--ds-ink)]',
             // Téléphone : le fond de l'appli et le gris des cards, comme le Menu.
             phone ? 'bg-[var(--ds-ground)] [--ds-sheet-section:var(--ds-surface-2)]' : 'bg-[var(--ds-sheet)]'
           )}

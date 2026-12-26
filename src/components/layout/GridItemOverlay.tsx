@@ -15,7 +15,7 @@ interface GridItemOverlayProps {
   onResizeStart: (widgetId: string, clientX: number, clientY: number) => void;
 }
 
-const ROUND = 'flex size-10 items-center justify-center rounded-full';
+const ROUND = 'touch-target flex size-10 items-center justify-center rounded-full';
 
 /** Appui prolongé, en ms, avant qu'une tuile se laisse saisir au doigt. */
 const TOUCH_HOLD = 220;
@@ -111,7 +111,7 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
           </button>
           <button
             onClick={() => setConfirmingDelete(true)}
-            className={cn(ROUND, 'bg-[var(--ds-alert)]')}
+            className={cn(ROUND, 'bg-[var(--ds-alert-fill)] text-white')}
             title={t('layout.removeWidget')}
             aria-label={t('layout.removeWidget')}
           >
@@ -131,13 +131,13 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
           <div className='flex gap-2'>
             <button
               onClick={() => setConfirmingDelete(false)}
-              className='h-8 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
+              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
             >
               {t('layout.removeWidgetCancel')}
             </button>
             <button
               onClick={() => removeWidget(id)}
-              className='h-8 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert)] px-4 text-sm font-semibold text-white'
+              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] px-4 text-sm font-semibold text-white'
             >
               {t('layout.removeWidgetConfirmBtn')}
             </button>
@@ -152,7 +152,7 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
           onPointerDown={keep}
           onClick={() => (hasDispositions ? setEditingWidgetId(id) : cycleSize(id))}
           className={cn(
-            'flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] px-3 text-sm font-semibold',
+            'touch-target flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] px-3 text-sm font-semibold',
             squat && widget.w < 4 && 'hidden'
           )}
           title={hasDispositions ? t('layout.layout') : t('layout.changeSize')}

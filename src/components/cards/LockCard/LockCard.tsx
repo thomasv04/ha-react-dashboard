@@ -120,7 +120,7 @@ export function LockCard() {
     const tall = size.h === 'tall';
     const hint = confirmingUnlock || isJammed || isMoving ? undefined : t(isLocked ? 'widgets.lock.tapToUnlock' : 'widgets.lock.tapToLock');
     const tone = isJammed
-      ? 'border-[3px] border-[var(--ds-alert)] bg-[color-mix(in_srgb,var(--ds-alert)_24%,transparent)] text-[var(--ds-alert)] [--halo:var(--ds-alert)]'
+      ? 'border-[3px] border-[var(--ds-alert)] bg-[color-mix(in_srgb,var(--ds-alert)_24%,transparent)] text-[var(--ds-alert-text)] [--halo:var(--ds-alert)]'
       : secured
         ? 'bg-white/20 text-[var(--ds-tile-on-ink)] [--halo:#fff]'
         : 'border-[3px] border-[var(--ds-heat)] bg-[color-mix(in_srgb,var(--ds-heat)_24%,transparent)] text-[var(--ds-heat-ink)] [--halo:var(--ds-heat)]';

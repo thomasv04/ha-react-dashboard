@@ -120,7 +120,7 @@ export function Chip({ current, onClick, children }: { current: boolean; onClick
       onClick={onClick}
       aria-pressed={current}
       className={cn(
-        'flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold',
+        'touch-target flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold',
         current ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
       )}
     >
@@ -149,7 +149,7 @@ function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
         <span
           className={cn(
             'flex size-10 items-center justify-center rounded-full',
-            lightsOn ? 'bg-[rgba(246,207,114,0.18)] text-[var(--ds-warm-light)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
+            lightsOn ? 'bg-[rgba(246,207,114,0.18)] text-[var(--ds-warm-text)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
           )}
         >
           {createElement(resolveIcon(roomIconName(area.icon)) ?? Lightbulb, { size: 20, 'aria-hidden': true })}

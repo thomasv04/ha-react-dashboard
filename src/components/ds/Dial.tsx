@@ -256,10 +256,11 @@ export function Dial<T extends string>({
                   onClick={() => onModeChange?.(i === 1 && modes ? modes[(index + 1) % modes.length].id : m.id)}
                   className={cn(
                     i === 1
-                      ? 'rounded-full bg-[var(--ds-surface-3)] px-[7cqw] py-[2.2cqw] text-[max(14px,4.6cqw)] font-medium text-[var(--ds-ink)]'
-                      : 'absolute left-1/2 -translate-x-1/2 text-[var(--ds-ink-muted)] opacity-60 @max-[13rem]:hidden',
-                    i === 0 && 'bottom-full',
-                    i === 2 && 'top-full'
+                      ? 'touch-target rounded-full bg-[var(--ds-surface-3)] px-[7cqw] py-[2.2cqw] text-[max(14px,4.6cqw)] font-medium text-[var(--ds-ink)]'
+                      : "absolute left-1/2 min-w-11 -translate-x-1/2 text-[var(--ds-ink-muted)] after:absolute after:-inset-x-2 after:h-11 after:content-[''] @max-[13rem]:hidden",
+                    // Leur zone tactile s'étend à l'opposé du mode actif, sans mordre sur la sienne.
+                    i === 0 && 'bottom-full after:bottom-0',
+                    i === 2 && 'top-full after:top-0'
                   )}
                 >
                   {m.label}

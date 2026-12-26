@@ -7,7 +7,9 @@ import { apiFetch, isPanelMode } from '@/lib/api-base';
 import { useTheme } from '@/context/ThemeContext';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { encodeConfig, decodeConfig, type ConfigSnapshot } from '@/lib/config-string';
+import { isUsableSnapshot, previewImport, type ImportPreview as Preview } from '@/lib/import-preview';
 import { ConfigHistorySection } from './ConfigHistorySection';
+import { ImportPreview } from './ImportPreview';
 import { SECTION_HEADING, SETTINGS_CARD } from './typography';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from './controls';
 import { cn } from '@/lib/utils';
@@ -20,15 +22,28 @@ export function SystemSection() {
 
   // ── Config string state ──
   const { themeId, perfSettings, autoTheme, importSettings } = useTheme();
-  const { pages, allLayouts, allWidgetConfigs, wallPanelConfig, wallPanelLayout, wallPanelWidgetConfigs, customPanels, dock, saveConfig } =
-    useDashboardConfig();
+  const {
+    pages,
+    allLayouts,
+    allWidgetConfigs,
+    wallPanelConfig,
+    wallPanelLayout,
+    wallPanelWidgetConfigs,
+    customPanels,
+    dock,
+    status: configStatus,
+    saveConfig,
+  } = useDashboardConfig();
   const [exportString, setExportString] = useState('');
   const [importString, setImportString] = useState('');
   const [exportCopied, setExportCopied] = useState(false);
   // `partial` : le tableau de bord est enregistré, pas les réglages. Réessayer ne renvoie qu'eux.
   const [importStatus, setImportStatus] = useState<'idle' | 'busy' | 'success' | 'error' | 'partial'>('idle');
   const [importError, setImportError] = useState('');
-  const [confirmImport, setConfirmImport] = useState(false);
+  // Le contenu décodé, gardé avec son aperçu : ce qui est confirmé est exactement ce qui a été montré.
+  const [pending, setPending] = useState<{ snapshot: ConfigSnapshot; preview: Preview } | null>(null);
+  const importTextRef = useRef('');
+  const importButtonRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -56,22 +71,24 @@ export function SystemSection() {
     });
   };
 
+  /** La configuration en place : ce qu'on exporte, et ce à quoi un import se compare. */
+  const currentSnapshot = (): ConfigSnapshot => ({
+    v: 1,
+    theme: { themeId, perfSettings, autoTheme },
+    dashboard: {
+      version: 2,
+      pages,
+      layouts: allLayouts,
+      widgetConfigs: allWidgetConfigs,
+      wallPanel: { config: wallPanelConfig, layout: wallPanelLayout, widgetConfigs: wallPanelWidgetConfigs },
+      customPanels,
+      dock,
+    },
+  });
+
   // ── Export ──
   const handleExport = async () => {
-    const snapshot: ConfigSnapshot = {
-      v: 1,
-      theme: { themeId, perfSettings, autoTheme },
-      dashboard: {
-        version: 2,
-        pages,
-        layouts: allLayouts,
-        widgetConfigs: allWidgetConfigs,
-        wallPanel: { config: wallPanelConfig, layout: wallPanelLayout, widgetConfigs: wallPanelWidgetConfigs },
-        customPanels,
-        dock,
-      },
-    };
-    const encoded = await encodeConfig(snapshot);
+    const encoded = await encodeConfig(currentSnapshot());
     setExportString(encoded);
     setExportCopied(false);
   };
@@ -99,27 +116,40 @@ export function SystemSection() {
     URL.revokeObjectURL(url);
   };
 
+  const changeImportText = (text: string) => {
+    importTextRef.current = text;
+    setImportString(text);
+    setPending(null);
+    setImportStatus('idle');
+  };
+
+  const failImport = (message: string) => {
+    setPending(null);
+    setImportStatus('error');
+    setImportError(message);
+  };
+
   const loadImportFile = (file: File | undefined) => {
     if (!file) return;
-    file.text().then(text => {
-      setImportString(text.trim());
-      setConfirmImport(false);
-      setImportStatus('idle');
-    });
+    file.text().then(
+      text => changeImportText(text.trim()),
+      () => failImport(t('settings.system_section.configImportErrFile'))
+    );
   };
 
   // ── Import ──
-  const handleImport = async () => {
-    const settingsOnly = importStatus === 'partial';
+  /** Lit la chaîne et montre ce qu'elle changerait. N'enregistre rien. */
+  const showImportPreview = async () => {
     setImportStatus('idle');
-    setImportError('');
-
-    let snapshot: ConfigSnapshot;
+    const text = importString;
     try {
-      snapshot = await decodeConfig(importString);
+      const snapshot = await decodeConfig(text);
+      if (!isUsableSnapshot(snapshot)) throw new Error('MISSING_DATA');
+      const preview = previewImport(currentSnapshot(), snapshot);
+      // La chaîne a changé pendant la lecture : cet aperçu n'est plus le sien.
+      if (importTextRef.current === text) setPending({ snapshot, preview });
     } catch (err) {
-      setImportStatus('error');
-      const code = err instanceof Error ? err.message : 'UNKNOWN';
+      if (importTextRef.current !== text) return;
       const errorKeys: Record<string, string> = {
         INVALID_PREFIX: t('settings.system_section.configImportErrPrefix'),
         INVALID_BASE64: t('settings.system_section.configImportErrBase64'),
@@ -128,24 +158,26 @@ export function SystemSection() {
         INVALID_VERSION: t('settings.system_section.configImportErrVersion'),
         MISSING_DATA: t('settings.system_section.configImportErrMissing'),
       };
-      setImportError(errorKeys[code] ?? code);
-      return;
+      failImport(errorKeys[err instanceof Error ? err.message : ''] ?? t('settings.system_section.configImportErrJson'));
     }
+  };
 
-    if (!confirmImport) {
-      setConfirmImport(true);
-      return;
-    }
+  const cancelImport = () => {
+    setPending(null);
+    // Les boutons de l'aperçu disparaissent : sans cela, le focus clavier retombe en haut de la page.
+    requestAnimationFrame(() => importButtonRef.current?.focus());
+  };
 
+  const applyImport = async () => {
+    if (!pending) return;
+    const settingsOnly = importStatus === 'partial';
     setImportStatus('busy');
-    if (!settingsOnly && !(await saveConfig(snapshot.dashboard, { reloads: true }))) {
-      setImportStatus('error');
-      setImportError(t('dashboard.saveFailed'));
-      setConfirmImport(false);
+    if (!settingsOnly && !(await saveConfig(pending.snapshot.dashboard, { reloads: true }))) {
+      failImport(t('dashboard.saveFailed'));
       return;
     }
 
-    if (!(await importSettings(snapshot.theme))) {
+    if (!(await importSettings(pending.snapshot.theme))) {
       setImportStatus('partial');
       setImportError(t('settings.system_section.configImportPartial'));
       return;
@@ -222,6 +254,7 @@ export function SystemSection() {
               readOnly
               value={exportString}
               rows={4}
+              aria-label={t('settings.system_section.configExportTitle')}
               className={area}
               onClick={() => textareaRef.current?.select()}
             />
@@ -246,11 +279,9 @@ export function SystemSection() {
 
         <textarea
           value={importString}
-          onChange={e => {
-            setImportString(e.target.value);
-            setConfirmImport(false);
-            setImportStatus('idle');
-          }}
+          onChange={e => changeImportText(e.target.value)}
+          aria-label={t('settings.system_section.configImportTitle')}
+          disabled={importStatus === 'busy'}
           onDragOver={e => e.preventDefault()}
           onDrop={e => {
             e.preventDefault();
@@ -263,45 +294,63 @@ export function SystemSection() {
 
         {/* Le champ natif reste caché : son rendu par défaut jure avec le reste
             des réglages, mais c'est bien lui qui ouvre le sélecteur. */}
-        <label className={cn(BUTTON_SECONDARY, 'cursor-pointer self-start')}>
+        <label
+          className={cn(
+            BUTTON_SECONDARY,
+            'cursor-pointer self-start has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--ds-ink)]'
+          )}
+        >
           <FileUp size={18} />
           {t('settings.system_section.configImportFile')}
-          <input type='file' accept='.hadash,.txt' className='hidden' onChange={e => loadImportFile(e.target.files?.[0])} />
+          <input
+            type='file'
+            accept='.hadash,.txt'
+            className='sr-only'
+            disabled={importStatus === 'busy'}
+            onChange={e => {
+              loadImportFile(e.target.files?.[0]);
+              // Sans cela, rechoisir le même fichier corrigé ne déclenche rien.
+              e.target.value = '';
+            }}
+          />
         </label>
 
         {(importStatus === 'error' || importStatus === 'partial') && (
-          <div className='flex items-center gap-2 text-[15px] text-[var(--ds-alert)]'>
+          <div role='alert' className='flex items-center gap-2 text-[15px] text-[var(--ds-alert-text)]'>
             <AlertTriangle size={16} className='shrink-0' />
             {importError}
           </div>
         )}
 
         {importStatus === 'success' && (
-          <div className='flex items-center gap-2 text-[15px] text-[var(--ds-good)]'>
+          <div className='flex items-center gap-2 text-[15px] text-[var(--ds-good-text)]'>
             <Check size={16} />
             {t('settings.system_section.configImportSuccess')}
           </div>
         )}
 
-        {confirmImport && importStatus === 'idle' && (
-          <div className='flex items-center gap-2 text-[15px] text-[var(--ds-warm-light)]'>
-            <AlertTriangle size={16} />
-            {t('settings.system_section.configImportConfirm')}
-          </div>
+        {pending && importStatus !== 'success' && importStatus !== 'partial' && (
+          <ImportPreview preview={pending.preview} busy={importStatus === 'busy'} onConfirm={applyImport} onCancel={cancelImport} />
         )}
 
-        <button
-          onClick={handleImport}
-          disabled={!importString.trim() || importStatus === 'busy' || importStatus === 'success'}
-          className={cn(BUTTON_PRIMARY, 'self-start')}
-        >
-          <Upload size={18} />
-          {importStatus === 'partial'
-            ? t('settings.system_section.configImportRetrySettings')
-            : confirmImport && importStatus === 'idle'
-              ? t('settings.system_section.configImportConfirmBtn')
-              : t('settings.system_section.configImportBtn')}
-        </button>
+        {pending && importStatus === 'partial' && (
+          <button onClick={applyImport} className={cn(BUTTON_PRIMARY, 'self-start')}>
+            <Upload size={18} />
+            {t('settings.system_section.configImportRetrySettings')}
+          </button>
+        )}
+
+        {!pending && (
+          <button
+            ref={importButtonRef}
+            onClick={showImportPreview}
+            disabled={!importString.trim() || configStatus === 'loading'}
+            className={cn(BUTTON_PRIMARY, 'self-start')}
+          >
+            <Upload size={18} />
+            {t('settings.system_section.configImportBtn')}
+          </button>
+        )}
       </section>
 
       {/* ── Historique de configuration ── */}

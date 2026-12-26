@@ -7,6 +7,7 @@ import { useMoreInfo } from '@/context/MoreInfoContext';
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { useBackClose } from '@/hooks/useBackClose';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 /** Remontée d'autant, ou lancée vers le haut, la feuille se ferme. */
 const DISMISS_DISTANCE = 80;
@@ -28,6 +29,7 @@ export function Panel({ children, title, actions }: PanelProps) {
   const { t } = useI18n();
   const { closePanel, autoCloseMs } = usePanel();
   useBackClose(true, closePanel);
+  const dialogRef = useDialogFocus();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragControls = useDragControls();
 
@@ -64,6 +66,8 @@ export function Panel({ children, title, actions }: PanelProps) {
 
   return (
     <motion.div
+      ref={dialogRef}
+      tabIndex={-1}
       role='dialog'
       aria-modal='true'
       aria-label={title}
@@ -81,7 +85,7 @@ export function Panel({ children, title, actions }: PanelProps) {
       // `z-50` comme la barre d'édition et la fiche « plus d'infos » : l'ordre du
       // DOM tranche — la feuille couvre la barre, la fiche ouverte depuis un bloc
       // passe par-dessus la feuille.
-      className='fixed inset-0 z-50 flex flex-col bg-[var(--ds-ground)] text-[var(--ds-ink)]'
+      className='fixed inset-0 z-50 flex flex-col outline-none bg-[var(--ds-ground)] text-[var(--ds-ink)]'
     >
       <div className='shrink-0 cursor-grab touch-none active:cursor-grabbing' onPointerDown={startDrag}>
         <div aria-hidden='true' className='mx-auto mt-4 h-[5px] w-20 rounded-full bg-[var(--ds-ink-muted)]' />

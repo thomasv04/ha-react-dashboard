@@ -42,7 +42,7 @@ export default function PersonMoreInfo({ entityId, widgetId }: { entityId: strin
                   {
                     label: t('common.moreInfo.zone'),
                     value: state,
-                    color: isHome ? 'text-[var(--ds-good)]' : 'text-[var(--ds-warm-light)]',
+                    color: isHome ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-warm-text)]',
                   },
                   ...(lat != null && lon != null
                     ? [{ label: t('common.moreInfo.coordinates'), value: `${lat.toFixed(4)}, ${lon.toFixed(4)}` }]
@@ -52,7 +52,7 @@ export default function PersonMoreInfo({ entityId, widgetId }: { entityId: strin
                         {
                           label: t('common.moreInfo.battery'),
                           value: `${batteryLevel}%`,
-                          color: batteryLevel > 20 ? 'text-[var(--ds-good)]' : 'text-[var(--ds-alert)]',
+                          color: batteryLevel > 20 ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-alert-text)]',
                         },
                       ]
                     : []),

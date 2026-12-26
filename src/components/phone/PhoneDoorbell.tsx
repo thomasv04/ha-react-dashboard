@@ -108,7 +108,7 @@ export function PhoneDoorbell({
           <X size={20} aria-hidden='true' />
         </button>
         <div className='absolute inset-x-5 bottom-6'>
-          <p className='text-sm font-semibold text-[var(--ds-accent)]'>{name}</p>
+          <p className='text-sm font-semibold text-[var(--ds-accent-text)]'>{name}</p>
           <h1 className='mt-0.5 text-[30px] font-bold leading-tight'>{t('layout.phone.doorbell.title')}</h1>
           <p className='mt-1.5 text-[15px] text-[var(--ds-ink-muted)]'>{formatTime(rangAt)}</p>
         </div>
@@ -129,7 +129,10 @@ export function PhoneDoorbell({
               >
                 {t('common.cancel')}
               </button>
-              <button onClick={unlock} className='h-12 flex-1 rounded-full bg-[var(--ds-good)] text-[15px] font-bold text-white'>
+              <button
+                onClick={unlock}
+                className='h-12 flex-1 rounded-full bg-[var(--ds-good)] text-[15px] font-bold text-[var(--ds-good-ink)]'
+              >
                 {t('layout.phone.doorbell.unlock')}
               </button>
             </div>
@@ -137,13 +140,13 @@ export function PhoneDoorbell({
         ) : (
           <div className='flex flex-col gap-3.5'>
             <div className='flex justify-around'>
-              <CallButton label={t('layout.phone.doorbell.ignore')} className='bg-[var(--ds-alert)] text-white' onClick={onClose}>
+              <CallButton label={t('layout.phone.doorbell.ignore')} className='bg-[var(--ds-alert-fill)] text-white' onClick={onClose}>
                 <X size={30} aria-hidden='true' />
               </CallButton>
               {lockState === 'locked' && (
                 <CallButton
                   label={t('layout.phone.doorbell.open')}
-                  className='bg-[var(--ds-good)] text-white'
+                  className='bg-[var(--ds-good)] text-[var(--ds-good-ink)]'
                   onClick={() => setConfirming(true)}
                 >
                   <LockOpen size={30} aria-hidden='true' />

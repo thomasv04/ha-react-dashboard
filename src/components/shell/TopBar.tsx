@@ -70,6 +70,7 @@ export function LauncherButton({
     <button
       onClick={onClick}
       data-tour={tour}
+      data-focus-return
       title={label}
       aria-label={label}
       className={cn(

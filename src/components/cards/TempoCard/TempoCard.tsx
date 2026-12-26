@@ -16,7 +16,7 @@ function dayStyle(color: TempoColor): { background: string; color: string } {
   if (color === 'Rouge') return { background: 'var(--ds-alert)', color: '#ffffff' };
   if (color === 'Blanc') return { background: '#eef1f5', color: '#1b2230' };
   // Le bleu d'EDF, pas l'accent : une couleur primaire rouge ferait passer un jour Bleu pour un jour Rouge.
-  if (color === 'Bleu') return { background: '#3b74e8', color: '#ffffff' };
+  if (color === 'Bleu') return { background: '#336bdc', color: '#ffffff' };
   return { background: 'var(--ds-surface-3)', color: 'var(--ds-ink)' };
 }
 
@@ -146,7 +146,7 @@ export function TempoCard() {
       <div className='grid min-h-0 flex-1 grid-cols-2 gap-2.5'>
         {days.map(d => (
           <div key={d.label} className='flex min-h-[64px] flex-col justify-between rounded-[var(--ds-radius-lg)] p-3' style={d.style}>
-            <span className='text-sm opacity-80'>{d.label}</span>
+            <span className='text-sm'>{d.label}</span>
             <span className={cn('font-semibold leading-tight', size.h === 'short' ? 'text-xl' : 'text-[28px]')}>{d.text}</span>
           </div>
         ))}

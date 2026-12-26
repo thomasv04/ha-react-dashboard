@@ -95,7 +95,7 @@ export function AppearanceSection() {
           role='switch'
           aria-checked={autoTheme.enabled}
           onClick={() => setAutoTheme({ ...autoTheme, enabled: !autoTheme.enabled })}
-          className='flex w-full items-center justify-between gap-4 text-left'
+          className='flex min-h-11 w-full items-center justify-between gap-4 text-left'
         >
           <span className='min-w-0'>
             <span className={cn(SECTION_HEADING, 'block')}>{t('settings.appearance_section.autoTheme')}</span>

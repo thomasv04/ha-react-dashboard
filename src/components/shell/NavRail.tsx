@@ -302,7 +302,7 @@ export function NavRail() {
                       <Icon size={20} />
                     </span>
                     <span className='min-w-0 flex-1 truncate'>{panel.name}</span>
-                    {on && <Check size={20} className='shrink-0 text-[var(--ds-accent)]' />}
+                    {on && <Check size={20} className='shrink-0 text-[var(--ds-accent-text)]' />}
                   </button>
                 );
               })}
@@ -421,8 +421,8 @@ function RailAction({ label, onClick, Icon, danger }: { label: string; onClick: 
       title={label}
       aria-label={label}
       className={cn(
-        'flex size-10 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-surface-2)]',
-        danger ? 'text-[var(--ds-alert)]' : 'text-[var(--ds-ink)]'
+        'touch-target flex size-10 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-surface-2)]',
+        danger ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-ink)]'
       )}
     >
       <Icon size={18} />

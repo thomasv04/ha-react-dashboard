@@ -61,7 +61,7 @@ export function AlarmKeypadCard() {
         </span>
         <div className='min-w-0'>
           {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
-          <div className={cn('truncate text-sm', alert ? 'text-[var(--ds-alert)]' : 'text-[var(--ds-ink-muted)]')}>{visual.label}</div>
+          <div className={cn('truncate text-sm', alert ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-ink-muted)]')}>{visual.label}</div>
         </div>
       </div>
       <div aria-hidden='true' className='flex justify-center gap-3.5 py-1'>
@@ -78,7 +78,7 @@ export function AlarmKeypadCard() {
             <button
               onClick={submit}
               aria-label={t(action.labelKey)}
-              className={cn(KEY, alert ? 'bg-[var(--ds-alert)] text-white' : 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]')}
+              className={cn(KEY, alert ? 'bg-[var(--ds-alert-fill)] text-white' : 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]')}
             >
               <Check size={22} />
             </button>

@@ -68,6 +68,7 @@ export function LanguageSection() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t('settings.language_section.searchPlaceholder')}
+              aria-label={t('settings.language_section.searchPlaceholder')}
               className='flex-1 bg-transparent text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
             />
           </div>
@@ -117,17 +118,19 @@ export function LanguageSection() {
                             if (e.key === 'Enter') commitEdit(key);
                             if (e.key === 'Escape') setEditingKey(null);
                           }}
-                          className='h-10 w-full rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-1)] px-3 text-base text-[var(--ds-ink)] outline-2 outline-[var(--ds-accent)]'
+                          aria-label={`${t('settings.language_section.customColumn')} : ${key}`}
+                          className='h-11 w-full rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-1)] px-3 text-base text-[var(--ds-ink)] outline-2 outline-[var(--ds-accent)]'
                           placeholder={value}
                         />
                       ) : (
                         <button
                           onClick={() => startEdit(key)}
-                          className='h-10 w-full truncate rounded-[var(--ds-radius-sm)] px-3 text-left text-base'
-                          title={override ?? ''}
+                          aria-label={`${t('common.edit')} : ${key}`}
+                          className='h-11 w-full truncate rounded-[var(--ds-radius-sm)] px-3 text-left text-base'
+                          title={override}
                         >
                           {override ? (
-                            <span className='text-[var(--ds-accent)]'>{override}</span>
+                            <span className='text-[var(--ds-accent-text)]'>{override}</span>
                           ) : (
                             <span className='text-[var(--ds-ink-muted)] italic'>—</span>
                           )}
@@ -138,7 +141,8 @@ export function LanguageSection() {
                       {override ? (
                         <button
                           onClick={() => removeOverride(key)}
-                          className='flex size-10 items-center justify-center rounded-full text-[var(--ds-ink-muted)]'
+                          className='flex size-11 items-center justify-center rounded-full text-[var(--ds-ink-muted)]'
+                          aria-label={`${t('settings.language_section.resetTooltip')} : ${key}`}
                           title={t('settings.language_section.resetTooltip')}
                         >
                           <RotateCcw size={16} />
@@ -146,7 +150,9 @@ export function LanguageSection() {
                       ) : isEditing ? (
                         <button
                           onClick={() => commitEdit(key)}
-                          className='flex size-10 items-center justify-center rounded-full text-[var(--ds-good)]'
+                          aria-label={t('common.save')}
+                          title={t('common.save')}
+                          className='flex size-11 items-center justify-center rounded-full text-[var(--ds-good-text)]'
                         >
                           <Check size={16} />
                         </button>

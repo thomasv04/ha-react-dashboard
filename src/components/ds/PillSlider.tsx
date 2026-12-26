@@ -52,6 +52,8 @@ export function PillSlider({
   const ratioOf = (v: number) => (max > min ? clamp((v - min) / (max - min), 0, 1) : 0);
   const size = `${Math.round(ratioOf(value) * 100)}%`;
 
+  const iconPlace = vertical ? 'inset-x-0 bottom-0 items-end justify-center pb-5' : 'inset-y-0 left-0 items-center pl-4';
+
   const pillRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const motionAllowed = useLowPowerMotion();
@@ -125,15 +127,19 @@ export function PillSlider({
       onPointerCancel={release}
       onLostPointerCapture={release}
     >
+      {/* L'icône deux fois, à la même place : dans la couleur du texte autour, puis dans celle du
+          remplissage qui la recouvre. Elle se lit donc même quand la pilule est presque vide. */}
+      {Icon && (
+        <div aria-hidden='true' className={cn('absolute flex', iconPlace)}>
+          <Icon size={vertical ? 30 : 20} className='shrink-0' />
+        </div>
+      )}
       <div
         aria-hidden='true'
-        className={cn(
-          'absolute flex rounded-[var(--ds-radius-pill)]',
-          vertical ? 'inset-x-0 bottom-0 items-end justify-center pb-5' : 'inset-y-0 left-0 items-center pl-4'
-        )}
+        className={cn('absolute flex overflow-hidden rounded-[var(--ds-radius-pill)]', iconPlace)}
         style={{ background: fill, [vertical ? 'height' : 'width']: size }}
       >
-        {Icon && <Icon size={vertical ? 30 : 20} color={iconColor} />}
+        {Icon && <Icon size={vertical ? 30 : 20} color={iconColor} className='shrink-0' />}
       </div>
       <input
         ref={inputRef}

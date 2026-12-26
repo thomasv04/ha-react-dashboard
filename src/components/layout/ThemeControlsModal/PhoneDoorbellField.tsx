@@ -54,7 +54,7 @@ function Radios({ label, rows, value, onChange }: { label: string; rows: string[
   return (
     <ul role='radiogroup' aria-label={label} className='flex flex-col'>
       {rows.map(([id, text]) => (
-        <li key={id || 'none'}>
+        <li key={id || 'none'} role='none'>
           <button
             role='radio'
             aria-checked={value === id}

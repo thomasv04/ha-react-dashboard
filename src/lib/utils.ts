@@ -18,6 +18,9 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+/** Un objet simple : ni tableau, ni `null`. */
+export const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
 /**
  * L'événement clavier vient-il d'un champ où l'utilisateur est en train d'écrire ?
  *

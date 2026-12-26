@@ -70,7 +70,7 @@ function PersonPill({ entry }: { entry: PersonEntry }) {
 
       <div className='flex min-w-0 flex-col'>
         <span className='truncate text-[17px] font-semibold leading-tight text-[var(--ds-ink)]'>{name}</span>
-        <span className={cn('truncate text-sm', isHome ? 'text-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]')}>{zoneLabel}</span>
+        <span className={cn('truncate text-sm', isHome ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]')}>{zoneLabel}</span>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ import type { ButtonBlock, ButtonRowBlock, InlineButton, CoverRowBlock, SectionH
 const LABEL = 'mb-2 block text-sm font-semibold text-[var(--ds-ink-muted)]';
 const INPUT =
   'h-12 w-full rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus:ring-2 focus:ring-[var(--ds-accent)]';
-const ROUND = 'flex size-10 shrink-0 items-center justify-center rounded-full';
+const ROUND = 'touch-target flex size-10 shrink-0 items-center justify-center rounded-full';
 /** Pastille d'action secondaire : « Ajouter une entité »… */
 const PILL = 'flex h-11 items-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold';
 
@@ -209,7 +209,7 @@ export function PanelRefBadge({ panelId }: { panelId: string }) {
         <p className='truncate font-mono text-sm text-[var(--ds-ink-muted)]'>{ref}</p>
       </div>
       <button onClick={copy} title={t('common.copy')} aria-label={t('common.copy')} className={cn(ROUND, 'bg-[var(--ds-surface-3)]')}>
-        {copied ? <Check size={18} className='text-[var(--ds-good)]' /> : <Copy size={16} />}
+        {copied ? <Check size={18} className='text-[var(--ds-good-text)]' /> : <Copy size={16} />}
       </button>
     </div>
   );
@@ -304,7 +304,7 @@ export function ButtonFields({
             <button
               onClick={() => onChange({ targetEntityIds: targetEntityIds.filter((_, j) => j !== i) })}
               aria-label={t('layout.customPanel.removeEntity')}
-              className={cn(ROUND, 'bg-[var(--ds-surface-3)] text-[var(--ds-alert)]')}
+              className={cn(ROUND, 'bg-[var(--ds-surface-3)] text-[var(--ds-alert-text)]')}
             >
               <X size={16} />
             </button>
@@ -378,7 +378,7 @@ export function ButtonRowBlockForm({ block, onChange }: { block: ButtonRowBlock;
               <button
                 onClick={() => removeButton(i)}
                 aria-label={t('layout.customPanel.removeButton')}
-                className={cn(ROUND, 'text-[var(--ds-alert)]')}
+                className={cn(ROUND, 'text-[var(--ds-alert-text)]')}
               >
                 <Trash2 size={16} />
               </button>

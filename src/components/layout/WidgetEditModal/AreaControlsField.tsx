@@ -95,7 +95,7 @@ export function AreaControlsField({
                 <button
                   onClick={() => onChange({ area, controls: controls.filter(c => c !== token) })}
                   aria-label={t('common.delete')}
-                  className='flex size-8 items-center justify-center rounded-full text-[var(--ds-ink-muted)]'
+                  className='touch-target flex size-8 items-center justify-center rounded-full text-[var(--ds-ink-muted)]'
                 >
                   <X size={16} />
                 </button>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Page } from '@/context/PageContext';
-import { isTilePage, tabletPages } from './page-icon';
+import { LayoutGrid } from 'lucide-react';
+import { isTilePage, pageIcon, tabletPages } from './page-icon';
 
 const pages = [
   { id: 'volets', label: 'Volets', type: 'grid', order: 2, phoneOnly: true },
@@ -15,6 +16,13 @@ describe('tabletPages', () => {
 
   it('les montre en édition, pour les régler', () => {
     expect(tabletPages(pages, true).map(p => p.id)).toEqual(['home', 'salon', 'volets']);
+  });
+});
+
+describe('pageIcon', () => {
+  // Sans icône, React plantait hors de toute barrière : écran noir à chaque chargement.
+  it.each([undefined, 'inconnu'])('donne l’icône d’une grille à une page de type %s', type => {
+    expect(pageIcon({ id: 'jardin', label: 'Jardin', order: 0, type } as unknown as Page)).toBe(LayoutGrid);
   });
 });
 

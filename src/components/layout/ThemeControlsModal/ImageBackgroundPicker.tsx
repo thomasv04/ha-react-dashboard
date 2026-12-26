@@ -76,6 +76,7 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
         <input
           type='text'
           placeholder={t('settings.appearance_section.imageUrlPlaceholder')}
+          aria-label={t('settings.appearance_section.imageUrlPlaceholder')}
           value={imageUrl.startsWith('/uploads/') ? '' : imageUrl}
           onChange={e => onChange(e.target.value)}
           className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none focus:outline-2 focus:outline-[var(--ds-accent)]'
@@ -90,10 +91,11 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
               <span className='text-[var(--ds-ink)] text-xs truncate flex-1'>{currentFilename}</span>
               <button
                 onClick={handleDeleteUpload}
-                className='text-[var(--ds-alert)] transition-colors flex-shrink-0'
+                className='touch-target flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--ds-alert-text)]'
+                aria-label={t('settings.appearance_section.imageDelete')}
                 title={t('settings.appearance_section.imageDelete')}
               >
-                <Trash2 size={13} />
+                <Trash2 size={16} />
               </button>
             </div>
           ) : (
@@ -113,7 +115,7 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
             onChange={handleFileChange}
             className='hidden'
           />
-          {uploadError && <p className='text-[var(--ds-alert)] text-xs px-1'>{uploadError}</p>}
+          {uploadError && <p className='text-[var(--ds-alert-text)] text-xs px-1'>{uploadError}</p>}
           <p className='text-[var(--ds-ink-muted)] text-xs'>{t('settings.appearance_section.imageFormats')}</p>
         </div>
       )}

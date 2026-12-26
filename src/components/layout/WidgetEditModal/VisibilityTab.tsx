@@ -45,7 +45,7 @@ function ConditionEditor({
           onClick={onRemove}
           title={t('common.delete')}
           aria-label={t('common.delete')}
-          className={cn(ROUND, 'text-[var(--ds-alert)]')}
+          className={cn(ROUND, 'text-[var(--ds-alert-text)]')}
         >
           <Trash2 size={16} />
         </button>
@@ -189,7 +189,7 @@ function StateStylesEditor({ draft, updateField }: { draft: Record<string, unkno
               onClick={() => set(styles.filter((_, j) => j !== i))}
               title={t('common.delete')}
               aria-label={t('common.delete')}
-              className={cn(ROUND, 'text-[var(--ds-alert)]')}
+              className={cn(ROUND, 'text-[var(--ds-alert-text)]')}
             >
               <Trash2 size={16} />
             </button>

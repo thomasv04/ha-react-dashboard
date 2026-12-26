@@ -68,10 +68,10 @@ function FlowNode({ nodeKey, label, value, unit, color, ink, Icon }: FlowNodePro
       <div className='flex h-full w-full items-center gap-1.5 rounded-full px-3' style={{ background: color, color: ink }}>
         <Icon size={14} className='shrink-0' />
         <div className='min-w-0 leading-none'>
-          <div className='truncate text-[9px] opacity-75'>{label}</div>
+          <div className='truncate text-[9px]'>{label}</div>
           <div className='truncate text-[13px] font-semibold tabular-nums'>
             {value}
-            <span className='ml-0.5 text-[9px] font-normal opacity-75'>{unit}</span>
+            <span className='ml-0.5 text-[9px] font-normal'>{unit}</span>
           </div>
         </div>
       </div>

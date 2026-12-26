@@ -187,7 +187,7 @@ export function ChipCard() {
           longPress.onPointerDown(e);
         }}
         className={cn(
-          'flex cursor-pointer select-none items-center gap-[0.4em] whitespace-nowrap rounded-[var(--ds-radius-pill)] px-[0.9em] py-[0.45em] transition-colors',
+          'touch-target flex cursor-pointer select-none items-center gap-[0.4em] whitespace-nowrap rounded-[var(--ds-radius-pill)] px-[0.9em] py-[0.45em] transition-colors',
           active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
           unavailable && 'opacity-45'
         )}

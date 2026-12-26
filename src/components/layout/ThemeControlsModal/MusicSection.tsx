@@ -109,7 +109,7 @@ export function MusicSection() {
               data-testid='music-status'
               className={cn(
                 'flex items-center gap-2 text-sm font-semibold',
-                status.configured ? 'text-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]'
+                status.configured ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]'
               )}
             >
               {status.configured && <CheckCircle2 size={16} aria-hidden='true' />}
@@ -164,7 +164,7 @@ export function MusicSection() {
                 role='status'
                 className={cn(
                   'flex items-center gap-2 text-[15px] font-semibold',
-                  result === 'saved' ? 'text-[var(--ds-good)]' : 'text-[var(--ds-alert)]'
+                  result === 'saved' ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-alert-text)]'
                 )}
               >
                 {result === 'saved' ? <CheckCircle2 size={18} aria-hidden='true' /> : <TriangleAlert size={18} aria-hidden='true' />}

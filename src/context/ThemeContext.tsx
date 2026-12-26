@@ -33,7 +33,7 @@ export interface PerfSettings {
   lowQualityCamera: boolean;
 }
 
-const DEFAULT_PERF_SETTINGS: PerfSettings = {
+export const DEFAULT_PERF_SETTINGS: PerfSettings = {
   reduceAnimations: false,
   disableShadows: false,
   disableModalAnimation: false,
@@ -241,7 +241,7 @@ export function isSoundEnabled(): boolean {
   return false;
 }
 
-const DEFAULT_AUTO_THEME: AutoThemeConfig = {
+export const DEFAULT_AUTO_THEME: AutoThemeConfig = {
   enabled: false,
   lightTheme: 'light',
   darkTheme: 'dark',
@@ -252,7 +252,7 @@ const DEFAULT_AUTO_THEME: AutoThemeConfig = {
 };
 
 /** Les thèmes jour/nuit enregistrés peuvent désigner un thème retiré en 4.0. */
-function withKnownThemes(cfg: AutoThemeConfig): AutoThemeConfig {
+export function withKnownThemes(cfg: AutoThemeConfig): AutoThemeConfig {
   return { ...cfg, lightTheme: normalizeThemeId(cfg.lightTheme), darkTheme: normalizeThemeId(cfg.darkTheme) };
 }
 

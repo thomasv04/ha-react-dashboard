@@ -42,7 +42,8 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
     tabIndex: 0,
     onClick: open,
     onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
+      // Entrée sur une des flèches : c'est elle qui agit, pas la ligne.
+      if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       open();
     },
