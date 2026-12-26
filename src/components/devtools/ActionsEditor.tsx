@@ -97,7 +97,7 @@ export function ActionsEditor({
                 className={cn(INPUT, 'h-auto py-3 font-mono text-sm', invalid && 'outline-2 outline-[var(--ds-alert)]')}
               />
               {invalid && (
-                <span role='alert' className='text-[15px] font-semibold text-[var(--ds-alert)]'>
+                <span role='alert' className='text-[15px] font-semibold text-[var(--ds-alert-text)]'>
                   {t('help.devtools.jsonInvalid')}
                 </span>
               )}

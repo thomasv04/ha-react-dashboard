@@ -138,7 +138,7 @@ interface LegacyWidget extends GridWidget {
 export function panelsFromLegacy(legacy: { widgets?: { lg?: LegacyWidget[] }; cols?: { lg?: number } }): LayoutPanel[] {
   // Une entrée illisible (null, chaîne…) n'a pas de place à trier ; le
   // chargement écarte de toute façon ce qui n'est pas un widget.
-  const list = (legacy.widgets?.lg ?? []).filter(w => w && typeof w === 'object');
+  const list = (Array.isArray(legacy.widgets?.lg) ? legacy.widgets.lg : []).filter(w => w && typeof w === 'object');
   if (list.length === 0) return [];
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
   const cols = clamp(legacy.cols?.lg ?? PANEL_COLS_MAX, PANEL_COLS_MIN, PANEL_COLS_MAX);

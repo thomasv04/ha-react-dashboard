@@ -92,10 +92,11 @@ export function PageBadges() {
           {isEditMode && (
             <button
               onClick={() => set(badges.filter(b => b !== entityId))}
+              aria-label={`${t('common.delete')} : ${friendlyName(entities[entityId]) ?? entityId}`}
               title={t('common.delete')}
-              className='absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-[var(--ds-alert)] text-white transition-colors'
+              className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-[var(--ds-alert-fill)] text-white after:absolute after:-inset-2.5 after:content-['']"
             >
-              <X size={10} />
+              <X size={14} />
             </button>
           )}
         </div>
@@ -104,7 +105,7 @@ export function PageBadges() {
       {isEditMode && !adding && (
         <button
           onClick={() => setAdding(true)}
-          className='flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-xs transition-colors cursor-pointer'
+          className='touch-target flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-xs transition-colors cursor-pointer'
         >
           <Plus size={12} /> {t('layout.badges.add')}
         </button>

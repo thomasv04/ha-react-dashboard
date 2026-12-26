@@ -165,7 +165,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
               <button
                 onClick={() => setTab('lucide')}
                 className={`flex-1 px-3 py-2 text-xs font-medium transition-colors ${
-                  tab === 'lucide' ? 'text-[var(--ds-accent)] border-b-2 border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
+                  tab === 'lucide' ? 'text-[var(--ds-accent-text)] border-b-2 border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
                 }`}
               >
                 {t('layout.tabLucide')}
@@ -173,7 +173,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
               <button
                 onClick={() => setTab('custom')}
                 className={`flex-1 px-3 py-2 text-xs font-medium transition-colors ${
-                  tab === 'custom' ? 'text-[var(--ds-accent)] border-b-2 border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
+                  tab === 'custom' ? 'text-[var(--ds-accent-text)] border-b-2 border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
                 }`}
               >
                 {t('layout.tabCustom')}
@@ -192,6 +192,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                       onChange={e => setSearch(e.target.value)}
                       className='bg-transparent text-sm text-[var(--ds-ink)] outline-none flex-1 placeholder:text-[var(--ds-ink-muted)]'
                       placeholder={t('layout.iconSearch')}
+                      aria-label={t('layout.iconSearch')}
                     />
                   </div>
                   <div className='text-xs text-[var(--ds-ink-muted)] mt-1 px-1'>{t('layout.iconCount', { count: filtered.length })}</div>
@@ -262,7 +263,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                   onChange={handleFileUpload}
                   className='hidden'
                 />
-                {uploadError && <p className='text-[var(--ds-alert)] text-xs px-1'>{uploadError}</p>}
+                {uploadError && <p className='text-[var(--ds-alert-text)] text-xs px-1'>{uploadError}</p>}
                 <p className='text-[var(--ds-ink-muted)] text-xs px-1'>PNG · WebP · SVG — max 2 Mo (redimensionné à 128×128)</p>
 
                 {/* Custom icons grid */}
@@ -272,7 +273,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                       const iconValue = `custom:${icon.url}`;
                       const isActive = value === iconValue;
                       return (
-                        <div key={icon.filename} className='relative group'>
+                        <div key={icon.filename} className='relative'>
                           <button
                             title={icon.originalName}
                             onClick={() => {
@@ -295,10 +296,12 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                               e.stopPropagation();
                               handleDeleteIcon(icon.filename);
                             }}
-                            className='absolute -top-1 -right-1 p-0.5 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert)] opacity-0 group-hover:opacity-100 transition-opacity'
-                            title='Supprimer'
+                            // Toujours visible : au doigt et au clavier, le survol n'existe pas.
+                            className='absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert-text)]'
+                            aria-label={`${t('common.delete')} : ${icon.originalName}`}
+                            title={t('common.delete')}
                           >
-                            <Trash2 size={10} />
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       );

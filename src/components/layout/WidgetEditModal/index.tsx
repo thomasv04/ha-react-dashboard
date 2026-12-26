@@ -31,6 +31,7 @@ import { ActionsTab } from './ActionsTab';
 import { VisibilityTab } from './VisibilityTab';
 import { SwitchTrack } from '@/components/ds/Switch';
 import { TilePreview } from './TilePreview';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useI18n } from '@/i18n';
 import { FIELD_CARD } from './ui';
 
@@ -38,6 +39,7 @@ type Tab = 'config' | 'widgets' | 'advanced' | 'layout' | 'sound' | 'actions' | 
 
 export function WidgetEditModal() {
   const { t } = useI18n();
+  const dialogRef = useDialogFocus();
   const { editingWidgetId, setEditingWidgetId, widgetConfigs, updateWidgetConfig, setPreviewConfig, clearPreviewConfig } =
     useWidgetConfig();
   const { layout } = useDashboardLayout();
@@ -189,7 +191,7 @@ export function WidgetEditModal() {
           role='switch'
           aria-checked={on}
           onClick={() => updateField(field.key, !on)}
-          className='flex w-full items-center justify-between gap-4 text-left'
+          className='flex min-h-11 w-full items-center justify-between gap-4 text-left'
         >
           <span className='text-base font-semibold'>{t(field.label)}</span>
           <SwitchTrack on={on} />
@@ -287,11 +289,13 @@ export function WidgetEditModal() {
       {/* Feuille de réglages, à droite — le même volet que celui d'un panneau. */}
       <motion.section
         key='widget-edit-modal'
+        ref={dialogRef}
+        tabIndex={-1}
         role='dialog'
         aria-modal='true'
         aria-label={label}
         className={cn(
-          'fixed bottom-4 right-4 top-4 z-[71] flex flex-col overflow-hidden rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]',
+          'fixed bottom-4 right-4 top-4 z-[71] flex outline-none flex-col overflow-hidden rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]',
           isGroup ? 'w-[min(680px,calc(100vw-32px))]' : 'w-[min(460px,calc(100vw-32px))]'
         )}
         initial={{ opacity: 0, x: 40 }}
@@ -363,7 +367,7 @@ export function WidgetEditModal() {
                 role='switch'
                 aria-checked={noBackground}
                 onClick={() => updateField('noBackground', !noBackground)}
-                className='flex w-full items-center justify-between gap-4 text-left'
+                className='flex min-h-11 w-full items-center justify-between gap-4 text-left'
               >
                 <span className='text-base font-semibold'>{t('layout.noBackground')}</span>
                 <SwitchTrack on={noBackground} />
@@ -376,7 +380,7 @@ export function WidgetEditModal() {
                 role='switch'
                 aria-checked={hideTitle}
                 onClick={() => updateField('hideTitle', !hideTitle)}
-                className='flex w-full items-center justify-between gap-4 text-left'
+                className='flex min-h-11 w-full items-center justify-between gap-4 text-left'
               >
                 <span className='text-base font-semibold'>{t('layout.hideTitle')}</span>
                 <SwitchTrack on={hideTitle} />

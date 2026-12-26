@@ -238,8 +238,8 @@ export function EditButton() {
 
               {/* Actions groupées — n'apparaissent qu'avec une sélection. */}
               {selection.selected.size > 0 && (
-                <div className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
-                  <span className='text-[var(--ds-accent)] text-xs font-semibold tabular-nums'>
+                <div className='flex items-center gap-3 px-2.5 py-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
+                  <span className='text-xs font-semibold tabular-nums'>
                     {t('dashboard.selectionCount', { value: selection.selected.size })}
                   </span>
                   <button
@@ -249,17 +249,17 @@ export function EditButton() {
                     }}
                     title={t('dashboard.selectionDelete')}
                     aria-label={t('dashboard.selectionDelete')}
-                    className='p-1 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert)] transition-colors'
+                    className='touch-target flex size-8 items-center justify-center rounded-full'
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={16} />
                   </button>
                   <button
                     onClick={selection.clear}
                     title={t('dashboard.selectionClear')}
                     aria-label={t('dashboard.selectionClear')}
-                    className='p-1 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink-muted)] transition-colors'
+                    className='touch-target flex size-8 items-center justify-center rounded-full'
                   >
-                    <X size={13} />
+                    <X size={16} />
                   </button>
                 </div>
               )}
@@ -287,7 +287,9 @@ export function EditButton() {
                 aria-label={t('dashboard.discardTooltip')}
                 className={cn(
                   'flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-semibold',
-                  confirmingDiscard ? 'bg-[var(--ds-alert)] px-4 text-white' : 'w-11 bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
+                  confirmingDiscard
+                    ? 'bg-[var(--ds-alert-fill)] px-4 text-white'
+                    : 'w-11 bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
                 )}
               >
                 <X size={18} />
@@ -331,7 +333,7 @@ export function EditButton() {
               onKeyDown={e => e.key === 'Enter' && submitPin()}
               className='w-full bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] rounded-[var(--ds-radius-sm)] px-3 py-2 text-[var(--ds-ink)] text-center text-lg tracking-[0.5em] font-mono focus:outline-none focus:border-[var(--ds-accent)]'
             />
-            {pinWrong && <p className='text-[var(--ds-alert)] text-xs mt-2'>{t('dashboard.pinWrong')}</p>}
+            {pinWrong && <p className='text-[var(--ds-alert-text)] text-xs mt-2'>{t('dashboard.pinWrong')}</p>}
             <div className='flex gap-2 mt-4'>
               <button
                 onClick={() => setPinPrompt(false)}

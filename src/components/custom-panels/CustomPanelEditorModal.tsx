@@ -12,6 +12,7 @@ import { Segmented } from '@/components/layout/ThemeControlsModal/controls';
 import { resolveIcon } from '@/lib/lucide-icon-map';
 import { CustomPanelBlocks } from './CustomPanelRenderer';
 import { cn } from '@/lib/utils';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useI18n } from '@/i18n';
 import type { CustomPanel, CustomBlock } from '@/types/custom-panel';
 import { genId, BLOCK_TYPES, blockType, blockSummary } from './editor/block-meta';
@@ -28,7 +29,7 @@ import {
 const SECTION = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-[22px]';
 /** Ligne Echo : fond `surface-2`, coins de 22 px, assez haute pour le doigt. */
 const ROW = 'rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)]';
-const ROUND = 'flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] disabled:opacity-30';
+const ROUND = 'touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] disabled:opacity-30';
 
 /** Pastille d'icône carrée, comme les apps du lanceur. */
 function AppIcon({ color, children }: { color: string; children: React.ReactNode }) {
@@ -71,22 +72,17 @@ function BlockItem({
   return (
     <div className={cn(ROW, 'overflow-hidden')}>
       <div className='flex min-h-[68px] items-center gap-3 px-3 py-2'>
-        <div className='flex shrink-0 flex-col gap-1'>
-          <button
-            disabled={index === 0}
-            onClick={() => onMove(-1)}
-            aria-label={t('layout.customPanel.moveBlockUp')}
-            className='flex size-7 items-center justify-center rounded-full bg-[var(--ds-surface-3)] disabled:opacity-30'
-          >
-            <ChevronUp size={14} />
+        <div className='flex shrink-0 gap-1'>
+          <button disabled={index === 0} onClick={() => onMove(-1)} aria-label={t('layout.customPanel.moveBlockUp')} className={ROUND}>
+            <ChevronUp size={18} />
           </button>
           <button
             disabled={index === total - 1}
             onClick={() => onMove(1)}
             aria-label={t('layout.customPanel.moveBlockDown')}
-            className='flex size-7 items-center justify-center rounded-full bg-[var(--ds-surface-3)] disabled:opacity-30'
+            className={ROUND}
           >
-            <ChevronDown size={14} />
+            <ChevronDown size={18} />
           </button>
         </div>
 
@@ -110,7 +106,7 @@ function BlockItem({
         >
           <Copy size={16} />
         </button>
-        <button onClick={onDelete} aria-label={t('layout.customPanel.deleteBlock')} className={cn(ROUND, 'text-[var(--ds-alert)]')}>
+        <button onClick={onDelete} aria-label={t('layout.customPanel.deleteBlock')} className={cn(ROUND, 'text-[var(--ds-alert-text)]')}>
           <Trash2 size={16} />
         </button>
       </div>
@@ -384,7 +380,7 @@ function PanelEditor({
       {/* Toujours visible : une corbeille qui n'apparaît qu'au survol n'existe pas au doigt. */}
       <button
         onClick={onDelete}
-        className='mt-4 flex h-12 items-center justify-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-5 font-semibold text-[var(--ds-alert)]'
+        className='mt-4 flex h-12 items-center justify-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-5 font-semibold text-[var(--ds-alert-text)]'
       >
         <Trash2 size={18} />
         {t('layout.customPanel.deletePanel')}
@@ -402,6 +398,7 @@ function PanelEditor({
  */
 export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  const dialogRef = useDialogFocus();
   const { panels, upsertPanel, deletePanel, dock, setDock } = useCustomPanels();
   const { savePart, isSaving } = useDashboardConfig();
 
@@ -474,6 +471,8 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
 
   return (
     <motion.div
+      ref={dialogRef}
+      tabIndex={-1}
       role='dialog'
       aria-modal='true'
       aria-label={t('layout.customPanel.title')}
@@ -490,13 +489,13 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
         <div className='absolute right-6 top-6 flex items-center gap-3'>
           {confirmClose ? (
             <>
-              <span className='hidden text-sm text-[var(--ds-warm-light)] md:inline'>{t('layout.customPanel.unsavedWarning')}</span>
+              <span className='hidden text-sm text-[var(--ds-warm-text)] md:inline'>{t('layout.customPanel.unsavedWarning')}</span>
               <button onClick={onClose} className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-5 font-semibold'>
                 {t('layout.customPanel.discard')}
               </button>
             </>
           ) : (
-            dirty && <span className='hidden text-sm text-[var(--ds-warm-light)] md:inline'>{t('layout.customPanel.unsavedChanges')}</span>
+            dirty && <span className='hidden text-sm text-[var(--ds-warm-text)] md:inline'>{t('layout.customPanel.unsavedChanges')}</span>
           )}
           <button
             onClick={handleSave}

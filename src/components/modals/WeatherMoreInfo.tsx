@@ -96,7 +96,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
           <button
             key={type}
             onClick={() => setForecastType(type)}
-            className={`h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+            className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
               forecastType === type ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
             }`}
           >

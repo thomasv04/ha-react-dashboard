@@ -44,6 +44,14 @@ describe('CoverRowBlockRenderer', () => {
     expect(openMoreInfo).not.toHaveBeenCalled();
   });
 
+  it("Entrée sur un bouton de commande l'actionne sans ouvrir la fiche", async () => {
+    render(<CoverRowBlockRenderer block={block} />);
+    screen.getAllByRole('button')[1].focus();
+    await userEvent.keyboard('{Enter}');
+    expect(callService).toHaveBeenCalledTimes(1);
+    expect(openMoreInfo).not.toHaveBeenCalled();
+  });
+
   it('reste utilisable au clavier', async () => {
     render(<CoverRowBlockRenderer block={block} />);
 

@@ -101,7 +101,7 @@ export function TodoCard() {
     >
       {/* En-tête : nom et nombre de tâches restantes */}
       <div className='flex shrink-0 items-center gap-3'>
-        <ListChecks size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-accent)]' />
+        <ListChecks size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-accent-text)]' />
         <div className='min-w-0'>
           {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
           <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{t('widgets.todo.remaining', { count: remaining })}</div>

@@ -53,10 +53,10 @@ function FPSMeter() {
     fps === null
       ? 'text-[var(--ds-ink-muted)]'
       : fps >= 55
-        ? 'text-[var(--ds-good)]'
+        ? 'text-[var(--ds-good-text)]'
         : fps >= 30
-          ? 'text-[var(--ds-warm-light)]'
-          : 'text-[var(--ds-alert)]';
+          ? 'text-[var(--ds-warm-text)]'
+          : 'text-[var(--ds-alert-text)]';
   const label =
     fps === null
       ? '—'
@@ -73,7 +73,7 @@ function FPSMeter() {
           <Activity size={20} className='text-[var(--ds-ink-muted)]' />
           <span className='text-lg font-semibold'>{t('settings.performance_section.fps')}</span>
         </div>
-        <button onClick={() => setMeasuring(v => !v)} className={cn(BUTTON_SECONDARY, 'h-11', measuring && 'text-[var(--ds-alert)]')}>
+        <button onClick={() => setMeasuring(v => !v)} className={cn(BUTTON_SECONDARY, 'h-11', measuring && 'text-[var(--ds-alert-text)]')}>
           {measuring ? t('settings.performance_section.fpsStop') : t('settings.performance_section.fpsMeasure')}
         </button>
       </div>
@@ -95,7 +95,7 @@ function FPSMeter() {
                       ? 'bg-[var(--ds-good)] text-[var(--ds-good-ink)]'
                       : fps >= 30
                         ? 'bg-[var(--ds-warm-light)] text-[var(--ds-warm-light-ink)]'
-                        : 'bg-[var(--ds-alert)] text-white'
+                        : 'bg-[var(--ds-alert-fill)] text-white'
                     : 'bg-[var(--ds-surface-3)]'
                 }`}
                 style={{ height: `${8 + i * 4}px` }}

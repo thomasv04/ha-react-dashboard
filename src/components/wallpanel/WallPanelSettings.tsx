@@ -78,7 +78,7 @@ function SaveStatus({ autosave }: { autosave: AutoSave<WallPanelConfig> }) {
     <div role='status' aria-live='polite' data-testid='wallpanel-save-status' data-status={status} className='flex items-center gap-2'>
       {status === 'saved' && (
         <span className='flex items-center gap-1.5 text-[15px] text-[var(--ds-ink-muted)]'>
-          <Check size={16} className='text-[var(--ds-good)]' />
+          <Check size={16} className='text-[var(--ds-good-text)]' />
           {t('layout.wallPanel.autosave.saved')}
         </span>
       )}
@@ -90,13 +90,13 @@ function SaveStatus({ autosave }: { autosave: AutoSave<WallPanelConfig> }) {
       )}
       {status === 'error' && (
         <>
-          <span className='flex items-center gap-1.5 text-[15px] font-semibold text-[var(--ds-alert)]'>
+          <span className='flex items-center gap-1.5 text-[15px] font-semibold text-[var(--ds-alert-text)]'>
             <AlertCircle size={16} />
             {t('layout.wallPanel.autosave.error')}
           </span>
           <button
             onClick={() => void autosave.retry()}
-            className='flex h-9 items-center gap-1.5 rounded-full bg-[var(--ds-surface-3)] px-3 text-sm font-semibold text-[var(--ds-ink)]'
+            className='touch-target flex h-9 items-center gap-1.5 rounded-full bg-[var(--ds-surface-3)] px-3 text-sm font-semibold text-[var(--ds-ink)]'
           >
             <RotateCw size={14} />
             {t('layout.wallPanel.autosave.retry')}
@@ -295,7 +295,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   <label htmlFor='wp-idle' className='text-lg font-semibold'>
                     {t('layout.wallPanel.idleDelay')}
                   </label>
-                  <span className='text-[28px] font-bold text-[var(--ds-accent)]'>{duration(draft.idle_time)}</span>
+                  <span className='text-[28px] font-bold text-[var(--ds-accent-text)]'>{duration(draft.idle_time)}</span>
                 </div>
                 <input
                   id='wp-idle'
@@ -305,7 +305,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   step={30}
                   value={draft.idle_time}
                   onChange={e => update({ idle_time: Number(e.target.value) })}
-                  className='h-8 w-full accent-[var(--ds-accent)]'
+                  className='h-11 w-full accent-[var(--ds-accent)]'
                   disabled={!draft.enabled}
                 />
                 <div className='flex justify-between text-[var(--ds-ink-muted)] text-sm'>
@@ -323,6 +323,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   value={draft.screensaver_entity ?? ''}
                   onChange={e => update({ screensaver_entity: e.target.value || undefined })}
                   placeholder='input_boolean.wallpanel_screensaver'
+                  aria-label={t('layout.wallPanel.haEntity')}
                   className={INPUT}
                 />
                 <p className='mt-2 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.haEntityDesc')}</p>
@@ -369,7 +370,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                           <button
                             onClick={() => removeImageUrl(i)}
                             aria-label={t('common.delete')}
-                            className='flex size-9 items-center justify-center rounded-full text-[var(--ds-alert)]'
+                            className='flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--ds-alert-text)]'
                           >
                             <Trash2 size={16} />
                           </button>
@@ -452,7 +453,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                       <label htmlFor='wp-duration' className='text-lg font-semibold'>
                         {t('layout.wallPanel.imageDuration')}
                       </label>
-                      <span className='text-[28px] font-bold text-[var(--ds-accent)]'>{duration(draft.image_duration)}</span>
+                      <span className='text-[28px] font-bold text-[var(--ds-accent-text)]'>{duration(draft.image_duration)}</span>
                     </div>
                     <input
                       id='wp-duration'
@@ -462,7 +463,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                       step={5}
                       value={draft.image_duration}
                       onChange={e => update({ image_duration: Number(e.target.value) })}
-                      className='h-8 w-full accent-[var(--ds-accent)]'
+                      className='h-11 w-full accent-[var(--ds-accent)]'
                     />
                   </div>
                 </>
@@ -556,7 +557,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   <label htmlFor='wp-blur' className='text-lg font-semibold'>
                     {t('layout.wallPanel.backgroundBlur')}
                   </label>
-                  <span className='text-[28px] font-bold text-[var(--ds-accent)]'>{draft.style.backgroundBlur ?? 0} px</span>
+                  <span className='text-[28px] font-bold text-[var(--ds-accent-text)]'>{draft.style.backgroundBlur ?? 0} px</span>
                 </div>
                 <input
                   id='wp-blur'
@@ -566,7 +567,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   step={2}
                   value={draft.style.backgroundBlur ?? 0}
                   onChange={e => update({ style: { ...draft.style, backgroundBlur: Number(e.target.value) } })}
-                  className='h-8 w-full accent-[var(--ds-accent)]'
+                  className='h-11 w-full accent-[var(--ds-accent)]'
                 />
               </div>
               <div className={cn(CARD, 'flex flex-col gap-3')}>
@@ -647,7 +648,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
           <div data-testid='wallpanel-close-pending' className='flex shrink-0 items-center justify-between gap-3 py-4'>
             {status === 'error' ? (
               <>
-                <p className='text-sm text-[var(--ds-alert)]'>{t('layout.wallPanel.autosave.closeError')}</p>
+                <p className='text-sm text-[var(--ds-alert-text)]'>{t('layout.wallPanel.autosave.closeError')}</p>
                 <div className='flex shrink-0 items-center gap-2'>
                   <button onClick={discard} className='h-11 rounded-full px-4 text-[15px] font-semibold text-[var(--ds-ink-muted)]'>
                     {t('layout.wallPanel.discard')}

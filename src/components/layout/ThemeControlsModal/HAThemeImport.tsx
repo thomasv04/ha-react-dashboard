@@ -71,7 +71,7 @@ export function HAThemeImport() {
           <button
             onClick={remove}
             title={t('common.delete')}
-            className='flex size-12 cursor-pointer items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert)]'
+            className='flex size-12 cursor-pointer items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert-text)]'
           >
             <X size={16} />
           </button>
@@ -110,7 +110,7 @@ export function HAThemeImport() {
         </div>
       )}
 
-      {error && <p className='mt-2 text-sm text-[var(--ds-alert)]'>{t('settings.appearance_section.haThemeError')}</p>}
+      {error && <p className='mt-2 text-sm text-[var(--ds-alert-text)]'>{t('settings.appearance_section.haThemeError')}</p>}
     </section>
   );
 }

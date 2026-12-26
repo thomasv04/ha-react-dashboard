@@ -89,7 +89,7 @@ function RuleRow({ rule, active, onOpen, onToggle }: { rule: HomeRule; active: b
         <span className='min-w-0 flex-1'>
           <span className={cn('flex items-baseline gap-2 text-base font-semibold', !rule.enabled && 'text-[var(--ds-ink-muted)]')}>
             <span className='truncate'>{rule.name || t('layout.homeRules.untitled')}</span>
-            {active && <span className='shrink-0 text-xs font-semibold text-[var(--ds-good)]'>{t('layout.homeRules.activeNow')}</span>}
+            {active && <span className='shrink-0 text-xs font-semibold text-[var(--ds-good-text)]'>{t('layout.homeRules.activeNow')}</span>}
           </span>
           <span className='line-clamp-2 text-[13px] leading-[18px] text-[var(--ds-ink-muted)]'>{summary}</span>
         </span>

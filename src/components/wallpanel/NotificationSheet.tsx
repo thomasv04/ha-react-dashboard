@@ -17,10 +17,10 @@ const DAY = 24 * HOUR;
 type Level = NonNullable<DashboardNotification['level']>;
 
 const LEVELS: Record<Level, { tint: string }> = {
-  info: { tint: 'text-[var(--ds-accent)]' },
-  success: { tint: 'text-[var(--ds-good)]' },
-  warning: { tint: 'text-[var(--ds-warm-light)]' },
-  error: { tint: 'text-[var(--ds-alert)]' },
+  info: { tint: 'text-[var(--ds-accent-text)]' },
+  success: { tint: 'text-[var(--ds-good-text)]' },
+  warning: { tint: 'text-[var(--ds-warm-text)]' },
+  error: { tint: 'text-[var(--ds-alert-text)]' },
 };
 
 /** Icône par défaut du niveau — écrite en dur, et non piochée dans une table :
@@ -36,7 +36,7 @@ function LevelIcon({ level, className }: { level: Level; className?: string }) {
 const ACTION_VARIANTS = {
   default: 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]',
   primary: 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]',
-  danger: 'bg-[var(--ds-alert)] text-white',
+  danger: 'bg-[var(--ds-alert-fill)] text-white',
 } as const;
 
 /** « il y a 5 min » — `Intl` fait le travail, y compris l'accord et la langue. */
@@ -107,7 +107,7 @@ export function NotificationCard({ item, onDismiss, unread }: { item: DashboardN
               key={i}
               onClick={() => run(action)}
               className={cn(
-                'h-10 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold',
+                'touch-target h-10 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold',
                 ACTION_VARIANTS[action.variant ?? 'default']
               )}
             >
@@ -141,7 +141,7 @@ export function NotificationSheet({ onClose }: { onClose: () => void }) {
         notifications.length > 0 ? (
           <button
             onClick={dismissAll}
-            className='h-10 shrink-0 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
+            className='touch-target h-10 shrink-0 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
           >
             {t('layout.wallPanel.gestures.dismissAll')}
           </button>

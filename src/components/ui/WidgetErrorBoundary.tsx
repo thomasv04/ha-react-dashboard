@@ -33,7 +33,7 @@ function ErrorFallback({ label, messageKey, onRetry }: { label?: string; message
       role='alert'
       className='flex h-full min-h-0 items-center gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3 text-[var(--ds-ink)]'
     >
-      <span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-alert)_18%,transparent)] text-[var(--ds-alert)]'>
+      <span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-alert)_18%,transparent)] text-[var(--ds-alert-text)]'>
         <AlertTriangle size={18} aria-hidden='true' />
       </span>
       <div className='min-w-0 flex-1'>
@@ -44,7 +44,7 @@ function ErrorFallback({ label, messageKey, onRetry }: { label?: string; message
         onClick={onRetry}
         title={t('common.retry')}
         aria-label={t('common.retry')}
-        className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
+        className='touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
       >
         <RotateCcw size={16} />
       </button>

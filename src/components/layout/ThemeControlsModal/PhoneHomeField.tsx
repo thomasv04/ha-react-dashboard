@@ -33,7 +33,7 @@ export function PhoneHomeField() {
         <p className='mb-2 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.phone.home.settingsHint')}</p>
         <ul role='radiogroup' aria-label={t('layout.phone.home.settingsTitle')} className='flex flex-col'>
           {rows.map(({ id, label, page }) => (
-            <li key={id || 'same'}>
+            <li key={id || 'same'} role='none'>
               <button
                 role='radio'
                 aria-checked={chosen === id}

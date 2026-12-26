@@ -58,7 +58,7 @@ function AutomationRow({
           <IconComponent
             size={20}
             aria-hidden='true'
-            className={cn('shrink-0', isOn ? 'text-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]')}
+            className={cn('shrink-0', isOn ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}
           />
         )}
         <span className='flex min-w-0 flex-1 flex-col'>

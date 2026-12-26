@@ -240,7 +240,13 @@ function PhoneHome({
   return (
     <div className={cn('flex flex-col gap-3.5 px-4 pb-[180px]', PHONE_TOP)}>
       <div className='flex items-center gap-2.5'>
-        <button onClick={onMenu} aria-label={t('layout.phone.menu')} title={t('layout.phone.menu')} className={PHONE_ROUND}>
+        <button
+          data-focus-return
+          onClick={onMenu}
+          aria-label={t('layout.phone.menu')}
+          title={t('layout.phone.menu')}
+          className={PHONE_ROUND}
+        >
           <AlignLeft size={18} aria-hidden='true' />
         </button>
         <PagePill fixed={bare} />
@@ -262,7 +268,7 @@ function PhoneHome({
           {unread > 0 && (
             <span
               aria-hidden='true'
-              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert)] px-1 text-[11px] font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
+              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-1 text-[11px] font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
             >
               {unread > 9 ? '9+' : unread}
             </span>

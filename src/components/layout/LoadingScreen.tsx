@@ -123,7 +123,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
             animate={{ opacity: 1, height: 'auto' }}
             className='w-full flex flex-col items-center gap-3 overflow-hidden'
           >
-            <div className='flex items-start gap-2 text-[var(--ds-warm-light)] text-xs leading-snug'>
+            <div className='flex items-start gap-2 text-[var(--ds-warm-text)] text-xs leading-snug'>
               <TriangleAlert size={14} className='shrink-0 mt-0.5' />
               <span>{t('dashboard.boot.slow')}</span>
             </div>

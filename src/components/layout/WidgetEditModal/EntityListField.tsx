@@ -44,7 +44,7 @@ export function EntityListField({
           <button
             onClick={() => onChange(value.filter((_, i) => i !== index))}
             title={t('common.delete')}
-            className='flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert)]'
+            className='flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert-text)]'
           >
             <Trash2 size={16} />
           </button>

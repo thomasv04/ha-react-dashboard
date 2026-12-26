@@ -96,7 +96,7 @@ export const PEBBLE: Record<AlarmTone, string> = {
   idle: 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]',
   armed: 'bg-white text-[var(--ds-tile-on)]',
   pending: 'bg-[var(--ds-surface-3)] text-[var(--ds-heat-ink)]',
-  alert: 'bg-[var(--ds-alert)] text-white',
+  alert: 'bg-[var(--ds-alert-fill)] text-white',
 };
 
 // ── Keypad Modal ──────────────────────────────────────────────────────────────
@@ -233,7 +233,7 @@ function AlarmKeypadModal({
                     <button
                       onClick={() => setCode(c => c.slice(0, -1))}
                       aria-label={t('widgets.alarm.backspace')}
-                      className='flex size-10 items-center justify-center rounded-full'
+                      className='touch-target flex size-10 items-center justify-center rounded-full'
                     >
                       <Delete size={18} />
                     </button>
@@ -368,7 +368,7 @@ function TriggeredAlarm({
         </span>
         <div className='min-w-0'>
           <div className='truncate text-[17px] font-semibold leading-tight'>{t('widgets.alarm.intrusion')}</div>
-          <div className='truncate text-sm text-[var(--ds-alert)]'>{[causeName, when].filter(Boolean).join(' · ') || name}</div>
+          <div className='truncate text-sm text-[var(--ds-alert-text)]'>{[causeName, when].filter(Boolean).join(' · ') || name}</div>
         </div>
       </div>
       <div aria-hidden='true' className='flex justify-center gap-3.5 py-1'>
@@ -389,7 +389,7 @@ function TriggeredAlarm({
                 setCode('');
               }}
               aria-label={t('widgets.alarm.disarm')}
-              className={cn(key, 'bg-[var(--ds-alert)] text-white')}
+              className={cn(key, 'bg-[var(--ds-alert-fill)] text-white')}
             >
               <Check size={22} />
             </button>
@@ -534,7 +534,11 @@ export function AlarmCard() {
           <div
             className={cn(
               'truncate text-sm',
-              armed ? 'text-[var(--ds-tile-on-muted)]' : visual.tone === 'alert' ? 'text-[var(--ds-alert)]' : 'text-[var(--ds-ink-muted)]'
+              armed
+                ? 'text-[var(--ds-tile-on-muted)]'
+                : visual.tone === 'alert'
+                  ? 'text-[var(--ds-alert-text)]'
+                  : 'text-[var(--ds-ink-muted)]'
             )}
           >
             {visual.label}

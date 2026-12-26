@@ -260,7 +260,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 />
                 {/* Bloquante sans bouton : rien ne la ferme, pas même Échap. */}
                 {!form.dismissible && !form.actions.some(a => a.label.trim()) && (
-                  <p role='note' className='text-[15px] leading-relaxed text-[var(--ds-warm-light)]'>
+                  <p role='note' className='text-[15px] leading-relaxed text-[var(--ds-warm-text)]'>
                     {t('help.devtools.lockedNoAction')}
                   </p>
                 )}
@@ -301,7 +301,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 )}
                 {/* Le son d'un événement suit le réglage de l'appareil : coupé par défaut. */}
                 {!soundSettings.enabled && form.sound !== 'muted' && (
-                  <p role='note' className='text-[15px] leading-relaxed text-[var(--ds-warm-light)]'>
+                  <p role='note' className='text-[15px] leading-relaxed text-[var(--ds-warm-text)]'>
                     {t('help.devtools.soundOff')}
                   </p>
                 )}
@@ -327,7 +327,10 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
         {status && (
           <p
             role='status'
-            className={cn('text-[15px] font-semibold', status.kind === 'sent' ? 'text-[var(--ds-good)]' : 'text-[var(--ds-alert)]')}
+            className={cn(
+              'text-[15px] font-semibold',
+              status.kind === 'sent' ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-alert-text)]'
+            )}
           >
             {status.kind === 'sent' ? t('help.devtools.sent') : t('help.devtools.failed', { value: status.message })}
           </p>
@@ -347,7 +350,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 <Bell size={20} /> {t('help.devtools.drawer')}
               </h3>
               {notifications.length > 0 && (
-                <button onClick={dismissAll} className='h-10 rounded-full bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'>
+                <button onClick={dismissAll} className='touch-target h-10 rounded-full bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'>
                   {t('layout.wallPanel.gestures.dismissAll')}
                 </button>
               )}

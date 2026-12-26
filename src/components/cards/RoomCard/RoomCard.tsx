@@ -211,7 +211,14 @@ export function RoomCard() {
         ) : null}
         <div className='min-w-0 flex-1'>
           {!hideTitle && (
-            <div className={cn('truncate leading-tight text-[var(--ds-accent)]', embedded ? 'text-xl' : 'text-[28px]')}>{label}</div>
+            <div
+              className={cn(
+                'truncate leading-tight',
+                embedded ? 'text-xl text-[var(--ds-accent-text)]' : 'text-[28px] text-[var(--ds-accent)]'
+              )}
+            >
+              {label}
+            </div>
           )}
           {facts.length > 0 && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{facts.join(' · ')}</div>}
         </div>
@@ -219,7 +226,7 @@ export function RoomCard() {
           <button
             onClick={handlePanelClick}
             aria-label={label}
-            className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
+            className='touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
           >
             <ChevronRight size={18} />
           </button>

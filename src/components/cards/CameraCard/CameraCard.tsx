@@ -86,9 +86,15 @@ export function CameraCard() {
               select(cam.name);
             }}
             className={cn(
-              'min-h-10 shrink-0 whitespace-nowrap rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
+              'min-h-11 shrink-0 whitespace-nowrap rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
               asOverlay ? '' : 'w-full',
-              isActive ? 'bg-white text-[#1b2230]' : asOverlay ? 'bg-black/55 text-white' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
+              asOverlay
+                ? isActive
+                  ? 'bg-white text-[#1b2230]'
+                  : 'bg-black/55 text-white'
+                : isActive
+                  ? 'bg-[var(--ds-ink)] text-[var(--ds-surface-2)]'
+                  : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
             )}
           >
             {cam.name}

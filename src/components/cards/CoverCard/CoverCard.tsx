@@ -75,7 +75,7 @@ export function CoverCard() {
     >
       <div className='min-w-0'>
         {!hideTitle && <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>}
-        <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]')}>
+        <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
           {stateWithPosition}
         </span>
       </div>

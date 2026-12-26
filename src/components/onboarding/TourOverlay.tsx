@@ -252,13 +252,13 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
         >
           <button
             onClick={finish}
-            className='absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
+            className='absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'
             aria-label={t('common.close')}
           >
             <X size={16} />
           </button>
 
-          <p className='text-sm font-semibold text-[var(--ds-tile-on-muted)]' data-testid='tour-progress'>
+          <p className='text-sm font-semibold text-[var(--ds-ink-muted)]' data-testid='tour-progress'>
             {index + 1}/{steps.length}
           </p>
           <h3 className='mt-1 pr-10 text-lg font-bold leading-tight'>{t(`tour.steps.${step.key}.title`)}</h3>

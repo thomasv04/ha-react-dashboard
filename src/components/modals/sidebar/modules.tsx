@@ -43,7 +43,7 @@ export function SheetSection({ title, children, className }: { title?: string; c
 /** Choix parmi quelques valeurs : la pastille choisie est pleine. */
 function choice(active: boolean | undefined) {
   return cn(
-    'h-10 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
+    'touch-target h-10 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
     active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
   );
 }
@@ -143,7 +143,7 @@ export function PowerBalanceModule({ production, consumption }: { production: nu
   const { t } = useI18n();
   const balance = production - consumption;
   const Icon = balance > 0 ? ArrowUp : balance < 0 ? ArrowDown : Minus;
-  const tone = balance > 0 ? 'text-[var(--ds-good)]' : balance < 0 ? 'text-[var(--ds-heat-ink)]' : '';
+  const tone = balance > 0 ? 'text-[var(--ds-good-text)]' : balance < 0 ? 'text-[var(--ds-heat-ink)]' : '';
   return (
     <SheetSection title={t('common.moreInfo.energyBalance')}>
       <div className='flex items-center justify-center gap-3'>
