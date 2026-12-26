@@ -38,8 +38,9 @@ function EventTile({ event, now, onOpen }: { event: FrigateEvent; now: number; o
 
 /**
  * Les événements caméra de l'Echo Show, lus chez Frigate : les compteurs
- * (personnes, colis…), puis les dernières vignettes. Un appui ouvre la caméra
- * en plein écran, sur la chronologie.
+ * (personnes, colis…), puis les dernières vignettes. Un appui sur un compteur ne
+ * garde que ses vignettes, un second les rend toutes ; un appui sur une vignette
+ * ouvre la caméra en plein écran, sur la chronologie.
  */
 export function CameraEventsCard() {
   const { t } = useI18n();
@@ -53,10 +54,18 @@ export function CameraEventsCard() {
   const instanceId = config?.instanceId || 'frigate';
   const { events, status } = useFrigateEvents({ instanceId, cameras: config?.cameras ?? '', hours });
   const [openId, setOpenId] = useState<string | null>(null);
+  const [label, setLabel] = useState<string | null>(null);
   const now = useNow().getTime();
 
   const counts = countByLabel(events).slice(0, 4);
+  // Plus aucun événement de ce type dans la fenêtre : son compteur a disparu, le filtre avec lui.
+  const activeLabel = counts.some(([l]) => l === label) ? label : null;
+  const shown = activeLabel ? events.filter(e => e.label === activeLabel) : events;
   const columns = size.w === 'xl' ? 3 : size.w === 'xs' || size.w === 'sm' ? 1 : 2;
+  // Carte basse : les compteurs tiennent sur une rangée qui défile, la hauteur va aux vignettes.
+  const tall = size.h === 'tall';
+  // Le nom quand la carte a la place ; sinon l'icône et le nombre suffisent.
+  const named = columns > 1 && (tall || size.w !== 'md');
 
   return (
     <div
@@ -86,26 +95,37 @@ export function CameraEventsCard() {
       ) : (
         !size.squat && (
           <>
-            <div className='flex shrink-0 flex-wrap gap-2'>
-              {counts.map(([label, n]) => {
-                const Icon = frigateIcon(label);
+            <div className={cn('flex shrink-0 gap-2', tall ? 'flex-wrap' : 'overflow-x-auto scrollbar-none')}>
+              {counts.map(([l, n]) => {
+                const Icon = frigateIcon(l);
+                const active = l === activeLabel;
+                const name = frigateLabel(t, l);
                 return (
-                  <span
-                    key={label}
-                    title={frigateLabel(t, label)}
-                    className='flex h-10 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-[15px] font-bold tabular-nums'
+                  <button
+                    key={l}
+                    onClick={() => setLabel(active ? null : l)}
+                    aria-pressed={active}
+                    aria-label={`${name} ${n}`}
+                    title={name}
+                    className={cn(
+                      'flex h-11 shrink-0 items-center gap-2 rounded-[var(--ds-radius-pill)] text-[15px] font-bold tabular-nums',
+                      named ? 'px-4' : 'px-3',
+                      active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
+                    )}
                   >
-                    <Icon size={18} aria-hidden='true' className='text-[var(--ds-accent)]' />
+                    <Icon size={18} aria-hidden='true' className={active ? undefined : 'text-[var(--ds-accent)]'} />
+                    {named && <span className='font-semibold'>{name}</span>}
                     {n}
-                  </span>
+                  </button>
                 );
               })}
             </div>
+            {/* `auto-rows-max` : sans lui, les rangées se tassent et les vignettes se recouvrent. */}
             <div
-              className='grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto'
+              className='grid min-h-0 auto-rows-max flex-1 content-start gap-2.5 overflow-y-auto'
               style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, scrollbarWidth: 'none' }}
             >
-              {events.slice(0, 12).map(e => (
+              {shown.slice(0, 12).map(e => (
                 <EventTile key={e.id} event={e} now={now} onOpen={() => setOpenId(e.id)} />
               ))}
             </div>
