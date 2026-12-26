@@ -46,7 +46,7 @@ export default defineWidget({
     { key: 'entityId', label: 'widgets.fan.fields.entityId.label', fieldType: 'entity', domain: 'fan' },
     { key: 'name', label: 'widgets.fan.fields.name.label', fieldType: 'text' },
     { key: 'hideOscillate', label: 'widgets.fan.fields.hideOscillate.label', fieldType: 'boolean' },
-    { key: 'showInfoPanel', label: 'widgets.fan.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.fan.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

@@ -25,6 +25,12 @@ export interface WidgetFieldDef {
   itemFields?: WidgetFieldDef[];
   /** For select / multiselect fields: available options */
   options?: { value: string; label: string; icon?: string }[];
+  /**
+   * Pour une case : ce que fait la card quand la clé manque de sa config.
+   * À déclarer dès que la card l'active d'office (`?? true`, `!== false`),
+   * sinon la case s'afficherait décochée. `regional-hour12` : format régional.
+   */
+  onByDefault?: boolean | 'regional-hour12';
   /** Affiche le champ seulement si la config en cours d'édition le permet. */
   showIf?: (config: Record<string, unknown>) => boolean;
 }

@@ -58,7 +58,7 @@ export default defineWidget({
     { key: 'subtitle', label: 'widgets.automation.fields.subtitle.label', fieldType: 'text' },
     { key: 'timeEntityId', label: 'widgets.automation.fields.timeEntityId.label', fieldType: 'entity', domain: 'input_datetime' },
     { key: 'icon', label: 'widgets.automation.fields.icon.label', fieldType: 'icon' },
-    { key: 'showInfoPanel', label: 'widgets.automation.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.automation.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

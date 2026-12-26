@@ -71,7 +71,7 @@ export default defineWidget({
     },
     { key: 'min', label: 'widgets.sensor.fields.min.label', fieldType: 'number' },
     { key: 'max', label: 'widgets.sensor.fields.max.label', fieldType: 'number' },
-    { key: 'showInfoPanel', label: 'widgets.sensor.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.sensor.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
     { key: 'staleBadge', label: 'widgets.sensor.fields.staleBadge.label', fieldType: 'boolean' },
     { key: 'staleThresholdMinutes', label: 'widgets.sensor.fields.staleThresholdMinutes.label', fieldType: 'number' },
   ],

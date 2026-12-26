@@ -57,10 +57,10 @@ export default defineWidget({
     { key: 'name', label: 'widgets.light.fields.name.label', fieldType: 'text' },
     { key: 'icon', label: 'widgets.light.fields.icon.label', fieldType: 'icon' },
     { key: 'isGroup', label: 'widgets.light.fields.isGroup.label', fieldType: 'boolean' },
-    { key: 'showBrightness', label: 'widgets.light.fields.showBrightness.label', fieldType: 'boolean' },
-    { key: 'showColorTemp', label: 'widgets.light.fields.showColorTemp.label', fieldType: 'boolean' },
-    { key: 'showColor', label: 'widgets.light.fields.showColor.label', fieldType: 'boolean' },
-    { key: 'showInfoPanel', label: 'widgets.light.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showBrightness', label: 'widgets.light.fields.showBrightness.label', fieldType: 'boolean', onByDefault: true },
+    { key: 'showColorTemp', label: 'widgets.light.fields.showColorTemp.label', fieldType: 'boolean', onByDefault: true },
+    { key: 'showColor', label: 'widgets.light.fields.showColor.label', fieldType: 'boolean', onByDefault: true },
+    { key: 'showInfoPanel', label: 'widgets.light.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

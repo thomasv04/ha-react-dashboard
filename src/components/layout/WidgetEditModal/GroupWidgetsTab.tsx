@@ -16,6 +16,7 @@ import { MultiSelectField } from './MultiSelectField';
 import { TemplateEditor } from '@/components/layout/TemplateField';
 import { SwitchTrack } from '@/components/ds/Switch';
 import { FIELD_CARD, INTRO, ROUND, SECTION_TITLE } from './ui';
+import { useSwitchValue } from './useSwitchValue';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 
@@ -46,6 +47,7 @@ export function ChildFieldRenderer({
   onPatch: (patch: Record<string, unknown>) => void;
 }) {
   const { t } = useI18n();
+  const switchValue = useSwitchValue();
   if (field.fieldType === 'entity') {
     return (
       <EntityPicker
@@ -90,7 +92,7 @@ export function ChildFieldRenderer({
   // Interrupteur et liste : le gabarit de la fiche d'édition principale
   // (`WidgetEditModal/index.tsx`), pour qu'un réglage ait la même allure partout.
   if (field.fieldType === 'boolean') {
-    const on = (draft[field.key] as boolean) ?? false;
+    const on = switchValue(field, draft);
     return (
       <button
         key={field.key}
