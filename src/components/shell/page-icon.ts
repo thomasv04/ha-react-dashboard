@@ -10,8 +10,9 @@ const DEFAULT_ICONS: Record<PageType, LucideIcon> = {
   floorplan: MapIcon,
 };
 
-/** L'icône d'une page : la sienne, sinon celle de son type. Partagée par le rail et le lanceur. */
-export const pageIcon = (page: Page): LucideIcon => (page.icon ? resolveIcon(page.icon) : undefined) ?? DEFAULT_ICONS[page.type];
+/** L'icône d'une page : la sienne, sinon celle de son type, sinon (type absent ou inconnu) celle d'une grille. Partagée par le rail et le lanceur. */
+export const pageIcon = (page: Page): LucideIcon =>
+  (page.icon ? resolveIcon(page.icon) : undefined) ?? DEFAULT_ICONS[page.type] ?? LayoutGrid;
 
 /** Les pages dans l'ordre choisi par l'utilisateur. */
 export const sortPages = (pages: Page[]): Page[] => [...pages].sort((a, b) => a.order - b.order);

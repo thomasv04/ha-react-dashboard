@@ -112,10 +112,13 @@ test('une configuration déjà abîmée sur le serveur s’affiche quand même',
     const response = await route.fetch();
     const config = await response.json();
     config.layouts.home.panels[0].title = {};
+    config.pages.push({ id: 'jardin', label: 'Jardin', order: 9 });
     await route.fulfill({ response, json: { ...config, dock: {}, wallPanel: { config: {} } } });
   });
   await page.goto('/');
   await expect(page.locator('[data-widget-id]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ouvrir les apps' })).toBeVisible();
+  // Une page sans type ni icône : le rail lui en donne une au lieu de planter.
+  await expect(page.getByRole('button', { name: 'Jardin' })).toBeVisible();
   expect(errors).toEqual([]);
 });
