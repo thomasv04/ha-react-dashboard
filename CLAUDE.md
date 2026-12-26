@@ -309,6 +309,17 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   ligne, sous un bandeau « Frigate ne répond pas ». Lâcher la frise lit l'enregistrement continu par le
   proxy VOD de l'intégration (adresse signée par `auth/sign_path`) : pas de
   CORS depuis `localhost`, donc à vérifier servi par HA.
+- Le lecteur, la frise, les listes et l'état d'une caméra vivent dans
+  `src/components/camera/`, partagés par le téléphone (`PhoneCameras`,
+  `PhoneCamera`) et le grand écran : la page `cameras` (`CamerasView`, une par
+  dashboard, ajoutée du menu de gauche en édition ; au téléphone elle ouvre
+  l'onglet Caméras) et la fiche d'une caméra (`CameraMoreInfo`, la même
+  `CameraStage`). `CameraTimeline` en `wide` : glisser ou cliquer hors d'un bloc
+  lit l'enregistrement, la molette parcourt sans rien lancer, le clavier va
+  d'un bloc à l'autre. Sans Frigate (`FrigateState`), le direct et la capture
+  restent, sous un message. Une page qui n'est pas à tuiles s'écarte par
+  `isTilePage`. `tests/dashboard/cameras.spec.ts`, avec le faux Frigate de
+  `tests/dashboard/frigate.ts`.
 - `#camera=<nom>` dans l'adresse ouvre une caméra (`useCameraLink`,
   `findCamera`) : sur le téléphone, son écran ; sur la tablette, sa fiche. Le
   nom est l'`entity_id`, le nom Frigate ou le nom affiché, casse ignorée, ou à

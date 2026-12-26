@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, type React
 import type { FloorplanCable, FloorplanPart, FloorplanRoom, FloorplanSolar } from '@/lib/floorplan';
 import type { FloorplanOpenings } from '@/lib/floorplan-openings';
 
-export type PageType = 'grid' | 'media' | 'settings' | 'floorplan';
+export type PageType = 'grid' | 'media' | 'settings' | 'floorplan' | 'cameras';
 
 /** Page `floorplan` : l'image du plan, sur laquelle les widgets sont posés via `GridWidget.pos`. */
 export interface FloorplanConfig {

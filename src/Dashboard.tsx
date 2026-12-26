@@ -48,6 +48,8 @@ import { useCameraLink } from '@/hooks/useCameraLink';
 
 // La page plan ne se télécharge qu'à sa première visite : sans plan, rien à payer.
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
+// Même chose pour la page Caméras : son lecteur vidéo ne sert qu'à elle.
+const CamerasView = lazy(() => import('@/components/camera/CamerasView').then(m => ({ default: m.CamerasView })));
 
 /**
  * Ramène à la première page après un temps d'inactivité.
@@ -108,6 +110,7 @@ function DashboardContent() {
   // Sans panneau ni édition, il n'y a rien à dessiner : l'écran d'accueil vide s'en charge.
   const hasBoard = layout.panels.length > 0 || isEditMode;
   const isFloorplan = currentPage?.type === 'floorplan';
+  const isCameras = currentPage?.type === 'cameras';
   const [launcherOpen, setLauncherOpen] = useState(false);
   const closeLauncher = useCallback(() => setLauncherOpen(false), []);
   // Téléphone : une appli à onglets à part (maquette « Téléphone »), sans édition.
@@ -132,7 +135,11 @@ function DashboardContent() {
             <div
               className={cn(
                 'pt-[112px] pl-3 pr-3 sm:pl-[124px] sm:pr-6',
-                isFloorplan ? 'h-dvh flex flex-col pb-24 sm:pb-6' : 'pb-28 sm:pb-6 md:flex md:h-dvh md:flex-col'
+                isFloorplan
+                  ? 'h-dvh flex flex-col pb-24 sm:pb-6'
+                  : isCameras
+                    ? 'pb-28 sm:pb-6 lg:flex lg:h-dvh lg:flex-col'
+                    : 'pb-28 sm:pb-6 md:flex md:h-dvh md:flex-col'
               )}
             >
               {/* Pastilles d'état de la page — n'occupent aucune place si vides */}
@@ -144,6 +151,12 @@ function DashboardContent() {
                 <WidgetErrorBoundary messageKey='common.panelUnavailable'>
                   <Suspense fallback={null}>
                     <FloorplanView />
+                  </Suspense>
+                </WidgetErrorBoundary>
+              ) : isCameras ? (
+                <WidgetErrorBoundary messageKey='common.panelUnavailable'>
+                  <Suspense fallback={null}>
+                    <CamerasView />
                   </Suspense>
                 </WidgetErrorBoundary>
               ) : (

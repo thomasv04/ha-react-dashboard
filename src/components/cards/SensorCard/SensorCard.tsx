@@ -65,9 +65,7 @@ export function SensorCard() {
 
   const showStaleBadge = config?.staleBadge ?? false;
   const staleThreshold = (config?.staleThresholdMinutes ?? 10) * 60_000;
-  const lastUpdated =
-    (entity as unknown as { last_updated?: string } | null)?.last_updated ??
-    ((entity?.attributes as Record<string, unknown> | undefined)?.last_updated as string | undefined);
+  const lastUpdated = entity?.last_updated ?? (entity?.attributes.last_updated as string | undefined);
   const relativeTime = useRelativeTime(showStaleBadge ? lastUpdated : undefined);
   const cardRef = useRef<HTMLDivElement>(null);
   const widgetSize = useWidgetSize(cardRef);

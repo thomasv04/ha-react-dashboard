@@ -28,11 +28,10 @@ export default defineWidget({
     { key: 'entityId', label: 'widgets.chip.fields.entityId.label', fieldType: 'entity' },
     { key: 'name', label: 'widgets.chip.fields.name.label', fieldType: 'text' },
     { key: 'icon', label: 'widgets.chip.fields.icon.label', fieldType: 'icon' },
-    { key: 'glow', label: 'widgets.chip.fields.glow.label', fieldType: 'boolean' },
+    { key: 'glow', label: 'widgets.chip.fields.glow.label', fieldType: 'boolean', onByDefault: true },
     { key: 'glowSize', label: 'widgets.chip.fields.glowSize.label', fieldType: 'number' },
   ],
 
-  // `glow` explicite : la modale affiche un booléen absent comme coché.
   defaults: {
     entityId: '',
     glow: true,

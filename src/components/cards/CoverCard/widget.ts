@@ -50,7 +50,7 @@ export default defineWidget({
     { key: 'entityId', label: 'widgets.cover.fields.entityId.label', fieldType: 'entity', domain: 'cover' },
     { key: 'name', label: 'widgets.cover.fields.name.label', fieldType: 'text' },
     { key: 'icon', label: 'widgets.cover.fields.icon.label', fieldType: 'icon' },
-    { key: 'showInfoPanel', label: 'widgets.cover.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.cover.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

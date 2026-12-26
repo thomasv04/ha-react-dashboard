@@ -1,6 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { usePages } from '@/context/PageContext';
-import { sortPages } from '@/components/shell/page-icon';
+import { isTilePage, sortPages } from '@/components/shell/page-icon';
 import { useI18n } from '@/i18n';
 import { SECTION_HEADING, SETTINGS_CARD } from './typography';
 import { EntityPickList } from './EntityPickList';
@@ -15,7 +15,7 @@ export function PhoneTabsField() {
   const { t } = useI18n();
   const { behaviourSettings, setBehaviourSettings } = useTheme();
   const { pages } = usePages();
-  const choices = sortPages(pages).filter(p => p.type !== 'floorplan');
+  const choices = sortPages(pages).filter(isTilePage);
   if (choices.length === 0) return null;
 
   const all = choices.map(p => p.id);

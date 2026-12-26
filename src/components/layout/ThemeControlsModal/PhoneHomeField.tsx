@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { Check } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { usePages } from '@/context/PageContext';
-import { pageIcon, sortPages } from '@/components/shell/page-icon';
+import { isTilePage, pageIcon, sortPages } from '@/components/shell/page-icon';
 import { useI18n } from '@/i18n';
 import { SECTION_HEADING, SETTINGS_CARD } from './typography';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,7 @@ export function PhoneHomeField() {
   const { t } = useI18n();
   const { behaviourSettings, setBehaviourSettings } = useTheme();
   const { pages } = usePages();
-  const choices = sortPages(pages).filter(p => p.type !== 'floorplan');
+  const choices = sortPages(pages).filter(isTilePage);
   if (choices.length < 2) return null;
 
   const chosen = choices.some(p => p.id === behaviourSettings.phoneHomePage) ? behaviourSettings.phoneHomePage : '';

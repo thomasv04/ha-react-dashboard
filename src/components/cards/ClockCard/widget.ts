@@ -40,10 +40,10 @@ export default defineWidget({
         { value: 'date', label: 'widgets.clock.fields.display.options.date' },
       ],
     },
-    { key: 'showAnalog', label: 'widgets.clock.fields.showAnalog.label', fieldType: 'boolean' },
-    { key: 'showDate', label: 'widgets.clock.fields.showDate.label', fieldType: 'boolean' },
+    { key: 'showAnalog', label: 'widgets.clock.fields.showAnalog.label', fieldType: 'boolean', onByDefault: true },
+    { key: 'showDate', label: 'widgets.clock.fields.showDate.label', fieldType: 'boolean', onByDefault: true },
     { key: 'showSeconds', label: 'widgets.clock.fields.showSeconds.label', fieldType: 'boolean' },
-    { key: 'hour12', label: 'widgets.clock.fields.hour12.label', fieldType: 'boolean' },
+    { key: 'hour12', label: 'widgets.clock.fields.hour12.label', fieldType: 'boolean', onByDefault: 'regional-hour12' },
   ],
 
   defaults: {

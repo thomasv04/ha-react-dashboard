@@ -52,7 +52,7 @@ export default defineWidget({
     { key: 'icon', label: 'widgets.template.fields.icon.label', fieldType: 'template' },
     { key: 'iconColor', label: 'widgets.template.fields.iconColor.label', fieldType: 'template' },
     { key: 'image', label: 'widgets.template.fields.image.label', fieldType: 'template' },
-    { key: 'showInfoPanel', label: 'widgets.template.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.template.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

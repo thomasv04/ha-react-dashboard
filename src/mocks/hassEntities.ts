@@ -8,10 +8,18 @@ export interface MockEntityState {
   entity_id: string;
   state: string;
   attributes: Record<string, unknown>;
+  last_changed?: string;
 }
 
 function entity(entity_id: string, state: string, attributes: Record<string, unknown> = {}): MockEntityState {
   return { entity_id, state, attributes };
+}
+
+/** Une personne, avec son dernier changement : la présence du téléphone en tire « depuis 2 h ». */
+function person(entity_id: string, state: string, friendly_name: string, hoursAgo: number): MockEntityState {
+  // Une minute de marge : la durée affichée ne bascule pas pendant un test.
+  const last_changed = new Date(Date.now() - hoursAgo * 3_600_000 - 60_000).toISOString();
+  return { ...entity(entity_id, state, { friendly_name, entity_picture: '' }), last_changed };
 }
 
 export const MOCK_ENTITIES: Record<string, MockEntityState> = {
@@ -197,8 +205,8 @@ export const MOCK_ENTITIES: Record<string, MockEntityState> = {
   'camera.hallway': entity('camera.hallway', 'idle', {}),
 
   // Persons
-  'person.thomas': entity('person.thomas', 'home', { friendly_name: 'Thomas', entity_picture: '' }),
-  'person.marie': entity('person.marie', 'not_home', { friendly_name: 'Marie', entity_picture: '' }),
+  'person.thomas': person('person.thomas', 'home', 'Thomas', 3),
+  'person.marie': person('person.marie', 'not_home', 'Marie', 2),
 
   // Media player
   'media_player.salon': entity('media_player.salon', 'playing', {
@@ -242,7 +250,7 @@ export const MOCK_ENTITIES: Record<string, MockEntityState> = {
     friendly_name: 'Salon',
   }),
   'cover.living_room': entity('cover.living_room', 'open', { current_position: 60, friendly_name: 'Volet Salon' }),
-  'person.user_1': entity('person.user_1', 'home', { friendly_name: 'Utilisateur', entity_picture: '' }),
+  'person.user_1': person('person.user_1', 'home', 'Utilisateur', 5),
   'automation.example': entity('automation.example', 'on', { friendly_name: "Exemple d'automatisation" }),
   'vacuum.robot': entity('vacuum.robot', 'docked', { battery_level: 85, status: 'Charging', friendly_name: 'Aspirateur' }),
 

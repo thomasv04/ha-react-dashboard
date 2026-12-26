@@ -11,6 +11,7 @@ import {
   Palette,
   Plus,
   Settings,
+  Video,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -232,6 +233,20 @@ export function NavRail() {
               >
                 <MapIcon size={22} />
               </button>
+              {/* Une seule suffit : elle montre toutes les caméras. */}
+              {!pages.some(p => p.type === 'cameras') && (
+                <button
+                  onClick={() => addPage({ label: t('layout.cameras.newPage'), type: 'cameras', icon: 'Video' })}
+                  title={t('layout.cameras.addPage')}
+                  aria-label={t('layout.cameras.addPage')}
+                  className={cn(
+                    RAIL_BUTTON,
+                    'border-2 border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] hover:text-[var(--ds-ink)]'
+                  )}
+                >
+                  <Video size={22} />
+                </button>
+              )}
               <button
                 onClick={() => setModalsMenu(v => !v)}
                 title={t('layout.shell.railModals')}

@@ -7,6 +7,8 @@ export interface SafeEntityState {
   attributes: Record<string, unknown>;
   /** Dernier changement d'état. Ne bouge qu'avec `state` : la comparaison l'ignore. */
   last_changed?: string;
+  /** Dernière mise à jour, état ou attribut. Avance aussi quand la valeur relevée est la même. */
+  last_updated?: string;
 }
 
 /**
@@ -27,10 +29,11 @@ export function useSafeEntity(entityId: string): SafeEntityState | null {
     state: raw.state,
     attributes: (raw.attributes as Record<string, unknown>) ?? {},
     last_changed: raw.last_changed,
+    last_updated: raw.last_updated,
   };
 
   // eslint-disable-next-line react-hooks/refs
-  if (!shallowEqualEntity(stableRef.current, next)) {
+  if (stableRef.current?.last_updated !== next.last_updated || !shallowEqualEntity(stableRef.current, next)) {
     // eslint-disable-next-line react-hooks/refs
     stableRef.current = next;
   }

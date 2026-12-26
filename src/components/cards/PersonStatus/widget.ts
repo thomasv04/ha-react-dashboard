@@ -55,7 +55,7 @@ export default defineWidget({
         { key: 'name', label: 'widgets.person.fields.persons.item.name.label', fieldType: 'text' },
       ],
     },
-    { key: 'showInfoPanel', label: 'widgets.person.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.person.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

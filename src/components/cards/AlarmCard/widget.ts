@@ -49,7 +49,7 @@ export default defineWidget({
   fields: [
     { key: 'entityId', label: 'widgets.alarm.fields.entityId.label', fieldType: 'entity', domain: 'alarm_control_panel' },
     { key: 'name', label: 'widgets.alarm.fields.name.label', fieldType: 'text' },
-    { key: 'requireCode', label: 'widgets.alarm.fields.requireCode.label', fieldType: 'boolean' },
+    { key: 'requireCode', label: 'widgets.alarm.fields.requireCode.label', fieldType: 'boolean', onByDefault: true },
     {
       key: 'armModes',
       label: 'widgets.alarm.fields.armModes.label',
