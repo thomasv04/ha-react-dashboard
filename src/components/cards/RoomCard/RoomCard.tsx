@@ -77,9 +77,10 @@ function ControlButton({
         longPress.onPointerDown(e);
       }}
       title={ctrl.label}
+      aria-label={ctrl.label}
       aria-pressed={active}
       className={cn(
-        'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
+        '@container flex min-w-9 min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
         active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]',
         embedded && 'min-h-[52px]'
       )}
@@ -90,7 +91,8 @@ function ControlButton({
         // eslint-disable-next-line react-hooks/static-components
         <IconComp size={20} aria-hidden='true' />
       ) : null}
-      <span className='max-w-full truncate px-1'>{ctrl.label}</span>
+      {/* Un libellé qui ne tiendrait pas s'efface : l'icône reste, et la commande avec. */}
+      <span className='hidden max-w-full truncate px-1 @min-[5.25rem]:block'>{ctrl.label}</span>
     </button>
   );
 }
@@ -195,7 +197,7 @@ export function RoomCard() {
     // ouvrait deux fiches — celle du bouton visé et celle de la card.
     <div
       className={cn(
-        'flex h-full cursor-default flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] text-[var(--ds-ink)]',
+        '@container/room flex h-full cursor-default flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] text-[var(--ds-ink)]',
         embedded ? 'bg-[var(--ds-surface-2)] p-3' : 'bg-[var(--ds-surface-2)] p-[var(--ds-space-4)]'
       )}
       onClick={e => e.stopPropagation()}
@@ -227,7 +229,9 @@ export function RoomCard() {
       </div>
 
       {hasControls && (
-        <div className='mt-auto flex gap-2'>
+        // Sous 124 px (téléphone de 320 px), la rangée mord sur les marges pour garder trois boutons entiers.
+        // Au-delà de ce que la largeur permet à 36 px par bouton, elle défile.
+        <div className='mt-auto flex gap-2 overflow-x-auto scrollbar-none @max-[7.75rem]/room:-mx-1.5 @max-[7.75rem]/room:gap-1'>
           {lightEntities.length > 0 && controls.length === 0 && (
             <LightToggle entityIds={lightEntities} embedded={embedded} soundOverrides={config?.soundOverrides} />
           )}

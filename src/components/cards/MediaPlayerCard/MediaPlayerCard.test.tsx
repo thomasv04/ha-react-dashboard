@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 
 const mass = (name: string, state: string, title: string) => ({
   state,
@@ -39,5 +39,40 @@ describe('MediaPlayerCard', () => {
     // Le nom suit l'enceinte du moment, pas un nom fixé dans la config.
     expect(screen.getByText('Cuisine')).toBeInTheDocument();
     expect(screen.queryByText('Nom fixé')).not.toBeInTheDocument();
+  });
+});
+
+describe('barre de progression (#91)', () => {
+  const start = Date.parse('2026-12-23T10:00:00Z');
+  const percent = (container: HTMLElement) => parseFloat(container.querySelector<HTMLElement>('.duration-1000')!.style.width);
+  const player = (state: string) => ({
+    state,
+    attributes: {
+      media_title: 'Thunder',
+      media_position: 40,
+      media_duration: 200,
+      media_position_updated_at: new Date(start).toISOString(),
+    },
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: start });
+    config = { type: 'media_player', entityId: 'media_player.cuisine' };
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('gagne 10 s en 10 s de lecture, sans autre changement du lecteur', () => {
+    entities['media_player.cuisine'] = player('playing');
+    const { container } = render(<MediaPlayerCard />);
+    expect(percent(container)).toBe(20);
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(percent(container)).toBe(25);
+  });
+
+  it('ne bouge pas en pause', () => {
+    entities['media_player.cuisine'] = player('paused');
+    const { container } = render(<MediaPlayerCard />);
+    act(() => vi.advanceTimersByTime(120_000));
+    expect(percent(container)).toBe(20);
   });
 });

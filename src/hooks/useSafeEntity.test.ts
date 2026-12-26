@@ -4,7 +4,7 @@ import { useSafeEntity } from './useSafeEntity';
 
 // ── Mock @hakit/core ────────────────────────────────────────────────────────────
 
-let entityStore: Record<string, { state: string; attributes: Record<string, unknown> } | undefined> = {};
+let entityStore: Record<string, { state: string; attributes: Record<string, unknown>; last_updated?: string } | undefined> = {};
 
 vi.mock('@hakit/core', () => ({
   useHass: (sel: (s: { entities: typeof entityStore }) => unknown) => sel({ entities: entityStore }),
@@ -79,5 +79,16 @@ describe('useSafeEntity', () => {
 
     expect(result.current).not.toBe(first);
     expect(result.current?.attributes.brightness).toBe(200);
+  });
+
+  it('transmet last_updated, et suit un relevé dont seule la date avance', () => {
+    const reading = (last_updated: string) => ({ 'sensor.temp': { state: '22', attributes: {}, last_updated } });
+    entityStore = reading('2026-12-23T10:00:00Z');
+    const { result, rerender } = renderHook(() => useSafeEntity('sensor.temp'));
+    expect(result.current?.last_updated).toBe('2026-12-23T10:00:00Z');
+
+    entityStore = reading('2026-12-23T10:20:00Z');
+    rerender();
+    expect(result.current?.last_updated).toBe('2026-12-23T10:20:00Z');
   });
 });

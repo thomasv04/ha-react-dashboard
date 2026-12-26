@@ -1,28 +1,22 @@
 import { useMemo, useState } from 'react';
 import type { HistoryPoint } from '@/hooks/useEntityHistory';
+import { JUST_NOW, relativeTime } from '@/hooks/useRelativeTime';
 import { useI18n } from '@/i18n';
 
 interface BinaryTimelineProps {
   data: HistoryPoint[];
 }
 
-function formatRelativeTime(date: Date, now: number): string {
-  const diff = now - date.getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "à l'instant";
-  if (minutes < 60) return `il y a ${minutes}min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `il y a ${hours}h`;
-  const days = Math.floor(hours / 24);
-  return `il y a ${days}j`;
-}
-
 export function BinaryTimeline({ data }: BinaryTimelineProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   // Initialiseur paresseux de `useState` plutôt qu'un ref écrit pendant le
   // rendu : même sémantique — l'instant de référence est figé au montage — mais
   // sans lecture ni écriture de ref en phase de rendu.
   const [now] = useState(() => Date.now());
+  const ago = (time: Date) => {
+    const since = relativeTime(time.getTime(), language, now);
+    return since === JUST_NOW ? t('widgets.sensor.justNow') : t('widgets.sensor.updatedAgo', { value: since });
+  };
 
   const { segments, events } = useMemo(() => {
     if (data.length === 0) return { segments: [], events: [] };
@@ -70,7 +64,7 @@ export function BinaryTimeline({ data }: BinaryTimelineProps) {
           <div key={i} className='flex items-center gap-2 text-xs'>
             <span className='w-2 h-2 rounded-full shrink-0' style={{ backgroundColor: evt.on ? '#10b981' : '#6b7280' }} />
             <span className='text-[var(--ds-ink)] font-medium uppercase'>{evt.state}</span>
-            <span className='text-[var(--ds-ink-muted)] ml-auto'>{formatRelativeTime(evt.time, now)}</span>
+            <span className='text-[var(--ds-ink-muted)] ml-auto'>{ago(evt.time)}</span>
           </div>
         ))}
       </div>

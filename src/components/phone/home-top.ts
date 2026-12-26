@@ -6,8 +6,9 @@ export const quickActionIds = (entities: Entities) =>
     .filter(id => (id.startsWith('scene.') || id.startsWith('script.')) && entities[id].state !== 'unavailable')
     .sort();
 
-/** Depuis combien de temps, en minutes, heures ou jours entiers ; `null` : à l'instant. */
+/** Depuis combien de temps, en minutes, heures ou jours entiers ; `null` : à l'instant, ou date illisible (`NaN`). */
 export function sinceUnit(ms: number): { unit: 'minutes' | 'hours' | 'days'; count: number } | null {
+  if (!Number.isFinite(ms)) return null;
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 1) return null;
   if (minutes < 60) return { unit: 'minutes', count: minutes };

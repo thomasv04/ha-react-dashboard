@@ -70,7 +70,7 @@ export default defineWidget({
         { value: 'stacked', label: 'widgets.cover_sections.fields.tileLayout.stacked' },
       ],
     },
-    { key: 'showAll', label: 'widgets.cover_sections.fields.showAll.label', fieldType: 'boolean' },
+    { key: 'showAll', label: 'widgets.cover_sections.fields.showAll.label', fieldType: 'boolean', onByDefault: true },
     {
       key: 'allPlacement',
       label: 'widgets.cover_sections.fields.allPlacement.label',

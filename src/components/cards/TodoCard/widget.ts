@@ -48,7 +48,7 @@ export default defineWidget({
     { key: 'entityId', label: 'widgets.todo.fields.entityId.label', fieldType: 'entity', domain: 'todo' },
     { key: 'name', label: 'widgets.todo.fields.name.label', fieldType: 'text' },
     { key: 'showCompleted', label: 'widgets.todo.fields.showCompleted.label', fieldType: 'boolean' },
-    { key: 'allowAdd', label: 'widgets.todo.fields.allowAdd.label', fieldType: 'boolean' },
+    { key: 'allowAdd', label: 'widgets.todo.fields.allowAdd.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {

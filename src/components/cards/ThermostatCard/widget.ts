@@ -57,7 +57,7 @@ export default defineWidget({
     { key: 'name', label: 'widgets.thermostat.fields.name.label', fieldType: 'text' },
     { key: 'minTemp', label: 'widgets.thermostat.fields.minTemp.label', fieldType: 'number' },
     { key: 'maxTemp', label: 'widgets.thermostat.fields.maxTemp.label', fieldType: 'number' },
-    { key: 'showInfoPanel', label: 'widgets.thermostat.fields.showInfoPanel.label', fieldType: 'boolean' },
+    { key: 'showInfoPanel', label: 'widgets.thermostat.fields.showInfoPanel.label', fieldType: 'boolean', onByDefault: true },
   ],
 
   defaults: {
