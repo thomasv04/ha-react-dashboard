@@ -329,7 +329,7 @@ select option {
    porter le retour visuel, et il doit être immédiat. */
 @media (hover: none) {
   button:active {
-    transition-duration: 0.06s;
+    transition-duration: 0.1s;
   }
 }
 
