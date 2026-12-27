@@ -40,10 +40,10 @@ export function SensorGauge({ value, min = 0, max = 100, unit = '', color = '#60
       <svg width={size} height={size / 2 + 15} viewBox={`0 0 ${size} ${size / 2 + 15}`}>
         <path d={bgArc} fill='none' stroke='var(--ds-surface-3)' strokeWidth={strokeW} strokeLinecap='round' />
         {valueArc && <path d={valueArc} fill='none' stroke={color} strokeWidth={strokeW} strokeLinecap='round' />}
-        <text x={cx} y={cy - 2} textAnchor='middle' dominantBaseline='middle' fill='white' fontWeight='bold' fontSize={size * 0.22}>
+        <text x={cx} y={cy - 2} textAnchor='middle' dominantBaseline='middle' fill='var(--ds-ink)' fontWeight='bold' fontSize={size * 0.22}>
           {displayValue}
           {unit && (
-            <tspan fill='var(--ds-ink-muted)' fontSize={size * 0.12}>
+            <tspan fill='var(--ds-ink-muted)' fontSize={Math.max(12, size * 0.12)}>
               {' '}
               {unit}
             </tspan>

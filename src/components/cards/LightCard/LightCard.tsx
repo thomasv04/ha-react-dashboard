@@ -233,8 +233,8 @@ export function LightCard() {
       ref={cardRef}
       className='relative flex h-full select-none flex-col items-center gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
-      <div className='flex w-full items-start gap-1'>
-        <button onClick={handleToggle} aria-pressed={isOn} className='min-w-0 flex-1 text-left'>
+      <div className='flex w-full items-start gap-2'>
+        <button onClick={handleToggle} aria-pressed={isOn} className='min-h-11 min-w-0 flex-1 text-left'>
           {!hideTitle && <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>}
           <span className={cn('block truncate text-sm', isOn ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
             {stateLabel}
@@ -271,7 +271,7 @@ export function LightCard() {
           onClick={() => setSheetOpen(true)}
           aria-label={t('widgets.light.color')}
           title={t('widgets.light.color')}
-          className='absolute bottom-3 right-3 size-8 rounded-full'
+          className='absolute bottom-3 right-3 size-8 rounded-full after:absolute after:-inset-1.5'
           style={{ background: COLOR_WHEEL }}
         />
       )}

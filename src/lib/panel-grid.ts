@@ -105,6 +105,47 @@ export function placePanel(layout: DashboardLayout, id: string, targetId: string
   return { ...layout, panels: rest };
 }
 
+/**
+ * Où va un panneau déplacé d'une flèche du clavier, mêmes places qu'au glisser :
+ * haut et bas dans sa colonne — seul dans la sienne, il rejoint la voisine —,
+ * gauche et droite d'une colonne à l'autre. Empilés, haut et bas seulement.
+ */
+export function panelStep(
+  layout: DashboardLayout,
+  id: string,
+  key: string,
+  stacked: boolean
+): { panelId: string; zone: PanelZone } | undefined {
+  const back = key === 'ArrowLeft' || key === 'ArrowUp';
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+  const step = back ? -1 : 1;
+  const to = (panel: LayoutPanel | undefined, zone: PanelZone) => panel && { panelId: panel.id, zone };
+
+  if (stacked) {
+    if (!vertical) return undefined;
+    return to(layout.panels[layout.panels.findIndex(p => p.id === id) + step], back ? 'above' : 'below');
+  }
+
+  const columns: LayoutPanel[][] = [];
+  for (const panel of layout.panels) {
+    if (panel.below && columns.length) columns[columns.length - 1].push(panel);
+    else columns.push([panel]);
+  }
+  const at = columns.findIndex(c => c.some(p => p.id === id));
+  if (at < 0) return undefined;
+  const column = columns[at];
+  if (column.length > 1) {
+    if (vertical) return to(column[column.findIndex(p => p.id === id) + step], back ? 'above' : 'below');
+    return to(
+      column.find(p => p.id !== id),
+      back ? 'left' : 'right'
+    );
+  }
+  if (!vertical) return to(columns[at + step]?.[0], back ? 'left' : 'right');
+  const beside = columns[at - 1] ?? columns[at + 1];
+  return to(back ? beside?.[0] : beside?.[beside.length - 1], back ? 'above' : 'below');
+}
+
 /** Un widget de la page et le panneau qui le porte. */
 export function findWidget(layout: DashboardLayout, id: string): { panel: LayoutPanel; widget: GridWidget } | undefined {
   for (const panel of layout.panels) {

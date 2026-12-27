@@ -179,7 +179,7 @@ export function FloorplanItem({
                 onClick={() => setEditingWidgetId(widget.id)}
                 title={t('layout.configureWidget')}
                 aria-label={t('layout.configureWidget')}
-                className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-accent)] transition-colors'
+                className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-accent-text)] transition-colors'
               >
                 <Settings size={13} />
               </button>
@@ -197,7 +197,7 @@ export function FloorplanItem({
                 onClick={() => removeWidget(widget.id)}
                 title={t('layout.removeWidget')}
                 aria-label={t('layout.removeWidget')}
-                className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert)] transition-colors'
+                className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert-text)] transition-colors'
               >
                 <Trash2 size={13} />
               </button>

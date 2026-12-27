@@ -147,7 +147,7 @@ export function ButtonCard() {
           aria-label={confirmText}
           className='absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--ds-surface-1)] px-4'
         >
-          <AlertTriangle size={24} aria-hidden='true' className='text-[var(--ds-heat)]' />
+          <AlertTriangle size={24} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
           <p className='text-center text-[15px] font-semibold leading-snug'>{confirmText}</p>
           <div className='flex gap-2'>
             <button

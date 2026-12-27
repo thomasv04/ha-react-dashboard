@@ -25,10 +25,11 @@ import {
   colsThatFit,
   colsWidth,
   findWidget,
+  panelStep,
   type PanelZone,
 } from '@/lib/panel-grid';
 import { getMinSize, WIDGET_COMPONENTS, WIDGET_META } from '@/widgets';
-import { GridItemOverlay } from './GridItemOverlay';
+import { GridItemOverlay, KeyHint } from './GridItemOverlay';
 import { AddWidgetModal } from './AddWidgetModal';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
 import { useMoreInfo } from '@/context/MoreInfoContext';
@@ -36,6 +37,7 @@ import { useWidgetConfig, WidgetConfigOverride } from '@/context/WidgetConfigCon
 import type { WidgetConfig, WidgetConfigs } from '@/types/widget-configs';
 import { CARD_CONTROLS, MORE_INFO_ON_HOLD, MORE_INFO_WIDGET_TYPES } from '@/components/modals/more-info-registry';
 import { useLongPress } from '@/hooks/useLongPress';
+import { iconTint } from '@/lib/accent';
 import { markStartup } from '@/lib/startup-timing';
 import { useCardActions } from '@/hooks/useCardActions';
 import { isVisible, visibilityEntityIds } from '@/types/card-visibility';
@@ -193,6 +195,10 @@ interface GridCtxValue {
   panelDrag: PanelDrag | null;
   startPanelDrag: (panelId: string, start: PointerStart) => void;
   startResize: (widgetId: string, clientX: number, clientY: number) => void;
+  /** Les mêmes gestes au clavier : la tuile d'un rang, sa taille d'une case, le panneau d'une place. */
+  moveByKey: (widgetId: string, step: -1 | 1) => void;
+  resizeByKey: (widgetId: string, dw: number, dh: number) => void;
+  movePanelByKey: (panelId: string, key: string) => void;
   motionAllowed: boolean;
 }
 
@@ -228,6 +234,9 @@ export function FreeGridScope({ children }: { children: ReactNode }) {
       panelDrag: null,
       startPanelDrag: () => {},
       startResize: () => {},
+      moveByKey: () => {},
+      resizeByKey: () => {},
+      movePanelByKey: () => {},
       motionAllowed,
     }),
     [motionAllowed]
@@ -463,21 +472,30 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
   );
 
   // ── Redimensionnement ────────────────────────────────────────
+  const resizeTo = useCallback(
+    (panel: LayoutPanel, widget: GridWidget, w: number, h: number) => {
+      const min = getMinSize(widget.type, widget.disposition);
+      const maxW = Math.min(panel.cols, fit);
+      return { w: clamp(w, Math.min(min.w, maxW), maxW), h: Math.max(min.h, h) };
+    },
+    [fit]
+  );
+
   const startResize = useCallback(
     (widgetId: string, startX: number, startY: number) => {
       const found = findWidget(layout, widgetId);
       if (!found) return;
       const { panel, widget } = found;
-      const min = getMinSize(widget.type, widget.disposition);
-      const maxW = Math.min(panel.cols, fit);
       let last = { w: widget.w, h: widget.h };
 
       stopGesture.current = trackPointer(
         ev => {
-          const next = {
-            w: clamp(widget.w + Math.round((ev.clientX - startX) / (GRID_COL + GRID_GAP)), Math.min(min.w, maxW), maxW),
-            h: Math.max(min.h, widget.h + Math.round((ev.clientY - startY) / (GRID_ROW + GRID_GAP))),
-          };
+          const next = resizeTo(
+            panel,
+            widget,
+            widget.w + Math.round((ev.clientX - startX) / (GRID_COL + GRID_GAP)),
+            widget.h + Math.round((ev.clientY - startY) / (GRID_ROW + GRID_GAP))
+          );
           if (next.w === last.w && next.h === last.h) return;
           last = next;
           updateWidget(widgetId, next);
@@ -485,15 +503,84 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
         () => {}
       );
     },
-    [layout, fit, updateWidget]
+    [layout, resizeTo, updateWidget]
+  );
+
+  // ── Au clavier ───────────────────────────────────────────────
+  //
+  // Changer de place recrée ou déplace l'élément : le focus lui est rendu, pour
+  // que la flèche suivante le trouve encore.
+  const refocus = (selector: string) => requestAnimationFrame(() => outerRef.current?.querySelector<HTMLElement>(selector)?.focus());
+
+  const moveByKey = useCallback(
+    (widgetId: string, step: -1 | 1) => {
+      const from = layout.panels.findIndex(p => p.widgets.some(w => w.id === widgetId));
+      if (from < 0) return;
+      const panel = layout.panels[from];
+      const index = panel.widgets.findIndex(w => w.id === widgetId);
+      if (index + step >= 0 && index + step < panel.widgets.length) {
+        // Rang compté avant que la tuile ne quitte le sien.
+        moveWidget(widgetId, panel.id, step < 0 ? index - 1 : index + 2);
+      } else {
+        // Au bout du panneau : le voisin, dont l'édition s'ouvre à la suite.
+        const next = layout.panels[from + step];
+        if (!next) return;
+        moveWidget(widgetId, next.id, step < 0 ? next.widgets.length : 0);
+        window.dispatchEvent(new CustomEvent(EDIT_PANEL_EVENT, { detail: next.id }));
+      }
+      refocus(`[data-widget-id="${CSS.escape(widgetId)}"] [data-move-tile]`);
+    },
+    [layout.panels, moveWidget]
+  );
+
+  const resizeByKey = useCallback(
+    (widgetId: string, dw: number, dh: number) => {
+      const found = findWidget(layout, widgetId);
+      if (found) updateWidget(widgetId, resizeTo(found.panel, found.widget, found.widget.w + dw, found.widget.h + dh));
+    },
+    [layout, resizeTo, updateWidget]
+  );
+
+  const movePanelByKey = useCallback(
+    (panelId: string, key: string) => {
+      const target = panelStep(layout, panelId, key, stacked);
+      if (!target) return;
+      movePanelTo(panelId, target.panelId, target.zone);
+      refocus(`[data-panel-id="${CSS.escape(panelId)}"] [data-move-panel]`);
+    },
+    [layout, stacked, movePanelTo]
   );
 
   // Le palier et non la largeur : un pixel de plus ou de moins ne doit pas
   // re-rendre toutes les tuiles.
   const breakpoint = resolveBreakpoint(width || 1200);
   const ctxValue = useMemo<GridCtxValue>(
-    () => ({ breakpoint, draggingId, dropTarget, startDrag, panelDrag, startPanelDrag, startResize, motionAllowed }),
-    [breakpoint, draggingId, dropTarget, startDrag, panelDrag, startPanelDrag, startResize, motionAllowed]
+    () => ({
+      breakpoint,
+      draggingId,
+      dropTarget,
+      startDrag,
+      panelDrag,
+      startPanelDrag,
+      startResize,
+      moveByKey,
+      resizeByKey,
+      movePanelByKey,
+      motionAllowed,
+    }),
+    [
+      breakpoint,
+      draggingId,
+      dropTarget,
+      startDrag,
+      panelDrag,
+      startPanelDrag,
+      startResize,
+      moveByKey,
+      resizeByKey,
+      movePanelByKey,
+      motionAllowed,
+    ]
   );
 
   // ── Sélection multiple ─────────────────────────────────────
@@ -642,7 +729,7 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
   );
 }
 
-const ROUND = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] disabled:opacity-30';
+const ROUND = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] aria-disabled:[&>svg]:opacity-30';
 
 /** Trait qui montre où le panneau glissé se rangerait : dans l'écart, côté visé. */
 const DROP_BAR: Record<PanelZone, string> = {
@@ -665,7 +752,7 @@ function MiniTile({ widget, cols }: { widget: GridWidget; cols: number }) {
       className='flex min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-2 text-center text-[15px] font-semibold text-[var(--ds-ink-muted)]'
       style={{ gridColumn: `span ${Math.min(widget.w, cols)}`, gridRow: `span ${widget.h}` }}
     >
-      {Icon && <Icon size={28} style={{ color: meta.color }} />}
+      {Icon && <Icon size={28} style={{ color: iconTint(meta.color) }} />}
       <span className='max-w-full truncate'>{meta ? t(meta.label) : widget.type}</span>
     </div>
   );
@@ -710,7 +797,7 @@ function PanelSection({
 }) {
   const { t } = useI18n();
   const isAdmin = useIsAdmin();
-  const { dropTarget, draggingId, panelDrag, startPanelDrag } = useGridCtx();
+  const { dropTarget, draggingId, panelDrag, startPanelDrag, movePanelByKey } = useGridCtx();
   const [adding, setAdding] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const map = mode === 'map';
@@ -764,9 +851,9 @@ function PanelSection({
           )}
 
           {/* La marge est ici et non sur le panneau : sa part de hauteur reste exacte. */}
-          <div className={cn('flex min-h-0 flex-1 flex-col', phone ? 'gap-2' : 'gap-3.5 p-[22px]')}>
+          <div inert={dimmed} className={cn('flex min-h-0 flex-1 flex-col', phone ? 'gap-2' : 'gap-3.5 p-[22px]')}>
             {(panel.title || (controls && !editing)) && (
-              <div className={cn('flex shrink-0 items-center gap-2', !phone && 'min-h-11')}>
+              <div className={cn('flex shrink-0 items-center gap-2', !phone && 'min-h-11', map && 'gap-3')}>
                 {map && controls && (
                   <button
                     onPointerDown={e => {
@@ -774,11 +861,19 @@ function PanelSection({
                       e.preventDefault();
                       startPanelDrag(panel.id, e);
                     }}
+                    onKeyDown={e => {
+                      if (!e.key.startsWith('Arrow')) return;
+                      e.preventDefault();
+                      movePanelByKey(panel.id, e.key);
+                    }}
+                    data-move-panel
+                    aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
                     aria-label={t('layout.panel.drag')}
                     title={t('layout.panel.drag')}
-                    className={cn(ROUND, 'cursor-grab touch-none active:cursor-grabbing')}
+                    className={cn(ROUND, 'group relative size-13 cursor-grab touch-none active:cursor-grabbing')}
                   >
                     <GripVertical size={18} />
+                    <KeyHint keys={stacked ? '↑ ↓' : '← → ↑ ↓'} className='left-0 top-full z-10 mt-2' />
                   </button>
                 )}
                 <h2
@@ -796,13 +891,18 @@ function PanelSection({
                     onClick={() => setSettingsOpen(true)}
                     aria-label={t('layout.panel.settings')}
                     title={t('layout.panel.settings')}
-                    className={ROUND}
+                    className={cn(ROUND, map && 'size-13')}
                   >
                     <SlidersHorizontal size={18} />
                   </button>
                 )}
                 {controls && !editing && (
-                  <button onClick={requestEdit} aria-label={t('layout.panel.edit')} title={t('layout.panel.edit')} className={ROUND}>
+                  <button
+                    onClick={requestEdit}
+                    aria-label={t('layout.panel.edit')}
+                    title={t('layout.panel.edit')}
+                    className={cn(ROUND, map && 'size-13')}
+                  >
                     <Pencil size={18} />
                   </button>
                 )}
@@ -881,6 +981,14 @@ function PanelSection({
 /** Une ligne de réglage : un libellé, et son contrôle à droite. */
 const SETTING_ROW = 'flex items-center justify-between gap-3 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4';
 
+/** Les flèches du clavier règlent comme − et +. Un champ garde les siennes. À la limite, − et + restent focalisables : `disabled` ferait perdre le focus. */
+const onStepKey = (min: boolean, max: boolean, step: (delta: -1 | 1) => void) => (e: React.KeyboardEvent) => {
+  const d = /^Arrow(Left|Down)$/.test(e.key) ? -1 : /^Arrow(Right|Up)$/.test(e.key) ? 1 : 0;
+  if (!d || e.target instanceof HTMLInputElement) return;
+  e.preventDefault();
+  if (d < 0 ? !min : !max) step(d);
+};
+
 /** − valeur + : le pas de réglage commun à la largeur et à la hauteur. */
 function Stepper({
   label,
@@ -902,12 +1010,12 @@ function Stepper({
   return (
     <div className={SETTING_ROW}>
       <span className='text-[15px] font-bold'>{label}</span>
-      <div className='flex items-center gap-2'>
-        <button onClick={() => onChange(-1)} disabled={min} aria-label={less} className={ROUND}>
+      <div className='flex items-center gap-2' onKeyDown={onStepKey(min, max, onChange)}>
+        <button onClick={() => min || onChange(-1)} aria-disabled={min} aria-label={less} className={ROUND}>
           <Minus size={18} />
         </button>
         <span className='min-w-[9ch] text-center text-sm tabular-nums'>{value}</span>
-        <button onClick={() => onChange(1)} disabled={max} aria-label={more} className={ROUND}>
+        <button onClick={() => max || onChange(1)} aria-disabled={max} aria-label={more} className={ROUND}>
           <Plus size={18} />
         </button>
       </div>
@@ -940,8 +1048,8 @@ function HeightRow({
   return (
     <div className={SETTING_ROW}>
       <span className='text-[15px] font-bold'>{t('layout.panel.height')}</span>
-      <div className='flex items-center gap-2'>
-        <button onClick={() => onStep(-1)} disabled={min} aria-label={t('layout.panel.shorter')} className={ROUND}>
+      <div className='flex items-center gap-2' onKeyDown={onStepKey(min, max, onStep)}>
+        <button onClick={() => min || onStep(-1)} aria-disabled={min} aria-label={t('layout.panel.shorter')} className={ROUND}>
           <Minus size={18} />
         </button>
         <span className='flex items-center gap-1 text-sm tabular-nums'>
@@ -960,7 +1068,7 @@ function HeightRow({
           />
           {t('layout.panel.heightSuffix')}
         </span>
-        <button onClick={() => onStep(1)} disabled={max} aria-label={t('layout.panel.taller')} className={ROUND}>
+        <button onClick={() => max || onStep(1)} aria-disabled={max} aria-label={t('layout.panel.taller')} className={ROUND}>
           <Plus size={18} />
         </button>
       </div>
@@ -1134,6 +1242,8 @@ const MemoChildren = memo(function MemoChildren({
   return (
     <div
       ref={ref}
+      // Sous le calque d'édition, les boutons de la card ne répondent à rien : ni à la souris, ni à Tab.
+      inert={isEditMode}
       className={`h-full overflow-hidden${isEditMode ? ' pointer-events-none select-none' : ''}${onClick && !isEditMode ? ' cursor-pointer' : ''}`}
       onClickCapture={e => {
         // L'appui long a ouvert la fiche : le `click` du relâchement ne doit pas
@@ -1186,7 +1296,7 @@ export function GridItem({
 }) {
   const { layout } = useDashboardLayout();
   const { isEditMode: ctxEditMode } = useEditMode();
-  const { breakpoint, draggingId, dropTarget, startDrag, startResize, motionAllowed } = useGridCtx();
+  const { breakpoint, draggingId, dropTarget, startDrag, startResize, moveByKey, resizeByKey, motionAllowed } = useGridCtx();
   const panelCols = useContext(PanelColsCtx);
   const phone = useIsPhone();
   // Hauteur du contenu d'une card qui le suit au téléphone (`useFitHeight`), 0 sinon.
@@ -1256,6 +1366,7 @@ export function GridItem({
   // non l'entité : la tuile ne se re-rend qu'au passage à `unavailable`.
   const mainEntityId = typeof conditionalConfig?.entityId === 'string' ? conditionalConfig.entityId : '';
   const unavailable = useHass(s => !!mainEntityId && s.entities?.[mainEntityId]?.state === 'unavailable');
+  const friendlyName = useHass(s => s.entities?.[mainEntityId]?.attributes?.friendly_name);
 
   const visible = useMemo(() => isVisible(visibility, breakpoint, states), [visibility, breakpoint, states]);
   const styleOverride = useMemo(() => matchStateStyle(stateStyles, breakpoint, states), [stateStyles, breakpoint, states]);
@@ -1272,6 +1383,18 @@ export function GridItem({
     () => (!isEditMode && hasHold ? makeHandler('holdAction') : undefined),
     [isEditMode, hasHold, makeHandler]
   );
+
+  // Au clavier : un bouton par action, chacun nommé par ce qu'il fait. Une touche ne sait pas
+  // « maintenir », et « Détails » ne doit pas lancer le service posé sur l'appui simple.
+  const keyActions: { name: 'openTile' | 'tapTile' | 'holdTile'; run: (rect: DOMRect) => void }[] = [];
+  for (const [run, action, name] of [
+    [memoOnClick, config?.tapAction?.action, 'tapTile'],
+    [memoOnLongPress, config?.holdAction?.action, 'holdTile'],
+  ] as const) {
+    if (!run || action === 'none') continue;
+    if (action && action !== 'default' && action !== 'more-info') keyActions.push({ name, run });
+    else if (hasMoreInfo && !keyActions.some(a => a.name === 'openTile')) keyActions.push({ name: 'openTile', run });
+  }
 
   if (!widget) return null;
 
@@ -1334,7 +1457,34 @@ export function GridItem({
           </StateStyled>
         </FitHeightCtx.Provider>
       </WidgetIdCtx.Provider>
-      {isEditMode && <GridItemOverlay label={label} widget={widget} onDragStart={startDrag} onResizeStart={startResize} />}
+      {keyActions.map(({ name, run }) => {
+        const text = t(`layout.grid.${name}`, { name: String(config?.name || friendlyName || label) });
+        return (
+          // La card contient déjà des boutons : elle ne peut pas en être un. Celui-ci la couvre sans prendre la souris.
+          <button
+            key={name}
+            type='button'
+            aria-label={text}
+            onClick={e => run(e.currentTarget.getBoundingClientRect())}
+            className='group pointer-events-none absolute inset-0 z-[6]'
+            // Contour rentré, à l'arrondi de la tuile : le panneau rogne ce qui dépasse.
+            style={{ borderRadius: 'var(--ds-radius-lg)', outlineOffset: -2 }}
+          >
+            {/* Une action choisie par l'utilisateur part aussitôt : on lit laquelle avant d'appuyer. */}
+            {name !== 'openTile' && <KeyHint keys={text} className='inset-x-2 bottom-2 truncate' />}
+          </button>
+        );
+      })}
+      {isEditMode && (
+        <GridItemOverlay
+          label={label}
+          widget={widget}
+          onDragStart={startDrag}
+          onResizeStart={startResize}
+          onMoveKey={moveByKey}
+          onResizeKey={resizeByKey}
+        />
+      )}
     </motion.div>
   );
 }

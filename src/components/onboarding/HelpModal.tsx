@@ -110,7 +110,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
         {/* ── Gestes de l'écran de veille ── */}
         {/* L'écran de veille n'est pas monté sur le téléphone. */}
         {!phone && (
-          <DocSection id='gestures' Icon={Hand} color='var(--ds-good)'>
+          <DocSection id='gestures' Icon={Hand} color='var(--ds-app-help)'>
             <GesturesDoc />
           </DocSection>
         )}

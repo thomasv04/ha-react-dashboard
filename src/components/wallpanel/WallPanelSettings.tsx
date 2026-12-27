@@ -256,7 +256,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
     <div ref={rootRef} className='flex h-full min-h-0 gap-5'>
       <div className='flex min-h-0 min-w-0 flex-1 flex-col'>
         {/* Tabs */}
-        <div className='flex shrink-0 flex-wrap items-center gap-1.5 pb-3'>
+        <div className='flex shrink-0 flex-wrap items-center gap-2 pb-3'>
           {TABS.map(t => (
             <button
               key={t.id}

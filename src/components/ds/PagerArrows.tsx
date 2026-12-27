@@ -33,7 +33,7 @@ export function PagerArrows({
             onClick={onNext}
             aria-label={labels.next}
             title={labels.next}
-            className={`${base} ml-[var(--ds-space-1)] w-[60px] rounded-[16px_26px_26px_16px]`}
+            className={`${base} ml-[var(--ds-space-2)] w-[60px] rounded-[16px_26px_26px_16px]`}
           >
             <ChevronRight size={20} />
           </button>
@@ -44,7 +44,7 @@ export function PagerArrows({
           onClick={onMore}
           aria-label={labels.more}
           title={labels.more}
-          className={cn(base, 'w-8 rounded-2xl', onPrev && onNext && 'ml-2.5')}
+          className={cn(base, 'w-11 rounded-2xl', onPrev && onNext && 'ml-2.5')}
         >
           <MoreVertical size={16} />
         </button>

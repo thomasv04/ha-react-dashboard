@@ -114,7 +114,7 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
   return (
     <div className='mt-3'>
       <div className='flex items-center justify-between gap-2 mb-1.5'>
-        <div className='flex items-center gap-1'>
+        <div className='flex items-center gap-2'>
           {[
             { on: false, label: t('help.events.formAutomation') },
             { on: true, label: t('help.events.formDevTools') },
@@ -214,7 +214,7 @@ export function EventsDoc() {
         </div>
       ))}
 
-      <p className='text-[var(--ds-ink-muted)] text-[11px] leading-relaxed'>{t('help.events.tip')}</p>
+      <p className='text-[var(--ds-ink-muted)] text-xs leading-relaxed'>{t('help.events.tip')}</p>
     </div>
   );
 }

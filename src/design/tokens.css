@@ -21,9 +21,11 @@
   --ds-heat: #f28c4b;
   --ds-heat-ink: #f8ab7b;
   --ds-cool: #6f9be8;
+  --ds-cool-ink: #0d1a33;
   --ds-warm-light: #f6cf72;
   --ds-warm-light-ink: #3d2a05;
   --ds-warm-text: #f6cf72;
+  --ds-sun: #f6cf72;
   --ds-good: #3ecf7a;
   --ds-good-ink: #062614;
   --ds-good-text: #50da8a;
@@ -31,12 +33,14 @@
   --ds-alert-text: #ffa3b5;
   --ds-alert-fill: #d6345a;
   --ds-app-music: #7a5cf0;
-  --ds-app-tv: #f07b2e;
+  --ds-app-tv: #d9631a;
   --ds-app-photo: #c04fd6;
-  --ds-app-calendar: #ee8a2c;
+  --ds-app-calendar: #c46a12;
   --ds-app-home: #3b8de8;
+  --ds-app-help: #1f8a68;
   --ds-sheet: #1d3a6e;
   --ds-sheet-section: #28497f;
+  --ds-field-border: #8f9db3;
 }
 
 [data-theme='light'] {
@@ -59,10 +63,12 @@
   --ds-mint: #8de8c4;
   --ds-heat: #f28c4b;
   --ds-heat-ink: #9c4212;
-  --ds-cool: #6f9be8;
+  --ds-cool: #2f66c4;
+  --ds-cool-ink: #ffffff;
   --ds-warm-light: #f6cf72;
   --ds-warm-light-ink: #3d2a05;
   --ds-warm-text: #7a5200;
+  --ds-sun: #a86400;
   --ds-good: #2f9e5c;
   --ds-good-ink: #062614;
   --ds-good-text: #1a6a3c;
@@ -70,12 +76,14 @@
   --ds-alert-text: #b32546;
   --ds-alert-fill: #d6345a;
   --ds-app-music: #7a5cf0;
-  --ds-app-tv: #f07b2e;
+  --ds-app-tv: #d9631a;
   --ds-app-photo: #c04fd6;
-  --ds-app-calendar: #ee8a2c;
+  --ds-app-calendar: #c46a12;
   --ds-app-home: #3b8de8;
+  --ds-app-help: #1f8a68;
   --ds-sheet: #e4e8f0;
   --ds-sheet-section: #ffffff;
+  --ds-field-border: #677489;
 }
 
 :root {

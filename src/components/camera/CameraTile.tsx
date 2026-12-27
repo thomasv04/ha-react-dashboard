@@ -60,7 +60,7 @@ export function CameraTile({
         'relative block overflow-hidden text-left',
         offline
           ? 'bg-[repeating-linear-gradient(135deg,var(--ds-surface-2)_0_10px,var(--ds-surface-1)_10px_20px)] text-[var(--ds-ink-muted)]'
-          : 'bg-[var(--ds-surface-3)] text-white',
+          : 'bg-[#545c6b] text-white',
         live ? 'h-[196px] rounded-[var(--ds-radius-lg)]' : 'h-[104px] rounded-[var(--ds-radius-md)]',
         current && 'outline-[3px] -outline-offset-[3px] outline-[var(--ds-accent)]',
         className

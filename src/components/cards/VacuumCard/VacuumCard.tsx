@@ -178,7 +178,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
               <MapPin size={18} aria-hidden='true' />
               <span className='text-center leading-tight'>{room.name}</span>
               {isSelected && (
-                <span className='absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[var(--ds-tile-on)]'>
+                <span className='absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-white text-xs font-bold text-[var(--ds-tile-on)]'>
                   {selectedRooms.indexOf(room.id) + 1}
                 </span>
               )}

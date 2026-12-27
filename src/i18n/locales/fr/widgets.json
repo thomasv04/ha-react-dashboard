@@ -32,15 +32,7 @@
       "windy": "Venteux",
       "windy-variant": "Très venteux"
     },
-    "days": [
-      "dim",
-      "lun",
-      "mar",
-      "mer",
-      "jeu",
-      "ven",
-      "sam"
-    ],
+    "days": ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"],
     "dispositions": {
       "horizontal": {
         "label": "Horizontale",
@@ -1178,7 +1170,7 @@
     "home": "Maison",
     "battery": "Batterie",
     "grid": "Réseau",
-    "selfUse": "AUTOCONSO",
+    "selfUse": "Autoconso",
     "fields": {
       "name": {
         "label": "Titre"

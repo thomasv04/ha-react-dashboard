@@ -32,15 +32,7 @@
       "windy": "Windy",
       "windy-variant": "Very windy"
     },
-    "days": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ],
+    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     "dispositions": {
       "horizontal": {
         "label": "Horizontal",
@@ -1178,7 +1170,7 @@
     "home": "Home",
     "battery": "Battery",
     "grid": "Grid",
-    "selfUse": "SELF-USE",
+    "selfUse": "Self-use",
     "fields": {
       "name": {
         "label": "Title"

@@ -9,6 +9,7 @@ import { EntityPicker } from '@/components/layout/WidgetEditModal/EntityPicker';
 import { IconPicker } from '@/components/layout/WidgetPickers';
 import { cn, clamp } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { readableInk } from '@/lib/accent';
 import { copyText } from '@/lib/clipboard';
 import { genId } from './block-meta';
 import type { ButtonBlock, ButtonRowBlock, InlineButton, CoverRowBlock, SectionHeaderBlock, WidgetBlock } from '@/types/custom-panel';
@@ -461,12 +462,12 @@ export function SectionHeaderBlockForm({ block, onChange }: { block: SectionHead
 
 // ── Widget block ──────────────────────────────────────────────────────────────
 
-/** Pastille de couleur du manifeste, icône blanche : les apps du lanceur. */
+/** Pastille de couleur du manifeste, comme les apps du lanceur : icône blanche ou foncée, selon ce qui s'y lit. */
 function WidgetIcon({ meta, size = 'size-9' }: { meta: (typeof WIDGET_META)[number]; size?: string }) {
   return (
     <span
-      className={cn(size, 'flex shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] text-white')}
-      style={{ background: meta.color }}
+      className={cn(size, 'flex shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)]')}
+      style={{ background: meta.color, color: readableInk(meta.color) }}
     >
       <meta.icon size={18} />
     </span>

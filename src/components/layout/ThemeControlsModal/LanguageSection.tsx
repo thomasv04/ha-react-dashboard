@@ -69,7 +69,7 @@ export function LanguageSection() {
               onChange={e => setSearch(e.target.value)}
               placeholder={t('settings.language_section.searchPlaceholder')}
               aria-label={t('settings.language_section.searchPlaceholder')}
-              className='flex-1 bg-transparent text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
+              className='h-full min-w-0 flex-1 bg-transparent text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
             />
           </div>
           <button

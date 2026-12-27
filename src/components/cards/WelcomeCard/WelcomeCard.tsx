@@ -11,7 +11,11 @@ import { dayPart, greetingKey } from '@/lib/greeting';
 import type { WelcomeCardConfig } from '@/types/widget-configs';
 
 /** Teintes des routines, à tour de rôle — celles des suggestions de la maquette. */
-const TINTS = ['bg-[var(--ds-mint)] text-[#06271c]', 'bg-[var(--ds-cool)] text-[#0b1a33]', 'bg-[var(--ds-warm-light)] text-[#2b1a00]'];
+const TINTS = [
+  'bg-[var(--ds-mint)] text-[#06271c]',
+  'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
+  'bg-[var(--ds-warm-light)] text-[#2b1a00]',
+];
 
 /** Une routine : un script ou une scène, lancée d'un geste. */
 function Routine({ entityId, tint }: { entityId: string; tint: string }) {

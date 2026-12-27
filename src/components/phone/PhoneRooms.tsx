@@ -120,7 +120,7 @@ export function Chip({ current, onClick, children }: { current: boolean; onClick
       onClick={onClick}
       aria-pressed={current}
       className={cn(
-        'touch-target flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold',
+        'flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold',
         current ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
       )}
     >

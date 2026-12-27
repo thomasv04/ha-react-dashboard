@@ -133,7 +133,7 @@ export function Launcher({
                     <LauncherItem
                       phone
                       Icon={Bell}
-                      color='var(--ds-alert)'
+                      color='var(--ds-alert-fill)'
                       onClick={run(onNotifications)}
                       trailing={unread > 0 && <Count>{unread > 9 ? '9+' : unread}</Count>}
                     >
@@ -162,7 +162,7 @@ export function Launcher({
                   <LauncherItem phone Icon={Settings} color='var(--ds-control)' onClick={run(() => setDialog('settings'))}>
                     {t('layout.shell.settings')}
                   </LauncherItem>
-                  <LauncherItem phone Icon={CircleHelp} color='var(--ds-good)' onClick={run(() => setDialog('help'))}>
+                  <LauncherItem phone Icon={CircleHelp} color='var(--ds-app-help)' onClick={run(() => setDialog('help'))}>
                     {t('help.title')}
                   </LauncherItem>
                   {isAdmin && (
@@ -266,7 +266,7 @@ export function Launcher({
                     )}
                     <LauncherItem
                       Icon={Compass}
-                      color='var(--ds-good)'
+                      color='var(--ds-app-help)'
                       onClick={run(() => window.dispatchEvent(new Event(START_TOUR_EVENT)))}
                     >
                       {t('layout.shell.tour')}

@@ -181,12 +181,12 @@ function ResultRow({ item, onOpen }: { item: SearchItem; onOpen: () => void }) {
 
   return (
     <div className='flex h-16 items-center gap-3 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
-      <button onClick={onOpen} className='flex min-w-0 flex-1 items-center gap-3 text-left'>
+      <button onClick={onOpen} className='flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left'>
         <span
           aria-hidden='true'
           className={cn(
             'flex size-10 shrink-0 items-center justify-center rounded-full',
-            on ? 'bg-[var(--ds-warm-light)] text-[var(--ds-ground)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
+            on ? 'bg-[var(--ds-warm-light)] text-[var(--ds-warm-light-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
           )}
         >
           <Icon size={20} />

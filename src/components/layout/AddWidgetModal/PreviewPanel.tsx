@@ -217,7 +217,7 @@ export function PreviewPanel({
                     le cadre, qui rogne, elle passait par-dessus le coin de la
                     card — sur l'aspirateur, elle recouvrait la batterie. */}
                 <div className='relative shrink-0' style={{ width: dims.displayW }}>
-                  <span className='absolute -top-6 right-0 px-2 py-0.5 rounded-full text-[10px] font-medium text-[var(--ds-ink-muted)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'>
+                  <span className='absolute -top-6 right-0 px-2 py-0.5 rounded-full text-xs font-medium text-[var(--ds-ink-muted)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'>
                     {t('layout.preview')}
                   </span>
                   <div

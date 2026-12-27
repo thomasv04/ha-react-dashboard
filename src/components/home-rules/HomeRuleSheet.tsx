@@ -289,7 +289,7 @@ function RuleView({
             placeholder={t('layout.homeRules.untitled')}
             value={rule.name}
             onChange={e => update({ name: e.target.value })}
-            className='w-full rounded-md bg-transparent text-[28px] font-bold leading-tight outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:outline-2 focus-visible:outline-[var(--ds-accent)]'
+            className='w-full border-b border-[var(--ds-field-border)] bg-transparent text-[28px] font-bold leading-tight outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:outline-2 focus-visible:outline-[var(--ds-accent)]'
           />
           <p
             role='status'
@@ -540,7 +540,7 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
       <>
         <div className='grid grid-cols-2 gap-2'>
           {(['from', 'to'] as const).map(k => (
-            <label key={k} className={cn(CARD, 'flex flex-col gap-0.5 px-4 py-3')}>
+            <label key={k} className={cn(CARD, 'flex flex-col gap-0.5 border border-[var(--ds-field-border)] px-4 py-3')}>
               <span className='text-[13px] font-semibold text-[var(--ds-ink-muted)]'>{t(`layout.homeRules.conditions.time.${k}`)}</span>
               <input
                 type='time'

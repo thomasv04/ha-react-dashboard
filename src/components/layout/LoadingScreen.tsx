@@ -100,7 +100,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
                   ) : active ? (
                     <Loader2 size={13} className='animate-spin' />
                   ) : (
-                    <span className='text-[10px]'>{i + 1}</span>
+                    <span className='text-xs'>{i + 1}</span>
                   )}
                 </span>
                 <span

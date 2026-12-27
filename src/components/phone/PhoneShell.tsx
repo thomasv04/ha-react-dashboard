@@ -268,7 +268,7 @@ function PhoneHome({
           {unread > 0 && (
             <span
               aria-hidden='true'
-              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-1 text-[11px] font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
+              className='absolute -right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-1 text-xs font-bold text-white shadow-[0_0_0_2px_var(--ds-ground)]'
             >
               {unread > 9 ? '9+' : unread}
             </span>
@@ -330,7 +330,7 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
         onClick={() => choices.length > 1 && setOpen(o => !o)}
         aria-haspopup='listbox'
         aria-expanded={open}
-        className='flex h-11 min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-1.5 pr-3.5 text-[15px] font-semibold'
+        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-1.5 pr-3.5 text-[15px] font-semibold'
       >
         <span className='flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-home)] text-[var(--ds-home-ink)]'>
           {renderPageIcon(currentPage, '', 16)}

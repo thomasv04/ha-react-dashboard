@@ -172,7 +172,7 @@ export function NavRail() {
                     sous la page : à côté, la pilule qui défile les rognait (#123), et hors d'elle
                     elles couvraient l'éditeur du plan, collé au rail. */}
                 {isEditMode && isActive && (
-                  <div className='flex flex-col gap-0.5 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:flex-row'>
+                  <div className='flex flex-col gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:flex-row'>
                     {index > 0 && (
                       <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(page.id, -1)} Icon={ChevronUp} />
                     )}
@@ -421,7 +421,7 @@ function RailAction({ label, onClick, Icon, danger }: { label: string; onClick: 
       title={label}
       aria-label={label}
       className={cn(
-        'touch-target flex size-10 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-surface-2)]',
+        'flex size-11 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-surface-2)]',
         danger ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-ink)]'
       )}
     >

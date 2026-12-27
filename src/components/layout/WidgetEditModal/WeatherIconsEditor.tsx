@@ -38,10 +38,10 @@ export function WeatherIconsEditor({
     <div className='space-y-3'>
       <div>
         <h3 className='text-sm text-[var(--ds-ink)] font-medium'>{t('layout.weatherIconsTitle')}</h3>
-        <p className='text-[10px] text-[var(--ds-ink-muted)] mt-1'>
+        <p className='text-xs text-[var(--ds-ink-muted)] mt-1'>
           {t('layout.weatherIconsHint')}
           {customCount > 0 && (
-            <span className='ml-1.5 px-1.5 py-0.5 rounded-full bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] text-[10px]'>
+            <span className='ml-1.5 px-1.5 py-0.5 rounded-full bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] text-xs'>
               {t(customCount > 1 ? 'layout.weatherIconsCountPlural' : 'layout.weatherIconsCount', { count: customCount })}
             </span>
           )}

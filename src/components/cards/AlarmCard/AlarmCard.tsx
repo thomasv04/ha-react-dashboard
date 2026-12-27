@@ -551,7 +551,7 @@ export function AlarmCard() {
           <div
             className={cn(
               'flex shrink-0 rounded-[var(--ds-radius-pill)] p-1',
-              isTight ? 'gap-0.5' : 'gap-1',
+              isTight ? 'gap-1' : 'gap-2',
               isRow ? 'order-last' : 'order-3',
               isShort && 'w-full',
               armed ? 'bg-black/20' : 'bg-[var(--ds-surface-1)]'
@@ -571,7 +571,7 @@ export function AlarmCard() {
                   aria-pressed={current}
                   className={cn(
                     'flex min-w-0 items-center justify-center gap-1.5 rounded-[var(--ds-radius-pill)] font-semibold transition-colors',
-                    isRow ? 'size-10' : cn('h-11 flex-1', isSmall ? 'text-xs' : 'text-sm'),
+                    isRow ? 'size-11' : cn('h-11 flex-1', isSmall ? 'text-xs' : 'text-sm'),
                     current
                       ? armed
                         ? 'bg-white text-[var(--ds-tile-on)]'

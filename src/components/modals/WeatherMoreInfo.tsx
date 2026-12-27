@@ -91,12 +91,12 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
       )}
 
       {/* Toggle hourly/daily */}
-      <div className='flex gap-1 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mt-4 mb-6'>
+      <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mt-4 mb-6'>
         {(['hourly', 'daily'] as const).map(type => (
           <button
             key={type}
             onClick={() => setForecastType(type)}
-            className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+            className={`h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
               forecastType === type ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
             }`}
           >

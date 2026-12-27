@@ -42,13 +42,13 @@ type View = 'month' | 'day';
 
 /** Une couleur par agenda, dans l'ordre de la configuration — uniquement des tokens. */
 const CALENDAR_COLORS = [
-  'var(--ds-accent)',
-  'var(--ds-app-calendar)',
-  'var(--ds-good)',
-  'var(--ds-heat)',
+  'var(--ds-accent-text)',
+  'var(--ds-heat-ink)',
+  'var(--ds-good-text)',
+  'var(--ds-warm-text)',
   'var(--ds-cool)',
-  'var(--ds-alert)',
-  'var(--ds-mint)',
+  'var(--ds-alert-text)',
+  'var(--ds-ink-muted)',
 ];
 
 const colorForCalendar = (index: number) => CALENDAR_COLORS[index % CALENDAR_COLORS.length];
@@ -275,7 +275,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
     <div className='flex h-full flex-col gap-4 p-6'>
       <header className='flex flex-wrap items-center justify-between gap-3 pr-14'>
         <h2 className='flex items-center gap-3 text-[22px] font-bold'>
-          <CalendarDays size={26} aria-hidden='true' className='text-[var(--ds-app-calendar)]' />
+          <CalendarDays size={26} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
           {config?.name ?? t('widgets.calendar.moreInfo.title')}
         </h2>
         <div className='flex flex-wrap items-center gap-2'>

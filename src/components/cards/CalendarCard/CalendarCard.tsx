@@ -153,7 +153,7 @@ export function CalendarCard() {
     >
       {/* En-tête */}
       <div className='flex shrink-0 items-center gap-3'>
-        <CalendarDays size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-app-calendar)]' />
+        <CalendarDays size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-heat-ink)]' />
         {!hideTitle && <span className='truncate text-[17px] font-semibold'>{name}</span>}
       </div>
 

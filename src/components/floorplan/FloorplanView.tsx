@@ -1122,7 +1122,7 @@ export function FloorplanView() {
     <button
       onClick={() => setPanel(p => (p === id ? null : id))}
       className={cn(
-        'flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium border transition-colors',
+        'flex items-center gap-1.5 min-h-11 px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium border transition-colors',
         panel === id
           ? 'bg-[var(--ds-tile-on)] border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'
           : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
@@ -1186,7 +1186,7 @@ export function FloorplanView() {
             step={15}
             value={floorplan?.north ?? 0}
             onChange={e => setFloorplan({ north: Number(e.target.value) || 0 })}
-            className='w-16 px-2 py-1 rounded-md text-xs bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)] focus:outline-none focus:border-[var(--ds-accent)]'
+            className='h-11 w-16 px-2 rounded-md text-xs bg-[var(--ds-surface-3)] text-[var(--ds-ink)] focus:outline-none focus:border-[var(--ds-accent)]'
           />
         </label>
         <button
@@ -1195,7 +1195,7 @@ export function FloorplanView() {
             if (view) setFloorplan({ camera: view });
           }}
           disabled={!loaded}
-          className='ml-auto px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)] disabled:opacity-40'
+          className='ml-auto min-h-11 px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)] disabled:opacity-40'
         >
           {t('layout.floorplan.saveView')}
         </button>
@@ -1227,7 +1227,7 @@ export function FloorplanView() {
             onClick={() => setFloorplan({ panels: floorplan?.panels?.filter(ref => ref !== `custom:${panel.id}`) })}
             title={t('layout.floorplan.menuPanelRemove')}
             aria-label={t('layout.floorplan.menuPanelRemove')}
-            className='p-1 rounded-md text-[var(--ds-alert)]'
+            className='-my-1.5 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-md text-[var(--ds-alert-text)]'
           >
             <Trash2 size={12} />
           </button>
@@ -1245,7 +1245,7 @@ export function FloorplanView() {
     <>
       <ToggleRow label={t('layout.floorplan.sky')} checked={floorplan?.sky !== false} onChange={on => setFloorplan({ sky: on })} />
       <ToggleRow label={t('layout.floorplan.lampGlow')} checked={!!floorplan?.lampGlow} onChange={on => setFloorplan({ lampGlow: on })} />
-      <label className='flex items-center gap-3 px-2 py-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-xs text-[var(--ds-ink)]'>
+      <label className='flex min-h-11 items-center gap-3 px-2 py-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-xs text-[var(--ds-ink)]'>
         {t('layout.floorplan.nightLight')}
         <input
           type='range'
@@ -1285,7 +1285,7 @@ export function FloorplanView() {
       />
       {/* Câbles, pluie, rotation immobiles : que l'appareil dise pourquoi. */}
       {(!motionOk || perfSettings.reduceAnimations) && (
-        <p className='px-0.5 text-[11px] leading-snug text-[var(--ds-warm-light)]'>
+        <p className='px-0.5 text-xs leading-snug text-[var(--ds-warm-text)]'>
           {t(perfSettings.reduceAnimations ? 'layout.floorplan.motionOffSetting' : 'layout.floorplan.motionOffDevice')}
         </p>
       )}
@@ -1560,7 +1560,7 @@ export function FloorplanView() {
                           at && (
                             <span
                               key={room.id}
-                              className='absolute px-2 py-0.5 rounded-full bg-black/55 text-[11px] text-white pointer-events-none whitespace-nowrap'
+                              className='absolute px-2 py-0.5 rounded-full bg-black/55 text-xs text-white pointer-events-none whitespace-nowrap'
                               style={{ left: `${at.x}%`, top: `${at.y}%`, translate: '-50% -50%' }}
                             >
                               {room.name}
@@ -1672,13 +1672,13 @@ export function FloorplanView() {
                   translate: '-50% 0',
                 }}
               >
-                <p className='px-1 text-[11px] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.floorplan.openingUnnamedHelp')}</p>
+                <p className='px-1 text-xs leading-snug text-[var(--ds-ink-muted)]'>{t('layout.floorplan.openingUnnamedHelp')}</p>
                 <button
                   onClick={() => {
                     setDraft({ a: unnamed.anchor, from: unnamed.at });
                     setUnnamed(null);
                   }}
-                  className='ml-auto px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
+                  className='ml-auto min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
                 >
                   {t('layout.floorplan.openingDrawAnyway')}
                 </button>
@@ -1755,7 +1755,7 @@ export function FloorplanView() {
                     <p
                       className={cn(
                         'flex items-center gap-2 text-xs font-medium',
-                        openedNames.length ? 'text-[var(--ds-alert)]' : 'text-[var(--ds-good)]'
+                        openedNames.length ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-good-text)]'
                       )}
                     >
                       {openedNames.length ? <ShieldAlert size={14} className='shrink-0' /> : <ShieldCheck size={14} className='shrink-0' />}
@@ -1819,9 +1819,9 @@ export function FloorplanView() {
                     )}
                   >
                     {openedNames.length ? (
-                      <ShieldAlert size={18} className='shrink-0 text-[var(--ds-alert)]' />
+                      <ShieldAlert size={18} className='shrink-0 text-[var(--ds-alert-text)]' />
                     ) : (
-                      <ShieldCheck size={18} className='shrink-0 text-[var(--ds-good)]' />
+                      <ShieldCheck size={18} className='shrink-0 text-[var(--ds-good-text)]' />
                     )}
                     <span className='truncate'>{securityText}</span>
                   </div>
@@ -1932,7 +1932,7 @@ export function FloorplanView() {
           <div className='flex flex-wrap items-center gap-2'>
             {panelButton('image', ImageIcon, t('layout.floorplan.image'))}
             {panelButton('model', BoxIcon, t('layout.floorplan.model'))}
-            <label className='flex items-center gap-1.5 text-xs text-[var(--ds-ink-muted)] cursor-pointer select-none'>
+            <label className='flex min-h-11 items-center gap-1.5 text-xs text-[var(--ds-ink-muted)] cursor-pointer select-none'>
               <input
                 type='checkbox'
                 checked={floorplan?.dimAtNight !== false}
@@ -1944,7 +1944,7 @@ export function FloorplanView() {
           </div>
           {panel === 'image' && picker}
           {panel === 'model' && modelField}
-          <p className='text-[11px] text-[var(--ds-ink-muted)] px-0.5'>{t(`layout.floorplan.${hint}`)}</p>
+          <p className='text-xs text-[var(--ds-ink-muted)] px-0.5'>{t(`layout.floorplan.${hint}`)}</p>
         </div>
       )}
     </div>

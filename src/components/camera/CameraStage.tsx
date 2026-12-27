@@ -33,7 +33,7 @@ export function FrigateNotice({ state }: { state: 'down' | 'none' }) {
       <Icon
         size={20}
         aria-hidden='true'
-        className={cn('mx-1 shrink-0', down ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-ink-muted)]')}
+        className={cn('mx-1 shrink-0', down ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]')}
       />
       <div className='min-w-0'>
         <p className='text-[15px] font-bold'>{t(down ? 'layout.phone.cameras.frigateDown' : 'layout.cameras.notFrigate')}</p>
@@ -140,7 +140,7 @@ export function CameraStage({
               <RefreshCw size={18} aria-hidden='true' />
             </button>
           )}
-          <div className='flex gap-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] p-1'>
+          <div className='flex gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] p-1'>
             {[false, true].map(isImage => {
               const on = live && image === isImage;
               return (
@@ -149,7 +149,7 @@ export function CameraStage({
                   onClick={() => show(isImage)}
                   aria-pressed={on}
                   className={cn(
-                    'h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors',
+                    'h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors',
                     on ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
                   )}
                 >

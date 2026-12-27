@@ -4,7 +4,7 @@ import { frigateIcon, frigateLabel, type FrigateEvent } from '@/lib/frigate';
 import { clamp, cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { buildTimeline, timeAtX, timelineX } from '@/components/phone/camera-timeline';
-import { CAMERA_HOURS, HIGHLIGHT } from './camera-window';
+import { CAMERA_HOURS } from './camera-window';
 
 /** L'air à droite de la frise : la tête de lecture du direct ne colle pas à « Direct ». */
 const END_GAP = 40;
@@ -287,7 +287,7 @@ export function CameraTimeline({
             <span
               key={m.at}
               aria-hidden='true'
-              className='absolute bottom-[5px] -translate-x-1/2 text-[11px] text-[var(--ds-ink-muted)]'
+              className='absolute bottom-[5px] -translate-x-1/2 text-xs text-[var(--ds-ink-muted)]'
               style={{ left: m.left }}
             >
               {formatTime(new Date(m.at))}
@@ -310,7 +310,7 @@ export function CameraTimeline({
         onClick={() => onSelect(null)}
         aria-pressed={live}
         className='flex w-[76px] shrink-0 items-center justify-center border-l border-[var(--ds-surface-3)] text-[15px] font-bold'
-        style={live ? { color: HIGHLIGHT } : undefined}
+        style={live ? { color: 'var(--ds-accent-text)' } : undefined}
       >
         {t('layout.phone.cameras.live')}
       </button>

@@ -9,6 +9,7 @@ import { HistoryGraph } from '@/components/charts/HistoryGraph';
 import type { EnergyCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
 import { friendlyName } from '@/lib/ha-service';
+import { iconTint } from '@/lib/accent';
 
 type HistoryTab = 'battery' | 'solar' | 'grid' | 'home';
 
@@ -111,7 +112,7 @@ function FlowCard({
 }) {
   return (
     <div className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-3'>
-      <Icon size={22} aria-hidden='true' className='shrink-0' style={{ color: active ? color : 'var(--ds-ink-muted)' }} />
+      <Icon size={22} aria-hidden='true' className='shrink-0' style={{ color: active ? iconTint(color) : 'var(--ds-ink-muted)' }} />
       <div className='flex-1 min-w-0'>
         <p className='text-[15px] font-bold text-[var(--ds-ink-muted)]'>{label}</p>
         <p className='text-lg font-semibold text-[var(--ds-ink)]'>
@@ -230,14 +231,14 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
 
         {/* History tabs + graph */}
         <div className='mt-6'>
-          <div className='flex gap-1 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mb-4'>
+          <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mb-4'>
             {historyTabs
               .filter(t => t.show)
               .map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setHistoryTab(tab.id)}
-                  className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+                  className={`h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
                     historyTab === tab.id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
                   }`}
                 >

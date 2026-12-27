@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { tabbable } from './useDialogFocus';
 
 /**
  * Un menu déroulant rendu dans `document.body`, posé sous son déclencheur.
@@ -49,6 +50,11 @@ export function useDropdownPortal<T extends HTMLElement>({ minWidth = 0 }: { min
 
   useEffect(() => {
     if (!open) return;
+    const trigger = triggerRef.current;
+    const menu = dropRef.current;
+
+    // Le menu vit au bout du document, où Tab n'arrive pas depuis son champ : le focus y entre…
+    if (menu && !menu.contains(document.activeElement)) tabbable(menu)[0]?.focus({ preventScroll: true });
 
     const isInside = (target: Node | null) =>
       (target && triggerRef.current?.contains(target)) || (target && dropRef.current?.contains(target));
@@ -64,14 +70,34 @@ export function useDropdownPortal<T extends HTMLElement>({ minWidth = 0 }: { min
       setOpen(false);
     };
     const onResize = () => setOpen(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Échap ferme le menu et lui seul : les fenêtres l'écoutent sur `window`, plus loin que `document`.
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+      }
+      // … Tab y tourne en rond…
+      if (e.key === 'Tab' && menu?.contains(document.activeElement)) {
+        const items = tabbable(menu);
+        const edge = e.shiftKey ? items[0] : items[items.length - 1];
+        if (document.activeElement !== edge) return;
+        e.preventDefault();
+        (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+      }
+    };
 
     document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
+      // … et il revient au champ quand le menu part avec lui.
+      if (document.activeElement === document.body) trigger?.focus({ preventScroll: true });
     };
   }, [open]);
 

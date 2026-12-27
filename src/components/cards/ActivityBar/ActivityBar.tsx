@@ -49,7 +49,7 @@ const PRESETS: Record<string, (state: string, t: Translate) => PillVisual> = {
     return {
       icon: armed ? <ShieldCheck size={18} /> : <ShieldOff size={18} />,
       label: armed ? t('activityBar.alarmArmed') : t('activityBar.alarmDisarmed'),
-      color: armed ? 'var(--ds-alert)' : 'var(--ds-good)',
+      color: armed ? 'var(--ds-alert-text)' : 'var(--ds-good-text)',
     };
   },
   heater: (state, t) => {
@@ -57,18 +57,18 @@ const PRESETS: Record<string, (state: string, t: Translate) => PillVisual> = {
     return {
       icon: <Flame size={18} />,
       label: isOn ? t('activityBar.pelletOn') : t('activityBar.pelletOff'),
-      color: isOn ? 'var(--ds-heat)' : 'var(--ds-ink-muted)',
+      color: isOn ? 'var(--ds-heat-ink)' : 'var(--ds-ink-muted)',
     };
   },
   solar: (state, t) => {
     const lvl = Number(state);
-    const color = lvl <= 25 ? 'var(--ds-alert)' : lvl <= 60 ? 'var(--ds-warm-light)' : 'var(--ds-good)';
+    const color = lvl <= 25 ? 'var(--ds-alert-text)' : lvl <= 60 ? 'var(--ds-warm-text)' : 'var(--ds-good-text)';
     return { icon: <Battery size={18} />, label: t('activityBar.battery', { value: state }), color, hideOnMobile: true };
   },
   tempo: (state, t) => ({
     icon: <Sun size={18} />,
     label: t('activityBar.tempo', { value: state }),
-    color: state === 'Rouge' ? 'var(--ds-alert)' : state === 'Blanc' ? 'var(--ds-ink)' : '#3b74e8', // bleu Tempo, pas l'accent
+    color: state === 'Rouge' ? 'var(--ds-alert-text)' : state === 'Blanc' ? 'var(--ds-ink)' : '#3b74e8', // bleu Tempo, pas l'accent
     hideOnMobile: true,
   }),
   temp: (state, t) => ({

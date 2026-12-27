@@ -23,7 +23,7 @@ function Control({ label, onClick, main, children }: { label: string; onClick: (
       className={
         main
           ? 'flex size-11 items-center justify-center rounded-full bg-white text-black'
-          : 'flex size-10 items-center justify-center rounded-full text-white/85 hover:bg-white/10'
+          : 'flex size-11 items-center justify-center rounded-full text-white/85 hover:bg-white/10'
       }
     >
       {children}
@@ -96,7 +96,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                 {artist && <span className='mt-0.5 block truncate text-[14px] text-white/65'>{artist}</span>}
               </span>
             </button>
-            <div className='flex shrink-0 items-center gap-0.5'>
+            <div className='flex shrink-0 items-center gap-2'>
               <Control label={t('widgets.media_player.previous')} onClick={() => call('media_previous_track')}>
                 <SkipBack size={18} aria-hidden='true' className='fill-current' />
               </Control>
@@ -117,7 +117,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
             </div>
           </div>
           {volume !== undefined && (
-            <label className='mt-2.5 flex items-center gap-2.5 px-1 text-white/70'>
+            <label className='mt-6 flex items-center gap-2.5 px-1 text-white/70'>
               <VolumeIcon size={16} aria-hidden='true' className='shrink-0' />
               {/* Un trait fin : le remplissage suit la valeur, le range natif invisible prend le doigt. */}
               <span className='relative h-1 flex-1 rounded-full bg-white/20'>
@@ -134,7 +134,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                   }}
                   aria-label={t('widgets.media_player.volume')}
                   aria-valuetext={`${Math.round(volume * 100)} %`}
-                  className='absolute -inset-y-3 inset-x-0 h-auto w-full cursor-pointer opacity-0'
+                  className='absolute -inset-y-5 inset-x-0 h-auto w-full cursor-pointer opacity-0'
                 />
               </span>
             </label>

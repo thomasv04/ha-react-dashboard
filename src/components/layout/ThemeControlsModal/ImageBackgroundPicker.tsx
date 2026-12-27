@@ -79,7 +79,7 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
           aria-label={t('settings.appearance_section.imageUrlPlaceholder')}
           value={imageUrl.startsWith('/uploads/') ? '' : imageUrl}
           onChange={e => onChange(e.target.value)}
-          className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none focus:outline-2 focus:outline-[var(--ds-accent)]'
+          className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-3)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none focus:outline-2 focus:outline-[var(--ds-accent)]'
         />
       )}
 

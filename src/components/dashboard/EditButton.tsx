@@ -331,7 +331,7 @@ export function EditButton() {
                 setPinWrong(false);
               }}
               onKeyDown={e => e.key === 'Enter' && submitPin()}
-              className='w-full bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] rounded-[var(--ds-radius-sm)] px-3 py-2 text-[var(--ds-ink)] text-center text-lg tracking-[0.5em] font-mono focus:outline-none focus:border-[var(--ds-accent)]'
+              className='w-full bg-[var(--ds-surface-2)] rounded-[var(--ds-radius-sm)] px-3 py-2 text-[var(--ds-ink)] text-center text-lg tracking-[0.5em] font-mono focus:outline-none focus:border-[var(--ds-accent)]'
             />
             {pinWrong && <p className='text-[var(--ds-alert-text)] text-xs mt-2'>{t('dashboard.pinWrong')}</p>}
             <div className='flex gap-2 mt-4'>

@@ -113,7 +113,7 @@ function SoundButton({ info }: { info: SoundInfo }) {
         <div className='text-white text-sm font-medium truncate'>{info.label}</div>
         <div className='text-white/35 text-xs truncate'>{info.description}</div>
       </div>
-      <code className='ml-auto text-[10px] text-white/20 font-mono shrink-0'>{info.value}</code>
+      <code className='ml-auto text-xs text-white/20 font-mono shrink-0'>{info.value}</code>
     </button>
   );
 }
@@ -166,7 +166,7 @@ function SoundLibrary() {
         <div key={category}>
           <div className='flex items-center gap-2 mb-3'>
             <h3 className='text-white/60 text-xs font-semibold uppercase tracking-wider'>{category}</h3>
-            <span className='text-white/20 text-[10px]'>({sounds.length})</span>
+            <span className='text-white/20 text-xs'>({sounds.length})</span>
           </div>
           <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
             {sounds.map(info => (

@@ -112,7 +112,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
           {/* ── Catégories ─────────────────────────────────────────── */}
           <nav
             aria-label={t('layout.addWidget')}
-            className='hidden min-h-0 flex-col gap-1 overflow-y-auto rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-3 lg:flex'
+            className='hidden min-h-0 flex-col gap-2 overflow-y-auto rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-3 lg:flex'
           >
             <h2 className='px-3 pb-2 pt-2 text-lg font-semibold text-[var(--ds-ink-muted)]'>{t('layout.addWidget')}</h2>
             {CATEGORIES.map(cat => (

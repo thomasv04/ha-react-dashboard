@@ -118,10 +118,10 @@ export function StatusChips({
           icon={ALARM_ICON[alarm.state] ?? ShieldCheck}
           tone={
             alarm.state === 'triggered'
-              ? 'text-[var(--ds-alert)]'
+              ? 'text-[var(--ds-alert-text)]'
               : alarm.state === 'disarmed'
                 ? 'text-[var(--ds-ink-muted)]'
-                : 'text-[var(--ds-good)]'
+                : 'text-[var(--ds-good-text)]'
           }
           label={t(`widgets.alarm.${alarm.state}`).startsWith('widgets.') ? alarm.state : t(`widgets.alarm.${alarm.state}`)}
           onClick={onAlarm}
@@ -131,7 +131,7 @@ export function StatusChips({
         <div className='relative'>
           <StatusChip
             icon={Lightbulb}
-            tone={lit.length ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-ink-muted)]'}
+            tone={lit.length ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]'}
             label={
               lit.length
                 ? t(lit.length > 1 ? 'layout.floorplan.lightsOnPlural' : 'layout.floorplan.lightsOn', { count: lit.length })
@@ -156,7 +156,7 @@ export function StatusChips({
                       >
                         <Lightbulb
                           size={18}
-                          className={on ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-ink-muted)]'}
+                          className={on ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]'}
                           fill={on ? 'currentColor' : 'none'}
                         />
                         <span className='flex-1 truncate'>{friendlyName(entity) ?? entityId}</span>
@@ -173,7 +173,7 @@ export function StatusChips({
       {open && (
         <StatusChip
           icon={open.length ? DoorOpen : DoorClosed}
-          tone={open.length ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-good)]'}
+          tone={open.length ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-good-text)]'}
           label={
             open.length
               ? t(open.length > 1 ? 'layout.floorplan.openCountPlural' : 'layout.floorplan.openCount', { count: open.length })

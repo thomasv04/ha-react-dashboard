@@ -1,4 +1,9 @@
 {
+  "grid": {
+    "openTile": "Détails : {name}",
+    "tapTile": "Appui simple : {name}",
+    "holdTile": "Appui long : {name}"
+  },
   "addWidget": "Ajouter un widget",
   "addWidgetSub": "Illimité · cliquez pour aperçu",
   "searchWidget": "Rechercher un widget...",

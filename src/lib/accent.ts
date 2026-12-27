@@ -61,6 +61,9 @@ export function readableInk(hex: string): string | undefined {
   return c ? toHex(inkOn(c)) : undefined;
 }
 
+/** Une couleur vive écrite en icône : tirée vers l'encre du thème, elle garde 3:1 sur toutes les surfaces. */
+export const iconTint = (color: string) => `color-mix(in srgb, ${color} 50%, var(--ds-ink))`;
+
 /** Assombrit un fond jusqu'à ce que `--ds-ink-muted` s'y lise. */
 const readableUnder = (bg: RGB): RGB => {
   let t = 0;

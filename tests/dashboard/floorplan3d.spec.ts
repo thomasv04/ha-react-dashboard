@@ -7,6 +7,7 @@
  * configuration amorcée, puis retirée.
  */
 import { test, expect, API, type APIRequestContext, type Page } from './fixtures';
+import { audit } from './audit-lisibilite';
 
 // Adresse relative : le serveur de dev sert tout sous sa `base` (`/local/…/`).
 const MODEL = 'tests/dashboard/fixtures/smart-home-floor-plan.glb';
@@ -460,6 +461,19 @@ test('on a device that asks for less motion, the Ambiance tab says why the cable
   await expect(page.getByRole('tabpanel')).toContainText("Cet appareil demande moins d'animations");
 });
 
+for (const theme of ['light', 'dark']) {
+  test(`edit panel stays readable and easy to press in every tab, ${theme}`, async ({ page }) => {
+    await page.addInitScript(themeId => localStorage.setItem('ha-dashboard-theme', JSON.stringify({ themeId })), theme);
+    await openModel(page);
+    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    for (const name of ['Maquette', 'Ambiance', 'Ouvertures', 'Éléments']) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.getByRole('tabpanel', { name })).toBeVisible();
+      await expect.poll(async () => (await audit(page)).map(d => `${d.kind} ${d.value} « ${d.what} » ${d.where}`), name).toEqual([]);
+    }
+  });
+}
+
 test('the Elements tab lists the lamps, and places one that only offers lights', async ({ page }) => {
   await openModel(page);
   await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
@@ -565,7 +579,7 @@ test('in edit mode, clicks along a route lay an energy cable, which shows its po
   await page.getByPlaceholder('Rechercher...').fill('panneaux');
   await page.getByRole('button', { name: 'sensor.din_panneaux_solaire_puissance', exact: true }).click();
   // Deviné d'après l'entité : un câble solaire.
-  await expect(dialog.getByRole('button', { name: 'Solaire' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('button', { name: 'Solaire', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
   // La puissance du câble, à mi-longueur.
   await expect(page.locator('[data-floorplan-cable]')).toHaveText('420 W');

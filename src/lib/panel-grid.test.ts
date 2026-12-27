@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { colsThatFit, colsWidth, panelsFromLegacy, placePanel, toPanelLayout, weightForShare } from './panel-grid';
+import { colsThatFit, colsWidth, panelsFromLegacy, panelStep, placePanel, toPanelLayout, weightForShare } from './panel-grid';
 
 describe('trame', () => {
   it('largeur de n colonnes, et combien tiennent', () => {
@@ -101,5 +101,28 @@ describe('weightForShare', () => {
   it('borne la part à 10–90 %', () => {
     expect(weightForShare(0, 2)).toBe(weightForShare(10, 2));
     expect(weightForShare(100, 2)).toBe(weightForShare(90, 2));
+  });
+});
+
+describe('déplacer un panneau au clavier', () => {
+  const p = (id: string, below?: boolean) => ({ id, cols: 4, widgets: [], ...(below && { below }) });
+  // Deux colonnes : a seul, puis b au-dessus de c.
+  const layout = { panels: [p('a'), p('b'), p('c', true)] };
+
+  it.each([
+    ['a', 'ArrowRight', { panelId: 'b', zone: 'right' }],
+    ['a', 'ArrowLeft', undefined],
+    ['a', 'ArrowDown', { panelId: 'c', zone: 'below' }],
+    ['a', 'ArrowUp', { panelId: 'b', zone: 'above' }],
+    ['b', 'ArrowDown', { panelId: 'c', zone: 'below' }],
+    ['b', 'ArrowUp', undefined],
+    ['c', 'ArrowLeft', { panelId: 'b', zone: 'left' }],
+  ])('%s, %s', (id, key, expected) => {
+    expect(panelStep(layout, id, key, false)).toEqual(expected);
+  });
+
+  it('empilés : haut et bas seulement', () => {
+    expect(panelStep(layout, 'b', 'ArrowUp', true)).toEqual({ panelId: 'a', zone: 'above' });
+    expect(panelStep(layout, 'b', 'ArrowLeft', true)).toBeUndefined();
   });
 });

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { Chip } from '@/components/phone/PhoneRooms';
 import { dayOf } from '@/components/phone/camera-timeline';
-import { CAMERA_HOURS, HIGHLIGHT } from './camera-window';
+import { CAMERA_HOURS } from './camera-window';
 
 /**
  * Un événement, comme sur l'Echo Show : la vignette 16:9 (lecture, ou « Photo »
@@ -62,7 +62,7 @@ export function EventRow({
             <Play size={11} className='ml-px fill-current' />
           </span>
         ) : (
-          <span className='absolute bottom-1.5 left-1.5 flex h-5 items-center gap-1 rounded-full bg-[rgba(7,9,12,0.72)] px-1.5 text-[11px] font-semibold text-white'>
+          <span className='absolute bottom-1.5 left-1.5 flex h-5 items-center gap-1 rounded-full bg-[rgba(7,9,12,0.72)] px-1.5 text-xs font-semibold text-white'>
             <ImageOff size={11} aria-hidden='true' />
             {t('layout.phone.cameras.photo')}
           </span>
@@ -73,12 +73,15 @@ export function EventRow({
           aria-hidden='true'
           className={cn(
             'mb-1 flex size-6 items-center justify-center rounded-full text-xs font-bold',
-            who ? 'bg-[#c8643c] text-white' : 'bg-[var(--ds-surface-3)]'
+            who ? 'bg-[#b4562f] text-white' : 'bg-[var(--ds-surface-3)]'
           )}
         >
           {who ? who[0].toUpperCase() : createElement(frigateIcon(event.label), { size: 13 })}
         </span>
-        <span className='line-clamp-2 text-[15px] font-semibold leading-snug' style={current ? { color: HIGHLIGHT } : undefined}>
+        <span
+          className='line-clamp-2 text-[15px] font-semibold leading-snug'
+          style={current ? { color: 'var(--ds-accent-text)' } : undefined}
+        >
           {frigateTitle(t, event)}
         </span>
         <span className='mt-0.5 block truncate text-[13px] text-[var(--ds-ink-muted)]'>

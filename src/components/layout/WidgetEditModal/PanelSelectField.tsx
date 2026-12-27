@@ -13,7 +13,7 @@ function getLabel(value: string, customPanels: { id: string; name: string }[]): 
 export function PanelSelectField({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const { t } = useI18n();
   const { panels } = useCustomPanels();
-  const { open, toggle: handleOpen, close, triggerRef, dropRef, dropStyle } = useDropdownPortal<HTMLDivElement>();
+  const { open, toggle: handleOpen, close, triggerRef, dropRef, dropStyle } = useDropdownPortal<HTMLButtonElement>();
 
   const displayLabel = getLabel(value, panels);
 
@@ -76,11 +76,14 @@ export function PanelSelectField({ value, onChange, label }: { value: string; on
   return (
     <div>
       {label && <label className='mb-2 block text-sm font-semibold text-[var(--ds-ink-muted)]'>{label}</label>}
-      <div
+      <button
         ref={triggerRef}
+        type='button'
+        aria-expanded={open}
+        aria-label={`${label} : ${displayLabel || t('layout.panelNoneDisplay')}`}
         onClick={handleOpen}
         className={cn(
-          'flex h-12 cursor-pointer select-none items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4',
+          'flex h-12 w-full items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 text-left',
           open && 'outline-2 outline-[var(--ds-accent)]'
         )}
       >
@@ -93,7 +96,7 @@ export function PanelSelectField({ value, onChange, label }: { value: string; on
         ) : (
           <ChevronDown size={18} className='shrink-0 text-[var(--ds-ink-muted)]' />
         )}
-      </div>
+      </button>
       {dropdown}
     </div>
   );

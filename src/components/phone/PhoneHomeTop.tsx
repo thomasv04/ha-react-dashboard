@@ -50,7 +50,7 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
 
   return (
     <div className='flex h-16 min-w-[160px] flex-1 items-center gap-2.5 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
-      <span className={cn('relative shrink-0', !home && 'opacity-55')}>
+      <span className={cn('relative shrink-0', !home && picture && 'opacity-55')}>
         {picture ? (
           <img src={picture} alt='' className={cn('size-10 rounded-full object-cover', home && 'ring-2 ring-[var(--ds-good)]')} />
         ) : (
@@ -58,7 +58,7 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
             aria-hidden='true'
             className={cn(
               'flex size-10 items-center justify-center rounded-full bg-[var(--ds-surface-3)] font-bold',
-              home && 'ring-2 ring-[var(--ds-good)]'
+              home ? 'ring-2 ring-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]'
             )}
           >
             {name.charAt(0).toUpperCase()}

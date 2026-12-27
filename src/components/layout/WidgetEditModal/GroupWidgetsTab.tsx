@@ -17,6 +17,7 @@ import { TemplateEditor } from '@/components/layout/TemplateField';
 import { SwitchTrack } from '@/components/ds/Switch';
 import { FIELD_CARD, INTRO, ROUND, SECTION_TITLE } from './ui';
 import { useSwitchValue } from './useSwitchValue';
+import { readableInk } from '@/lib/accent';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 
@@ -226,7 +227,7 @@ function ChildRow({ child, onRemove }: { child: GroupChild; onRemove: () => void
         {/* Type icon — la pastille des apps du lanceur */}
         <span
           className='flex size-10 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] text-white'
-          style={{ background: meta?.color ?? 'var(--ds-surface-3)' }}
+          style={{ background: meta?.color ?? 'var(--ds-surface-3)', color: meta && readableInk(meta.color) }}
         >
           {meta && <meta.icon size={20} />}
         </span>
@@ -390,7 +391,7 @@ export function GroupWidgetsTab({ groupId: _groupId, draft, updateField }: Group
                 >
                   <span
                     className='flex size-9 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] text-white'
-                    style={{ background: meta.color }}
+                    style={{ background: meta.color, color: readableInk(meta.color) }}
                   >
                     <meta.icon size={18} />
                   </span>

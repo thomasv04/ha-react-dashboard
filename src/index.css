@@ -427,17 +427,6 @@ select option {
   }
 }
 
-/* ── Wall-tablet type scale ──────────────────────────────────────────────────
-   ~190 labels are pinned at 9–11px, which is a phone-distance size. On a
-   tablet-sized viewport give each step +1px: enough to read across a room,
-   small enough that no card layout reflows. */
-
-@media (min-width: 768px) {
-  [class~='text-[9px]']  { font-size: 10px; }
-  [class~='text-[10px]'] { font-size: 11px; }
-  [class~='text-[11px]'] { font-size: 12px; }
-}
-
 /* ── Couleur primaire choisie (Paramètres > Apparence) ───────────────────── */
 /* `ThemeContext` pose les `--ds-user-*` sur <html> (lib/accent.ts). Classe
    doublée : passe devant `:root` et `[data-theme='light']` de tokens.css, y
@@ -505,12 +494,30 @@ select option {
   }
 }
 
+/* ── Contour des champs ──────────────────────────────────────────────────── */
+/* Un fond à peine teinté ne dit pas « on écrit ici » : 3:1 au moins autour du
+   champ. Un champ de recherche transparent le laisse à sa pilule. */
+
+@layer base {
+  input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file'], .bg-transparent),
+  select,
+  textarea,
+  :is(div, label):has(> svg + input.bg-transparent) {
+    border: 1px solid var(--ds-field-border);
+  }
+}
+
 /* ── Focus visibility (keyboard / HA remote navigation) ──────────────────── */
 
 :where(button, a, [role='button'], [role='slider'], [tabindex='0'], input, select, textarea):focus-visible {
   outline: 2px solid var(--ds-accent-text, #3b82f6);
   outline-offset: 2px;
   border-radius: 8px;
+}
+/* Une liste qui défile s'arrête aussi au clavier : contour rentré, son cadre le rognerait. */
+:where(ul):focus-visible {
+  outline: 2px solid var(--ds-accent-text, #3b82f6);
+  outline-offset: -2px;
 }
 /* Curseurs et nuancier : le vrai champ est transparent, le contour se pose sur
    ce qui l'entoure. Règle à part : un navigateur sans `:has()` garde la première. */

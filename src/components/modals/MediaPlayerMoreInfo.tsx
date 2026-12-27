@@ -65,7 +65,7 @@ function RoundButton({
         big ? 'size-[72px] phone:size-[76px]' : 'size-14 phone:size-12',
         active ? 'bg-[var(--ds-tile-on)]' : big ? 'bg-white/[0.28]' : 'bg-white/[0.14]',
         // Téléphone (maquette « Lecteur ») : les petits boutons sans fond, le grand en blanc plein.
-        !active && (big ? 'phone:bg-white phone:text-[var(--ds-ground)]' : 'phone:bg-transparent')
+        !active && (big ? 'phone:bg-white phone:text-black' : 'phone:bg-transparent')
       )}
     >
       {children}
@@ -303,7 +303,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             disabled={!can('SEEK')}
             aria-label={t('widgets.media_player.position')}
             aria-valuetext={`${formatMediaTime(position)} / ${formatMediaTime(duration)}`}
-            className='absolute -inset-y-4 inset-x-0 h-auto w-full cursor-pointer opacity-0'
+            className='absolute -inset-y-5 inset-x-0 h-auto w-full cursor-pointer opacity-0'
           />
         </div>
         <div className='mt-2.5 flex justify-between text-[15px] tabular-nums text-white/[0.84] phone:mt-2 phone:text-sm'>
@@ -393,7 +393,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
                 icon={muted ? VolumeX : Volume2}
                 track={phone ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.14)'}
                 // Téléphone : blanc plein, comme la maquette « Lecteur ».
-                {...(phone && { fill: '#ffffff', iconColor: 'var(--ds-ground)' })}
+                {...(phone && { fill: '#ffffff', iconColor: '#000000' })}
                 className='h-14 flex-1 phone:h-[46px]'
               />
             </div>

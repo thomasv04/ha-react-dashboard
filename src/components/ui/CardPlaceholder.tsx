@@ -68,7 +68,7 @@ export function CardPlaceholder({ icon: Icon, text, tone = 'empty', hint, compac
         <span className='text-sm font-medium leading-tight' style={{ color }}>
           {text}
         </span>
-        {hint && <span className='text-[10px] leading-tight text-[var(--ds-ink-muted)]'>{hint}</span>}
+        {hint && <span className='text-xs leading-tight text-[var(--ds-ink-muted)]'>{hint}</span>}
       </div>
     </div>
   );

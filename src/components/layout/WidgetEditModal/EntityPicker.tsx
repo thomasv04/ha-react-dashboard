@@ -31,7 +31,7 @@ export function EntityPicker({
     triggerRef,
     dropRef: dropdownRef,
     dropStyle,
-  } = useDropdownPortal<HTMLDivElement>({ minWidth: 260 });
+  } = useDropdownPortal<HTMLButtonElement>({ minWidth: 260 });
 
   // Au montage seulement : c'est l'apparition du sélecteur qui vaut demande.
   // `show` et non `toggle` : en StrictMode l'effet passe deux fois, et deux
@@ -59,9 +59,12 @@ export function EntityPicker({
       {/* Pas d'étiquette vide : dans une rangée de liste, elle réservait sa
           hauteur et décalait le sélecteur du bouton de suppression. */}
       {label && <label className='mb-2 block text-sm font-semibold text-[var(--ds-ink-muted)]'>{label}</label>}
-      <div
+      <button
         ref={triggerRef}
-        className='flex h-12 cursor-pointer items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4'
+        type='button'
+        aria-expanded={open}
+        aria-label={`${label || t('layout.entitySelect')} : ${value || '—'}`}
+        className='flex h-12 w-full items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 text-left'
         onClick={handleToggle}
       >
         <span className={`flex-1 truncate text-base ${value ? 'text-[var(--ds-ink)]' : 'text-[var(--ds-ink-muted)]'}`}>
@@ -72,7 +75,7 @@ export function EntityPicker({
         ) : (
           <ChevronDown size={18} className='text-[var(--ds-ink-muted)]' />
         )}
-      </div>
+      </button>
 
       {open &&
         createPortal(

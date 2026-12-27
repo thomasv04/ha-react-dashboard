@@ -43,7 +43,7 @@ export function SheetSection({ title, children, className }: { title?: string; c
 /** Choix parmi quelques valeurs : la pastille choisie est pleine. */
 function choice(active: boolean | undefined) {
   return cn(
-    'touch-target h-10 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
+    'h-11 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
     active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
   );
 }

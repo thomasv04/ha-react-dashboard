@@ -56,7 +56,7 @@ function Controls({
   // Carte étroite (téléphone) : précédent et suivant s'effacent, sinon le nom tombait à trois lettres.
   const side = cn(
     'touch-target flex shrink-0 items-center justify-center rounded-full',
-    big ? 'size-12' : 'size-10 @max-[380px]/media:hidden'
+    big ? 'size-12' : 'size-11 @max-[380px]/media:hidden'
   );
   return (
     <div className='flex shrink-0 items-center gap-2' onClick={e => e.stopPropagation()}>

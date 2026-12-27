@@ -35,13 +35,13 @@ export function GesturesDoc() {
             </div>
             <div className='min-w-0'>
               <p className='text-[var(--ds-ink)] text-xs font-semibold'>{t(`help.gestures.${id}.title`)}</p>
-              <p className='text-[var(--ds-ink-muted)] text-[11px] mt-0.5 leading-relaxed'>{t(`help.gestures.${id}.body`)}</p>
+              <p className='text-[var(--ds-ink-muted)] text-xs mt-0.5 leading-relaxed'>{t(`help.gestures.${id}.body`)}</p>
             </div>
           </li>
         ))}
       </ul>
 
-      <p className='text-[var(--ds-ink-muted)] text-[11px] leading-relaxed'>{t('help.gestures.config')}</p>
+      <p className='text-[var(--ds-ink-muted)] text-xs leading-relaxed'>{t('help.gestures.config')}</p>
     </div>
   );
 }

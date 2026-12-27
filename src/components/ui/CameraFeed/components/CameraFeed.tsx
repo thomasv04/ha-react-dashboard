@@ -76,7 +76,7 @@ const MjpegFeed = memo(function MjpegFeed({ entityId, className, posterEntity, o
         <img src={posterUrl} alt='' className='absolute inset-0 w-full h-full [object-fit:inherit]' referrerPolicy='no-referrer' />
       </div>
     ) : (
-      <div className={cn('flex items-center justify-center text-white/20', className)}>
+      <div className={cn('flex items-center justify-center bg-black/60 text-white/75', className)}>
         <Camera size={28} />
       </div>
     );
@@ -94,7 +94,7 @@ const MjpegFeed = memo(function MjpegFeed({ entityId, className, posterEntity, o
         <img src={posterUrl} alt='' className='absolute inset-0 w-full h-full [object-fit:inherit]' referrerPolicy='no-referrer' />
       ) : (
         !active && (
-          <div className='absolute inset-0 flex items-center justify-center text-white/20'>
+          <div className='absolute inset-0 flex items-center justify-center bg-black/60 text-white/75'>
             <Camera size={28} />
           </div>
         )
@@ -144,7 +144,7 @@ const SnapshotFeed = memo(function SnapshotFeed({ entityId, className, posterEnt
       {src ? (
         <img src={src} alt='' className='absolute inset-0 w-full h-full [object-fit:inherit]' referrerPolicy='no-referrer' />
       ) : (
-        <div className='absolute inset-0 flex items-center justify-center text-white/20'>
+        <div className='absolute inset-0 flex items-center justify-center bg-black/60 text-white/75'>
           <Camera size={28} />
         </div>
       )}
@@ -367,7 +367,7 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
           <img src={mjpegUrl} className='absolute inset-0 w-full h-full [object-fit:inherit]' alt='' referrerPolicy='no-referrer' />
         ) : (
           !posterUrl && (
-            <div className='absolute inset-0 flex items-center justify-center text-white/20'>
+            <div className='absolute inset-0 flex items-center justify-center bg-black/60 text-white/75'>
               <Camera size={28} />
             </div>
           )
@@ -379,7 +379,7 @@ const HlsFeed = memo(function HlsFeed({ entityId, className, posterEntity, onPro
       {!fallback && !ready && (
         <div
           className={cn(
-            'absolute inset-0 flex items-center justify-center text-white/40',
+            'absolute inset-0 flex items-center justify-center text-white/75',
             // Sur une image d'attente, un voile plus léger : elle doit rester
             // lisible, le spinner suffit à dire que le direct arrive.
             posterUrl ? 'bg-black/20' : 'bg-black/40'
@@ -431,7 +431,7 @@ export function CameraFeed({ entityId, className, streamMode = 'auto', posterEnt
 
   if (!exists) {
     return (
-      <div className={cn('flex items-center justify-center text-white/20', className)}>
+      <div className={cn('flex items-center justify-center bg-black/60 text-white/75', className)}>
         <Camera size={28} />
       </div>
     );

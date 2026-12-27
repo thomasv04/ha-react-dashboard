@@ -1,39 +1,43 @@
-import { useRef } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Sun, House, Zap, BatteryCharging } from 'lucide-react';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
-import { useWidgetSize } from '@/hooks/useWidgetSize';
+import { useElementBox, useWidgetSize } from '@/hooks/useWidgetSize';
 import { useI18n } from '@/i18n';
 import { useFormats } from '@/hooks/useFormats';
 import { formatPower } from './format-power';
 import { cn, clamp } from '@/lib/utils';
+import { iconTint } from '@/lib/accent';
 import type { EnergyFlowCardConfig } from '@/types/widget-configs';
 import { normalizePackState } from '@/lib/battery-state';
 
 // ── Géométrie du schéma ───────────────────────────────────────────────────────
-// Repère fixe en unités SVG ; le viewBox fait tout le travail d'adaptation.
+// Repère en unités SVG : le viewBox grandit avec la card, mais ne réduit jamais
+// le dessin — dans moins de place il se resserre, et ses textes gardent leur taille.
 
-const VB = { w: 300, h: 190 };
 const NODE = { w: 96, h: 44 };
-const CENTER = { x: VB.w / 2, y: VB.h / 2 };
+const FULL = { w: 300, h: 190 };
+
+type NodeKey = 'solar' | 'home' | 'battery' | 'grid';
+type Box = { w: number; h: number };
+
+const isLeft = (key: NodeKey) => key === 'solar' || key === 'battery';
 
 /** Coin de chaque nœud : solaire ↖, maison ↗, batterie ↙, réseau ↘ */
-const NODES = {
-  solar: { x: 6, y: 8 },
-  home: { x: VB.w - NODE.w - 6, y: 8 },
-  battery: { x: 6, y: VB.h - NODE.h - 8 },
-  grid: { x: VB.w - NODE.w - 6, y: VB.h - NODE.h - 8 },
-} as const;
+function corner(key: NodeKey, vb: Box) {
+  const x = clamp((vb.w - 288) / 2, 0, 6);
+  const y = clamp((vb.h - 174) / 2, 0, 8);
+  return { x: isLeft(key) ? x : vb.w - NODE.w - x, y: key === 'solar' || key === 'home' ? y : vb.h - NODE.h - y };
+}
 
-type NodeKey = keyof typeof NODES;
-
-/** Point d'ancrage d'un nœud, côté centre. */
-function anchor(key: NodeKey) {
-  const n = NODES[key];
-  const isLeft = key === 'solar' || key === 'battery';
-  return { x: isLeft ? n.x + NODE.w : n.x, y: n.y + NODE.h / 2 };
+/** Départ d'un lien, côté centre du nœud, et son coude. */
+function anchor(key: NodeKey, vb: Box) {
+  const n = corner(key, vb);
+  const x = isLeft(key) ? n.x + NODE.w : n.x;
+  const reach = Math.min(46, Math.abs(vb.w / 2 - x));
+  return { x, y: n.y + NODE.h / 2, elbowX: vb.w / 2 + (isLeft(key) ? -reach : reach) };
 }
 
 /**
@@ -41,16 +45,15 @@ function anchor(key: NodeKey) {
  * Les liens se rejoignent sur la croix centrale, ce qui donne la lecture
  * « tout transite par le point de couplage » du schéma d'origine.
  */
-function linkPath(key: NodeKey): string {
-  const a = anchor(key);
-  const isLeft = key === 'solar' || key === 'battery';
-  const elbowX = isLeft ? CENTER.x - 46 : CENTER.x + 46;
-  return `M ${a.x} ${a.y} H ${elbowX} V ${CENTER.y}`;
+function linkPath(key: NodeKey, vb: Box): string {
+  const a = anchor(key, vb);
+  return `M ${a.x} ${a.y} H ${a.elbowX} V ${vb.h / 2}`;
 }
 
 // ── Rendu ─────────────────────────────────────────────────────────────────────
 
 interface FlowNodeProps {
+  vb: Box;
   nodeKey: NodeKey;
   label: string;
   value: string;
@@ -61,17 +64,17 @@ interface FlowNodeProps {
   Icon: typeof Sun;
 }
 
-function FlowNode({ nodeKey, label, value, unit, color, ink, Icon }: FlowNodeProps) {
-  const n = NODES[nodeKey];
+function FlowNode({ vb, nodeKey, label, value, unit, color, ink, Icon }: FlowNodeProps) {
+  const n = corner(nodeKey, vb);
   return (
     <foreignObject x={n.x} y={n.y} width={NODE.w} height={NODE.h}>
       <div className='flex h-full w-full items-center gap-1.5 rounded-full px-3' style={{ background: color, color: ink }}>
         <Icon size={14} className='shrink-0' />
         <div className='min-w-0 leading-none'>
-          <div className='truncate text-[9px]'>{label}</div>
+          <div className='truncate text-xs'>{label}</div>
           <div className='truncate text-[13px] font-semibold tabular-nums'>
             {value}
-            <span className='ml-0.5 text-[9px] font-normal'>{unit}</span>
+            <span className='ml-0.5 text-xs font-normal'>{unit}</span>
           </div>
         </div>
       </div>
@@ -80,11 +83,23 @@ function FlowNode({ nodeKey, label, value, unit, color, ink, Icon }: FlowNodePro
 }
 
 /** Lien + points animés. `active` pilote l'affichage du flux. */
-function FlowLink({ nodeKey, color, active, reverse }: { nodeKey: NodeKey; color: string; active: boolean; reverse?: boolean }) {
-  const d = linkPath(nodeKey);
+function FlowLink({
+  vb,
+  nodeKey,
+  color,
+  active,
+  reverse,
+}: {
+  vb: Box;
+  nodeKey: NodeKey;
+  color: string;
+  active: boolean;
+  reverse?: boolean;
+}) {
+  const d = linkPath(nodeKey, vb);
   // Le sens du flux s'obtient en parcourant le tracé à l'envers : c'est le même
   // chemin, décrit du centre vers le nœud.
-  const path = reverse ? reversePath(nodeKey) : d;
+  const path = reverse ? reversePath(nodeKey, vb) : d;
 
   return (
     <>
@@ -110,11 +125,26 @@ function FlowLink({ nodeKey, color, active, reverse }: { nodeKey: NodeKey; color
 }
 
 /** Même tracé, décrit dans l'autre sens (centre → nœud). */
-function reversePath(key: NodeKey): string {
-  const a = anchor(key);
-  const isLeft = key === 'solar' || key === 'battery';
-  const elbowX = isLeft ? CENTER.x - 46 : CENTER.x + 46;
-  return `M ${elbowX} ${CENTER.y} V ${a.y} H ${a.x}`;
+function reversePath(key: NodeKey, vb: Box): string {
+  const a = anchor(key, vb);
+  return `M ${a.elbowX} ${vb.h / 2} V ${a.y} H ${a.x}`;
+}
+
+/** Le schéma, à la mesure de la place qu'il a. */
+function FlowDiagram({ children }: { children: (vb: Box) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [vb, setVb] = useState<Box>(FULL);
+  useElementBox(ref, (w, h) => {
+    const next = { w: Math.min(Math.round(w), FULL.w), h: Math.min(Math.round(h), FULL.h) };
+    setVb(prev => (prev.w === next.w && prev.h === next.h ? prev : next));
+  });
+  return (
+    <div ref={ref} className='min-h-0 w-full flex-1'>
+      <svg viewBox={`0 0 ${vb.w} ${vb.h}`} className='size-full' preserveAspectRatio='xMidYMid meet'>
+        {children(vb)}
+      </svg>
+    </div>
+  );
 }
 
 const num = (s: string | undefined): number => {
@@ -160,7 +190,7 @@ export function EnergyFlowCard() {
 
   // Couleurs des nœuds et texte lisible dessus — les points du flux prennent celle du nœud.
   const COLORS = { solar: 'var(--ds-warm-light)', home: 'var(--ds-cool)', battery: 'var(--ds-good)', grid: 'var(--ds-tile-on)' };
-  const INK = { solar: 'var(--ds-warm-light-ink)', home: '#0d1a33', battery: 'var(--ds-good-ink)', grid: '#ffffff' };
+  const INK = { solar: 'var(--ds-warm-light-ink)', home: 'var(--ds-cool-ink)', battery: 'var(--ds-good-ink)', grid: '#ffffff' };
 
   const solarF = formatPower(solar, locale);
   const homeF = formatPower(home, locale);
@@ -181,14 +211,14 @@ export function EnergyFlowCard() {
           ] as const
         ).map(([Icon, color, v], i) => (
           <div key={i} className='flex items-center gap-1.5 min-w-0'>
-            <Icon size={16} style={{ color }} className='shrink-0' />
+            <Icon size={16} style={{ color: iconTint(color) }} className='shrink-0' />
             <span className='text-[15px] font-semibold tabular-nums'>
               {v.value}
               <span className='ml-0.5 text-xs text-[var(--ds-ink-muted)]'>{v.unit}</span>
             </span>
           </div>
         ))}
-        <div className='ml-auto shrink-0 text-sm font-bold tabular-nums' style={{ color: COLORS.battery }}>
+        <div className='ml-auto shrink-0 text-sm font-bold tabular-nums' style={{ color: 'var(--ds-good-text)' }}>
           {selfUseLabel}
         </div>
       </div>
@@ -205,36 +235,65 @@ export function EnergyFlowCard() {
     >
       {!hideTitle && config?.name && <div className='mb-1 shrink-0 truncate text-[17px] font-semibold'>{config.name}</div>}
 
-      <svg viewBox={`0 0 ${VB.w} ${VB.h}`} className='w-full flex-1 min-h-0' preserveAspectRatio='xMidYMid meet'>
-        {/* Liens — le sens de circulation traduit l'état réel de l'installation */}
-        <FlowLink nodeKey='solar' color={COLORS.solar} active={solar > 5} />
-        <FlowLink nodeKey='home' color={COLORS.home} active={home > 5} reverse />
-        <FlowLink nodeKey='battery' color={COLORS.battery} active={charging || discharging} reverse={charging} />
-        <FlowLink nodeKey='grid' color={COLORS.grid} active={Math.abs(grid) > 5} reverse={grid < 0} />
+      <FlowDiagram>
+        {vb => (
+          <>
+            {/* Liens — le sens de circulation traduit l'état réel de l'installation */}
+            <FlowLink vb={vb} nodeKey='solar' color={COLORS.solar} active={solar > 5} />
+            <FlowLink vb={vb} nodeKey='home' color={COLORS.home} active={home > 5} reverse />
+            <FlowLink vb={vb} nodeKey='battery' color={COLORS.battery} active={charging || discharging} reverse={charging} />
+            <FlowLink vb={vb} nodeKey='grid' color={COLORS.grid} active={Math.abs(grid) > 5} reverse={grid < 0} />
 
-        {/* Pastille centrale : autoconsommation */}
-        <circle cx={CENTER.x} cy={CENTER.y} r={26} style={{ fill: 'var(--ds-surface-3)' }} />
-        <text x={CENTER.x} y={CENTER.y - 1} textAnchor='middle' style={{ fill: 'var(--ds-ink)' }} fontSize={15} fontWeight={600}>
-          {selfUseLabel}
-        </text>
-        <text x={CENTER.x} y={CENTER.y + 11} textAnchor='middle' style={{ fill: 'var(--ds-ink-muted)' }} fontSize={7} letterSpacing={0.5}>
-          {t('widgets.energy_flow.selfUse')}
-        </text>
+            {/* Pastille centrale : autoconsommation */}
+            <circle cx={vb.w / 2} cy={vb.h / 2 - 8} r={26} style={{ fill: 'var(--ds-surface-3)' }} />
+            <text x={vb.w / 2} y={vb.h / 2 - 3} textAnchor='middle' style={{ fill: 'var(--ds-ink)' }} fontSize={15} fontWeight={600}>
+              {selfUseLabel}
+            </text>
+            <text x={vb.w / 2} y={vb.h / 2 + 33} textAnchor='middle' style={{ fill: 'var(--ds-ink-muted)' }} fontSize={12}>
+              {t('widgets.energy_flow.selfUse')}
+            </text>
 
-        {/* Nœuds */}
-        <FlowNode nodeKey='solar' label={t('widgets.energy_flow.solar')} {...solarF} color={COLORS.solar} ink={INK.solar} Icon={Sun} />
-        <FlowNode nodeKey='home' label={t('widgets.energy_flow.home')} {...homeF} color={COLORS.home} ink={INK.home} Icon={House} />
-        <FlowNode
-          nodeKey='battery'
-          label={t('widgets.energy_flow.battery')}
-          value={String(Math.round(battLevel))}
-          unit='%'
-          color={COLORS.battery}
-          ink={INK.battery}
-          Icon={BatteryCharging}
-        />
-        <FlowNode nodeKey='grid' label={t('widgets.energy_flow.grid')} {...gridF} color={COLORS.grid} ink={INK.grid} Icon={Zap} />
-      </svg>
+            {/* Nœuds */}
+            <FlowNode
+              vb={vb}
+              nodeKey='solar'
+              label={t('widgets.energy_flow.solar')}
+              {...solarF}
+              color={COLORS.solar}
+              ink={INK.solar}
+              Icon={Sun}
+            />
+            <FlowNode
+              vb={vb}
+              nodeKey='home'
+              label={t('widgets.energy_flow.home')}
+              {...homeF}
+              color={COLORS.home}
+              ink={INK.home}
+              Icon={House}
+            />
+            <FlowNode
+              vb={vb}
+              nodeKey='battery'
+              label={t('widgets.energy_flow.battery')}
+              value={String(Math.round(battLevel))}
+              unit='%'
+              color={COLORS.battery}
+              ink={INK.battery}
+              Icon={BatteryCharging}
+            />
+            <FlowNode
+              vb={vb}
+              nodeKey='grid'
+              label={t('widgets.energy_flow.grid')}
+              {...gridF}
+              color={COLORS.grid}
+              ink={INK.grid}
+              Icon={Zap}
+            />
+          </>
+        )}
+      </FlowDiagram>
     </div>
   );
 }

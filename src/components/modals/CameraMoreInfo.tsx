@@ -153,12 +153,12 @@ function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string
 
       {/* Mode toggle + refresh */}
       <div className='flex items-center gap-3 mt-4 mb-6'>
-        <div className='flex gap-1 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1'>
+        <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1'>
           {(['stream', 'snapshot'] as const).map(m => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+              className={`h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
                 mode === m ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
               }`}
             >

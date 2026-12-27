@@ -30,7 +30,7 @@ export function Segmented<T extends string | number>({
   className?: string;
 }) {
   return (
-    <div role='radiogroup' aria-label={label} className={cn('flex gap-1 rounded-full bg-[var(--ds-surface-3)] p-1', className)}>
+    <div role='radiogroup' aria-label={label} className={cn('flex gap-2 rounded-full bg-[var(--ds-surface-3)] p-1', className)}>
       {options.map(o => (
         <button
           key={String(o.value)}

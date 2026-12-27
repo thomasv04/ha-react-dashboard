@@ -86,6 +86,18 @@ export function WidgetEditModal() {
     };
   }, [editingWidgetId, draft, setPreviewConfig, clearPreviewConfig]);
 
+  // Échap ferme, comme les autres feuilles. Pas depuis une saisie : le brouillon y serait perdu d'une touche.
+  useEffect(() => {
+    if (!editingWidgetId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || (e.composedPath()[0] as Element).matches?.('input, textarea, select')) return;
+      clearPreviewConfig();
+      setEditingWidgetId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editingWidgetId, clearPreviewConfig, setEditingWidgetId]);
+
   if (!editingWidgetId || !draft || !fields) return null;
 
   const noBackground = (draft as WidgetConfigBase).noBackground === true;
@@ -334,7 +346,7 @@ export function WidgetEditModal() {
         </div>
 
         {/* Onglets : des pastilles, qui défilent s'il y en a trop pour la largeur. */}
-        <div role='tablist' className='flex shrink-0 gap-1.5 overflow-x-auto px-6 pb-3 scrollbar-none'>
+        <div role='tablist' className='flex shrink-0 gap-2 overflow-x-auto px-6 pb-3 scrollbar-none'>
           {tabs.map(tab => (
             <button
               key={tab.id}

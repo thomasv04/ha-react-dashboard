@@ -679,7 +679,7 @@ export const Notifications: Story = {
                 variants={badgePop}
                 initial='hidden'
                 animate='visible'
-                className='absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-[10px] text-white font-bold flex items-center justify-center'
+                className='absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-xs text-white font-bold flex items-center justify-center'
               >
                 3
               </motion.span>

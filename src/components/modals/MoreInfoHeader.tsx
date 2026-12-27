@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { iconTint } from '@/lib/accent';
 
 interface MoreInfoHeaderProps {
   icon: LucideIcon;
@@ -22,7 +23,7 @@ export function MoreInfoHeader({ icon: Icon, name, state, unit, stateColor, imag
       {image ? (
         <img src={image} alt={name} className='size-16 rounded-full object-cover' />
       ) : (
-        <Icon size={28} aria-hidden='true' style={{ color: stateColor }} className='text-[var(--ds-ink-muted)]' />
+        <Icon size={28} aria-hidden='true' style={{ color: stateColor && iconTint(stateColor) }} className='text-[var(--ds-ink-muted)]' />
       )}
       <div className='min-w-0 max-w-full'>
         <h2 className='truncate text-[22px] font-bold leading-tight'>{name}</h2>

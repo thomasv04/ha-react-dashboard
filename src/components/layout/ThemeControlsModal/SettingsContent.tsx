@@ -39,11 +39,11 @@ const SECTION_COLORS: Record<SettingsSection, string> = {
   appearance: '#2f80ed',
   wallpanel: '#c04fd6',
   layout: '#2b9fb0',
-  performance: '#ee8a2c',
+  performance: '#c46a12',
   sound: '#e8466b',
   music: '#7a5cf0',
   christmas: '#c0392b',
-  regional: '#2fb38a',
+  regional: '#1f8a68',
   language: '#8e5cf0',
   system: '#4a5a78',
 };
@@ -89,7 +89,7 @@ export function SettingsContent({ onClose, guard }: { onClose: () => void; guard
         <nav
           aria-label={t('settings.title')}
           className={cn(
-            'flex shrink-0 flex-col gap-1 overflow-y-auto',
+            'flex shrink-0 flex-col gap-2 overflow-y-auto',
             phone
               ? 'min-h-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+16px)]'
               : 'w-[300px] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-3'

@@ -19,7 +19,9 @@ function ToolButton({ icon: Icon, label, onClick, danger }: { icon: typeof Plus;
       title={label}
       aria-label={label}
       className={
-        danger ? 'p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert)]' : 'p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink)]'
+        danger
+          ? 'p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert-text)]'
+          : 'p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink)]'
       }
     >
       <Icon size={13} />

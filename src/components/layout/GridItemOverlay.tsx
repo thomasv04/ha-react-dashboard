@@ -13,7 +13,32 @@ interface GridItemOverlayProps {
   /** Appui sur le fond du calque : la tuile se déplace. */
   onDragStart: (widgetId: string, start: { clientX: number; clientY: number }) => void;
   onResizeStart: (widgetId: string, clientX: number, clientY: number) => void;
+  onMoveKey: (widgetId: string, step: -1 | 1) => void;
+  onResizeKey: (widgetId: string, dw: number, dh: number) => void;
 }
+
+/** Les touches qui agissent sur l'élément qui a le focus clavier. Son bouton porte `group`. */
+export function KeyHint({ keys, className }: { keys: string; className?: string }) {
+  return (
+    <span
+      aria-hidden='true'
+      className={cn(
+        'pointer-events-none absolute hidden whitespace-nowrap rounded-[var(--ds-radius-pill)] bg-[var(--ds-ink)] px-3 py-1 text-center text-sm font-semibold text-[var(--ds-ground)] group-focus-visible:block',
+        className
+      )}
+    >
+      {keys}
+    </span>
+  );
+}
+
+/** Pas d'une flèche : [colonnes, rangées]. */
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 const ROUND = 'touch-target flex size-10 items-center justify-center rounded-full';
 
@@ -27,7 +52,7 @@ const TOUCH_SLOP = 8;
  * boutons — qui gardent leur geste pour eux — la configurent, la dupliquent, la
  * suppriment, et son coin la redimensionne.
  */
-export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: GridItemOverlayProps) {
+export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onMoveKey, onResizeKey }: GridItemOverlayProps) {
   const id = widget.id;
   const { t } = useI18n();
   const { removeWidget, duplicateWidget } = useDashboardLayout();
@@ -48,11 +73,13 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
     preventScroll: TOUCH_HOLD,
     preventScrollAxis: 'y',
     axisThreshold: { touch: TOUCH_SLOP },
+    // Les flèches ont leur propre geste, une place à la fois : pas celui, en pixels, de la bibliothèque.
+    pointer: { keys: false },
   });
 
   if (widget.static) {
     return (
-      <div className='absolute right-2 top-2 z-10 flex items-center gap-1.5'>
+      <div className='absolute right-2 top-2 z-10 flex items-center gap-3'>
         <button
           onClick={() => setEditingWidgetId(id)}
           className={cn(ROUND, 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]')}
@@ -76,6 +103,16 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
   // celle du bas débordait de la case. Tout passe alors sur une ligne — les deux
   // rangées du calque se fondent dans la sienne (`contents`).
   const squat = widget.h === 1;
+  // Deux colonnes : les boutons prennent toute la ligne, le nom passe dessous.
+  const narrow = widget.w < 3;
+
+  /** Une flèche agit d'un pas, sans faire défiler le panneau. */
+  const onArrow = (act: (dw: number, dh: number) => void) => (e: React.KeyboardEvent) => {
+    const step = ARROWS[e.key];
+    if (!step) return;
+    e.preventDefault();
+    act(...step);
+  };
 
   return (
     <div
@@ -83,12 +120,32 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
       title={t('layout.panel.moveTile')}
       className={cn(
         'absolute inset-0 z-10 flex cursor-grab touch-pan-y select-none rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-surface-3)_94%,transparent)] text-[var(--ds-ink)] outline-2 outline-dashed outline-[var(--ds-ink-muted)] active:cursor-grabbing',
-        squat ? 'flex-row items-center gap-1.5 p-2' : 'flex-col'
+        squat ? 'flex-row items-center gap-3 p-2' : 'flex-col'
       )}
     >
-      <div className={squat ? 'contents' : 'flex items-start justify-between gap-2 p-2'}>
-        <span className={cn('truncate pl-1 text-sm font-semibold', squat ? 'min-w-0 flex-1' : 'pt-1.5')}>{label}</span>
-        <div className='flex shrink-0 items-center gap-1.5' onPointerDown={keep}>
+      {/* Le fond du calque se saisit à la souris ; au clavier, c'est ce bouton, sous les autres. */}
+      <button
+        type='button'
+        data-move-tile
+        aria-label={`${t('layout.panel.moveTile')} : ${label}`}
+        aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
+        onKeyDown={onArrow((dw, dh) => onMoveKey(id, dw + dh < 0 ? -1 : 1))}
+        className='group pointer-events-none absolute inset-0'
+        style={{ borderRadius: 'var(--ds-radius-lg)', outlineOffset: -2 }}
+      >
+        <KeyHint keys='← →' className={squat ? 'left-2 top-1/2 -translate-y-1/2' : 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2'} />
+      </button>
+      <div className={squat ? 'contents' : cn('flex justify-between gap-2 p-2', narrow ? 'flex-col-reverse items-end' : 'items-start')}>
+        <span
+          className={cn(
+            'line-clamp-2 min-w-0 pl-1 font-semibold',
+            squat ? 'flex-1 text-xs' : 'text-sm',
+            !squat && (narrow ? 'w-full' : 'pt-1.5')
+          )}
+        >
+          {label}
+        </span>
+        <div className='flex shrink-0 items-center gap-3' onPointerDown={keep}>
           <button
             onClick={() => setEditingWidgetId(id)}
             className={cn(ROUND, 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]')}
@@ -103,7 +160,7 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
           <button
             onClick={() => duplicateWidget(id)}
             // Sur une ligne étroite, chaque bouton mange la place où l'on saisit la tuile.
-            className={cn(ROUND, 'bg-[var(--ds-surface-1)]', squat && widget.w < 3 && 'hidden')}
+            className={cn(ROUND, 'bg-[var(--ds-surface-1)]', squat && narrow && 'hidden')}
             title={t('layout.duplicateWidget')}
             aria-label={t('layout.duplicateWidget')}
           >
@@ -160,23 +217,26 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart }: G
           <MoveDiagonal size={14} />
           {hasDispositions ? `${widget.w}×${widget.h}` : (getCurrentPresetName(id) ?? t('layout.sizeNormal'))}
         </button>
-        <span
-          role='button'
+        <button
+          type='button'
           aria-label={t('layout.panel.resize')}
+          aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
           title={t('layout.panel.resize')}
-          className={cn(ROUND, 'cursor-se-resize touch-none bg-[var(--ds-surface-1)]')}
+          className={cn(ROUND, 'group cursor-se-resize touch-none bg-[var(--ds-surface-1)]')}
           onPointerDown={e => {
             e.stopPropagation();
             e.preventDefault();
             onResizeStart(id, e.clientX, e.clientY);
           }}
+          onKeyDown={onArrow((dw, dh) => onResizeKey(id, dw, dh))}
         >
           <svg width='12' height='12' viewBox='0 0 10 10' aria-hidden='true'>
             <line x1='9' y1='1' x2='1' y2='9' stroke='currentColor' strokeWidth='1.5' />
             <line x1='9' y1='4' x2='4' y2='9' stroke='currentColor' strokeWidth='1.5' />
             <line x1='9' y1='7' x2='7' y2='9' stroke='currentColor' strokeWidth='1.5' />
           </svg>
-        </span>
+          <KeyHint keys='← → ↑ ↓' className='bottom-0 right-full mr-2' />
+        </button>
       </div>
     </div>
   );
