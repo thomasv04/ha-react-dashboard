@@ -20,6 +20,7 @@ import {
   PANEL_SHARE_MIN,
   PANEL_SHARE_MAX,
   PHONE_COLS,
+  TEXT_SCALE,
   PHONE_GAP,
   weightForShare,
   colsThatFit,
@@ -1207,8 +1208,8 @@ function UnavailableVeil() {
   return (
     <div
       data-unavailable
-      // La mention en coin, pas au centre : au milieu, elle cachait le nom de l'appareil — ce qu'on cherche.
-      className='pointer-events-none absolute inset-0 z-[5] flex items-start justify-end rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_60%,transparent)] p-3'
+      // La mention en bas à droite : au centre ou en haut, elle cachait le nom de l'appareil ou sa valeur.
+      className='pointer-events-none absolute inset-0 z-[5] flex items-end justify-end rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_60%,transparent)] p-3'
     >
       <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-1 text-xs font-semibold text-[var(--ds-ink)]'>
         {t('common.unavailable')}
@@ -1413,8 +1414,9 @@ export function GridItem({
 
   const gridStyle: React.CSSProperties = {
     // Plus large que ce que l'écran laisse au panneau : ramenée à sa largeur. Au téléphone, 3 colonnes
-    // sur 4 laisseraient un quart vide : toute la largeur.
-    gridColumn: `span ${phone && widget.w >= 3 ? panelCols : Math.min(widget.w, panelCols)}`,
+    // sur 4 laisseraient un quart vide : toute la largeur. Texte agrandi : la colonne du téléphone ne
+    // peut pas grandir, la tuile en prend donc davantage.
+    gridColumn: `span ${phone && widget.w * TEXT_SCALE >= 3 ? panelCols : Math.min(phone ? Math.ceil(widget.w * TEXT_SCALE) : widget.w, panelCols)}`,
     gridRow: `span ${phone && fitPx ? Math.ceil((fitPx + PHONE_GAP) / (GRID_ROW + PHONE_GAP)) : widget.h}`,
     opacity: isDragging ? 0.4 : visible ? 1 : 0.35,
     transition: 'opacity 0.2s ease, box-shadow 0.2s ease',

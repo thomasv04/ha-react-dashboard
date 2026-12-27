@@ -10,8 +10,11 @@ import { InfoSidebar, type SidebarModule } from './sidebar';
 import { HistoryGraph } from '@/components/charts/HistoryGraph';
 import type { TemplateCardConfig } from '@/types/widget-types';
 import { friendlyName } from '@/lib/ha-service';
+import { useI18n } from '@/i18n';
+import { readableState } from '@/i18n/translate-or';
 
 export default function TemplateMoreInfo({ entityId, widgetId }: { entityId: string; widgetId: string }) {
+  const { t } = useI18n();
   const { getWidgetConfig } = useWidgetConfig();
   const config = getWidgetConfig<TemplateCardConfig>(widgetId);
   const showInfoPanel = config?.showInfoPanel !== false;
@@ -47,8 +50,8 @@ export default function TemplateMoreInfo({ entityId, widgetId }: { entityId: str
 
       {/* Resolved template content */}
       <div className='mt-6 space-y-4'>
-        {primaryInfo && <div className='text-2xl text-[var(--ds-ink)] font-semibold'>{primaryInfo}</div>}
-        {secondaryInfo && <div className='text-base text-[var(--ds-ink-muted)]'>{secondaryInfo}</div>}
+        {primaryInfo && <div className='text-2xl text-[var(--ds-ink)] font-semibold'>{readableState(primaryInfo, t)}</div>}
+        {secondaryInfo && <div className='text-base text-[var(--ds-ink-muted)]'>{readableState(secondaryInfo, t)}</div>}
       </div>
 
       {/* History graph for numeric entities */}

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Camera } from 'lucide-react';
 import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useHass } from '@hakit/core';
 import { useEntities } from '@/hooks/useEntities';
@@ -12,6 +13,7 @@ import type { CameraCardConfig } from '@/types/widget-configs';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { useI18n } from '@/i18n';
 import { useRelativeTime, JUST_NOW } from '@/hooks/useRelativeTime';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 interface Cam {
   entityId: string;
@@ -105,14 +107,7 @@ export function CameraCard() {
   );
 
   if (!hasCamera) {
-    return (
-      <div
-        ref={cardRef}
-        className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-4 text-center'
-      >
-        <p className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.camera.empty')}</p>
-      </div>
-    );
+    return <MissingEntity icon={Camera} text={t('widgets.camera.empty')} />;
   }
 
   return (

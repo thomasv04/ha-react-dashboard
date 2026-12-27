@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, ShieldQuestion } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { callHAService, friendlyName } from '@/lib/ha-service';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
@@ -9,6 +9,7 @@ import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { AlarmKeypadCardConfig } from '@/types/widget-configs';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 import { MODE_CONFIGS, Numpad, PEBBLE, alarmModes, getVisual, useAlarmCode } from '../AlarmCard/AlarmCard';
 
 const KEY =
@@ -27,11 +28,7 @@ export function AlarmKeypadCard() {
   const [code, setCode] = useAlarmCode();
 
   if (!alarm) {
-    return (
-      <div className='flex h-full items-center justify-center rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4'>
-        <span className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.alarm_keypad.notFound')}</span>
-      </div>
-    );
+    return <MissingEntity icon={ShieldQuestion} text={t('widgets.alarm_keypad.notFound')} />;
   }
 
   const visual = getVisual(alarm.state, t);

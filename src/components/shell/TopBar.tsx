@@ -8,6 +8,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useWallPanel } from '@/context/WallPanelContext';
 import { usePanel, type PanelId } from '@/context/PanelContext';
 import { gesturesOf } from '@/types/wallpanel';
+import { useEditMode } from '@/context/DashboardLayoutContext';
 import { cn } from '@/lib/utils';
 
 /** Glissé vers le bas, en px, qui vaut un appui sur la poignée. */
@@ -106,7 +107,10 @@ export function UserBadge({ className }: { className?: string }) {
 export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boolean; onToggleLauncher: () => void }) {
   const { formatTime } = useFormats();
   const now = useNow();
+  const { isEditMode } = useEditMode();
   const { temperature, Icon: WeatherIcon } = useWeatherNow();
+  // En modification, la barre d'outils passe par-dessus : sous 1024 px, la météo et l'heure lui laissent la place.
+  const behindEditBar = isEditMode && 'max-lg:hidden';
 
   return (
     // Au-dessus du voile du lanceur : le bouton devient son X, comme sur l'Echo Show.
@@ -118,12 +122,12 @@ export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boole
 
       <div className='flex items-center gap-6 text-[var(--ds-ink)]'>
         {temperature != null && (
-          <span className='flex items-center gap-2 text-[44px] leading-none font-medium'>
+          <span className={cn('flex items-center gap-2 text-[44px] leading-none font-medium', behindEditBar)}>
             <WeatherIcon size={34} aria-hidden='true' />
             {Math.round(temperature)}°
           </span>
         )}
-        <time className='text-[56px] leading-none font-semibold tracking-[-1px] tabular-nums'>{formatTime(now)}</time>
+        <time className={cn('text-[56px] leading-none font-semibold tracking-[-1px] tabular-nums', behindEditBar)}>{formatTime(now)}</time>
         <UserBadge />
       </div>
     </header>

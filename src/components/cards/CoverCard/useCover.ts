@@ -3,6 +3,7 @@ import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { useHeldValue } from '@/hooks/useHeldValue';
 import { useI18n } from '@/i18n';
+import { readableState } from '@/i18n/translate-or';
 
 export const ROUND_BUTTON =
   'flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)] active:scale-95 transition-transform';
@@ -49,7 +50,7 @@ export function useCover(entityId: string) {
           ? t('widgets.cover.opening')
           : state === 'closing'
             ? t('widgets.cover.closing')
-            : state;
+            : readableState(state, t);
 
   return {
     entity,

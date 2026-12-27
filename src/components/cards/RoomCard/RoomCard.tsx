@@ -141,7 +141,7 @@ function LightToggle({
 // ── Main RoomCard ──────────────────────────────────────────────────────────────
 
 export function RoomCard() {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const embedded = useGroupEmbedded();
   const { getWidgetConfig } = useWidgetConfig();
   const hideTitle = useHideTitle();
@@ -156,7 +156,7 @@ export function RoomCard() {
   // l'éditeur ne sont que des surcharges. Une entité ajoutée à la zone dans
   // Home Assistant apparaît ici sans que personne ait à revenir la désigner.
   const area = useArea(config?.area);
-  const label = config?.label || area?.name || 'Pièce';
+  const label = config?.label || area?.name || t('widgets.room.label');
   const areaControls = useAreaControls(config?.area, config?.areaControls);
   const controls = [...areaControls, ...(config?.controls ?? [])];
 
@@ -171,10 +171,10 @@ export function RoomCard() {
   const sensors = useEntities(sensorIds);
 
   const rawTemp = tempEntity ? sensors?.[tempEntity]?.state : undefined;
-  const temp = rawTemp && rawTemp !== 'unavailable' ? Number(rawTemp) : null;
+  const temp = rawTemp && Number.isFinite(parseFloat(rawTemp)) ? Number(rawTemp) : null;
 
   const rawHumidity = humidityEntity ? sensors?.[humidityEntity]?.state : undefined;
-  const humidity = rawHumidity && rawHumidity !== 'unavailable' ? Number(rawHumidity) : null;
+  const humidity = rawHumidity && Number.isFinite(parseFloat(rawHumidity)) ? Number(rawHumidity) : null;
 
   const customIconUrl = iconName && isCustomIcon(iconName) ? getCustomIconUrl(iconName) : undefined;
   const IconComp = !customIconUrl ? (resolveIcon(iconName) ?? Package) : null;
@@ -235,6 +235,7 @@ export function RoomCard() {
         )}
       </div>
 
+      {!hasControls && facts.length === 0 && !panelId && <p className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.room.empty')}</p>}
       {hasControls && (
         // Sous 124 px (téléphone de 320 px), la rangée mord sur les marges pour garder trois boutons entiers.
         // Au-delà de ce que la largeur permet à 36 px par bouton, elle défile.

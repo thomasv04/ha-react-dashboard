@@ -9,6 +9,7 @@ import { InfoSidebar, type SidebarModule } from './sidebar';
 import { HistoryGraph } from '@/components/charts/HistoryGraph';
 import type { EnergyCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { isMissingState } from '@/i18n/translate-or';
 import { friendlyName } from '@/lib/ha-service';
 import { iconTint } from '@/lib/accent';
 
@@ -31,7 +32,7 @@ function HorizontalBattery({ level, state }: { level: number; state: string }) {
   const fillW = (level / 100) * innerW;
 
   return (
-    <div className='flex items-center gap-6'>
+    <div className='flex flex-wrap items-center justify-center gap-6'>
       <svg width={bodyW + termW + 4} height={bodyH} viewBox={`0 0 ${bodyW + termW + 4} ${bodyH}`}>
         {/* Body outline */}
         <rect x='0' y='0' width={bodyW} height={bodyH} rx='10' fill='none' stroke='rgba(255,255,255,0.15)' strokeWidth='2.5' />
@@ -96,7 +97,7 @@ function FlowCard({
       <div className='flex-1 min-w-0'>
         <p className='text-[15px] font-bold text-[var(--ds-ink-muted)]'>{label}</p>
         <p className='text-lg font-semibold text-[var(--ds-ink)]'>
-          {value} <span className='text-xs text-[var(--ds-ink-muted)]'>{unit}</span>
+          {isMissingState(value) ? '—' : value} <span className='text-xs text-[var(--ds-ink-muted)]'>{unit}</span>
         </p>
       </div>
     </div>
@@ -140,7 +141,9 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
   if (!entity) return <div className='p-12 text-[var(--ds-ink-muted)] text-center'>{t('common.entityNotFound')}</div>;
 
   const name = friendlyName(entity) ?? t('widgets.energy.defaultName');
-  const level = Number(entity.state) || 0;
+  // Hors ligne ou inconnue, la batterie n'est pas « à 0 % ».
+  const known = Number.isFinite(parseFloat(entity.state));
+  const level = known ? Number(entity.state) || 0 : 0;
   const packState = normalizePackState(batteryStateEntity?.state ?? 'idle');
 
   const solarVal = solarEntity?.state ?? '—';
@@ -168,12 +171,14 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
     <div className='flex flex-col gap-4 p-6'>
       {/* Left panel */}
       <div className='flex flex-col'>
-        <MoreInfoHeader icon={Zap} name={name} state={`${level}%`} stateColor='#facc15' />
+        <MoreInfoHeader icon={Zap} name={name} state={known ? `${level}%` : entity.state} stateColor='#facc15' />
 
         {/* Horizontal battery */}
-        <div className='flex justify-center mt-6'>
-          <HorizontalBattery level={level} state={packState} />
-        </div>
+        {known && (
+          <div className='flex justify-center mt-6'>
+            <HorizontalBattery level={level} state={packState} />
+          </div>
+        )}
 
         {/* Flow cards */}
         <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4'>
@@ -211,14 +216,14 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
 
         {/* History tabs + graph */}
         <div className='mt-6'>
-          <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mb-4'>
+          <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit max-w-full mb-4'>
             {historyTabs
               .filter(t => t.show)
               .map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setHistoryTab(tab.id)}
-                  className={`h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+                  className={`h-11 min-w-0 rounded-[var(--ds-radius-sm)] px-2 sm:px-4 text-sm font-semibold transition-colors ${
                     historyTab === tab.id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
                   }`}
                 >

@@ -71,11 +71,11 @@ vi.mock('@/hooks/useSafeEntity', () => ({
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { AlarmCard, AlarmModeModal } from './AlarmCard';
 
-test('renders null when no alarm entity', () => {
+test('dit quoi faire quand l’alarme est introuvable', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (useSafeEntity as any).mockImplementationOnce(() => null);
-  const { container } = render(<AlarmCard />);
-  expect(container.firstChild).toBeNull();
+  render(<AlarmCard />);
+  expect(screen.getByTitle(/common\.missingEntityHint/)).toBeTruthy();
 });
 
 test('shows state label and numpad, handles code input and disarm', () => {

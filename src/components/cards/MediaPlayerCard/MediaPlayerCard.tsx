@@ -15,6 +15,7 @@ import { useHaUrl } from '@/hooks/useHaUrl';
 import { useNow } from '@/hooks/useNow';
 import { interpolatePosition, isMediaOff } from '@/lib/media-player';
 import { useAutoMassPlayer } from '@/hooks/useMusicAssistant';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 interface PlayerProps {
   name: string;
@@ -209,11 +210,7 @@ export function MediaPlayerCard() {
   }, 150);
 
   if (!entity) {
-    return (
-      <div className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-4'>
-        <span className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.media_player.notFound')}</span>
-      </div>
-    );
+    return <MissingEntity icon={Music} text={t('widgets.media_player.notFound')} />;
   }
 
   const state = entity.state as string;

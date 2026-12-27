@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useHass } from '@hakit/core';
 import type { Connection } from 'home-assistant-js-websocket';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 
 /**
  * Libellé d'un état tel que Home Assistant l'affiche : « Détecté » pour un
@@ -50,7 +51,7 @@ function subscribe(listener: () => void) {
 
 export function useStateLabel(entityId: string, state: string | undefined, deviceClass: string | undefined): string | undefined {
   const connection = useHass(s => s.connection);
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const domain = entityId.split('.')[0];
   useSyncExternalStore(
     subscribe,
@@ -63,6 +64,8 @@ export function useStateLabel(entityId: string, state: string | undefined, devic
   }, [connection, language, domain]);
 
   if (!state) return undefined;
+  // HA ne traduit pas ces deux états par domaine.
+  if (isMissingState(state)) return readableState(state, t);
   const r = resources.get(`${language}:${domain}`);
   const base = `component.${domain}.entity_component`;
   return r?.[`${base}.${deviceClass ?? '_'}.state.${state}`] ?? r?.[`${base}._.state.${state}`];

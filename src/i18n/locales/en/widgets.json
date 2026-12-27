@@ -559,7 +559,7 @@
     "streamMode": "Stream mode",
     "mjpeg": "MJPEG (low latency)",
     "hls": "HLS (better compression)",
-    "empty": "No camera configured. Edit this widget to add one.",
+    "empty": "No camera configured",
     "dispositions": {
       "default": {
         "label": "Standard"
@@ -915,6 +915,7 @@
   },
   "room": {
     "label": "Room",
+    "empty": "Edit the tile to choose a room.",
     "description": "Room card with icon, temperature, humidity and controls.",
     "domains": {
       "light": "Lights",

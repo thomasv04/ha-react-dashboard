@@ -2,12 +2,20 @@ import type { DashboardLayout, GridWidget, LayoutPanel } from '@/context/Dashboa
 import { clamp } from '@/lib/utils';
 
 /**
+ * Taille du texte réglée dans le navigateur (1 = normale). Les textes sont en `rem` :
+ * la trame grandit avec eux, sinon ils débordent de tuiles restées en pixels.
+ * shortcut: lue au chargement, à suivre en direct si la taille se règle un jour dans l'appli.
+ */
+export const TEXT_SCALE =
+  typeof document === 'undefined' ? 1 : clamp((parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16, 1, 2);
+
+/**
  * Trame des panneaux : colonnes et rangées de taille fixe, comme sur l'Echo
  * Show. Ce n'est plus un réglage — une tuile a la même taille partout, et les
  * cards règlent leurs seuils (`useWidgetSize`) sur cette trame.
  */
-export const GRID_COL = 96;
-export const GRID_ROW = 80;
+export const GRID_COL = 96 * TEXT_SCALE;
+export const GRID_ROW = 80 * TEXT_SCALE;
 export const GRID_GAP = 16;
 
 /**

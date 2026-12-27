@@ -6,6 +6,7 @@ import { useHass } from '@hakit/core';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useMoreInfo } from '@/context/MoreInfoContext';
 import { useI18n } from '@/i18n';
+import { translateOr } from '@/i18n/translate-or';
 import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 import { coverArrowMotion, type CoverDirection } from '@/lib/cover-motion';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,7 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
   const motionAllowed = useLowPowerMotion();
   const rowRef = useRef<HTMLDivElement>(null);
 
-  if (!cover) return null;
+  if (!cover) return <p className='px-4 py-3 text-sm text-[var(--ds-ink-muted)]'>{t('widgets.cover.notFound')}</p>;
 
   const pos = cover.attributes.current_position as number | undefined;
   const label = block.label ?? friendlyName(cover) ?? block.entityId;
@@ -53,21 +54,16 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
   // fiche par-dessus.
   const stop = (e: React.MouseEvent) => e.stopPropagation();
 
+  const stateLabel = isOpen
+    ? `${t('widgets.cover.open')}${pos !== undefined ? ` · ${pos} %` : ''}`
+    : translateOr(t, `widgets.cover.${cover.state}`, cover.state);
+
   if (card) {
     // Mise en page de Home Assistant : identité en haut, commandes pleine
     // largeur en dessous. Sur une colonne étroite — et sur une tablette au
     // doigt — trois pastilles de 32 px alignées à droite étaient trop petites.
     const fullyOpen = pos !== undefined ? pos === 100 : isOpen;
     const fullyClosed = pos !== undefined ? pos === 0 : cover.state === 'closed';
-    const stateLabel = isOpen
-      ? `${t('widgets.cover.open')}${pos !== undefined ? ` · ${pos} %` : ''}`
-      : cover.state === 'closed'
-        ? t('widgets.cover.closed')
-        : cover.state === 'opening'
-          ? t('widgets.cover.opening')
-          : cover.state === 'closing'
-            ? t('widgets.cover.closing')
-            : cover.state;
 
     const controls: Array<{
       icon: typeof ChevronsUp;
@@ -124,7 +120,7 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
     >
       <div>
         <div className='text-[17px] font-semibold'>{label}</div>
-        <div className='text-sm text-[var(--ds-ink-muted)]'>{pos !== undefined ? `${pos} %` : cover.state}</div>
+        <div className='text-sm text-[var(--ds-ink-muted)]'>{pos !== undefined ? `${pos} %` : stateLabel}</div>
       </div>
       <div className='flex items-center gap-3' onClick={stop}>
         <div className='h-2 w-16 overflow-hidden rounded-full bg-[var(--ds-surface-3)]'>

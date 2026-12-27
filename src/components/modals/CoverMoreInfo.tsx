@@ -9,6 +9,7 @@ import { MoreInfoLayout } from './MoreInfoLayout';
 import { InfoSidebar, type SidebarModule } from './sidebar';
 import type { CoverCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { useCover } from '@/components/cards/CoverCard/useCover';
 
 const PRESET_KEYS = [
   { labelKey: 'widgets.cover.presetClosed', value: 0 },
@@ -40,6 +41,7 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
   const [dragPosition, setDragPosition] = useState<number | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const entity = useSafeEntity(entityId);
+  const { stateLabel } = useCover(entityId);
   const helpers = useHass(s => s.helpers);
 
   if (!entity) return <div className='p-12 text-[var(--ds-ink-muted)] text-center'>{t('common.entityNotFound')}</div>;
@@ -85,7 +87,7 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
                 type: 'details',
                 title: t('widgets.cover.info'),
                 entries: [
-                  { label: t('widgets.cover.state'), value: state },
+                  { label: t('widgets.cover.state'), value: stateLabel },
                   { label: t('widgets.cover.position'), value: `${position}%` },
                   { label: t('widgets.cover.deviceClass'), value: (entity.attributes.device_class as string) ?? '—' },
                 ],
@@ -98,7 +100,7 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
         />
       }
     >
-      <MoreInfoHeader icon={ArrowUpDown} name={name} state={state.charAt(0).toUpperCase() + state.slice(1)} stateColor={stateColor} />
+      <MoreInfoHeader icon={ArrowUpDown} name={name} state={stateLabel} stateColor={stateColor} />
 
       {/* Cover visual — et curseur : le rectangle se pose au doigt.
             Jusqu'ici il ne servait qu'à *montrer* la position, alors qu'il en a

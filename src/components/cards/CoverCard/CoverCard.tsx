@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Blinds, ChevronUp, ChevronDown, Square } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
@@ -14,6 +13,7 @@ import { coverArrowMotion } from '@/lib/cover-motion';
 import { friendlyName } from '@/lib/ha-service';
 import { DeviceTile } from '@/components/ds/DeviceTile';
 import { PillSlider } from '@/components/ds/PillSlider';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 import { ROUND_BUTTON, useCover } from './useCover';
 
 export function CoverCard() {
@@ -30,11 +30,7 @@ export function CoverCard() {
   const { entity, state, position, supportsPosition, isOpen, stateWithPosition, holdPosition, sendPosition, call } = useCover(entityId);
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Blinds} text={t('widgets.cover.notFound')} />
-      </div>
-    );
+    return <MissingEntity icon={Blinds} text={t('widgets.cover.notFound')} />;
   }
 
   const name = config?.name ?? friendlyName(entity) ?? entityId;

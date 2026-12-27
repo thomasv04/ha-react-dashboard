@@ -11,6 +11,7 @@ import { MoreInfoLayout } from './MoreInfoLayout';
 import { InfoSidebar, type SidebarModule } from './sidebar';
 import type { FanCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 
 /** `FanEntityFeature` — bits utilisés ici */
 const FEATURE_SET_SPEED = 1;
@@ -32,6 +33,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
   const call = (service: string, data?: Record<string, unknown>) => callHAService(helpers, 'fan', service, { entity_id: entityId }, data);
 
   const isOn = entity.state === 'on';
+  const stateText = isMissingState(entity.state) ? readableState(entity.state, t) : isOn ? t('widgets.fan.on') : t('widgets.fan.off');
   const name = config?.name ?? friendlyName(entity) ?? entityId;
   const features = (entity.attributes.supported_features as number | undefined) ?? 0;
   const supportsSpeed = (features & FEATURE_SET_SPEED) !== 0;
@@ -67,7 +69,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
                 type: 'details',
                 title: t('widgets.fan.info'),
                 entries: [
-                  { label: t('widgets.fan.state'), value: isOn ? t('widgets.fan.on') : t('widgets.fan.off') },
+                  { label: t('widgets.fan.state'), value: stateText },
                   ...(supportsSpeed ? [{ label: t('widgets.fan.speed'), value: `${Math.round(percentage)}%` }] : []),
                   ...(supportsOscillate
                     ? [{ label: t('widgets.fan.oscillate'), value: oscillating ? t('common.on') : t('common.off') }]
@@ -82,12 +84,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
         />
       }
     >
-      <MoreInfoHeader
-        icon={Fan}
-        name={name}
-        state={isOn ? t('widgets.fan.on') : t('widgets.fan.off')}
-        stateColor={isOn ? 'var(--ds-tile-on)' : undefined}
-      />
+      <MoreInfoHeader icon={Fan} name={name} state={stateText} stateColor={isOn ? 'var(--ds-tile-on)' : undefined} />
 
       {/* Interrupteur : l'hélice tourne d'autant plus vite que la vitesse est haute */}
       <div className='flex justify-center mt-8'>

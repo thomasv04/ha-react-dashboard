@@ -11,6 +11,8 @@
    `(max-width: 639px), (max-height: 499px)`, et le téléphone couché recevait le style tablette. */
 @custom-variant phone (@media not all and (min-width: 640px) and (min-height: 500px));
 @custom-variant tablet (@media (min-width: 640px) and (min-height: 500px));
+/* Le téléphone couché seulement : large, mais trop bas pour empiler les barres. */
+@custom-variant couche (@media (min-width: 640px) and (max-height: 499.98px));
 
 /* Place laissée aux barres fixes : taille de l'élément + écarts de l'échelle d'espacement.
    Changer une barre, c'est changer sa ligne ici. */
@@ -27,6 +29,13 @@
   --reserve-music-bar: calc(24px + 96px + 24px);
   /* Deux boutons de 44 px au coin d'une caméra. */
   --reserve-camera-actions: calc(12px + 44px + 8px + 44px + 12px);
+}
+@media (min-width: 640px) and (max-height: 499.98px) {
+  /* Téléphone couché : le mini-lecteur est à côté de la barre, 12 px au-dessus et au-dessous. */
+  :root {
+    --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 12px + 64px + 12px);
+    --reserve-phone-music: var(--reserve-phone-nav);
+  }
 }
 
 /* shadcn/ui will append its CSS variables below this line after `npx shadcn init` */

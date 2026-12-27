@@ -6,9 +6,11 @@ import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import { useElementBox, useWidgetSize } from '@/hooks/useWidgetSize';
 import { useI18n } from '@/i18n';
+import { isMissingState } from '@/i18n/translate-or';
 import { useFormats } from '@/hooks/useFormats';
 import { formatPower } from './format-power';
 import { cn, clamp } from '@/lib/utils';
+import { TEXT_SCALE } from '@/lib/panel-grid';
 import { iconTint } from '@/lib/accent';
 import type { EnergyFlowCardConfig } from '@/types/widget-configs';
 import { normalizePackState } from '@/lib/battery-state';
@@ -135,7 +137,7 @@ function FlowDiagram({ children }: { children: (vb: Box) => ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [vb, setVb] = useState<Box>(FULL);
   useElementBox(ref, (w, h) => {
-    const next = { w: Math.min(Math.round(w), FULL.w), h: Math.min(Math.round(h), FULL.h) };
+    const next = { w: Math.min(Math.round(w / TEXT_SCALE), FULL.w), h: Math.min(Math.round(h / TEXT_SCALE), FULL.h) };
     setVb(prev => (prev.w === next.w && prev.h === next.h ? prev : next));
   });
   return (
@@ -185,16 +187,19 @@ export function EnergyFlowCard() {
   // Sans consommation, le taux n'a pas de sens — afficher 100 % laissait croire
   // à une autonomie parfaite alors qu'il n'y a simplement rien à couvrir.
   const gridImport = Math.max(0, grid);
-  const selfUse = home > 0 ? Math.round(clamp((home - gridImport) / home, 0, 1) * 100) : null;
+  const selfUse = home > 0 && !isMissingState(gridE?.state) ? Math.round(clamp((home - gridImport) / home, 0, 1) * 100) : null;
   const selfUseLabel = selfUse === null ? '—' : `${selfUse}%`;
 
   // Couleurs des nœuds et texte lisible dessus — les points du flux prennent celle du nœud.
   const COLORS = { solar: 'var(--ds-warm-light)', home: 'var(--ds-cool)', battery: 'var(--ds-good)', grid: 'var(--ds-tile-on)' };
   const INK = { solar: 'var(--ds-warm-light-ink)', home: 'var(--ds-cool-ink)', battery: 'var(--ds-good-ink)', grid: '#ffffff' };
 
-  const solarF = formatPower(solar, locale);
-  const homeF = formatPower(home, locale);
-  const gridF = formatPower(Math.abs(grid), locale);
+  // Un capteur hors ligne ne mesure pas « 0 W » : un tiret. Non réglé, il garde son zéro.
+  const power = (entity: typeof solarE, watts: number) =>
+    isMissingState(entity?.state) ? { value: '—', unit: '' } : formatPower(watts, locale);
+  const solarF = power(solarE, solar);
+  const homeF = power(homeE, home);
+  const gridF = power(gridE, Math.abs(grid));
 
   // Une seule rangée : le schéma n'a pas la place, on garde les chiffres.
   if (size.squat) {
@@ -276,8 +281,8 @@ export function EnergyFlowCard() {
               vb={vb}
               nodeKey='battery'
               label={t('widgets.energy_flow.battery')}
-              value={String(Math.round(battLevel))}
-              unit='%'
+              value={isMissingState(battLevelE?.state) ? '—' : String(Math.round(battLevel))}
+              unit={isMissingState(battLevelE?.state) ? '' : '%'}
               color={COLORS.battery}
               ink={INK.battery}
               Icon={BatteryCharging}

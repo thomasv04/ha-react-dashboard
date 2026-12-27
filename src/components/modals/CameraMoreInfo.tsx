@@ -17,6 +17,7 @@ import { CameraStage } from '@/components/camera/CameraStage';
 import { CAMERA_HOURS } from '@/components/camera/camera-window';
 import { useCameraPlayback } from '@/components/camera/useCameraPlayback';
 import { useI18n } from '@/i18n';
+import { useStateLabel } from '@/hooks/useStateLabel';
 
 type CameraMode = 'stream' | 'snapshot';
 
@@ -126,6 +127,8 @@ function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string
 
   const cameraEntity = useSafeEntity(cameraEntityId);
 
+  const stateLabel = useStateLabel(cameraEntityId, cameraEntity?.state, undefined);
+
   const accessToken = cameraEntity?.attributes.access_token as string | undefined;
   const name = friendlyName(cameraEntity) ?? cameraEntityId;
 
@@ -147,7 +150,7 @@ function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string
       <MoreInfoHeader
         icon={Camera}
         name={name}
-        state={cameraEntity?.state ?? 'unknown'}
+        state={stateLabel ?? cameraEntity?.state ?? 'unknown'}
         stateColor={cameraEntity?.state === 'idle' ? 'var(--ds-good)' : 'var(--ds-accent)'}
       />
 

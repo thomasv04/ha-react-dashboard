@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { iconTint } from '@/lib/accent';
+import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 
 interface MoreInfoHeaderProps {
   icon: LucideIcon;
@@ -18,6 +20,7 @@ interface MoreInfoHeaderProps {
  * compense pour que le titre reste au milieu.
  */
 export function MoreInfoHeader({ icon: Icon, name, state, unit, stateColor, image }: MoreInfoHeaderProps) {
+  const { t } = useI18n();
   return (
     <div className='mb-6 flex flex-col items-center gap-2 px-12 text-center'>
       {image ? (
@@ -26,10 +29,10 @@ export function MoreInfoHeader({ icon: Icon, name, state, unit, stateColor, imag
         <Icon size={28} aria-hidden='true' style={{ color: stateColor && iconTint(stateColor) }} className='text-[var(--ds-ink-muted)]' />
       )}
       <div className='min-w-0 max-w-full'>
-        <h2 className='truncate text-[22px] font-bold leading-tight'>{name}</h2>
+        <h2 className='text-[22px] font-bold leading-tight wrap-anywhere'>{name}</h2>
         <p className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>
-          {state}
-          {unit && ` ${unit}`}
+          {readableState(state, t)}
+          {unit && !isMissingState(state) && ` ${unit}`}
         </p>
       </div>
     </div>

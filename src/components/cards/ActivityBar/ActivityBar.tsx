@@ -3,13 +3,15 @@ import { useHass } from '@hakit/core';
 import { useEffect, useState, useRef, createElement } from 'react';
 import { useEntities, useEntitiesByDomain } from '@/hooks/useEntities';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
+import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useHaUrl } from '@/hooks/useHaUrl';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { useMoreInfoOptional } from '@/context/MoreInfoContext';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import { resolveIcon } from '@/lib/lucide-icon-map';
 import { useColorResolver } from '@/hooks/useColor';
-import { isActiveState, toggleService } from '@/lib/ha-service';
+import { friendlyName, isActiveState, toggleService } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 import type { ActivityBarConfig, ActivityPill } from '@/types/widget-configs';
 
@@ -101,6 +103,7 @@ export function ActivityBar() {
   const helpers = useHass(s => s.helpers);
   const moreInfo = useMoreInfoOptional();
   const containerRef = useRef<HTMLDivElement>(null);
+  const { squat } = useWidgetSize(containerRef);
   const [isMobile, setIsMobile] = useState(false);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
   const { getWidgetConfig } = useWidgetConfig();
@@ -138,7 +141,12 @@ export function ActivityBar() {
     // Le `template` ne sert qu'aux pastilles sans preset : les configs
     // existantes portent toutes `template: '{state}'` par défaut et perdraient
     // sinon leurs libellés traduits.
+    const missing = isMissingState(entity.state);
     const generic = p.template ? renderTemplate(p.template, entity.state, entity.attributes) : entity.state;
+    // Un préréglage ne sait lire qu'une vraie valeur : sans elle, il dirait « NaN° » ou « Alarme armée ».
+    const label = missing
+      ? `${p.label ?? friendlyName(entity) ?? p.entityId} : ${readableState(entity.state, t).toLowerCase()}`
+      : (preset?.label ?? (p.label ? `${p.label} ${generic}` : generic));
     pills.push({
       id: p.id,
       entityId: p.entityId,
@@ -146,9 +154,9 @@ export function ActivityBar() {
       icon: customIcon ? createElement(customIcon, { size: 18 }) : (preset?.icon ?? <Activity size={18} />),
       // `hideLabel` : pastille icône seule, comme un badge Mushroom sans
       // `content`. Elle l'emporte sur le libellé du preset.
-      label: p.hideLabel ? '' : (preset?.label ?? (p.label ? `${p.label} ${generic}` : generic)),
+      label: p.hideLabel ? '' : label,
       // La couleur choisie dans la config l'emporte sur celle du preset.
-      color: resolveColor(p.color) ?? preset?.color ?? 'var(--ds-ink)',
+      color: (missing ? 'var(--ds-ink-muted)' : (resolveColor(p.color) ?? preset?.color)) ?? 'var(--ds-ink)',
       hideOnMobile: preset?.hideOnMobile,
       action: p.action ?? 'none',
       service: p.service,
@@ -211,7 +219,8 @@ export function ActivityBar() {
     // arrondis, une pastille collée en haut à gauche y serait coupée.
     <div ref={containerRef} className='flex items-center justify-between w-full h-full gap-4 px-1'>
       {visiblePills.length > 0 && (
-        <div className='flex flex-wrap items-center gap-2'>
+        // Une rangée ne montre qu'une ligne : les pastilles en trop se font défiler, sans être rognées.
+        <div className={cn('flex min-w-0 items-center gap-2', squat ? 'overflow-x-auto scrollbar-none *:shrink-0' : 'flex-wrap')}>
           {visiblePills.map(pill => {
             const className = cn(
               'flex h-11 items-center rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] text-[15px] font-semibold text-[var(--ds-ink)]',
@@ -240,7 +249,7 @@ export function ActivityBar() {
 
       {/* Les personnes à droite, masquées quand la place manque */}
       {!isMobile && persons.length > 0 && (
-        <div className='flex items-center gap-2'>
+        <div className='flex shrink-0 items-center gap-2'>
           {persons.slice(0, 3).map(person => (
             <div key={person.id} className='relative' title={person.name}>
               {person.avatar && !failedImages.has(person.id) ? (

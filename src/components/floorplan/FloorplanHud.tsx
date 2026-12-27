@@ -6,6 +6,7 @@ import { useFormats } from '@/hooks/useFormats';
 import { callHAService, friendlyName, toggleService } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { translateOr } from '@/i18n/translate-or';
 
 /** Lisible sur un ciel clair comme sur un ciel de nuit. */
 const ON_SKY = { textShadow: '0 1px 2px rgb(0 0 0 / 0.45), 0 0 18px rgb(0 0 0 / 0.4)' };
@@ -123,7 +124,7 @@ export function StatusChips({
                 ? 'text-[var(--ds-ink-muted)]'
                 : 'text-[var(--ds-good-text)]'
           }
-          label={t(`widgets.alarm.${alarm.state}`).startsWith('widgets.') ? alarm.state : t(`widgets.alarm.${alarm.state}`)}
+          label={translateOr(t, `widgets.alarm.${alarm.state}`, alarm.state)}
           onClick={onAlarm}
         />
       )}
@@ -199,7 +200,7 @@ export function LockBadge({ entityId, entity, at }: { entityId: string; entity?:
   const [asking, setAsking] = useState(false);
   const state = entity?.state ?? 'unavailable';
   const locked = state === 'locked';
-  const label = t(`widgets.lock.${state}`).startsWith('widgets.') ? state : t(`widgets.lock.${state}`);
+  const label = translateOr(t, `widgets.lock.${state}`, state);
   const name = friendlyName(entity) ?? entityId;
   return (
     <div data-floorplan-lock={entityId} className='absolute z-10' style={{ left: `${at.x}%`, top: `${at.y}%`, translate: '-50% -50%' }}>

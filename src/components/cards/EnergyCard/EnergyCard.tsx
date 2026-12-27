@@ -10,6 +10,7 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { EnergyCardConfig } from '@/types/widget-configs';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /** Puissance lisible : « 320 W », « 2,4 kW ». `null` si le capteur n'a pas de valeur. */
 function sensorPower(raw: string | undefined, locale: string): { value: string; unit: string } | null {
@@ -41,9 +42,10 @@ export function EnergyCard() {
   // Les seuils sont des rangées de grille : une, puis deux.
   const size = useWidgetSize(cardRef);
 
-  if (!batteryLevel) return null;
+  if (!batteryLevel) return <MissingEntity icon={Zap} />;
 
   const state = normalizePackState(packState?.state ?? 'idle');
+  const levelKnown = Number.isFinite(parseFloat(batteryLevel.state));
   const level = Math.min(100, Math.max(0, Number(batteryLevel.state) || 0));
   const solar = sensorPower(solarProd?.state, language);
   const home = sensorPower(homeOutput?.state, language);
@@ -78,9 +80,9 @@ export function EnergyCard() {
       <Pill
         icon={BatteryCharging}
         label={t('widgets.energy.battery')}
-        value={`${Math.round(level)} %`}
+        value={levelKnown ? `${Math.round(level)} %` : '—'}
         fill={batteryFill}
-        ink={batteryInk}
+        ink={levelKnown ? batteryInk : 'var(--ds-ink)'}
         ratio={level / 100}
       />
       <Pill icon={Zap} label={t('widgets.energy.grid')} value={asText(grid)} fill='var(--ds-surface-3)' ink='var(--ds-ink)' ratio={1} />
@@ -143,6 +145,10 @@ interface PillProps {
   ratio: number;
 }
 
+/** Trop étroite pour l'icône et la valeur côte à côte : l'icône passe au-dessus. */
+const PILL_CONTENT =
+  'flex w-full min-w-0 items-center gap-2 px-3 text-sm font-semibold @max-[6rem]:flex-col @max-[6rem]:justify-center @max-[6rem]:gap-0 @max-[6rem]:px-1 @max-[6rem]:text-xs @max-[6rem]:*:max-w-full';
+
 function Pill({ icon: Icon, label, value, fill, ink, ratio }: PillProps) {
   const content = (
     <>
@@ -154,13 +160,13 @@ function Pill({ icon: Icon, label, value, fill, ink, ratio }: PillProps) {
     <div
       role='img'
       aria-label={`${label} ${value}`}
-      className='relative flex h-14 min-w-0 items-center overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'
+      className='@container relative flex h-14 min-w-0 items-center overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'
     >
-      <span className='flex min-w-0 items-center gap-2 px-3 text-sm font-semibold'>{content}</span>
+      <span className={PILL_CONTENT}>{content}</span>
       {/* Le même texte dans l'encre du remplissage, coupé au niveau : lisible de part et d'autre du bord. */}
       <span
         aria-hidden='true'
-        className='absolute inset-0 flex min-w-0 items-center gap-2 px-3 text-sm font-semibold'
+        className={cn('absolute inset-0', PILL_CONTENT)}
         style={{ background: fill, color: ink, clipPath: `inset(0 ${100 - Math.round(ratio * 100)}% 0 0 round 9999px)` }}
       >
         {content}

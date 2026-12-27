@@ -239,7 +239,7 @@ function PhoneHome({
 
   return (
     <div className={cn('flex flex-col gap-4 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
-      <div className='flex items-center gap-2'>
+      <div className='flex items-center gap-2 max-[359px]:gap-1'>
         <button
           data-focus-return
           onClick={onMenu}
@@ -330,9 +330,11 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
         onClick={() => choices.length > 1 && setOpen(o => !o)}
         aria-haspopup='listbox'
         aria-expanded={open}
-        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-2 pr-4 text-[15px] font-semibold'
+        title={label}
+        // Petit téléphone : le nom de la page passe avant son icône.
+        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-2 pr-4 text-[15px] font-semibold max-[359px]:gap-1 max-[359px]:px-3 max-[359px]:text-sm'
       >
-        <span className='flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-home)] text-[var(--ds-home-ink)]'>
+        <span className='max-[359px]:hidden flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-home)] text-[var(--ds-home-ink)]'>
           {renderPageIcon(currentPage, '', 16)}
         </span>
         <span className='truncate'>{label}</span>
@@ -398,7 +400,8 @@ function PhoneTabBar({
     <nav
       aria-label={t('layout.phone.navigation')}
       // Des onglets de page en plus peuvent dépasser la largeur : la barre défile alors.
-      className='fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+24px)] z-30 flex h-16 items-center justify-between overflow-x-auto rounded-[32px] bg-[var(--ds-surface-1)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.08)] scrollbar-none'
+      // Couché, elle partage sa rangée avec le mini-lecteur : l'une sur l'autre, elles prenaient la moitié de l'écran.
+      className='fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+24px)] couche:bottom-[calc(env(safe-area-inset-bottom)+12px)] couche:[body:has([data-testid=music-mini-player])_&]:left-[calc(50%+6px)] z-30 flex h-16 items-center justify-between overflow-x-auto rounded-[32px] bg-[var(--ds-surface-1)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.08)] scrollbar-none'
     >
       {tabs
         .filter(tab => tab.show)
@@ -437,9 +440,11 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
       aria-label={current ? undefined : label}
       title={label}
       className={cn(
-        'flex h-12 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold',
+        'flex h-12 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold max-[359px]:text-xs',
         'transition-[background-color,color,padding] duration-200 ease-out motion-reduce:transition-none',
-        current ? 'bg-[var(--ds-tile-on)] pl-4 pr-4 text-[var(--ds-tile-on-ink)]' : 'bg-transparent text-[var(--ds-ink-muted)]'
+        current
+          ? 'bg-[var(--ds-tile-on)] pl-4 pr-4 max-[359px]:px-2 text-[var(--ds-tile-on-ink)]'
+          : 'bg-transparent text-[var(--ds-ink-muted)]'
       )}
     >
       {children}
@@ -448,7 +453,7 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
         aria-hidden={!current}
         className={cn(
           'grid transition-[grid-template-columns,opacity,margin] duration-200 ease-out motion-reduce:transition-none',
-          current ? 'ml-2 grid-cols-[1fr] opacity-100' : 'ml-0 grid-cols-[0fr] opacity-0'
+          current ? 'ml-2 max-[359px]:ml-1 grid-cols-[1fr] opacity-100' : 'ml-0 grid-cols-[0fr] opacity-0'
         )}
       >
         <span className='min-w-0 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap'>{label}</span>

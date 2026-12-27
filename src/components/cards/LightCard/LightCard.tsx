@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { Lightbulb, MoreVertical } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useHass } from '@hakit/core';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
@@ -20,6 +19,7 @@ import { PillSlider } from '@/components/ds/PillSlider';
 import { COLOR_TEMP_TRACK, HUE_TRACK, TRACK_MARKER } from '@/components/ds/light-tracks';
 import { SheetSection } from '@/components/modals/sidebar';
 import { Sheet } from '@/components/ds/Sheet';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /** Convert HA color_temp (mireds) to a 0-100 slider value (warm=0, cool=100) */
 function miredsToSlider(mireds: number, min: number, max: number): number {
@@ -108,11 +108,7 @@ export function LightCard() {
   const widgetSize = useWidgetSize(cardRef);
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Lightbulb} text={t('widgets.light.notFound')} />
-      </div>
-    );
+    return <MissingEntity icon={Lightbulb} text={t('widgets.light.notFound')} />;
   }
 
   const isOn = entity.state === 'on';

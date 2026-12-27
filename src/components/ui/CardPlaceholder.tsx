@@ -17,7 +17,7 @@ interface CardPlaceholderProps {
   tone?: PlaceholderTone;
   /** Sous-titre optionnel : ce que l'utilisateur peut faire pour remplir la card. */
   hint?: string;
-  /** Card écrasée : on ne garde que le texte, la tuile ne rentre plus. */
+  /** Card écrasée : l'icône et le texte seuls, le sous-titre passe dans l'infobulle. */
   compact?: boolean;
 }
 
@@ -31,10 +31,11 @@ export function CardPlaceholder({ icon: Icon, text, tone = 'empty', hint, compac
 
   if (compact) {
     return (
-      <div className='h-full flex items-center justify-center gap-2 px-2'>
+      <div className='h-full flex items-center justify-center gap-2 px-1' title={hint ? `${text}. ${hint}` : text}>
         <Icon size={13} style={{ color }} className={cn('shrink-0', tone === 'loading' && 'animate-pulse')} />
-        <span className='text-xs truncate' style={{ color }}>
+        <span className='text-xs line-clamp-3 min-w-0' style={{ color }}>
           {text}
+          {hint && <span className='sr-only'>. {hint}</span>}
         </span>
       </div>
     );

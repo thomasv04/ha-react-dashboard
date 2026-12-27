@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Play, Pause, Square, LocateFixed, Home, ChevronRight, Battery, MapPin, ListOrdered, ChevronDown } from 'lucide-react';
+import { Play, Pause, Square, LocateFixed, Home, ChevronRight, Battery, MapPin, ListOrdered, ChevronDown, Bot } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { callHAService, friendlyName } from '@/lib/ha-service';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
@@ -10,8 +10,10 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { VacuumCardConfig, VacuumSelectEntity } from '@/types/widget-configs';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { translateOr } from '@/i18n/translate-or';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { SwitchTrack } from '@/components/ds/Switch';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 type VacuumState = 'cleaning' | 'docked' | 'idle' | 'paused' | 'returning' | 'error' | string;
 
@@ -245,11 +247,7 @@ export function VacuumCard() {
 
   const stateKey = (vacuum?.state ?? 'idle') as VacuumState;
 
-  const stateLabel = useMemo(() => {
-    const key = `widgets.vacuum.states.${stateKey}`;
-    const translated = t(key);
-    return translated !== key ? translated : stateKey;
-  }, [stateKey, t]);
+  const stateLabel = translateOr(t, `widgets.vacuum.states.${stateKey}`, stateKey);
 
   const battery = vacuum?.attributes.battery_level as number | undefined;
   const name = config?.name ?? friendlyName(vacuum) ?? t('widgets.vacuum.label');
@@ -304,7 +302,7 @@ export function VacuumCard() {
     }
   }, [stateKey, queueActive, queueIndex, sendSegment]);
 
-  if (!vacuum) return null;
+  if (!vacuum) return <MissingEntity icon={Bot} />;
 
   function call(service: string) {
     if (service === 'stop' || service === 'return_to_base') {

@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { Fan, RefreshCw } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useHass } from '@hakit/core';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
@@ -15,6 +14,7 @@ import { friendlyName } from '@/lib/ha-service';
 import { DeviceTile } from '@/components/ds/DeviceTile';
 import { PillSlider } from '@/components/ds/PillSlider';
 import { Chip } from '@/components/ds/Chip';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /** `FanEntityFeature` — bits utilisés ici */
 const FEATURE_SET_SPEED = 1;
@@ -37,11 +37,7 @@ export function FanCard() {
   const { percentage, setPercentage } = useFanSpeed(entityId, entity?.attributes.percentage as number | undefined);
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Fan} text={t('widgets.fan.notFound')} />
-      </div>
-    );
+    return <MissingEntity icon={Fan} text={t('widgets.fan.notFound')} />;
   }
 
   const isOn = entity.state === 'on';

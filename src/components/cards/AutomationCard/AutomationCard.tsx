@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { Workflow, Clock } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useRelativeTime, JUST_NOW } from '@/hooks/useRelativeTime';
 import { useHass } from '@hakit/core';
@@ -16,6 +15,7 @@ import { useGroupEmbedded } from '@/components/cards/GroupCard/GroupCard';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { friendlyName } from '@/lib/ha-service';
 import { SwitchTrack } from '@/components/ds/Switch';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 export function AutomationCard() {
   const { t } = useI18n();
@@ -36,11 +36,7 @@ export function AutomationCard() {
   const timeEntity = useSafeEntity(timeEntityId ?? '');
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Workflow} text={t('widgets.automation.notFound')} compact={size.compact} />
-      </div>
-    );
+    return <MissingEntity icon={Workflow} text={t('widgets.automation.notFound')} />;
   }
 
   const isOn = entity.state === 'on';

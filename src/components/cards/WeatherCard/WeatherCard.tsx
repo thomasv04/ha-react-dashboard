@@ -10,6 +10,7 @@ import type { WeatherCardConfig } from '@/types/widget-configs';
 import type { WeatherCondition } from '@/types/widget-types';
 import { resolveIcon, isCustomIcon, getCustomIconUrl } from '@/lib/lucide-icon-map';
 import { useI18n } from '@/i18n';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 import { getWeatherLayout } from './weather-layout';
 
 /** L'icône d'une condition, ou celle que l'utilisateur a choisie pour elle. */
@@ -41,11 +42,7 @@ export function WeatherCard() {
   // Booléen dérivé : sinon la card se re-rend à chaque message WebSocket.
   const exists = useHass(s => !!s.entities?.[entityId]);
   if (!exists) {
-    return (
-      <div className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-4'>
-        <Sun size={36} aria-hidden='true' className='text-[var(--ds-ink-muted)]' />
-      </div>
-    );
+    return <MissingEntity icon={Sun} />;
   }
 
   return <WeatherCardInner entityId={entityId} config={config ?? null} />;

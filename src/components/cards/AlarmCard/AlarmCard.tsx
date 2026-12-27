@@ -12,9 +12,12 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { AlarmCardConfig, ArmMode } from '@/types/widget-types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { readableState } from '@/i18n/translate-or';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
+import { TEXT_SCALE } from '@/lib/panel-grid';
 import { useElementBox } from '@/hooks/useWidgetSize';
 import { JUST_NOW, useRelativeTime } from '@/hooks/useRelativeTime';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 type AlarmState =
   | 'disarmed'
@@ -56,7 +59,7 @@ export function getVisual(state: AlarmState, t: (k: string) => string): AlarmVis
     case 'pending':
       return { label: t('widgets.alarm.arming'), Icon: ShieldQuestion, tone: 'pending' };
     default:
-      return { label: state, Icon: ShieldCheck, tone: 'idle' };
+      return { label: readableState(state, t), Icon: ShieldCheck, tone: 'idle' };
   }
 }
 
@@ -174,7 +177,7 @@ function AlarmKeypadModal({
               role='dialog'
               aria-modal='true'
               aria-label={name}
-              className='pointer-events-auto flex w-full max-w-sm flex-col gap-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
+              className='pointer-events-auto flex max-h-full w-full max-w-sm flex-col gap-4 overflow-y-auto overscroll-contain couche:grid couche:max-w-2xl couche:grid-cols-2 couche:content-start couche:gap-3 couche:p-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
             >
               <header className='flex items-center gap-3'>
                 <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-full', PEBBLE[visual.tone])}>
@@ -244,7 +247,8 @@ function AlarmKeypadModal({
 
               {/* ── Numpad ── */}
               {requireCode && (
-                <div className='grid grid-cols-3 gap-2'>
+                // Téléphone couché : le clavier à côté des modes, tout tient sans défiler.
+                <div className='grid grid-cols-3 gap-2 couche:col-start-2 couche:row-span-4 couche:row-start-1'>
                   <Numpad
                     t={t}
                     onCode={setCode}
@@ -454,11 +458,11 @@ export function AlarmCard() {
   const [cardW, setCardW] = useState(300);
   const [cardH, setCardH] = useState(300);
   useElementBox(containerRef, (width, height) => {
-    setCardW(width);
-    setCardH(height);
+    setCardW(width / TEXT_SCALE);
+    setCardH(height / TEXT_SCALE);
   });
 
-  if (!alarm) return null;
+  if (!alarm) return <MissingEntity icon={ShieldQuestion} />;
 
   const visual = getVisual(alarm.state, t);
   const name = config?.name ?? friendlyName(alarm) ?? t('widgets.alarm.label');

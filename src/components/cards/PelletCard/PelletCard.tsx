@@ -10,6 +10,7 @@ import { friendlyName } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 const ROUND = 'flex size-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95';
 
@@ -25,7 +26,7 @@ export function PelletCard() {
   const pellet = useSafeEntity(entityId);
   const helpers = useHass(s => s.helpers);
   const playFeedback = useSoundFeedback();
-  if (!pellet) return null;
+  if (!pellet) return <MissingEntity icon={Flame} />;
 
   const currentTemp = pellet.attributes.current_temperature as number | undefined;
   const targetTemp = pellet.attributes.temperature as number | undefined;

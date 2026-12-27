@@ -559,7 +559,7 @@
     "streamMode": "Mode de streaming",
     "mjpeg": "MJPEG (faible latence)",
     "hls": "HLS (meilleure compression)",
-    "empty": "Aucune caméra configurée. Modifiez ce widget pour en ajouter une.",
+    "empty": "Aucune caméra configurée",
     "dispositions": {
       "default": {
         "label": "Standard"
@@ -915,6 +915,7 @@
   },
   "room": {
     "label": "Pièce",
+    "empty": "Modifiez la tuile pour choisir une pièce.",
     "description": "Carte pièce avec icône, température, humidité et contrôles.",
     "domains": {
       "light": "Lumières",

@@ -7,17 +7,18 @@ import type { SensorCardConfig } from '@/types/widget-configs';
 import { cn, clamp } from '@/lib/utils';
 import { resolveIcon, isCustomIcon, getCustomIconUrl } from '@/lib/lucide-icon-map';
 import { Power, Activity } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useHass } from '@hakit/core';
 import { SparkLine } from '@/components/charts/SparkLine';
 import { SensorGauge } from '@/components/charts/SensorGauge';
 import { BarChart } from '@/components/charts/BarChart';
 import { useSensorHistory } from '@/hooks/useSensorHistory';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useRelativeTime, JUST_NOW } from '@/hooks/useRelativeTime';
 import { friendlyName } from '@/lib/ha-service';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 const DOMAIN_ICONS: Record<string, string> = {
   sensor: 'Activity',
@@ -72,11 +73,7 @@ export function SensorCard() {
   const isCompact = widgetSize.compact;
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Activity} text={t('widgets.sensor.notFound')} />
-      </div>
-    );
+    return <MissingEntity icon={Activity} text={t('widgets.sensor.notFound')} />;
   }
 
   const domain = entityId.split('.')[0];
@@ -119,6 +116,7 @@ export function SensorCard() {
   };
 
   const displayState = (() => {
+    if (isMissingState(state)) return readableState(state, t);
     if (domain === 'binary_sensor')
       return isOn ? (config?.onText ?? t('widgets.sensor.active')) : (config?.offText ?? t('widgets.sensor.inactive'));
     if (isToggleable) return isOn ? t('widgets.light.on') : t('widgets.light.off');

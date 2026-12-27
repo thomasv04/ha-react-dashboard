@@ -204,7 +204,7 @@ function CoverTile({ entityId, stacked }: { entityId: string; stacked: boolean }
   if (!entity) {
     return (
       <div className='flex min-h-[132px] items-center rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4'>
-        <CardPlaceholder icon={Blinds} text={t('widgets.cover.notFound')} />
+        <CardPlaceholder icon={Blinds} text={t('widgets.cover.notFound')} hint={t('common.missingEntityHint')} />
       </div>
     );
   }

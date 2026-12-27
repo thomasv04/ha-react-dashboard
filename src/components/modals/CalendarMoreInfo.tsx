@@ -152,13 +152,15 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
   const monthPane = (
     <section
       data-testid='calendar-month'
-      className='flex min-h-0 flex-col gap-3 self-start rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-[var(--ds-space-4)]'
+      className='flex flex-col gap-3 self-start md:min-h-0 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-[var(--ds-space-4)]'
     >
       <header className='flex items-center justify-between gap-2'>
         <button type='button' className={navBtn} onClick={() => shiftMonth(-1)} aria-label={t('widgets.calendar.moreInfo.prevMonth')}>
           <ChevronLeft size={18} />
         </button>
-        <h3 className='truncate text-xl font-bold text-[var(--ds-accent-text)] first-letter:uppercase'>{monthLabel}</h3>
+        <h3 className='min-w-0 text-center text-lg leading-tight wrap-anywhere sm:text-xl font-bold text-[var(--ds-accent-text)] first-letter:uppercase'>
+          {monthLabel}
+        </h3>
         <button type='button' className={navBtn} onClick={() => shiftMonth(1)} aria-label={t('widgets.calendar.moreInfo.nextMonth')}>
           <ChevronRight size={18} />
         </button>
@@ -220,7 +222,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
   );
 
   const dayPane = (
-    <section data-testid='calendar-day' className='flex min-h-0 flex-1 flex-col gap-3'>
+    <section data-testid='calendar-day' className='flex flex-1 flex-col gap-3 md:min-h-0'>
       <header className='flex items-center justify-between gap-2'>
         <h3 className='truncate text-lg font-bold first-letter:uppercase'>{dayLabel}</h3>
         {view === 'day' && (
@@ -235,7 +237,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
         )}
       </header>
 
-      <ul className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto' style={{ scrollbarWidth: 'none' }}>
+      <ul className='flex flex-1 flex-col gap-2 md:min-h-0 md:overflow-y-auto' style={{ scrollbarWidth: 'none' }}>
         {entityIds.length === 0 ? (
           <li className='py-8 text-center text-[var(--ds-ink-muted)]'>{t('widgets.calendar.noCalendar')}</li>
         ) : error ? (

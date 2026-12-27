@@ -9,6 +9,7 @@ import { MoreInfoHeader } from './MoreInfoHeader';
 import { InfoSidebar, SheetSection, type SidebarModule } from './sidebar';
 import type { LightCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { friendlyName } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 
@@ -42,14 +43,11 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
   // Un seul des deux : pas d'onglets, la section montre celui qui existe.
   const tab: ColorTab = supportsColor && supportsColorTemp ? colorTab : supportsColor ? 'color' : 'color_temp';
 
+  const stateText = isMissingState(entity.state) ? readableState(entity.state, t) : isOn ? t('widgets.light.on') : t('widgets.light.off');
+
   return (
     <div className='flex flex-col gap-3 p-6'>
-      <MoreInfoHeader
-        icon={Lightbulb}
-        name={name}
-        state={isOn ? t('widgets.light.on') : t('widgets.light.off')}
-        stateColor={isOn ? 'var(--ds-warm-light)' : undefined}
-      />
+      <MoreInfoHeader icon={Lightbulb} name={name} state={stateText} stateColor={isOn ? 'var(--ds-warm-light)' : undefined} />
 
       {/* L'interrupteur en grand, l'ampoule dans la pastille. */}
       <SheetSection className='flex justify-center'>
@@ -157,7 +155,7 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
                 type: 'details',
                 title: t('widgets.light.label'),
                 entries: [
-                  { label: t('widgets.light.state'), value: isOn ? t('widgets.light.on') : t('widgets.light.off') },
+                  { label: t('widgets.light.state'), value: stateText },
                   ...(brightness != null ? [{ label: t('widgets.light.brightness'), value: `${brightnessPct} %` }] : []),
                   ...(colorTempKelvin != null ? [{ label: t('widgets.light.colorTemp'), value: `${colorTempKelvin} K` }] : []),
                   ...(hsColor ? [{ label: t('widgets.light.hue'), value: `${hue}°` }] : []),
