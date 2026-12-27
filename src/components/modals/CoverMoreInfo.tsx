@@ -139,11 +139,10 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
         >
           {/* Closed portion */}
           <div
-            className={`absolute top-0 left-0 right-0${dragPosition === null ? ' transition-all duration-500' : ''}`}
+            className={`absolute top-0 left-0 right-0${dragPosition === null ? ' transition-[height] duration-200' : ''}`}
             style={{
               height: `${shownClosedPct}%`,
-              background:
-                'linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 15%, transparent), color-mix(in srgb, var(--ds-accent) 5%, transparent))',
+              background: 'color-mix(in srgb, var(--ds-accent) 12%, transparent)',
             }}
           >
             {/* Slats */}

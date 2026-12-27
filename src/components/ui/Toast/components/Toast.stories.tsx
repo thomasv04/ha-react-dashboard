@@ -216,7 +216,7 @@ function SoundTester() {
           <label
             key={opt.value}
             onClick={() => setSelected(opt.value)}
-            className={`flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer transition-all ${
+            className={`flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer transition-colors ${
               selected === opt.value ? 'gc-inner border border-white/20' : 'border border-transparent hover:bg-white/5'
             }`}
           >
@@ -239,7 +239,7 @@ function SoundTester() {
       {/* Play button */}
       <button
         onClick={handlePlay}
-        className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
+        className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold transition-colors ${
           playing ? 'bg-blue-500/60 scale-95 text-white' : 'bg-blue-500/80 hover:bg-blue-500 text-white'
         }`}
       >

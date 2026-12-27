@@ -96,7 +96,7 @@ function SoundButton({ info }: { info: SoundInfo }) {
   return (
     <button
       onClick={handlePlay}
-      className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all w-full ${
+      className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-colors w-full ${
         playing
           ? 'bg-blue-500/20 border border-blue-400/40 scale-[0.98]'
           : 'gc-inner border border-white/10 hover:border-white/25 hover:bg-white/5'
@@ -136,7 +136,7 @@ function PlayAllButton({ sounds }: { sounds: SoundInfo[] }) {
     <button
       onClick={handlePlayAll}
       disabled={playing}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
         playing ? 'bg-blue-500/40 text-white/60 cursor-wait' : 'bg-blue-500/80 hover:bg-blue-500 text-white cursor-pointer'
       }`}
     >

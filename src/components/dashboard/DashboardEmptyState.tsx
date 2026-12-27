@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { Plus, Rocket } from 'lucide-react';
-import { DURATION_HERO } from '@/lib/motion-tokens';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useIsPhone } from '@/hooks/useIsMobile';
@@ -37,20 +36,14 @@ export function DashboardEmptyState() {
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: DURATION_HERO, ease: 'easeOut' }}
+      <div
         data-testid='empty-state'
         className='flex min-h-[calc(100svh-14rem)] flex-col items-center justify-center gap-8 px-4 text-center'
       >
         <div className='grid grid-cols-3 grid-rows-2 gap-3' style={{ gridAutoFlow: 'dense' }} aria-hidden='true'>
           {GHOSTS.map((g, i) => (
-            <motion.span
+            <span
               key={i}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.1 * i }}
               className='rounded-[var(--ds-radius-lg)] border-2 border-dashed border-[var(--ds-surface-3)] bg-[var(--ds-surface-2)]'
               style={{ gridColumn: `span ${g.w}`, gridRow: `span ${g.h}`, minWidth: g.w * 72, minHeight: g.h * 72 }}
             />
@@ -76,7 +69,7 @@ export function DashboardEmptyState() {
             </button>
           </div>
         )}
-      </motion.div>
+      </div>
 
       <AnimatePresence>{showAddModal && <AddWidgetModal onClose={() => setShowAddModal(false)} />}</AnimatePresence>
     </>

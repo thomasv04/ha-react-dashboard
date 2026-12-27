@@ -1593,7 +1593,7 @@ export function FloorplanView() {
                                 translate: '-50% -50%',
                                 background: colorAlpha(thermalColor(temperature.celsius), 85),
                                 opacity: focusRoom && focusRoom.id !== room.id ? 0.2 : 1,
-                                transition: 'opacity .5s',
+                                transition: 'opacity .2s',
                               }}
                             >
                               {temperature.value.toFixed(1)}°
@@ -1872,7 +1872,7 @@ export function FloorplanView() {
                 if (w && h) setAspect(w / h);
               }}
               className='absolute inset-0 w-full h-full object-contain'
-              style={{ filter: dimmed ? 'brightness(0.5) saturate(0.85)' : undefined, transition: 'filter 1.5s ease' }}
+              style={{ filter: dimmed ? 'brightness(0.5) saturate(0.85)' : undefined, transition: 'filter .3s ease-out' }}
             />
 
             {/* Un seul calque en `screen` plutôt qu'un par halo : les halos

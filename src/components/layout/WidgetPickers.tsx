@@ -255,7 +255,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  className='flex items-center justify-center gap-2 w-full min-h-11 px-3 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-all disabled:opacity-40'
+                  className='flex items-center justify-center gap-2 w-full min-h-11 px-3 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-colors disabled:opacity-40'
                 >
                   <Upload size={13} />
                   {uploading ? t('layout.iconUploading') : t('layout.uploadIcon')}

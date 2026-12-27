@@ -106,7 +106,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
             transition={
               isOn
                 ? { repeat: Infinity, ease: 'linear', duration: Math.max(0.6, 3 - (supportsSpeed ? percentage : 100) / 45) }
-                : { duration: 0.3 }
+                : { duration: 0.2 }
             }
           >
             <Fan size={64} strokeWidth={1.2} />

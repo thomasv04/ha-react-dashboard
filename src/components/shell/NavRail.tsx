@@ -128,7 +128,7 @@ export function NavRail() {
           <span
             aria-hidden='true'
             data-rail-bar
-            className='absolute -left-[18px] h-12 w-1.5 rounded-full bg-[var(--ds-accent)] transition-[top] duration-300 max-sm:hidden'
+            className='absolute -left-[18px] h-12 w-1.5 rounded-full bg-[var(--ds-accent)] transition-[top] duration-200 max-sm:hidden'
             style={{ top: barTop - 24 }}
           />
         )}

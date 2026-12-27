@@ -140,7 +140,7 @@ export function FloorplanItem({
       // élément les reprend. Le clic s'arrête ici : sinon, sur le plan, il
       // poserait une pastille en plus.
       className={cn(
-        'absolute pointer-events-auto transition-opacity duration-500',
+        'absolute pointer-events-auto transition-opacity duration-200',
         faded && 'opacity-20',
         hidden && 'opacity-0',
         alert && 'rounded-full ring-2 ring-red-400 shadow-[0_0_14px_rgba(248,113,113,0.55)]'

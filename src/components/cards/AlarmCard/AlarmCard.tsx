@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DURATION_FAST, DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 import { ShieldCheck, ShieldAlert, ShieldOff, ShieldQuestion, Delete, X, Home, Plane, Moon, LogOut, Check } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { callHAService, friendlyName } from '@/lib/ha-service';
@@ -165,8 +166,8 @@ function AlarmKeypadModal({
           <motion.div
             initial={{ opacity: 0, y: 40, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.96 }}
-            transition={{ type: 'spring', damping: 28, stiffness: 340 }}
+            exit={{ opacity: 0, y: 40, scale: 0.96, transition: { duration: DURATION_FAST } }}
+            transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
             className='fixed inset-0 z-[101] flex items-end sm:items-center justify-center p-3 pointer-events-none'
           >
             <div
@@ -513,7 +514,9 @@ export function AlarmCard() {
             de la card : c'est l'action principale. */}
         <motion.button
           animate={visual.tone === 'alert' || visual.tone === 'pending' ? { scale: [1, 1.06, 1] } : {}}
-          transition={visual.tone === 'alert' || visual.tone === 'pending' ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : {}}
+          transition={
+            visual.tone === 'alert' || visual.tone === 'pending' ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : undefined
+          }
           onClick={e => {
             e.stopPropagation();
             openModal(activeModes[0] ?? 'disarm');

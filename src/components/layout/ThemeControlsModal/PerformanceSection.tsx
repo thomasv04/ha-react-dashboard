@@ -89,7 +89,7 @@ function FPSMeter() {
             {[55, 45, 35, 25, 15].map((threshold, i) => (
               <div
                 key={i}
-                className={`w-1.5 rounded-sm transition-all ${
+                className={`w-1.5 rounded-sm transition-colors ${
                   fps >= threshold
                     ? fps >= 55
                       ? 'bg-[var(--ds-good)] text-[var(--ds-good-ink)]'

@@ -6,7 +6,7 @@ import { useHaUrl } from '@/hooks/useHaUrl';
 import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
 import { callHAService } from '@/lib/ha-service';
 import { pickPlayingMusic } from '@/lib/media-player';
-import { DURATION_ENTRANCE, EASE_OUT } from '@/lib/motion-tokens';
+import { DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 import { useI18n } from '@/i18n';
 
 type Entity = { state: string; attributes?: Record<string, unknown> };
@@ -74,7 +74,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
-          transition={{ duration: DURATION_ENTRANCE, ease: EASE_OUT }}
+          transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
           className='pointer-events-auto absolute bottom-14 right-12 z-[201] w-[380px] rounded-[26px] bg-black/30 p-3 text-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] ring-1 ring-white/10 backdrop-blur-xl'
         >
           <div className='flex items-center gap-3'>

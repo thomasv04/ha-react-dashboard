@@ -1,7 +1,7 @@
 /**
  * Retour tactile dessiné hors React (des `div` posés sur `document.body`, en
  * style inline) : le suivre au doigt ne coûte aucun rendu.
- * - `ripple` : deux ondes qui partent du point de contact ;
+ * - `ripple` : une onde qui part du point de contact ;
  * - `showValueBubble` : la valeur au-dessus du doigt pendant le glisser ;
  * - une vibration de 8 ms chaque fois que la valeur change de cran.
  *
@@ -29,23 +29,20 @@ export function readAccent(el: Element): AccentColors {
 }
 
 export function ripple(x: number, y: number, accent: string, size = 220): void {
-  for (const i of [0, 1]) {
-    const wave = document.createElement('div');
-    wave.style.cssText = `position:fixed; z-index:9998; pointer-events:none; left:${x - size / 2}px; top:${y - size / 2}px; width:${size}px; height:${size}px; border-radius:50%; border:5px solid ${accent}; background:radial-gradient(circle, transparent 55%, color-mix(in srgb, ${accent} 18%, transparent) 100%); box-sizing:border-box; opacity:0;`;
-    document.body.appendChild(wave);
-    try {
-      const animation = wave.animate(
-        [
-          { transform: 'scale(.08)', opacity: 1 },
-          { transform: 'scale(.55)', opacity: 0.75, offset: 0.45 },
-          { transform: 'scale(1)', opacity: 0 },
-        ],
-        { duration: 820, delay: i * 190, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'both' }
-      );
-      animation.onfinish = () => wave.remove();
-    } catch {
-      wave.remove();
-    }
+  const wave = document.createElement('div');
+  wave.style.cssText = `position:fixed; z-index:9998; pointer-events:none; left:${x - size / 2}px; top:${y - size / 2}px; width:${size}px; height:${size}px; border-radius:50%; border:5px solid ${accent}; background:radial-gradient(circle, transparent 55%, color-mix(in srgb, ${accent} 18%, transparent) 100%); box-sizing:border-box; opacity:0;`;
+  document.body.appendChild(wave);
+  try {
+    const animation = wave.animate(
+      [
+        { transform: 'scale(.3)', opacity: 1 },
+        { transform: 'scale(1)', opacity: 0 },
+      ],
+      { duration: 200, easing: 'ease-out', fill: 'both' }
+    );
+    animation.onfinish = () => wave.remove();
+  } catch {
+    wave.remove();
   }
 }
 

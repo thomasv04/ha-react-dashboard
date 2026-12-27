@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { DURATION_FAST, EASE_OUT } from '@/lib/motion-tokens';
 import { X } from 'lucide-react';
 import { useToast, type Toast, type ToastAction } from '@/context/ToastContext';
 import { cn } from '@/lib/utils';
@@ -27,7 +28,7 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
       initial={{ opacity: 0, y: -16, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92, y: -8 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+      transition={{ duration: DURATION_FAST, ease: EASE_OUT }}
       role='status'
       // Le gabarit des feuilles Echo, comme les modales : fond de feuille, grands coins, cibles au doigt.
       className='w-full max-w-md rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet)] p-4 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'

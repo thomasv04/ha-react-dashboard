@@ -96,14 +96,14 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
             <button
               key={e.id}
               onClick={() => setPicked(e.id)}
-              className='w-full flex min-h-14 items-center gap-3 px-3 py-2 rounded-[var(--ds-radius-lg)] text-left transition-all'
+              className='w-full flex min-h-14 items-center gap-3 px-3 py-2 rounded-[var(--ds-radius-lg)] text-left transition-colors'
               style={{
                 background: picked === e.id ? `${meta.color}18` : 'transparent',
                 border: `1px solid ${picked === e.id ? meta.color + '40' : 'transparent'}`,
               }}
             >
               <div
-                className='w-4 h-4 rounded-full shrink-0 flex items-center justify-center border transition-all'
+                className='w-4 h-4 rounded-full shrink-0 flex items-center justify-center border transition-colors'
                 style={{
                   borderColor: picked === e.id ? meta.color : 'var(--ds-surface-3)',
                   background: picked === e.id ? meta.color : 'transparent',
@@ -125,7 +125,7 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
         <button
           onClick={() => picked && onConfirm(picked)}
           disabled={!picked}
-          className='w-full flex h-14 items-center justify-center gap-2 rounded-full text-lg font-bold transition-all'
+          className='w-full flex h-14 items-center justify-center gap-2 rounded-full text-lg font-bold transition-colors'
           style={{
             background: picked ? 'var(--ds-tile-on)' : 'var(--ds-surface-2)',
             border: `1px solid ${picked ? 'var(--ds-tile-on)' : 'var(--ds-surface-3)'}`,

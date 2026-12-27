@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { DURATION_HERO } from '@/lib/motion-tokens';
+import { DURATION_FAST } from '@/lib/motion-tokens';
 import { ChevronsUp, ChevronsDown, Square, Blinds } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
@@ -130,7 +130,7 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
         <div className='h-2 w-16 overflow-hidden rounded-full bg-[var(--ds-surface-3)]'>
           <motion.div
             animate={{ width: `${pos ?? 0}%` }}
-            transition={{ duration: DURATION_HERO }}
+            transition={{ duration: DURATION_FAST }}
             className={cn('h-full rounded-full', isOpen ? 'bg-[var(--ds-tile-on)]' : 'bg-[var(--ds-ink-muted)]')}
           />
         </div>

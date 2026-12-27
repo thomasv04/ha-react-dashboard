@@ -2,7 +2,20 @@
 
 > Stack du projet : **Framer Motion** + **Tailwind CSS v4** + `cn()` utility
 > Aucun fichier `.css` séparé pour les animations — tout passe par Framer Motion `transition` props et classes Tailwind.
-> Le projet utilise déjà `MotionConfig` avec `reducedMotion` dans `App.tsx` et le hook `useLowPowerMotion()`.
+> Le projet utilise déjà `MotionConfig` avec `reducedMotion` dans `DashboardShell.tsx` et le hook `useLowPowerMotion()`.
+
+---
+
+## Règles appliquées dans l'appli
+
+Elles l'emportent sur les fiches plus bas. `src/design/motion.test.ts` les vérifie.
+
+- Un mouvement montre un changement ou un état réel, sinon il n'existe pas.
+- Contrôle : 100 à 200 ms. Menu et panneau : 200 à 300 ms, sortie plus courte que l'entrée.
+- Jamais `transition-all`, ni `EASE_IN` à l'entrée. `EASE_SPRING` seulement après un balayage au doigt.
+- Une boucle signale un état : chargement, lecture, alerte, appareil en marche.
+- Animations réduites (réglage du système ou de l'appli) : plus de glissement, de zoom ni de boucle, tout reste visible. `MotionConfig` et `src/index.css` s'en chargent ; une boucle SVG, WebGL ou canvas passe par `useLowPowerMotion()`.
+- Les mouvements plus longs et leur raison sont listés dans `LONG`, dans le test.
 
 ---
 

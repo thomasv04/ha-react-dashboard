@@ -89,7 +89,7 @@ function Progress({ progress, duration }: { progress: number; duration: number }
   return (
     <div aria-hidden='true' className='h-1.5 shrink-0 overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'>
       <div
-        className='h-full rounded-[var(--ds-radius-pill)] bg-[var(--ds-ink)] transition-[width] duration-1000'
+        className='h-full rounded-[var(--ds-radius-pill)] bg-[var(--ds-ink)] transition-[width] duration-1000 ease-linear'
         style={{ width: `${pct}%` }}
       />
     </div>

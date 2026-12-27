@@ -3,6 +3,7 @@ import { Zap, Sun, Home, PlugZap, BatteryCharging } from 'lucide-react';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { useEntityHistory } from '@/hooks/useEntityHistory';
+import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 import { MoreInfoHeader } from './MoreInfoHeader';
 import { InfoSidebar, type SidebarModule } from './sidebar';
 import { HistoryGraph } from '@/components/charts/HistoryGraph';
@@ -14,8 +15,8 @@ import { iconTint } from '@/lib/accent';
 type HistoryTab = 'battery' | 'solar' | 'grid' | 'home';
 
 function HorizontalBattery({ level, state }: { level: number; state: string }) {
+  const motionAllowed = useLowPowerMotion();
   const color = level > 60 ? '#22c55e' : level > 25 ? '#eab308' : '#ef4444';
-  const colorLight = level > 60 ? '#4ade80' : level > 25 ? '#fbbf24' : '#f87171';
   const isCharging = state === 'charging';
   const isDischarging = state === 'discharging';
 
@@ -32,45 +33,24 @@ function HorizontalBattery({ level, state }: { level: number; state: string }) {
   return (
     <div className='flex items-center gap-6'>
       <svg width={bodyW + termW + 4} height={bodyH} viewBox={`0 0 ${bodyW + termW + 4} ${bodyH}`}>
-        <defs>
-          <linearGradient id='battHGrad' x1='0' y1='0' x2='1' y2='0'>
-            <stop offset='0%' stopColor={color} />
-            <stop offset='100%' stopColor={colorLight} />
-          </linearGradient>
-          <linearGradient id='battHShimmer' x1='0' y1='0' x2='1' y2='0'>
-            <stop offset='0%' stopColor='white' stopOpacity='0' />
-            <stop offset='50%' stopColor='white' stopOpacity='0.12' />
-            <stop offset='100%' stopColor='white' stopOpacity='0' />
-          </linearGradient>
-        </defs>
         {/* Body outline */}
         <rect x='0' y='0' width={bodyW} height={bodyH} rx='10' fill='none' stroke='rgba(255,255,255,0.15)' strokeWidth='2.5' />
         {/* Ghost track */}
         <rect x={pad} y={pad} width={innerW} height={innerH} rx='6' fill='rgba(255,255,255,0.04)' />
         {/* Fill */}
-        <rect
-          x={pad}
-          y={pad}
-          width={fillW}
-          height={innerH}
-          rx='6'
-          fill='url(#battHGrad)'
-          style={{ transition: 'width 1s ease-out', filter: `drop-shadow(0 0 10px ${color}50)` }}
-        />
-        {/* Shimmer */}
-        <rect x={pad} y={pad} width={fillW} height={innerH} rx='6' fill='url(#battHShimmer)' style={{ transition: 'width 1s ease-out' }} />
+        <rect x={pad} y={pad} width={fillW} height={innerH} rx='6' fill={color} style={{ transition: 'width .3s ease-out' }} />
         {/* Terminal nub */}
         <rect x={bodyW + 2} y={(bodyH - termH) / 2} width={termW} height={termH} rx='4' fill='rgba(255,255,255,0.2)' />
         {/* Charging bolt */}
         {isCharging && (
           <polygon points='108,18 88,42 102,42 94,62 118,36 104,36 112,18' fill='white' fillOpacity='0.75'>
-            <animate attributeName='fill-opacity' values='0.5;0.85;0.5' dur='2s' repeatCount='indefinite' />
+            {motionAllowed && <animate attributeName='fill-opacity' values='0.5;0.85;0.5' dur='2s' repeatCount='indefinite' />}
           </polygon>
         )}
         {/* Discharging arrow (pointing left = energy leaving) */}
         {isDischarging && (
           <polygon points='85,40 105,28 105,36 130,36 130,44 105,44 105,52' fill='white' fillOpacity='0.5'>
-            <animate attributeName='fill-opacity' values='0.3;0.65;0.3' dur='1.8s' repeatCount='indefinite' />
+            {motionAllowed && <animate attributeName='fill-opacity' values='0.3;0.65;0.3' dur='1.8s' repeatCount='indefinite' />}
           </polygon>
         )}
       </svg>

@@ -1,6 +1,7 @@
 import { useState, useLayoutEffect, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 import { X } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
@@ -235,7 +236,7 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
         <motion.div
           className='absolute rounded-[var(--ds-radius-lg)] pointer-events-none'
           animate={{ top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+          transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
           style={{ boxShadow: '0 0 0 9999px rgba(0,0,0,0.72)', border: '2px solid rgba(255,255,255,0.55)' }}
         />
 
@@ -246,7 +247,7 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
           className='absolute rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
           data-testid='tour-card'
           animate={{ top: card.top, left: card.left }}
-          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+          transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
           style={{ width: CARD_W }}
           onClick={e => e.stopPropagation()}
         >

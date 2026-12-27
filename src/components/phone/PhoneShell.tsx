@@ -438,7 +438,7 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
       title={label}
       className={cn(
         'flex h-12 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold',
-        'transition-[background-color,color,padding] duration-300 ease-out motion-reduce:transition-none',
+        'transition-[background-color,color,padding] duration-200 ease-out motion-reduce:transition-none',
         current ? 'bg-[var(--ds-tile-on)] pl-4 pr-4 text-[var(--ds-tile-on-ink)]' : 'bg-transparent text-[var(--ds-ink-muted)]'
       )}
     >
@@ -447,7 +447,7 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
       <span
         aria-hidden={!current}
         className={cn(
-          'grid transition-[grid-template-columns,opacity,margin] duration-300 ease-out motion-reduce:transition-none',
+          'grid transition-[grid-template-columns,opacity,margin] duration-200 ease-out motion-reduce:transition-none',
           current ? 'ml-2 grid-cols-[1fr] opacity-100' : 'ml-0 grid-cols-[0fr] opacity-0'
         )}
       >

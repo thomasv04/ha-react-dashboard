@@ -7,7 +7,6 @@ import {
   DURATION_FAST,
   DURATION_NORMAL,
   DURATION_MEDIUM,
-  DURATION_SLOW,
   DURATION_ENTRANCE,
 } from './motion-tokens';
 
@@ -70,26 +69,26 @@ export const sectionStaggerItem: Variants = {
 export const modalEnter: Variants = {
   hidden: { opacity: 0, scale: 0.94, y: 8 },
   visible: { opacity: 1, scale: 1, y: 0, transition: { duration: DURATION_NORMAL, ease: EASE_OUT } },
-  exit: { opacity: 0, scale: 0.94, transition: { duration: 0.22, ease: EASE_IN } },
+  exit: { opacity: 0, scale: 0.94, transition: { duration: DURATION_FAST, ease: EASE_OUT } },
 };
 
 export const modalScrim: Variants = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: DURATION_SLOW, ease: EASE_OUT } },
-  exit: { opacity: 0, transition: { duration: DURATION_SLOW, ease: EASE_OUT } },
+  visible: { opacity: 1, transition: { duration: DURATION_MEDIUM, ease: EASE_OUT } },
+  exit: { opacity: 0, transition: { duration: DURATION_FAST, ease: EASE_OUT } },
 };
 
 export const bottomSheet: Variants = {
   hidden: { y: '100%' },
-  visible: { y: 0, transition: { duration: DURATION_SLOW, ease: EASE_OUT } },
-  exit: { y: '100%', transition: { duration: DURATION_SLOW, ease: EASE_OUT } },
+  visible: { y: 0, transition: { duration: DURATION_MEDIUM, ease: EASE_OUT } },
+  exit: { y: '100%', transition: { duration: DURATION_FAST, ease: EASE_OUT } },
 };
 
 /** Miroir de `bottomSheet` — feuille qui descend du haut de l'écran. */
 export const topSheet: Variants = {
   hidden: { y: '-100%' },
-  visible: { y: 0, transition: { duration: DURATION_SLOW, ease: EASE_OUT } },
-  exit: { y: '-100%', transition: { duration: DURATION_SLOW, ease: EASE_OUT } },
+  visible: { y: 0, transition: { duration: DURATION_MEDIUM, ease: EASE_OUT } },
+  exit: { y: '-100%', transition: { duration: DURATION_FAST, ease: EASE_OUT } },
 };
 
 // ── Navigation ──

@@ -133,7 +133,7 @@ function SoundActionRow({
         disabled={resolved === 'none'}
         className={cn(
           ROUND,
-          'size-11 transition-all',
+          'size-11 transition-[color,background-color,transform]',
           resolved === 'none'
             ? 'cursor-not-allowed text-[var(--ds-ink-muted)] opacity-40'
             : playing

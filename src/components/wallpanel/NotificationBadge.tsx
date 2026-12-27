@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '@/context/NotificationContext';
-import { EASE_OUT, EASE_SINE, DURATION_ENTRANCE } from '@/lib/motion-tokens';
+import { EASE_OUT, EASE_SINE, DURATION_NORMAL } from '@/lib/motion-tokens';
 import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 
 /**
@@ -25,14 +25,14 @@ export function NotificationBadge({ onOpen }: { onOpen: () => void }) {
       }}
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION_ENTRANCE, ease: EASE_OUT }}
+      transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
       className='absolute left-1/2 top-4 z-[16] flex h-11 -translate-x-1/2 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-control)] px-4 text-[var(--ds-control-ink)]'
     >
       <motion.span
+        key={count}
         animate={motionAllowed ? { rotate: [0, -12, 10, -6, 0] } : undefined}
-        // Une sonnerie toutes les six secondes : assez pour accrocher l'œil en
-        // passant devant la tablette, assez rare pour ne pas devenir un tic.
-        transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 6, ease: EASE_SINE }}
+        // Une sonnerie à chaque nouveau compte, puis plus rien : la pastille suffit ensuite.
+        transition={{ duration: 0.6, ease: EASE_SINE }}
         style={{ originY: 0 }}
       >
         <Bell size={18} />

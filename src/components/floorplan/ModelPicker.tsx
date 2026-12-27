@@ -56,7 +56,7 @@ export function ModelPicker({ model, onChange }: { model?: string; onChange: (mo
   const tab = (id: 'url' | 'file', Icon: typeof Link, label: string) => (
     <button
       onClick={() => setMode(id)}
-      className={`flex min-h-11 items-center gap-2 px-3 rounded-md text-xs font-medium transition-all ${
+      className={`flex min-h-11 items-center gap-2 px-3 rounded-md text-xs font-medium transition-colors ${
         mode === id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] border border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
       }`}
     >
@@ -106,7 +106,7 @@ export function ModelPicker({ model, onChange }: { model?: string; onChange: (mo
             <button
               onClick={() => fileInput.current?.click()}
               disabled={uploading}
-              className='flex items-center justify-center gap-2 w-full min-h-11 px-3 py-3 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-all disabled:opacity-40'
+              className='flex items-center justify-center gap-2 w-full min-h-11 px-3 py-3 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-colors disabled:opacity-40'
             >
               <Upload size={13} />
               {uploading ? t('settings.appearance_section.imageUploading') : t('layout.floorplan.modelChoose')}

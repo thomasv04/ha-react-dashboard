@@ -191,7 +191,7 @@ export function PowerBarsModule({ entries }: { entries: PowerBarEntry[] }) {
             </div>
             <div className='h-2.5 overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'>
               <div
-                className='h-full rounded-[var(--ds-radius-pill)] transition-[width] duration-700'
+                className='h-full rounded-[var(--ds-radius-pill)] transition-[width] duration-200'
                 style={{ width: `${(e.value / maxVal) * 100}%`, backgroundColor: e.color }}
               />
             </div>
