@@ -73,7 +73,7 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
       <CameraStage
         entityId={cameraEntityId}
         title={
-          <h2 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>
+          <h2 className='min-w-0 flex-1 break-words text-[1.375rem] font-bold'>
             <CameraName entityId={cameraEntityId} />
           </h2>
         }
@@ -157,8 +157,8 @@ function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string
       />
 
       {/* Mode toggle + refresh */}
-      <div className='flex items-center gap-3 mt-4 mb-6'>
-        <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1'>
+      <div className='flex flex-wrap items-center gap-3 mt-4 mb-6'>
+        <div className='flex max-w-full flex-wrap gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1'>
           {(['stream', 'snapshot'] as const).map(m => (
             <button
               key={m}

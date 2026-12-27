@@ -17,6 +17,7 @@ import { useHAToast } from '@/hooks/useHAToast';
 import { useHAModal } from '@/hooks/useHAModal';
 import { useHANotification } from '@/hooks/useHANotification';
 import { useServiceErrorToast } from '@/hooks/useServiceErrorToast';
+import { useFullTextTitle } from '@/hooks/useFullTextTitle';
 import { useAutoTheme } from '@/hooks/useAutoTheme';
 import { DURATION_FAST, EASE_OUT } from '@/lib/motion-tokens';
 import Dashboard from './Dashboard';
@@ -45,6 +46,7 @@ function HABridges() {
   // `Uncaught (in promise)` dans une console que personne ne regarde.
   useServiceErrorToast();
   useAutoTheme();
+  useFullTextTitle();
   return null;
 }
 

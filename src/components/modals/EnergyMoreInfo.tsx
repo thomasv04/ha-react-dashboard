@@ -97,7 +97,13 @@ function FlowCard({
       <div className='flex-1 min-w-0'>
         <p className='text-[0.9375rem] font-bold text-[var(--ds-ink-muted)]'>{label}</p>
         <p className='text-lg font-semibold text-[var(--ds-ink)]'>
-          {isMissingState(value) ? '—' : value} <span className='text-xs text-[var(--ds-ink-muted)]'>{unit}</span>
+          {isMissingState(value) ? (
+            '—'
+          ) : (
+            <>
+              {value} <span className='text-xs text-[var(--ds-ink-muted)]'>{unit}</span>
+            </>
+          )}
         </p>
       </div>
     </div>
@@ -216,7 +222,7 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
 
         {/* History tabs + graph */}
         <div className='mt-6'>
-          <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit max-w-full mb-4'>
+          <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit max-w-full mb-4 max-[15rem]:flex-wrap'>
             {historyTabs
               .filter(t => t.show)
               .map(tab => (
@@ -241,20 +247,22 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
           <InfoSidebar
             modules={
               [
-                { type: 'powerBalance', production: Number(solarVal) || 0, consumption: Number(homeVal) || 0 },
+                ...(isMissingState(solarVal) || isMissingState(homeVal)
+                  ? []
+                  : [{ type: 'powerBalance', production: Number(solarVal) || 0, consumption: Number(homeVal) || 0 }]),
                 {
                   type: 'powerBars',
                   entries: [
-                    { label: 'Solaire', value: Number(solarVal) || 0, unit: solarUnit, color: '#22c55e' },
-                    { label: 'Réseau', value: Number(gridVal) || 0, unit: gridUnit, color: '#60a5fa' },
-                    { label: 'Maison', value: Number(homeVal) || 0, unit: homeUnit, color: '#f97316' },
-                  ],
+                    { label: 'Solaire', value: Number(solarVal) || 0, unit: solarUnit, color: '#22c55e', state: solarVal },
+                    { label: 'Réseau', value: Number(gridVal) || 0, unit: gridUnit, color: '#60a5fa', state: gridVal },
+                    { label: 'Maison', value: Number(homeVal) || 0, unit: homeUnit, color: '#f97316', state: homeVal },
+                  ].filter(e => !isMissingState(e.state)),
                 },
                 {
                   type: 'details',
                   title: 'Batterie',
                   entries: [
-                    { label: 'Niveau', value: `${level}%` },
+                    { label: 'Niveau', value: known ? `${level}%` : '—' },
                     {
                       label: 'État',
                       value: packState === 'charging' ? 'En charge' : packState === 'discharging' ? 'En décharge' : 'Veille',
@@ -265,7 +273,7 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
                             ? 'text-[var(--ds-heat-ink)]'
                             : 'text-[var(--ds-ink-muted)]',
                     },
-                    ...(gridEntity ? [{ label: 'Puissance réseau', value: `${gridVal} ${gridUnit}` }] : []),
+                    ...(gridEntity ? [{ label: 'Puissance réseau', value: isMissingState(gridVal) ? '—' : `${gridVal} ${gridUnit}` }] : []),
                   ],
                 },
                 { type: 'history', historyHours, onHistoryHoursChange: setHistoryHours },

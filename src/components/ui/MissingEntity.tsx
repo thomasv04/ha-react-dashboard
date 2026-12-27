@@ -18,7 +18,7 @@ export function MissingEntity({ icon, text }: { icon: LucideIcon; text?: string 
         icon={icon}
         text={text ?? t('common.entityNotFound')}
         hint={t('common.missingEntityHint')}
-        compact={size.compact || size.h === 'short'}
+        compact={size.squat || size.w === 'xs' || size.h === 'short'}
       />
     </div>
   );

@@ -36,6 +36,7 @@ import { useCardActions } from '@/hooks/useCardActions';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useStateLabel } from '@/hooks/useStateLabel';
 import { callHAService, friendlyName, isActiveState, toggleService } from '@/lib/ha-service';
+import { useI18n } from '@/i18n';
 import { lightColor } from '@/lib/floorplan';
 import { resolveIcon, isCustomIcon, getCustomIconUrl, useIconCatalog } from '@/lib/lucide-icon-map';
 import { cn } from '@/lib/utils';
@@ -96,6 +97,7 @@ const TOGGLE_DOMAINS = new Set(['light', 'switch', 'fan', 'input_boolean', 'cove
  */
 export function ChipCard() {
   useIconCatalog();
+  const { t } = useI18n();
   const { getWidgetConfig } = useWidgetConfig();
   const widgetId = useWidgetId();
   const config = getWidgetConfig<ChipCardConfig>(widgetId || 'chip');
@@ -158,7 +160,7 @@ export function ChipCard() {
       // Repli juste en dessous.
     }
   }
-  label ??= state === undefined ? '—' : unit ? `${state} ${unit}` : state;
+  label ??= state === undefined ? t('common.entityNotFound') : unit ? `${state} ${unit}` : state;
 
   const unavailable = !entity || state === 'unavailable' || state === 'unknown';
   // Un capteur n'est ni « allumé » ni « éteint » : sa valeur n'a pas à se colorer.
@@ -170,7 +172,9 @@ export function ChipCard() {
   const customIconUrl = config?.icon && isCustomIcon(config.icon) ? getCustomIconUrl(config.icon) : undefined;
   const Icon = customIconUrl ? null : (resolveIcon(config?.icon) ?? defaultIcon(domain, deviceClass, state));
 
-  const title = `${config?.name || friendlyName(entity) || entityId} : ${label}`;
+  const title = entity
+    ? `${config?.name || friendlyName(entity) || entityId} : ${label}`
+    : [config?.name || entityId, label, t('common.missingEntityHint')].filter(Boolean).join(' : ');
 
   return (
     // 44 px au moins : la case du widget rogne ce qui dépasse, donc aussi la zone d'appui de la pastille.

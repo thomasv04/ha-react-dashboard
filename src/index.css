@@ -495,6 +495,20 @@ select option {
   --music-dim: color-mix(in srgb, var(--ds-ink-muted) 80%, var(--ds-ground));
 }
 
+/* Thème clair : sans ces valeurs, l'encre sombre tombe sur des surfaces sombres. La fiche du
+   lecteur (`text-white`, posée sur la pochette) reste sombre dans les deux thèmes. */
+[data-theme='light'] .music-theme:not(.text-white) {
+  --music-raised: var(--ds-surface-2);
+  --music-raised-2: var(--ds-surface-3);
+  --music-highlight: var(--ds-accent-text);
+  --music-highlight-soft: color-mix(in srgb, var(--ds-accent-text) 14%, transparent);
+  --music-line: var(--ds-surface-3);
+  --music-love: var(--ds-alert-text);
+  --music-track: var(--ds-surface-3);
+  --music-shine: var(--ds-surface-3);
+  --music-dim: var(--ds-ink-muted);
+}
+
 /* ── Squelettes de l'appli Musique (maquette « Bibliothèque — chargement ») ── */
 /* Le reflet glisse de droite à gauche sur la surface ; `--music-shine` est posée
    par la racine de l'appli. Classe simple : valable aussi dans la shadow root. */

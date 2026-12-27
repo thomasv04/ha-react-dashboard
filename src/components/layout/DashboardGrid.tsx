@@ -871,7 +871,7 @@ function PanelSection({
                     aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
                     aria-label={t('layout.panel.drag')}
                     title={t('layout.panel.drag')}
-                    className={cn(ROUND, 'group relative size-13 cursor-grab touch-none active:cursor-grabbing')}
+                    className={cn(ROUND, 'group relative size-14.5 cursor-grab touch-none active:cursor-grabbing')}
                   >
                     <GripVertical size={18} />
                     <KeyHint keys={stacked ? '↑ ↓' : '← → ↑ ↓'} className='left-0 top-full z-10 mt-2' />
@@ -892,7 +892,7 @@ function PanelSection({
                     onClick={() => setSettingsOpen(true)}
                     aria-label={t('layout.panel.settings')}
                     title={t('layout.panel.settings')}
-                    className={cn(ROUND, map && 'size-13')}
+                    className={cn(ROUND, map && 'size-14.5')}
                   >
                     <SlidersHorizontal size={18} />
                   </button>
@@ -902,7 +902,7 @@ function PanelSection({
                     onClick={requestEdit}
                     aria-label={t('layout.panel.edit')}
                     title={t('layout.panel.edit')}
-                    className={cn(ROUND, map && 'size-13')}
+                    className={cn(ROUND, map && 'size-14.5')}
                   >
                     <Pencil size={18} />
                   </button>
@@ -1203,7 +1203,10 @@ function StateStyled({
  * trente types de card : la card reste dessous, atténuée, et le voile dit
  * pourquoi. Il laisse passer les appuis — la fiche explique la panne.
  */
-function UnavailableVeil() {
+/** Ces cards écrivent déjà « Indisponible » à la place de l'état : la mention du voile ferait doublon. */
+const SAYS_UNAVAILABLE = new Set(['sensor', 'weather', 'cover', 'lock', 'vacuum', 'tempo', 'chip']);
+
+function UnavailableVeil({ said }: { said: boolean }) {
   const { t } = useI18n();
   return (
     <div
@@ -1211,9 +1214,11 @@ function UnavailableVeil() {
       // La mention en bas à droite : au centre ou en haut, elle cachait le nom de l'appareil ou sa valeur.
       className='pointer-events-none absolute inset-0 z-[5] flex items-end justify-end rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_60%,transparent)] p-3'
     >
-      <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-1 text-xs font-semibold text-[var(--ds-ink)]'>
-        {t('common.unavailable')}
-      </span>
+      {!said && (
+        <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-1 text-xs font-semibold text-[var(--ds-ink)]'>
+          {t('common.unavailable')}
+        </span>
+      )}
     </div>
   );
 }
@@ -1455,7 +1460,9 @@ export function GridItem({
                 {children}
               </MemoChildren>
             </WidgetErrorBoundary>
-            {unavailable && !isEditMode && <UnavailableVeil />}
+            {unavailable && !isEditMode && (
+              <UnavailableVeil said={SAYS_UNAVAILABLE.has(widget.type) || (widget.type === 'automation' && widget.h === 1)} />
+            )}
           </StateStyled>
         </FitHeightCtx.Provider>
       </WidgetIdCtx.Provider>

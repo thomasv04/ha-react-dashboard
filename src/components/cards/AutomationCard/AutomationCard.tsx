@@ -10,6 +10,7 @@ import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { cn } from '@/lib/utils';
 import { resolveIcon, isCustomIcon, getCustomIconUrl } from '@/lib/lucide-icon-map';
 import type { AutomationCardConfig } from '@/types/widget-configs';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useI18n } from '@/i18n';
 import { useGroupEmbedded } from '@/components/cards/GroupCard/GroupCard';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
@@ -40,6 +41,11 @@ export function AutomationCard() {
   }
 
   const isOn = entity.state === 'on';
+  const stateText = isMissingState(entity.state)
+    ? readableState(entity.state, t)
+    : isOn
+      ? t('widgets.automation.active')
+      : t('widgets.automation.inactive');
   const name = config?.name ?? friendlyName(entity) ?? entityId;
 
   // Seule information qui manquait vraiment sur une automatisation : quand
@@ -107,7 +113,7 @@ export function AutomationCard() {
           {!hideTitle && <span className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>}
           <span className='flex min-w-0 items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
             {size.compact ? (
-              <span className='truncate'>{isOn ? t('widgets.automation.active') : t('widgets.automation.inactive')}</span>
+              <span className='truncate'>{stateText}</span>
             ) : (
               <>
                 {!config?.subtitle && <Clock size={13} aria-hidden='true' className='shrink-0' />}

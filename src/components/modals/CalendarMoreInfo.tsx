@@ -277,7 +277,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
 
   return (
     <div className='flex h-full flex-col gap-4 p-6'>
-      <header className='flex flex-wrap items-center justify-between gap-3 pr-16 max-[15rem]:pr-0 max-[15rem]:pt-10'>
+      <header className='flex flex-wrap items-center justify-between gap-3 pr-16 max-[15rem]:pr-0 max-[15rem]:pt-12'>
         <h2 className='flex items-center gap-3 text-[1.375rem] font-bold'>
           <CalendarDays size={26} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
           {config?.name ?? t('widgets.calendar.moreInfo.title')}

@@ -213,7 +213,7 @@ function AlarmKeypadModal({
                       onClick={() => setSelected(m.mode)}
                       aria-pressed={selected === m.mode}
                       className={cn(
-                        'flex min-h-16 flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] text-sm font-semibold transition-colors',
+                        'flex min-h-16 flex-col items-center justify-center gap-1 couche:min-h-12 couche:gap-0 rounded-[var(--ds-radius-lg)] text-sm font-semibold transition-colors',
                         selected === m.mode
                           ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                           : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
@@ -228,7 +228,7 @@ function AlarmKeypadModal({
 
               {/* ── Code display ── */}
               {requireCode && (
-                <div className='flex h-14 items-center justify-between rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4'>
+                <div className='flex h-14 items-center justify-between rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4 couche:h-12'>
                   <span className='flex min-h-[28px] items-center font-mono text-xl tracking-[0.45em]'>
                     {code ? (
                       '•'.repeat(code.length)
@@ -265,7 +265,7 @@ function AlarmKeypadModal({
               {/* ── Confirm button ── */}
               <button
                 onClick={callAlarm}
-                className='flex h-14 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] text-base font-bold text-[var(--ds-tile-on-ink)]'
+                className='flex h-14 items-center justify-center gap-2 couche:h-12 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] text-base font-bold text-[var(--ds-tile-on-ink)]'
               >
                 <selectedCfg.Icon size={18} />
                 {t(selectedCfg.labelKey)}
@@ -491,6 +491,8 @@ export function AlarmCard() {
   // Libellés des modes seulement si chaque segment garde ~92 px (icône +
   // « Désarmer ») : en deçà ils se tronquaient ; les icônes restent.
   const showModeLabels = (cardW - 50) / Math.max(visibleModes.length, 1) >= 92;
+  // Sur une demi-largeur, une seule ligne donnait des segments de 32 px : deux lignes de 44 px, au plus juste.
+  const twoLines = isShort && cardH >= 164 && (cardW - 40) / Math.max(visibleModes.length, 1) < 48;
 
   function openModal(mode: ArmMode) {
     setPendingMode(mode);
@@ -515,7 +517,10 @@ export function AlarmCard() {
           isRow
             ? 'items-center gap-3 px-4'
             : isShort
-              ? cn('flex-wrap content-between items-center gap-3', isTight ? 'p-3' : 'p-[var(--ds-space-4)]')
+              ? cn(
+                  'flex-wrap content-between items-center',
+                  twoLines ? 'gap-x-3 gap-y-2 p-2' : isTight ? 'gap-3 p-3' : 'gap-3 p-[var(--ds-space-4)]'
+                )
               : 'flex-col gap-3 p-[var(--ds-space-4)]'
         )}
       >
@@ -562,12 +567,13 @@ export function AlarmCard() {
         {(isRow || showModes) && visibleModes.length > 0 && (
           <div
             className={cn(
-              'flex shrink-0 rounded-[var(--ds-radius-pill)] p-1',
-              isTight ? 'gap-1' : 'gap-2',
+              'shrink-0',
+              twoLines ? 'grid gap-2' : cn('flex rounded-[var(--ds-radius-pill)] p-1', isTight ? 'gap-1' : 'gap-2'),
               isRow ? 'order-last' : 'order-3',
               isShort && 'w-full',
-              armed ? 'bg-black/20' : 'bg-[var(--ds-surface-1)]'
+              !twoLines && (armed ? 'bg-black/20' : 'bg-[var(--ds-surface-1)]')
             )}
+            style={twoLines ? { gridTemplateColumns: `repeat(${Math.ceil(visibleModes.length / 2)}, minmax(0, 1fr))` } : undefined}
           >
             {visibleModes.slice(0, isRow ? (cardW < 300 ? 2 : 4) : undefined).map(m => {
               const current = m.state === alarm.state;
@@ -589,8 +595,8 @@ export function AlarmCard() {
                         ? 'bg-white text-[var(--ds-tile-on)]'
                         : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
                       : armed
-                        ? 'text-[var(--ds-tile-on-muted)]'
-                        : 'text-[var(--ds-ink-muted)]'
+                        ? cn('text-[var(--ds-tile-on-muted)]', twoLines && 'bg-black/20')
+                        : cn('text-[var(--ds-ink-muted)]', twoLines && 'bg-[var(--ds-surface-1)]')
                   )}
                 >
                   <m.Icon size={16} className='shrink-0' />

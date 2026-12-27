@@ -139,7 +139,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
           onPick={() => setPicking(true)}
         />
       ) : (
-        <header className='flex h-[60px] shrink-0 items-center gap-6 phone:h-11 phone:gap-3'>
+        <header className='flex h-[60px] shrink-0 items-center gap-6 max-[60rem]:gap-3 phone:h-11 phone:gap-3'>
           {sub ? (
             <button
               type='button'
@@ -162,7 +162,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
               <ChevronLeft size={26} aria-hidden='true' />
             </button>
           ) : (
-            <div className='flex shrink-0 items-center gap-6'>
+            <div className='flex shrink-0 items-center gap-6 max-[60rem]:gap-3'>
               <button
                 type='button'
                 onClick={moreInfo?.closeMoreInfo}
@@ -171,13 +171,13 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
               >
                 <Grip size={28} aria-hidden='true' />
               </button>
-              <h2 className='text-[2.375rem] font-semibold leading-none'>{t('widgets.music.title')}</h2>
+              <h2 className='text-[2.375rem] max-[60rem]:text-[1.75rem] font-semibold leading-none'>{t('widgets.music.title')}</h2>
             </div>
           )}
           {!sub && (
             <label
               className={cn(
-                'flex h-[60px] min-w-0 items-center gap-4 rounded-[30px] bg-[var(--ds-surface-2)] pl-6 pr-2 focus-within:shadow-[inset_0_0_0_2px_var(--ds-tile-on)] phone:h-11 phone:gap-2 phone:pl-4',
+                'flex h-[60px] min-w-0 items-center gap-4 rounded-[30px] bg-[var(--ds-surface-2)] pl-6 pr-2 max-[60rem]:gap-2 max-[60rem]:pl-4 focus-within:shadow-[inset_0_0_0_2px_var(--ds-tile-on)] phone:h-11 phone:gap-2 phone:pl-4',
                 global ? 'flex-1' : 'ml-auto w-[520px] shrink'
               )}
             >
@@ -228,7 +228,9 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
             </button>
           )}
           {!phone && (
-            <time className={cn('shrink-0 text-[2.375rem] font-medium text-[var(--music-dim)]', sub && 'ml-auto')}>
+            <time
+              className={cn('shrink-0 text-[2.375rem] max-[60rem]:text-[1.75rem] font-medium text-[var(--music-dim)]', sub && 'ml-auto')}
+            >
               {formatTime(clock)}
             </time>
           )}

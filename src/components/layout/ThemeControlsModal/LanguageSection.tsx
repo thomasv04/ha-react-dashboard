@@ -168,7 +168,7 @@ export function LanguageSection() {
         </div>
 
         <p className='text-sm text-[var(--ds-ink-muted)]'>
-          {Object.keys(overrides).length} override{Object.keys(overrides).length !== 1 ? 's' : ''} active
+          {t('settings.language_section.overridesCount', { value: Object.keys(overrides).length })}
         </p>
       </section>
     </div>

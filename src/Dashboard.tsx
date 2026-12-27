@@ -135,6 +135,8 @@ function DashboardContent() {
             <div
               className={cn(
                 'pt-(--reserve-topbar) pl-3 pr-3 sm:pl-(--reserve-rail) sm:pr-6',
+                // Sur une tablette debout, les outils d'édition passent sur une seconde ligne.
+                isEditMode && 'max-[52rem]:pt-[calc(var(--reserve-topbar)+2rem)]',
                 isFloorplan
                   ? 'h-dvh flex flex-col pb-24 sm:pb-6'
                   : isCameras

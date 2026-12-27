@@ -8,6 +8,7 @@ import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { EnergyCardConfig } from '@/types/widget-configs';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { MissingEntity } from '@/components/ui/MissingEntity';
@@ -52,11 +53,13 @@ export function EnergyCard() {
   const grid = sensorPower(gridInput?.state, language);
 
   const stateLabel =
-    state === 'charging'
-      ? t('widgets.energy.charging')
-      : state === 'discharging'
-        ? t('widgets.energy.discharging')
-        : t('widgets.energy.standby');
+    packState && isMissingState(packState.state)
+      ? readableState(packState.state, t)
+      : state === 'charging'
+        ? t('widgets.energy.charging')
+        : state === 'discharging'
+          ? t('widgets.energy.discharging')
+          : t('widgets.energy.standby');
   const name = config?.name ?? t('widgets.energy.defaultName');
 
   const isRow = size.squat; // 1 rangée : tout sur une ligne

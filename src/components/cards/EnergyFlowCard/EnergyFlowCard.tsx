@@ -6,7 +6,7 @@ import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import { useElementBox, useWidgetSize } from '@/hooks/useWidgetSize';
 import { useI18n } from '@/i18n';
-import { isMissingState } from '@/i18n/translate-or';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useFormats } from '@/hooks/useFormats';
 import { formatPower } from './format-power';
 import { cn, clamp } from '@/lib/utils';
@@ -256,7 +256,7 @@ export function EnergyFlowCard() {
               {selfUseLabel}
             </text>
             <text x={vb.w / 2} y={vb.h / 2 + 33} textAnchor='middle' style={{ fill: 'var(--ds-ink-muted)' }} fontSize={12}>
-              {t('widgets.energy_flow.selfUse')}
+              {isMissingState(homeE?.state) ? readableState(homeE?.state ?? '', t) : t('widgets.energy_flow.selfUse')}
             </text>
 
             {/* Nœuds */}

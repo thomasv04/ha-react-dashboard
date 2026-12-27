@@ -76,11 +76,9 @@ const mockConnection = {
   // Aucun évènement ne circule : on rend un désabonnement inerte.
   subscribeEvents: async (_callback: unknown, _eventType?: string) => () => {},
   subscribeMessage: async () => () => {},
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  // La connexion ne se coupe jamais : ni `disconnected`, ni `ready`, à écouter.
-  addEventListener: (_event: string, _listener: () => void) => {},
-  removeEventListener: (_event: string, _listener: () => void) => {},
+  // La connexion ne se coupe que si un test émet `mock-connection:disconnected` (ou `ready`…) sur `window`.
+  addEventListener: (event: string, listener: () => void) => window.addEventListener(`mock-connection:${event}`, listener),
+  removeEventListener: (event: string, listener: () => void) => window.removeEventListener(`mock-connection:${event}`, listener),
   sendMessagePromise: async (msg: { type?: string; service?: string; domain?: string; target?: { entity_id?: string[] } }) => {
     if (msg.type === 'call_service' && msg.domain === 'calendar' && msg.service === 'get_events') {
       const response: Record<string, { events: unknown[] }> = {};

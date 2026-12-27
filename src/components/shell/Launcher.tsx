@@ -202,7 +202,7 @@ export function Launcher({
                 exit={{ opacity: 0, y: -12, scale: 0.98 }}
                 transition={{ duration: DURATION_FAST }}
               >
-                <section className='sm:w-[340px] shrink-0 overflow-y-auto bg-black/15 p-6 flex flex-col gap-1'>
+                <section className='sm:w-56 lg:w-[340px] shrink-0 overflow-y-auto bg-black/15 p-6 flex flex-col gap-1'>
                   <h2 className='mb-3 text-2xl font-semibold'>{t('layout.shell.favorites')}</h2>
                   {sorted.map(page => {
                     const Icon = pageIcon(page);
@@ -221,7 +221,7 @@ export function Launcher({
 
                 <section className='flex-1 overflow-y-auto p-6'>
                   <h2 className='sr-only'>{t('layout.shell.apps')}</h2>
-                  <div className='grid gap-x-8 sm:grid-cols-2'>
+                  <div className='grid gap-x-8 lg:grid-cols-2'>
                     {panels.map(panel => (
                       <LauncherItem
                         key={panel.id}

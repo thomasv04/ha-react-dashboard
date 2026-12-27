@@ -127,14 +127,17 @@ export function ClockCard() {
     <div className={cn('min-w-0', sideBySide ? 'text-left' : 'text-center')}>
       {!hideTitle && config?.name && <div className='mb-1 truncate text-sm font-semibold text-[var(--ds-ink-muted)]'>{config.name}</div>}
       <div
-        className={cn(
-          'truncate font-light leading-none tracking-tight tabular-nums text-[var(--ds-ink)]',
-          tier === 'sm' ? 'text-3xl' : tier === 'md' ? 'text-5xl' : 'text-[3.5rem]'
-        )}
+        className='whitespace-nowrap font-light leading-none tracking-tight tabular-nums text-[var(--ds-ink)]'
+        // Une heure coupée est fausse : elle rapetisse avec la tuile, selon le nombre de signes à loger.
+        style={{
+          fontSize: `min(${tier === 'sm' ? 1.875 : tier === 'md' ? 3 : 3.5}rem, ${Math.floor((sideBySide ? 90 : 160) / time.length)}cqw)`,
+        }}
       >
         {time}
       </div>
-      {showDate && tier !== 'sm' && <div className='mt-1 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>{date}</div>}
+      {showDate && tier !== 'sm' && (
+        <div className='mt-1 text-balance text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>{date}</div>
+      )}
     </div>
   );
 
@@ -143,7 +146,7 @@ export function ClockCard() {
       ref={cardRef}
       aria-label={`${t('widgets.clock.label')} ${time}`}
       className={cn(
-        'flex h-full select-none items-center justify-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
+        '@container flex h-full select-none items-center justify-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
         tier === 'sm' ? 'gap-3 px-4' : 'p-[var(--ds-space-4)]',
         sideBySide ? 'flex-row gap-4' : 'flex-col gap-2'
       )}

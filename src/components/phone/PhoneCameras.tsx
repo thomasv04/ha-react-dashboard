@@ -198,7 +198,10 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
         <section className='mt-1 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-4'>
           <div className='flex items-center justify-between'>
             <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
-            <button onClick={() => openEvents(null)} className='text-[0.9375rem] font-semibold text-[var(--ds-accent-text)]'>
+            <button
+              onClick={() => openEvents(null)}
+              className='-my-3 min-h-11 px-2 text-[0.9375rem] font-semibold text-[var(--ds-accent-text)]'
+            >
               {t('layout.phone.cameras.seeAll')}
             </button>
           </div>

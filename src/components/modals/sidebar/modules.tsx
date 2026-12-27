@@ -103,8 +103,8 @@ export function AttributesModule({ entityId, exclude = [] }: { entityId: string;
     <SheetSection title={t('common.moreInfo.attributes')}>
       <dl className='flex flex-col gap-2 text-sm'>
         {attrs.map(([key, val]) => (
-          <div key={key} className='flex items-start justify-between gap-3'>
-            <dt className='shrink-0 text-[var(--ds-ink-muted)]'>{key.replace(/_/g, ' ')}</dt>
+          <div key={key} className='flex flex-wrap items-start justify-between gap-3'>
+            <dt className='text-[var(--ds-ink-muted)]'>{key.replace(/_/g, ' ')}</dt>
             <dd className='break-all text-right font-semibold'>{formatAttrValue(val)}</dd>
           </div>
         ))}
@@ -127,7 +127,7 @@ export function DetailsModule({ title, entries }: { title: string; entries: Deta
     <SheetSection title={title}>
       <dl className='flex flex-col gap-2 text-[0.9375rem]'>
         {entries.map(e => (
-          <div key={e.label} className='flex justify-between gap-3'>
+          <div key={e.label} className='flex flex-wrap justify-between gap-3'>
             <dt className='text-[var(--ds-ink-muted)]'>{e.label}</dt>
             <dd className={cn('font-semibold', e.color)}>{e.value}</dd>
           </div>
@@ -177,6 +177,7 @@ export interface PowerBarEntry {
 
 export function PowerBarsModule({ entries }: { entries: PowerBarEntry[] }) {
   const { t } = useI18n();
+  if (entries.length === 0) return null;
   const maxVal = Math.max(...entries.map(e => e.value), 1);
   return (
     <SheetSection title={t('common.moreInfo.breakdown')}>
