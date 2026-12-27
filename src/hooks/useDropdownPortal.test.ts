@@ -44,6 +44,20 @@ describe('useDropdownPortal', () => {
     expect(result.current.open).toBe(true);
   });
 
+  it('closes on scroll only when its field has moved', () => {
+    const { result } = renderHook(() => useDropdownPortal<HTMLElement>());
+    const field = trigger(100);
+    result.current.triggerRef.current = field;
+    act(() => result.current.show());
+
+    act(() => void window.dispatchEvent(new Event('scroll')));
+    expect(result.current.open).toBe(true);
+
+    field.getBoundingClientRect = () => ({ top: 60, bottom: 90, left: 100, width: 200 }) as DOMRect;
+    act(() => void window.dispatchEvent(new Event('scroll')));
+    expect(result.current.open).toBe(false);
+  });
+
   it('closes on Escape without closing the dialog around it, and gives the focus back', () => {
     const onWindow = vi.fn();
     window.addEventListener('keydown', onWindow);

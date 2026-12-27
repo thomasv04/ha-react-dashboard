@@ -64,9 +64,17 @@ export function useDropdownPortal<T extends HTMLElement>({ minWidth = 0 }: { min
       setOpen(false);
     };
     // Au défilement : la position est figée, le menu se décrocherait de son
-    // champ. On ignore le défilement *dans* le menu, qui a sa propre liste.
+    // champ. On ignore le défilement *dans* le menu, qui a sa propre liste, et
+    // celui qui ne bouge pas le champ : son événement arrive parfois juste après
+    // le clic, et le menu se refermait à peine ouvert.
+    const place = () => {
+      const rect = trigger?.getBoundingClientRect();
+      return rect && `${rect.left},${rect.top}`;
+    };
+    const placeAtOpen = place();
     const onScroll = (e: Event) => {
       if (dropRef.current?.contains(e.target as Node)) return;
+      if (placeAtOpen && place() === placeAtOpen) return;
       setOpen(false);
     };
     const onResize = () => setOpen(false);
