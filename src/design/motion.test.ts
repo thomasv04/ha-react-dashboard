@@ -21,9 +21,9 @@ const files = (readdirSync('src', { recursive: true }) as string[])
   .filter(f => /\.tsx?$/.test(f) && !/\.(test|stories)\.tsx?$/.test(f) && !f.startsWith('lib/motion-'));
 
 function problems(file: string, source: string): string[] {
-  const found = [...source.matchAll(/transition-all|transition:\s*['"`]?all\b|\bease-in\b(?!-)|['"]easeIn['"]|\bEASE_IN\b/g)].map(
-    m => m[0]
-  );
+  const found = [
+    ...source.matchAll(/transition-all|transition:\s*['"`]?all\b|\bease-in\b(?!-)|['"]easeIn['"]|\bEASE_IN\b|behavior:\s*['"]smooth['"]/g),
+  ].map(m => m[0]);
   if (!SPRING.includes(file)) found.push(...[...source.matchAll(/type:\s*['"]spring['"]|\bEASE_SPRING\b/g)].map(m => m[0]));
   if (!LONG[file]) {
     const ms = [
@@ -45,6 +45,11 @@ describe('mouvement', () => {
       '1000 ms',
     ]);
     expect(problems('x.tsx', `<a className='transition-colors duration-200 ease-in-out' />`)).toEqual([]);
+  });
+
+  it('refuse un défilement animé qui ignore « réduire les animations »', () => {
+    expect(problems('x.tsx', `el.scrollTo({ behavior: 'smooth' })`)).toEqual(["behavior: 'smooth'"]);
+    expect(problems('x.tsx', `el.scrollTo({ behavior: motionAllowed ? 'smooth' : 'auto' })`)).toEqual([]);
   });
 
   it('reste court, sans rebond ni accélération à l’entrée', () => {

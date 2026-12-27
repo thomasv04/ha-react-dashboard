@@ -1,5 +1,6 @@
 import { createElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useFormats } from '@/hooks/useFormats';
+import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 import { frigateIcon, frigateLabel, type FrigateEvent } from '@/lib/frigate';
 import { clamp, cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
@@ -50,6 +51,7 @@ export function CameraTimeline({
 }) {
   const { t } = useI18n();
   const { formatTime } = useFormats();
+  const motionAllowed = useLowPowerMotion();
   const hintId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
@@ -160,7 +162,7 @@ export function CameraTimeline({
     touched.current = false;
     // Au grand écran, l'heure choisie d'un clic est déjà sous les yeux : la frise ne bouge que si elle n'y est pas.
     if (wide && !selected && at !== null && head > el.scrollLeft && head < el.scrollLeft + el.clientWidth) return;
-    el.scrollTo?.({ left: head - el.clientWidth / 2, behavior: 'smooth' });
+    el.scrollTo?.({ left: head - el.clientWidth / 2, behavior: motionAllowed ? 'smooth' : 'auto' });
     // Seulement au changement d'événement : pendant la lecture, la frise reste où le doigt l'a mise.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id, wide && at]);

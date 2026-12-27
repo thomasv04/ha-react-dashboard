@@ -70,5 +70,12 @@ test('sans le réglage, la batterie en charge s’anime', async ({ page }) => {
   // Sans ce témoin, compter zéro animation au-dessus ne prouverait rien.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await openAll(page);
-  expect(await running(page)).toBeGreaterThan(0);
+  // Une boucle dans la fiche : l'entrée du panneau, elle, ne tourne pas.
+  const loops = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter(a => a.effect!.getComputedTiming().iterations === Infinity).length +
+        document.querySelectorAll('[role="dialog"] :is(animate, animateTransform, animateMotion)').length
+    );
+  await expect.poll(loops).toBeGreaterThan(0);
 });
