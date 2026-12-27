@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  */
 export function Chip({ icon: Icon, label, active, onClick }: { icon?: LucideIcon; label: string; active?: boolean; onClick?: () => void }) {
   const className = cn(
-    'inline-flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-5 text-[15px] font-semibold',
+    'inline-flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[15px] font-semibold',
     active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
   );
   const content = (

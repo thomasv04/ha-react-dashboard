@@ -46,7 +46,7 @@ export function PhoneCamerasField() {
         {chosen.length > 0 && (
           <button
             onClick={() => save([])}
-            className='mt-2 h-11 self-start rounded-full bg-[var(--ds-surface-3)] px-5 text-[15px] font-semibold'
+            className='mt-2 h-11 self-start rounded-full bg-[var(--ds-surface-3)] px-4 text-[15px] font-semibold'
           >
             {t('layout.phone.cameras.settingsReset')}
           </button>

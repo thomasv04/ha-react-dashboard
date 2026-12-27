@@ -80,7 +80,7 @@ function ControlButton({
       aria-label={ctrl.label}
       aria-pressed={active}
       className={cn(
-        '@container flex min-w-9 min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
+        '@container flex min-w-9 min-h-[64px] flex-1 flex-col items-center justify-center gap-2 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
         active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]',
         embedded && 'min-h-[52px]'
       )}
@@ -127,7 +127,7 @@ function LightToggle({
       onClick={handleToggleAll}
       aria-pressed={anyOn}
       className={cn(
-        'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
+        'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-2 rounded-[var(--ds-radius-md)] px-1 text-sm font-semibold transition-colors',
         anyOn ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]',
         embedded && 'min-h-[52px]'
       )}
@@ -238,7 +238,7 @@ export function RoomCard() {
       {hasControls && (
         // Sous 124 px (téléphone de 320 px), la rangée mord sur les marges pour garder trois boutons entiers.
         // Au-delà de ce que la largeur permet à 36 px par bouton, elle défile.
-        <div className='mt-auto flex gap-2 overflow-x-auto scrollbar-none @max-[7.75rem]/room:-mx-1.5 @max-[7.75rem]/room:gap-1'>
+        <div className='mt-auto flex gap-2 overflow-x-auto scrollbar-none @max-[7.75rem]/room:-mx-2 @max-[7.75rem]/room:gap-1'>
           {lightEntities.length > 0 && controls.length === 0 && (
             <LightToggle entityIds={lightEntities} embedded={embedded} soundOverrides={config?.soundOverrides} />
           )}

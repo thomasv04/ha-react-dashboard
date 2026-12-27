@@ -354,7 +354,7 @@ export function WidgetEditModal() {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'h-11 shrink-0 rounded-full px-5 text-[15px] font-semibold',
+                'h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold',
                 activeTab === tab.id
                   ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                   : 'bg-[var(--ds-surface-1)] text-[var(--ds-ink-muted)]'
@@ -429,12 +429,12 @@ export function WidgetEditModal() {
         </div>
 
         <footer className='flex shrink-0 items-center justify-end gap-2 px-6 py-4'>
-          <button onClick={handleClose} className='h-12 rounded-full px-5 text-base font-semibold text-[var(--ds-ink-muted)]'>
+          <button onClick={handleClose} className='h-12 rounded-full px-4 text-base font-semibold text-[var(--ds-ink-muted)]'>
             {t('layout.cancel')}
           </button>
           <button
             onClick={handleSave}
-            className='h-12 rounded-full bg-[var(--ds-tile-on)] px-7 text-base font-bold text-[var(--ds-tile-on-ink)]'
+            className='h-12 rounded-full bg-[var(--ds-tile-on)] px-6 text-base font-bold text-[var(--ds-tile-on-ink)]'
           >
             {t('layout.apply')}
           </button>

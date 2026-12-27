@@ -80,12 +80,12 @@ function FPSMeter() {
 
       <div className='flex items-end gap-3'>
         <span className={`text-5xl font-bold tabular-nums leading-none transition-colors ${color}`}>{fps ?? '··'}</span>
-        <div className='flex flex-col pb-0.5'>
+        <div className='flex flex-col pb-1'>
           <span className='text-[var(--ds-ink-muted)] text-sm leading-tight'>fps</span>
           {measuring && fps !== null && <span className={`text-xs font-medium leading-tight ${color}`}>{label}</span>}
         </div>
         {measuring && fps !== null && (
-          <div className='flex items-end gap-0.5 self-end pb-1 ml-auto'>
+          <div className='flex items-end gap-1 self-end pb-1 ml-auto'>
             {[55, 45, 35, 25, 15].map((threshold, i) => (
               <div
                 key={i}

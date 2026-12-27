@@ -18,7 +18,7 @@ import { EDIT_PANEL_EVENT } from '@/lib/panel-grid';
 import { cn } from '@/lib/utils';
 
 /** Barre d'actions, à droite du bouton du lanceur. */
-const EDIT_BAR = 'fixed top-[30px] left-[96px] sm:left-[116px] right-4 z-50 flex flex-wrap items-center gap-2 pointer-events-none';
+const EDIT_BAR = 'fixed top-[30px] left-[96px] sm:left-[108px] right-4 z-50 flex flex-wrap items-center gap-2 pointer-events-none';
 
 export function EditButton() {
   const { t } = useI18n();
@@ -238,7 +238,7 @@ export function EditButton() {
 
               {/* Actions groupées — n'apparaissent qu'avec une sélection. */}
               {selection.selected.size > 0 && (
-                <div className='flex items-center gap-3 px-2.5 py-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
+                <div className='flex items-center gap-3 px-3 py-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
                   <span className='text-xs font-semibold tabular-nums'>
                     {t('dashboard.selectionCount', { value: selection.selected.size })}
                   </span>
@@ -317,7 +317,7 @@ export function EditButton() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            className='w-[min(90vw,320px)] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] text-[var(--ds-ink)] p-5 shadow-[var(--ds-shadow-sheet)]'
+            className='w-[min(90vw,320px)] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] text-[var(--ds-ink)] p-4 shadow-[var(--ds-shadow-sheet)]'
           >
             <h3 className='text-[var(--ds-ink)] text-sm font-semibold mb-1'>{t('dashboard.pinTitle')}</h3>
             <p className='text-[var(--ds-ink-muted)] text-xs mb-4'>{t('dashboard.pinDesc')}</p>

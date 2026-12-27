@@ -151,7 +151,10 @@ function ModalCard({ modal, onClose }: ModalCardProps) {
       >
         <div aria-hidden='true' className='mx-auto mt-4 h-[5px] w-20 shrink-0 rounded-full bg-[var(--ds-ink-muted)]' />
         {modal.title && (
-          <h2 id='modal-title' className='shrink-0 truncate px-20 pt-5 text-center text-2xl font-semibold sm:px-56'>
+          <h2
+            id='modal-title'
+            className='mx-auto w-full max-w-[calc(100%-160px)] shrink-0 truncate pt-6 text-center text-2xl font-semibold sm:max-w-[calc(100%-448px)]'
+          >
             {modal.title}
           </h2>
         )}
@@ -169,8 +172,8 @@ function ModalCard({ modal, onClose }: ModalCardProps) {
           )}
           {closeButton}
         </div>
-        <div className='min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6 sm:px-10'>
-          <div className='mx-auto max-w-[1200px] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-[22px]'>
+        <div className='min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6 sm:px-8'>
+          <div className='mx-auto max-w-[1200px] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-6'>
             {modal.content && (
               <div className={cn(actions && 'mb-6')}>
                 <ModalContentRenderer content={modal.content} />
@@ -202,7 +205,7 @@ function ModalCard({ modal, onClose }: ModalCardProps) {
         onClick={e => e.stopPropagation()}
         // Le gabarit des feuilles Echo : fond bleu de feuille, grands coins, cibles au doigt.
         className={cn(
-          'w-full rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-[26px] text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]',
+          'w-full rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]',
           widthClass
         )}
         role='dialog'

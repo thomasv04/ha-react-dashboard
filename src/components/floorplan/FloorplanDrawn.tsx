@@ -90,7 +90,7 @@ export function KindGrid<K extends string>({
             onClick={() => onChange(kind)}
             aria-pressed={value === kind}
             className={cn(
-              'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
+              'flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 py-2 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
               value === kind
                 ? 'bg-[var(--ds-surface-3)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
                 : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -123,7 +123,7 @@ export function DrawnList({
   if (!items.length && !add) return null;
   return (
     <div className='flex flex-col gap-2'>
-      <span className='text-xs text-[var(--ds-ink-muted)] px-0.5'>{title}</span>
+      <span className='text-xs text-[var(--ds-ink-muted)] px-1'>{title}</span>
       {items.map(({ id, label, icon: Icon, color }) => (
         <div
           key={id}
@@ -146,7 +146,7 @@ export function DrawnList({
           onClick={add.onArm}
           aria-pressed={add.armed}
           className={cn(
-            'flex items-center justify-center gap-1.5 min-h-11 px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium border transition-colors',
+            'flex items-center justify-center gap-2 min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium border transition-colors',
             add.armed
               ? 'bg-[var(--ds-surface-3)] border-[var(--ds-warm-light)] text-[var(--ds-warm-text)]'
               : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'

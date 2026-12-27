@@ -387,7 +387,7 @@ export function GroupWidgetsTab({ groupId: _groupId, draft, updateField }: Group
                 <button
                   key={meta.type}
                   onClick={() => addChild(meta.type)}
-                  className='flex min-h-14 items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-sheet-section)] px-2.5 text-left'
+                  className='flex min-h-14 items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-sheet-section)] px-3 text-left'
                 >
                   <span
                     className='flex size-9 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] text-white'

@@ -95,7 +95,7 @@ export function AssistSheet({ open, onClose }: { open: boolean; onClose: () => v
             aria-label={t('layout.assist.inputLabel')}
             placeholder={t('layout.assist.placeholder')}
             autoComplete='off'
-            className='h-12 min-w-0 flex-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-5 text-[15px] phone:h-[60px] phone:text-[17px] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]'
+            className='h-12 min-w-0 flex-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] phone:h-[60px] phone:text-[17px] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]'
           />
           {/* Reconnaissance vocale : hors de ce lot — le bouton reste, désactivé. */}
           <button
@@ -137,7 +137,7 @@ function Bubble({ message }: { message: AssistMessage }) {
         role='alert'
         className='flex max-w-[92%] items-start gap-3 self-start rounded-[var(--ds-radius-lg)] border-2 border-[var(--ds-alert)] bg-[var(--ds-sheet-section)] px-4 py-3 text-[15px]'
       >
-        <AlertTriangle size={18} aria-hidden='true' className='mt-0.5 shrink-0 text-[var(--ds-alert-text)]' />
+        <AlertTriangle size={18} aria-hidden='true' className='mt-1 shrink-0 text-[var(--ds-alert-text)]' />
         {t(`layout.assist.errors.${message.kind}`)}
       </div>
     );
@@ -157,7 +157,7 @@ function Bubble({ message }: { message: AssistMessage }) {
           {message.targets.map(target => (
             <li
               key={target.id ?? target.name}
-              className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-1.5 text-sm font-semibold'
+              className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-2 text-sm font-semibold'
             >
               {target.name}
             </li>

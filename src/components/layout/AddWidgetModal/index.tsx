@@ -137,7 +137,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
           {/* ── Recherche et cartes ────────────────────────────────── */}
           <section className='flex min-h-0 min-w-0 flex-col gap-3'>
             <div className='flex shrink-0 items-center gap-3'>
-              <label className='flex h-14 flex-1 items-center gap-3 rounded-full bg-[var(--ds-surface-1)] px-5 text-[var(--ds-ink-muted)] focus-within:outline-2 focus-within:outline-[var(--ds-accent)]'>
+              <label className='flex h-14 flex-1 items-center gap-3 rounded-full bg-[var(--ds-surface-1)] px-4 text-[var(--ds-ink-muted)] focus-within:outline-2 focus-within:outline-[var(--ds-accent)]'>
                 <Search size={20} className='shrink-0' />
                 <input
                   ref={searchRef}

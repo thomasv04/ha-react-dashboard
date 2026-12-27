@@ -97,7 +97,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
     const cameras = [...new Set(events.map(entityOf))];
     const shownEvents = events.filter(e => (!eventCamera || entityOf(e) === eventCamera) && (!eventLabel || e.label === eventLabel));
     return (
-      <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+      <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
         <div className='flex h-11 items-center gap-3'>
           <button
             onClick={() => setFilter({ kind: 'all' })}
@@ -137,7 +137,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   }
 
   return (
-    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+    <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
       <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.cameras')}</h1>
       {frigateDown && (
         <div
@@ -149,7 +149,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
           </span>
           <div className='min-w-0'>
             <p className='text-[15px] font-bold'>{t('layout.phone.cameras.frigateDown')}</p>
-            <p className='mt-0.5 text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.frigateDownHint')}</p>
+            <p className='mt-1 text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.frigateDownHint')}</p>
           </div>
         </div>
       )}
@@ -166,7 +166,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
         </div>
       )}
       {!first ? (
-        <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>
+        <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>
       ) : (
         <div className='flex flex-col gap-2'>
           <CameraTile entityId={first} live onOpen={() => setOpen({ id: first, eventId: null })} />
@@ -181,7 +181,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
       )}
       {/* Frigate tombé ou rien vu : le bloc reste et le dit, au lieu de disparaître. */}
       {(frigateDown || (hasFrigate && status === 'ready' && events.length === 0)) && (
-        <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
+        <section className='mt-1 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-4'>
           <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
           {frigateDown ? (
             <p className='flex items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
@@ -195,7 +195,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
       )}
       {/* Les événements de l'Echo Show : les compteurs, qui ouvrent la liste filtrée, et les derniers. */}
       {!frigateDown && events.length > 0 && (
-        <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
+        <section className='mt-1 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-4'>
           <div className='flex items-center justify-between'>
             <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
             <button onClick={() => openEvents(null)} className='text-[15px] font-semibold text-[var(--ds-accent-text)]'>

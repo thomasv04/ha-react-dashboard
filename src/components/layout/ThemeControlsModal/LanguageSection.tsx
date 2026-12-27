@@ -100,7 +100,7 @@ export function LanguageSection() {
                 const override = overrides[key];
                 const isEditing = editingKey === key;
                 return (
-                  <div key={key} className='grid grid-cols-[2fr_2fr_2fr_auto] items-center gap-2 px-4 py-2.5'>
+                  <div key={key} className='grid grid-cols-[2fr_2fr_2fr_auto] items-center gap-2 px-4 py-3'>
                     <span className='truncate font-mono text-sm text-[var(--ds-ink-muted)]' title={key}>
                       {key}
                     </span>

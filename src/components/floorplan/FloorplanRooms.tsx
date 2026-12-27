@@ -44,19 +44,19 @@ export function RoomNamePopover({
         value={name}
         onChange={e => setName(e.target.value)}
         onFocus={e => e.currentTarget.select()}
-        className='w-full min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-sm bg-[var(--ds-surface-3)] text-[var(--ds-ink)] focus:outline-none focus:border-[var(--ds-accent)]'
+        className='w-full min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-sm bg-[var(--ds-surface-3)] text-[var(--ds-ink)] focus:outline-none focus:border-[var(--ds-accent)]'
       />
       <div className='flex justify-end gap-2'>
         <button
           type='button'
           onClick={onCancel}
-          className='min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs text-[var(--ds-ink-muted)]'
+          className='min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs text-[var(--ds-ink-muted)]'
         >
           {t('common.cancel')}
         </button>
         <button
           type='submit'
-          className='min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]'
+          className='min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]'
         >
           {t('common.add')}
         </button>

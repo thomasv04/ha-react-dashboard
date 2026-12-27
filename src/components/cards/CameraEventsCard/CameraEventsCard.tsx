@@ -26,7 +26,7 @@ function EventTile({ event, now, onOpen }: { event: FrigateEvent; now: number; o
       className='relative aspect-[4/3] w-full overflow-hidden rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] text-left'
     >
       <img src={resolve(frigateMedia(event.id, 'thumbnail.jpg'))} alt='' className='absolute inset-0 size-full object-cover' />
-      <span className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 text-white'>
+      <span className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2 text-white'>
         <span className='block truncate text-[15px] font-bold'>{frigateLabel(t, event.label)}</span>
         <span className='block truncate text-xs opacity-90'>
           {event.camera} · {since === JUST_NOW ? t('widgets.sensor.justNow') : t('widgets.sensor.updatedAgo', { value: since })}
@@ -122,7 +122,7 @@ export function CameraEventsCard() {
             </div>
             {/* `auto-rows-max` : sans lui, les rangées se tassent et les vignettes se recouvrent. */}
             <div
-              className='grid min-h-0 auto-rows-max flex-1 content-start gap-2.5 overflow-y-auto'
+              className='grid min-h-0 auto-rows-max flex-1 content-start gap-2 overflow-y-auto'
               style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, scrollbarWidth: 'none' }}
             >
               {shown.slice(0, 12).map(e => (

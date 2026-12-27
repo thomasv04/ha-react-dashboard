@@ -97,7 +97,7 @@ export function CableOverlay({
           <span
             key={id}
             data-floorplan-cable={id}
-            className='absolute flex items-center gap-1 pl-1.5 pr-2 py-0.5 rounded-full bg-black/65 text-xs font-semibold text-white tabular-nums whitespace-nowrap shadow-lg'
+            className='absolute flex items-center gap-1 pl-2 pr-2 py-1 rounded-full bg-black/65 text-xs font-semibold text-white tabular-nums whitespace-nowrap shadow-lg'
             style={{ left: `${at.x}%`, top: `${at.y}%`, translate: '-50% -50%' }}
           >
             <Icon size={12} style={{ color: CABLE_COLORS[kind] }} />
@@ -142,7 +142,7 @@ export function CablePopover({
     >
       {sources.length > 0 && (
         <div className='flex flex-col gap-1'>
-          <span className='px-0.5 text-xs font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
+          <span className='px-1 text-xs font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
             {t('layout.floorplan.cableEnergySources')}
           </span>
           <div className='flex flex-wrap gap-1'>
@@ -189,7 +189,7 @@ export function CablePopover({
           onClick={() => onChange({ ...cable, invert: !cable.invert })}
           aria-pressed={!!cable.invert}
           className={cn(
-            'flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
+            'flex items-center gap-2 px-2 py-2 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
             cable.invert
               ? 'bg-[var(--ds-surface-3)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
               : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
@@ -200,7 +200,7 @@ export function CablePopover({
         <button
           onClick={onAdd}
           disabled={!cable.entityId}
-          className='ml-auto min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
+          className='ml-auto min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
         >
           {t('common.add')}
         </button>
@@ -274,7 +274,7 @@ export function SolarPopover({
       <button
         onClick={onAdd}
         disabled={!field.entityId}
-        className='ml-auto min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
+        className='ml-auto min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
       >
         {t('common.add')}
       </button>

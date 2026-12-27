@@ -76,7 +76,7 @@ export function PhoneRooms({ onSearch }: { onSearch: () => void }) {
   const shown = floor ? filled.filter(a => a.floor_id === floor) : filled;
 
   return (
-    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+    <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
       <div className='flex items-center justify-between'>
         <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.rooms')}</h1>
         <button
@@ -101,9 +101,9 @@ export function PhoneRooms({ onSearch }: { onSearch: () => void }) {
         </div>
       )}
       {shown.length === 0 ? (
-        <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.empty')}</p>
+        <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.empty')}</p>
       ) : (
-        <div className='grid grid-cols-2 gap-2.5'>
+        <div className='grid grid-cols-2 gap-2'>
           {shown.map(area => (
             <RoomTile key={area.area_id} area={area} onOpen={() => openRoom(area.area_id)} />
           ))}
@@ -143,7 +143,7 @@ function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className='flex h-[118px] flex-col justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-3.5 py-3 text-left'
+      className='flex h-[118px] flex-col justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4 py-3 text-left'
     >
       <span className='flex items-center justify-between'>
         <span
@@ -158,7 +158,7 @@ function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
       </span>
       <span className='min-w-0'>
         <span className='block truncate text-lg font-bold'>{area.name}</span>
-        <span className='mt-px block truncate text-[13px] text-[var(--ds-ink-muted)]'>{label}</span>
+        <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{label}</span>
       </span>
     </button>
   );
@@ -206,17 +206,17 @@ function PhoneRoom({ area, onBack }: { area: Area; onBack: () => void }) {
   ].filter(Boolean);
 
   return (
-    <div className={cn('flex flex-col px-4 pb-[180px]', PHONE_TOP)}>
+    <div className={cn('flex flex-col px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
       <div className='flex h-11 items-center gap-3'>
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
         <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{area.name}</h1>
       </div>
-      {summary.length > 0 && <p className='mt-1.5 text-sm text-[var(--ds-ink-muted)]'>{summary.join(' · ')}</p>}
+      {summary.length > 0 && <p className='mt-1 text-sm text-[var(--ds-ink-muted)]'>{summary.join(' · ')}</p>}
       <div className='mt-3'>
         {built.empty ? (
-          <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.noDevices')}</p>
+          <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.noDevices')}</p>
         ) : (
           // Fournisseurs à part : les tuiles de la pièce ne touchent pas à la configuration du dashboard.
           <PageProvider key={key} initialPages={ROOM_PAGE}>

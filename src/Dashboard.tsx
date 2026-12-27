@@ -134,12 +134,12 @@ function DashboardContent() {
             d'un coup d'œil, sans défiler. */}
             <div
               className={cn(
-                'pt-[112px] pl-3 pr-3 sm:pl-[124px] sm:pr-6',
+                'pt-(--reserve-topbar) pl-3 pr-3 sm:pl-(--reserve-rail) sm:pr-6',
                 isFloorplan
                   ? 'h-dvh flex flex-col pb-24 sm:pb-6'
                   : isCameras
-                    ? 'pb-28 sm:pb-6 lg:flex lg:h-dvh lg:flex-col'
-                    : 'pb-28 sm:pb-6 md:flex md:h-dvh md:flex-col'
+                    ? 'pb-24 sm:pb-6 lg:flex lg:h-dvh lg:flex-col'
+                    : 'pb-24 sm:pb-6 md:flex md:h-dvh md:flex-col'
               )}
             >
               {/* Pastilles d'état de la page — n'occupent aucune place si vides */}

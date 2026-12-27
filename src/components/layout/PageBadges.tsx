@@ -42,7 +42,7 @@ function Badge({ entityId, state, attributes }: { entityId: string; state?: stri
       ref={ref}
       onClick={() => openMoreInfo(entityId, modalTypeFor(entityId), entityId, ref.current?.getBoundingClientRect() ?? null)}
       title={name}
-      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${
+      className={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs transition-colors cursor-pointer ${
         missing
           ? 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
           : 'bg-[var(--ds-surface-3)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
@@ -85,7 +85,7 @@ export function PageBadges() {
   const set = (next: string[]) => updatePage(currentPage.id, { badges: next.length ? next : undefined });
 
   return (
-    <div className='flex flex-wrap items-center gap-1.5 mb-1.5'>
+    <div className='flex flex-wrap items-center gap-2 mb-1'>
       {badges.map(entityId => (
         <div key={entityId} className='relative'>
           <Badge entityId={entityId} state={entities[entityId]?.state} attributes={entities[entityId]?.attributes} />
@@ -105,7 +105,7 @@ export function PageBadges() {
       {isEditMode && !adding && (
         <button
           onClick={() => setAdding(true)}
-          className='touch-target flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-xs transition-colors cursor-pointer'
+          className='touch-target flex items-center gap-1 px-3 py-1 rounded-full border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-xs transition-colors cursor-pointer'
         >
           <Plus size={12} /> {t('layout.badges.add')}
         </button>

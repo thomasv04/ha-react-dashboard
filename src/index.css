@@ -12,6 +12,23 @@
 @custom-variant phone (@media not all and (min-width: 640px) and (min-height: 500px));
 @custom-variant tablet (@media (min-width: 640px) and (min-height: 500px));
 
+/* Place laissée aux barres fixes : taille de l'élément + écarts de l'échelle d'espacement.
+   Changer une barre, c'est changer sa ligne ici. */
+:root {
+  /* Barre du haut : 24 de marge, 64 de haut, 24 dessous. */
+  --reserve-topbar: calc(24px + 64px + 24px);
+  /* Rail de la tablette : 32 de marge, 60 de large, 24 après. */
+  --reserve-rail: calc(32px + 60px + 24px);
+  /* Barre du téléphone : 24 sous elle, 64 de haut, 24 au-dessus. */
+  --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 24px + 64px + 24px);
+  /* La même, 12 d'écart, puis le mini-lecteur (64) et 16 au-dessus. */
+  --reserve-phone-music: calc(env(safe-area-inset-bottom) + 24px + 64px + 12px + 64px + 16px);
+  /* Mini-lecteur de la tablette : 24 sous lui, 96 de haut, 24 au-dessus. */
+  --reserve-music-bar: calc(24px + 96px + 24px);
+  /* Deux boutons de 44 px au coin d'une caméra. */
+  --reserve-camera-actions: calc(12px + 44px + 8px + 44px + 12px);
+}
+
 /* shadcn/ui will append its CSS variables below this line after `npx shadcn init` */
 
 /* ── Performance modes ──────────────────────────────────────────────────────── */
@@ -628,6 +645,7 @@ select option {
   background: rgb(255 255 255 / 0.28);
 }
 .xmas-star-shape {
+  /* Correction optique : l'étoile recouvre le bout de son fil. */
   margin-top: -2px;
   fill: #ffe9a8;
   stroke: #ffe9a8;

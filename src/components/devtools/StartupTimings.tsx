@@ -66,7 +66,7 @@ export function StartupTimings() {
             <span className='text-[15px] text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.toFirstCard')}</span>
           </div>
           <StepBar run={latest} />
-          <ul className='flex flex-col gap-1.5 text-[15px]'>
+          <ul className='flex flex-col gap-2 text-[15px]'>
             {steps(latest).map(step => (
               <li key={step.key} className='flex items-center gap-2'>
                 <span aria-hidden='true' className='size-2.5 shrink-0 rounded-full' style={{ background: step.color }} />

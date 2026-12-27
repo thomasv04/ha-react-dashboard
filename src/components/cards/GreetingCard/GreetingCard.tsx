@@ -81,7 +81,7 @@ export function ClockWidget() {
         )}
       </div>
       {showDate && (
-        <div data-testid='clock-date' className='mt-0.5 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>
+        <div data-testid='clock-date' className='mt-1 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>
           {date}
         </div>
       )}

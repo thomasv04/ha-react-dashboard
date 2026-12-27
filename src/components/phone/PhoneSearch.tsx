@@ -94,12 +94,12 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className={cn('flex flex-col gap-3 px-4 pb-[180px]', PHONE_TOP)}>
-      <div className='flex items-center gap-2.5'>
+    <div className={cn('flex flex-col gap-3 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
+      <div className='flex items-center gap-2'>
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
-        <label className='flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-[var(--ds-surface-2)] pl-4 pr-2 focus-within:ring-2 focus-within:ring-[var(--ds-cool)]'>
+        <label className='flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-4 pr-2 focus-within:ring-2 focus-within:ring-[var(--ds-cool)]'>
           <Search size={18} aria-hidden='true' className='shrink-0 text-[var(--ds-ink-muted)]' />
           <input
             type='search'
@@ -130,7 +130,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
             <button
               key={r}
               onClick={() => setQuery(r)}
-              className='h-11 shrink-0 rounded-full bg-[var(--ds-surface-2)] px-3.5 text-sm font-semibold'
+              className='h-11 shrink-0 rounded-full bg-[var(--ds-surface-2)] px-4 text-sm font-semibold'
             >
               {r}
             </button>
@@ -139,7 +139,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
       )}
 
       {query.trim() && results.length === 0 && (
-        <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>
+        <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>
           {t('layout.phone.search.empty', { query: query.trim() })}
         </p>
       )}

@@ -30,7 +30,7 @@ function HorizontalBattery({ level, state }: { level: number; state: string }) {
   const fillW = (level / 100) * innerW;
 
   return (
-    <div className='flex items-center gap-5'>
+    <div className='flex items-center gap-6'>
       <svg width={bodyW + termW + 4} height={bodyH} viewBox={`0 0 ${bodyW + termW + 4} ${bodyH}`}>
         <defs>
           <linearGradient id='battHGrad' x1='0' y1='0' x2='1' y2='0'>

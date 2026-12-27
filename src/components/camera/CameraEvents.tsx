@@ -59,10 +59,11 @@ export function EventRow({
             aria-hidden='true'
             className='absolute bottom-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-[rgba(7,9,12,0.72)] text-white'
           >
+            {/* Correction optique : le triangle paraît décalé à gauche. */}
             <Play size={11} className='ml-px fill-current' />
           </span>
         ) : (
-          <span className='absolute bottom-1.5 left-1.5 flex h-5 items-center gap-1 rounded-full bg-[rgba(7,9,12,0.72)] px-1.5 text-xs font-semibold text-white'>
+          <span className='absolute bottom-1.5 left-1.5 flex h-5 items-center gap-1 rounded-full bg-[rgba(7,9,12,0.72)] px-2 text-xs font-semibold text-white'>
             <ImageOff size={11} aria-hidden='true' />
             {t('layout.phone.cameras.photo')}
           </span>
@@ -84,7 +85,7 @@ export function EventRow({
         >
           {frigateTitle(t, event)}
         </span>
-        <span className='mt-0.5 block truncate text-[13px] text-[var(--ds-ink-muted)]'>
+        <span className='mt-1 block truncate text-[13px] text-[var(--ds-ink-muted)]'>
           {camera && <>{camera} · </>}
           {showDay && `${day ? t(`layout.phone.cameras.${day}`) : formatDate(new Date(at))} · `}
           {formatTime(new Date(at))}
@@ -170,7 +171,7 @@ export function CameraName({ entityId }: { entityId: string }) {
 export function NoEvents() {
   const { t } = useI18n();
   return (
-    <div className='flex flex-col items-center gap-2 pb-2.5 pt-4 text-center'>
+    <div className='flex flex-col items-center gap-2 pb-2 pt-4 text-center'>
       <span className='flex size-[52px] items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
         <Check size={24} aria-hidden='true' />
       </span>

@@ -84,13 +84,13 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
         streamMode={streamMode}
         posterEntity={posterEntity}
         // Seule, sans liste à sa droite, elle passe sous la croix de la feuille.
-        headerClassName={showList ? 'max-lg:pr-14' : 'pr-14'}
+        headerClassName={showList ? 'max-lg:pr-16' : 'pr-16'}
         className='lg:flex-1'
         frameClassName='lg:max-h-[60vh]'
       />
       {showList && (
         <aside aria-label={t('layout.phone.cameras.cameraEvents')} className='flex flex-col gap-3 lg:w-[340px] lg:shrink-0'>
-          <div className='flex min-h-11 shrink-0 items-center gap-3 lg:pr-14'>
+          <div className='flex min-h-11 shrink-0 items-center gap-3 lg:pr-16'>
             <h3 className='text-lg font-bold'>{t('layout.phone.cameras.events')}</h3>
             <span className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}</span>
           </div>

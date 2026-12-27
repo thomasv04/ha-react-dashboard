@@ -173,7 +173,8 @@ export function ChipCard() {
   const title = `${config?.name || friendlyName(entity) || entityId} : ${label}`;
 
   return (
-    <div className='h-full flex items-center justify-center'>
+    // 44 px au moins : la case du widget rogne ce qui dépasse, donc aussi la zone d'appui de la pastille.
+    <div className='flex h-full min-h-11 min-w-11 items-center justify-center'>
       <button
         ref={ref}
         type='button'
@@ -187,7 +188,7 @@ export function ChipCard() {
           longPress.onPointerDown(e);
         }}
         className={cn(
-          'touch-target flex cursor-pointer select-none items-center gap-[0.4em] whitespace-nowrap rounded-[var(--ds-radius-pill)] px-[0.9em] py-[0.45em] transition-colors',
+          'touch-target flex cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] px-3 py-2 transition-colors',
           active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
           unavailable && 'opacity-45'
         )}

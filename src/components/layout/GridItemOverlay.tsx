@@ -140,7 +140,7 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onM
           className={cn(
             'line-clamp-2 min-w-0 pl-1 font-semibold',
             squat ? 'flex-1 text-xs' : 'text-sm',
-            !squat && (narrow ? 'w-full' : 'pt-1.5')
+            !squat && (narrow ? 'w-full' : 'pt-2')
           )}
         >
           {label}
@@ -181,7 +181,7 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onM
         // Recouvre toute la tuile : sur une tuile d'une rangée, une boîte posée dans
         // le flux débordait sous le calque des voisines, qui interceptaient les appuis.
         <div
-          className='absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2 text-[var(--ds-ink)]'
+          className='absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2 text-[var(--ds-ink)]'
           onPointerDown={keep}
         >
           <span className='text-center text-sm font-semibold'>{t('layout.removeWidgetConfirm')}</span>
@@ -209,7 +209,7 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onM
           onPointerDown={keep}
           onClick={() => (hasDispositions ? setEditingWidgetId(id) : cycleSize(id))}
           className={cn(
-            'touch-target flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] px-3 text-sm font-semibold',
+            'touch-target flex h-9 shrink-0 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] px-3 text-sm font-semibold',
             squat && widget.w < 4 && 'hidden'
           )}
           title={hasDispositions ? t('layout.layout') : t('layout.changeSize')}

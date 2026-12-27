@@ -59,7 +59,7 @@ export function HAThemeImport() {
         <div className='flex items-center gap-2 mb-3'>
           <button
             onClick={() => setTheme(HA_THEME_ID)}
-            className={`flex h-12 flex-1 cursor-pointer items-center gap-2 rounded-full px-5 text-base font-semibold ${
+            className={`flex h-12 flex-1 cursor-pointer items-center gap-2 rounded-full px-4 text-base font-semibold ${
               themeId === HA_THEME_ID
                 ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                 : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -82,7 +82,7 @@ export function HAThemeImport() {
         <button
           onClick={load}
           disabled={loading}
-          className='flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-5 text-base font-semibold text-[var(--ds-ink)] disabled:opacity-40'
+          className='flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-base font-semibold text-[var(--ds-ink)] disabled:opacity-40'
         >
           <Download size={16} />
           {loading ? t('common.loading') : t('settings.appearance_section.haThemeLoad')}
@@ -99,7 +99,7 @@ export function HAThemeImport() {
             >
               {/* Aperçu : fond, accent, texte — de quoi reconnaître le thème
                   sans l'appliquer. */}
-              <span className='flex gap-0.5 flex-shrink-0'>
+              <span className='flex gap-1 flex-shrink-0'>
                 {[theme.tokens.bgPrimary, theme.tokens.accent, theme.tokens.textPrimary].map((c, i) => (
                   <span key={i} className='w-3 h-5 rounded-sm border border-[var(--ds-surface-3)]' style={{ backgroundColor: c }} />
                 ))}

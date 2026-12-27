@@ -83,7 +83,7 @@ export function CameraPlayer({
         )}
       </ZoomPan>
       {(!live || !still || still.label) && (
-        <span className='pointer-events-none absolute left-4 top-3.5 flex h-7 items-center gap-1.5 rounded-full bg-[rgba(7,9,12,0.66)] px-2.5 text-[13px] font-semibold'>
+        <span className='pointer-events-none absolute left-4 top-3.5 flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[13px] font-semibold'>
           {!selected && at !== null ? (
             <>
               <History size={14} aria-hidden='true' />
@@ -115,7 +115,7 @@ export function CameraPlayer({
         </button>
       )}
       {description && (
-        <p className='pointer-events-none absolute inset-x-0 bottom-0 line-clamp-3 bg-[linear-gradient(transparent,rgba(0,0,0,0.6))] pb-4 pl-4 pr-[120px] pt-8 text-[15px] font-semibold leading-snug'>
+        <p className='pointer-events-none absolute inset-x-0 bottom-0 line-clamp-3 bg-[linear-gradient(transparent,rgba(0,0,0,0.6))] pb-4 pl-4 pr-(--reserve-camera-actions) pt-8 text-[15px] font-semibold leading-snug'>
           {description}
         </p>
       )}

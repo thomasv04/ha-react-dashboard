@@ -171,7 +171,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
               onClick={() => onToggle(room.id)}
               aria-pressed={isSelected}
               className={cn(
-                'relative flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-2 py-3 text-sm font-semibold',
+                'relative flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-[var(--ds-radius-md)] px-2 py-3 text-sm font-semibold',
                 isSelected ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
               )}
             >
@@ -393,7 +393,7 @@ export function VacuumCard() {
               <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{stateLabel}</div>
             </div>
             {battery !== undefined && (
-              <div className='flex shrink-0 items-center gap-1.5 text-sm text-[var(--ds-ink-muted)]'>
+              <div className='flex shrink-0 items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
                 <span>{battery} %</span>
                 <Battery size={18} aria-hidden='true' style={{ color: batteryColor }} />
               </div>
@@ -403,7 +403,7 @@ export function VacuumCard() {
           {/* Ménage pièce par pièce : où en est la file */}
           {/* eslint-disable-next-line react-hooks/refs */}
           {queueActive && queueRef.current.length > 0 && (
-            <div className='flex h-9 items-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3.5 text-sm font-semibold'>
+            <div className='flex h-9 items-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'>
               <ListOrdered size={16} aria-hidden='true' className='text-[var(--ds-accent-text)]' />
               {/* eslint-disable-next-line react-hooks/refs */}
               {t('widgets.vacuum.queueProgress', { current: queueIndex + 1, total: queueRef.current.length })}

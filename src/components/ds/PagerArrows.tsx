@@ -44,7 +44,7 @@ export function PagerArrows({
           onClick={onMore}
           aria-label={labels.more}
           title={labels.more}
-          className={cn(base, 'w-11 rounded-2xl', onPrev && onNext && 'ml-2.5')}
+          className={cn(base, 'w-11 rounded-2xl', onPrev && onNext && 'ml-2')}
         >
           <MoreVertical size={16} />
         </button>

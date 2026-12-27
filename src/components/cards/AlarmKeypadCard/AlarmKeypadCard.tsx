@@ -64,7 +64,7 @@ export function AlarmKeypadCard() {
           <div className={cn('truncate text-sm', alert ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-ink-muted)]')}>{visual.label}</div>
         </div>
       </div>
-      <div aria-hidden='true' className='flex justify-center gap-3.5 py-1'>
+      <div aria-hidden='true' className='flex justify-center gap-4 py-1'>
         {Array.from({ length: Math.max(4, code.length) }, (_, i) => (
           <span key={i} className={cn('size-3.5 rounded-full', i < code.length ? 'bg-[var(--ds-ink)]' : 'bg-[var(--ds-surface-3)]')} />
         ))}

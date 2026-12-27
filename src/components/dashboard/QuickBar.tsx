@@ -110,7 +110,7 @@ function QuickBarPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
         transition={{ duration: DURATION_FAST }}
         className='fixed top-[12vh] left-1/2 -translate-x-1/2 z-[101] w-[min(92vw,560px)] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] overflow-hidden'
       >
-        <div className='flex items-center gap-2.5 px-4 py-3 border-0 border-b border-[var(--ds-field-border)]'>
+        <div className='flex items-center gap-2 px-4 py-3 border-0 border-b border-[var(--ds-field-border)]'>
           {mode === 'entity' ? (
             <Zap size={15} className='text-[var(--ds-ink-muted)]' />
           ) : (

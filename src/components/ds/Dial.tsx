@@ -231,7 +231,7 @@ export function Dial<T extends string>({
         <div
           className={cn(
             'absolute inset-0 flex flex-col items-center justify-center',
-            visible[0] ? 'pb-[12%] @min-[13rem]:pb-[24%]' : 'pb-[12%]'
+            visible[0] ? '-translate-y-[6cqw] @min-[13rem]:-translate-y-[12cqw]' : '-translate-y-[6cqw]'
           )}
           role='status'
         >
@@ -263,10 +263,10 @@ export function Dial<T extends string>({
                   onClick={() => onModeChange?.(i === 1 && modes ? modes[(index + 1) % modes.length].id : m.id)}
                   className={cn(
                     i === 1
-                      ? "relative rounded-full bg-[var(--ds-surface-3)] px-[7cqw] py-[2.2cqw] text-[max(14px,4.6cqw)] font-medium text-[var(--ds-ink)] after:absolute after:-inset-x-2 after:top-0 after:h-11 after:content-['']"
+                      ? "relative rounded-full bg-[var(--ds-surface-3)] px-4 py-1 text-[max(14px,4.6cqw)] font-medium text-[var(--ds-ink)] after:absolute after:-inset-x-2 after:top-0 after:h-11 after:content-['']"
                       : "absolute left-1/2 min-w-11 -translate-x-1/2 text-[var(--ds-ink-muted)] after:absolute after:content-[''] @max-[13rem]:hidden",
                     // 8 px au-dessus du mode actif, zone tactile vers le haut.
-                    i === 0 && 'bottom-full mb-[max(4px,1.6cqw)] after:-inset-x-2 after:bottom-0 after:h-11',
+                    i === 0 && 'bottom-full mb-1 after:-inset-x-2 after:bottom-0 after:h-11',
                     // Le bord de la tuile est trop proche pour 44 px : la zone du suivant
                     // remonte sur le mode actif, dont l'appui fait déjà la même chose.
                     i === 2 &&

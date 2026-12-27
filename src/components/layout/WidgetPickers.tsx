@@ -351,7 +351,7 @@ export function GradientPicker({ value, onChange, label }: { value: string; onCh
         type='button'
         onClick={toggle}
         aria-expanded={open}
-        className='flex h-12 w-full items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] pl-2.5 pr-4 text-left'
+        className='flex h-12 w-full items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] pl-2 pr-4 text-left'
       >
         <span
           className='size-7 shrink-0 rounded-[var(--ds-radius-sm)]'

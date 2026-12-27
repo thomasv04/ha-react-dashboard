@@ -69,7 +69,7 @@ function WallPanelEditActions({ onSave }: { onSave?: WallPanelSave }) {
       <div className='fixed top-4 right-4 z-[210] flex items-center gap-2'>
         <button
           onClick={() => setShowAddModal(true)}
-          className='flex h-12 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-5 text-base font-semibold text-[var(--ds-ink)]'
+          className='flex h-12 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-base font-semibold text-[var(--ds-ink)]'
         >
           <Plus size={18} />
           {t('layout.panel.addTile')}

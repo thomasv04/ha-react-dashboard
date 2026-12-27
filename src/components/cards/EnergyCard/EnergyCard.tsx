@@ -66,7 +66,7 @@ export function EnergyCard() {
   const batteryInk = level > 25 ? 'var(--ds-good-ink)' : '#ffffff';
 
   const pills = (
-    <div className={cn('grid shrink-0 gap-2.5', isRow ? 'flex-1 grid-cols-3' : 'grid-cols-3')}>
+    <div className={cn('grid shrink-0 gap-2', isRow ? 'flex-1 grid-cols-3' : 'grid-cols-3')}>
       <Pill
         icon={House}
         label={t('widgets.energy.home')}
@@ -156,11 +156,11 @@ function Pill({ icon: Icon, label, value, fill, ink, ratio }: PillProps) {
       aria-label={`${label} ${value}`}
       className='relative flex h-14 min-w-0 items-center overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'
     >
-      <span className='flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'>{content}</span>
+      <span className='flex min-w-0 items-center gap-2 px-3 text-sm font-semibold'>{content}</span>
       {/* Le même texte dans l'encre du remplissage, coupé au niveau : lisible de part et d'autre du bord. */}
       <span
         aria-hidden='true'
-        className='absolute inset-0 flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'
+        className='absolute inset-0 flex min-w-0 items-center gap-2 px-3 text-sm font-semibold'
         style={{ background: fill, color: ink, clipPath: `inset(0 ${100 - Math.round(ratio * 100)}% 0 0 round 9999px)` }}
       >
         {content}

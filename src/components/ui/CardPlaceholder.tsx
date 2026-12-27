@@ -43,7 +43,7 @@ export function CardPlaceholder({ icon: Icon, text, tone = 'empty', hint, compac
   }
 
   return (
-    <div className='h-full flex flex-col items-center justify-center gap-2.5 px-3 text-center'>
+    <div className='h-full flex flex-col items-center justify-center gap-2 px-3 text-center'>
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -64,7 +64,7 @@ export function CardPlaceholder({ icon: Icon, text, tone = 'empty', hint, compac
         <Icon size={19} strokeWidth={1.6} className={cn('relative', tone === 'loading' && 'animate-pulse')} style={{ color }} />
       </motion.div>
 
-      <div className='flex flex-col gap-0.5 min-w-0'>
+      <div className='flex flex-col gap-1 min-w-0'>
         <span className='text-sm font-medium leading-tight' style={{ color }}>
           {text}
         </span>

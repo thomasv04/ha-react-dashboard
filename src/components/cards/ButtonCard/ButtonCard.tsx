@@ -152,13 +152,13 @@ export function ButtonCard() {
           <div className='flex gap-2'>
             <button
               onClick={cancelConfirm}
-              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-5 text-sm font-semibold'
+              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
             >
               {t('widgets.button.cancel')}
             </button>
             <button
               onClick={handlePress}
-              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] px-5 text-sm font-bold text-[var(--ds-tile-on-ink)]'
+              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] px-4 text-sm font-bold text-[var(--ds-tile-on-ink)]'
             >
               {t('widgets.button.confirm')}
             </button>

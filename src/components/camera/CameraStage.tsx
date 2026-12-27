@@ -37,7 +37,7 @@ export function FrigateNotice({ state }: { state: 'down' | 'none' }) {
       />
       <div className='min-w-0'>
         <p className='text-[15px] font-bold'>{t(down ? 'layout.phone.cameras.frigateDown' : 'layout.cameras.notFrigate')}</p>
-        <p className='mt-0.5 text-[13px] text-[var(--ds-ink-muted)]'>
+        <p className='mt-1 text-[13px] text-[var(--ds-ink-muted)]'>
           {t(down ? 'layout.cameras.downHint' : 'layout.cameras.notFrigateHint')}
         </p>
       </div>
@@ -186,7 +186,7 @@ export function CameraStage({
       {frigateState !== 'ok' && <FrigateNotice state={frigateState} />}
       {/* Frigate qui rate une interrogation : les événements déjà là restent, et le clip en cours avec eux. */}
       {(frigateState === 'ok' || (frigateState === 'down' && events.length > 0)) && (
-        <div className='flex shrink-0 flex-col gap-1.5'>
+        <div className='flex shrink-0 flex-col gap-2'>
           <div className='flex items-center gap-4'>
             <CameraControls playback={playback} compact />
             <CameraTimeline

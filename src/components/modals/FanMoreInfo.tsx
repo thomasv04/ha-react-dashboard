@@ -139,7 +139,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
             <button
               onClick={() => call('oscillate', { oscillating: !oscillating })}
               aria-pressed={oscillating}
-              className={`flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-5 text-[15px] font-semibold ${
+              className={`flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[15px] font-semibold ${
                 oscillating ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-sheet-section)]'
               }`}
             >
@@ -150,7 +150,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
           {supportsDirection && (
             <button
               onClick={() => call('set_direction', { direction: direction === 'forward' ? 'reverse' : 'forward' })}
-              className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-5 text-[15px] font-semibold'
+              className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] font-semibold'
             >
               {direction === 'forward' ? <RotateCw size={15} /> : <RotateCcw size={15} />}
               {direction === 'forward' ? t('widgets.fan.forward') : t('widgets.fan.reverse')}

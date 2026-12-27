@@ -116,7 +116,7 @@ export function NavRail() {
         className={cn(
           'fixed z-40 flex items-center gap-3',
           // Tablette : colonne à gauche. Téléphone : bande en bas, la largeur manque.
-          'left-6 sm:left-10 top-[112px] flex-col',
+          'left-6 sm:left-8 top-(--reserve-topbar) flex-col',
           'max-sm:top-auto max-sm:bottom-3 max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:flex-row'
         )}
         ref={navRef}
@@ -142,15 +142,16 @@ export function NavRail() {
           <Home size={26} />
         </button>
 
+        {/* Correction optique : 64 px de large, centrés sous le bouton d'accueil de 60 px. */}
         <div
           data-tour='pages'
-          className='flex max-h-[calc(100dvh-220px)] gap-2 overflow-auto scrollbar-none rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] p-1.5 sm:flex-col max-sm:max-w-[calc(100vw-110px)]'
+          className='flex max-h-[calc(100dvh-220px)] gap-2 overflow-auto scrollbar-none rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] p-2 sm:-mx-0.5 sm:flex-col max-sm:max-w-[calc(100vw-110px)]'
         >
           {others.map((page, index) => {
             const isActive = page.id === currentPageId;
             const Icon = pageIcon(page);
             return (
-              <div key={page.id} className='relative flex flex-col items-center gap-1.5 max-sm:flex-row'>
+              <div key={page.id} className='relative flex flex-col items-center gap-2 max-sm:flex-row'>
                 <button
                   onClick={() => setCurrentPage(page.id)}
                   title={page.label}

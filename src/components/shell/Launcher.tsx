@@ -110,7 +110,7 @@ export function Launcher({
                 role='dialog'
                 aria-modal='true'
                 aria-label={t('layout.phone.menu')}
-                className='fixed inset-0 z-[61] flex flex-col gap-5 overflow-y-auto bg-[var(--ds-ground)] px-4 pb-8 pt-[calc(env(safe-area-inset-top)+16px)] text-[var(--ds-ink)]'
+                className='fixed inset-0 z-[61] flex flex-col gap-6 overflow-y-auto bg-[var(--ds-ground)] px-4 pb-8 pt-[calc(env(safe-area-inset-top)+16px)] text-[var(--ds-ink)]'
                 initial={{ opacity: 0, x: -24 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -24 }}
@@ -172,7 +172,7 @@ export function Launcher({
                       color='var(--ds-app-tv)'
                       onClick={run(() => setDialog('devtools'))}
                       trailing={
-                        <span className='shrink-0 rounded-full bg-[var(--ds-surface-3)] px-2.5 py-1 text-xs font-semibold text-[var(--ds-ink-muted)]'>
+                        <span className='shrink-0 rounded-full bg-[var(--ds-surface-3)] px-3 py-1 text-xs font-semibold text-[var(--ds-ink-muted)]'>
                           {t('layout.phone.admin')}
                         </span>
                       }
@@ -202,7 +202,7 @@ export function Launcher({
                 exit={{ opacity: 0, y: -12, scale: 0.98 }}
                 transition={{ duration: DURATION_FAST }}
               >
-                <section className='sm:w-[340px] shrink-0 overflow-y-auto bg-black/15 p-7 flex flex-col gap-1'>
+                <section className='sm:w-[340px] shrink-0 overflow-y-auto bg-black/15 p-6 flex flex-col gap-1'>
                   <h2 className='mb-3 text-2xl font-semibold'>{t('layout.shell.favorites')}</h2>
                   {sorted.map(page => {
                     const Icon = pageIcon(page);
@@ -219,9 +219,9 @@ export function Launcher({
                   })}
                 </section>
 
-                <section className='flex-1 overflow-y-auto p-7'>
+                <section className='flex-1 overflow-y-auto p-6'>
                   <h2 className='sr-only'>{t('layout.shell.apps')}</h2>
-                  <div className='grid gap-x-10 sm:grid-cols-2'>
+                  <div className='grid gap-x-8 sm:grid-cols-2'>
                     {panels.map(panel => (
                       <LauncherItem
                         key={panel.id}
@@ -304,7 +304,7 @@ function PhoneUserCard({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className='flex h-[72px] shrink-0 items-center gap-3.5 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4 text-left'
+      className='flex h-[72px] shrink-0 items-center gap-4 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4 text-left'
     >
       <span className='flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-xl font-bold'>
         {user.name.charAt(0).toUpperCase()}
@@ -324,7 +324,7 @@ const MENU_HEADING = 'mb-1 mt-1 text-[13px] font-semibold uppercase tracking-wid
 /** Le compteur rouge des notifications non lues. */
 function Count({ children }: { children: ReactNode }) {
   return (
-    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-1.5 text-[13px] font-bold text-white'>
+    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-2 text-[13px] font-bold text-white'>
       {children}
     </span>
   );

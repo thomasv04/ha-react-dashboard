@@ -11,7 +11,7 @@ export const INPUT =
   'h-12 w-full rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus:outline-2 focus:outline-[var(--ds-accent)]';
 
 const BUTTON =
-  'flex h-12 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold disabled:opacity-40 disabled:pointer-events-none';
+  'flex h-12 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold disabled:opacity-40 disabled:pointer-events-none';
 export const BUTTON_PRIMARY = cn(BUTTON, 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]');
 export const BUTTON_SECONDARY = cn(BUTTON, 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]');
 

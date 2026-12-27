@@ -35,6 +35,33 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('la météo 3 × 3 montre en entier la température minimale et les prévisions', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route('**/api/config', async route => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    const config = await response.json();
+    config.layouts.home.panels[0].widgets.unshift({ id: 'meteo-33', type: 'weather', w: 3, h: 3 });
+    config.widgetConfigs.home['meteo-33'] = { type: 'weather', entityId: 'weather.home' };
+    await route.fulfill({ response, json: config });
+  });
+  await open(page, 'dark');
+  const tile = page.locator('[data-widget-id="meteo-33"]');
+  await expect(tile.getByText(/min \d+°/)).toBeVisible();
+  const cut = await tile.evaluate(
+    el =>
+      [...el.querySelectorAll<HTMLElement>('div, span')].filter(
+        e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && getComputedStyle(e).overflow !== 'visible'
+      ).length
+  );
+  expect(cut).toBe(0);
+  const box = (await tile.boundingBox())!;
+  for (const degrees of await tile.getByText(/^\d+°$/).all()) {
+    const b = (await degrees.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height);
+  }
+});
+
 test('la fiche d’une tuile s’ouvre au clavier, et le focus revient à la tuile', async ({ page }) => {
   await open(page, 'dark');
   const tile = page.getByRole('button', { name: /^Détails : / }).first();

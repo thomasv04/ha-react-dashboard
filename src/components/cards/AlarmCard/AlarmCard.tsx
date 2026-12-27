@@ -219,7 +219,7 @@ function AlarmKeypadModal({
 
               {/* ── Code display ── */}
               {requireCode && (
-                <div className='flex h-14 items-center justify-between rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-5'>
+                <div className='flex h-14 items-center justify-between rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4'>
                   <span className='flex min-h-[28px] items-center font-mono text-xl tracking-[0.45em]'>
                     {code ? (
                       '•'.repeat(code.length)
@@ -371,7 +371,7 @@ function TriggeredAlarm({
           <div className='truncate text-sm text-[var(--ds-alert-text)]'>{[causeName, when].filter(Boolean).join(' · ') || name}</div>
         </div>
       </div>
-      <div aria-hidden='true' className='flex justify-center gap-3.5 py-1'>
+      <div aria-hidden='true' className='flex justify-center gap-4 py-1'>
         {Array.from({ length: Math.max(4, code.length) }, (_, i) => (
           <span key={i} className={cn('size-3.5 rounded-full', i < code.length ? 'bg-[var(--ds-ink)]' : 'bg-[var(--ds-surface-3)]')} />
         ))}
@@ -570,7 +570,7 @@ export function AlarmCard() {
                   aria-label={isRow || !showModeLabels ? t(m.labelKey) : undefined}
                   aria-pressed={current}
                   className={cn(
-                    'flex min-w-0 items-center justify-center gap-1.5 rounded-[var(--ds-radius-pill)] font-semibold transition-colors',
+                    'flex min-w-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] font-semibold transition-colors',
                     isRow ? 'size-11' : cn('h-11 flex-1', isSmall ? 'text-xs' : 'text-sm'),
                     current
                       ? armed

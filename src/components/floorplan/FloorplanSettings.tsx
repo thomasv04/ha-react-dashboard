@@ -55,14 +55,14 @@ export function SettingsPanel({
   const open = tabs.find(spec => spec.id === tab);
   return (
     <div
-      className='absolute left-2 top-2 z-30 w-76 max-w-[calc(100%-1rem)] max-h-[calc(100%-1rem)] flex flex-col gap-2 p-2.5 rounded-2xl bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]'
+      className='absolute left-2 top-2 z-30 w-76 max-w-[calc(100%-1rem)] max-h-[calc(100%-1rem)] flex flex-col gap-2 p-2 rounded-2xl bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]'
       style={left ? { left } : undefined}
     >
       <div
         role='tablist'
         data-tour='floorplan-settings'
         aria-label={t('layout.floorplan.settings')}
-        className='shrink-0 flex gap-2 p-0.5 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'
+        className='shrink-0 flex gap-2 p-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'
       >
         {tabs.map(({ id, icon: Icon, label, badge }) => (
           <button
@@ -74,7 +74,7 @@ export function SettingsPanel({
             // Un onglet ouvert se referme d'un second clic : la maquette retrouve sa place.
             onClick={() => onTab(tab === id ? null : id)}
             className={cn(
-              'relative flex min-h-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-[var(--ds-radius-sm)] text-xs font-medium transition-colors',
+              'relative flex min-h-11 flex-auto flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-sm)] text-xs font-medium transition-colors',
               tab === id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
             )}
           >
@@ -99,7 +99,7 @@ export function SettingsPanel({
           role='tabpanel'
           id={`floorplan-tabpanel-${open.id}`}
           aria-labelledby={`floorplan-tab-${open.id}`}
-          className='min-h-0 overflow-y-auto flex flex-col gap-2 -mr-1.5 pr-1.5'
+          className='min-h-0 overflow-y-auto flex flex-col gap-2 -mr-2 pr-2'
         >
           {open.content}
         </div>
@@ -108,7 +108,7 @@ export function SettingsPanel({
         role='group'
         data-tour='floorplan-tools'
         aria-label={t('layout.floorplan.tool')}
-        className='shrink-0 flex gap-2 p-0.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'
+        className='shrink-0 flex gap-2 p-1 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'
       >
         {TOOLS.map(({ id, icon: Icon, label }) => (
           <button
@@ -116,7 +116,7 @@ export function SettingsPanel({
             onClick={() => onTool(id)}
             aria-pressed={tool === id}
             className={cn(
-              'flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors',
+              'flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors',
               tool === id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
             )}
           >
@@ -124,7 +124,7 @@ export function SettingsPanel({
           </button>
         ))}
       </div>
-      <p className='shrink-0 text-xs text-[var(--ds-ink-muted)] px-0.5'>{hint}</p>
+      <p className='shrink-0 text-xs text-[var(--ds-ink-muted)] px-1'>{hint}</p>
     </div>
   );
 }
@@ -132,7 +132,7 @@ export function SettingsPanel({
 /** Un réglage qu'on coche, sur sa ligne. */
 export function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
-    <label className='flex items-center justify-between gap-3 min-h-11 px-2 py-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-xs text-[var(--ds-ink)] cursor-pointer select-none'>
+    <label className='flex items-center justify-between gap-3 min-h-11 px-2 py-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-xs text-[var(--ds-ink)] cursor-pointer select-none'>
       {label}
       <input type='checkbox' checked={checked} onChange={e => onChange(e.target.checked)} className='accent-[var(--ds-accent)] shrink-0' />
     </label>
@@ -160,7 +160,7 @@ export function Segmented<T extends string>({
     <div
       role='group'
       aria-label={label}
-      className='flex flex-wrap gap-2 p-0.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] w-fit'
+      className='flex flex-wrap gap-2 p-1 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] w-fit'
     >
       {options.map(({ id, icon: Icon, label: text }) => (
         <button
@@ -168,7 +168,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(id)}
           aria-pressed={value === id}
           className={cn(
-            'flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 rounded-md text-xs font-medium transition-colors',
+            'flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 rounded-md text-xs font-medium transition-colors',
             value === id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
           )}
         >

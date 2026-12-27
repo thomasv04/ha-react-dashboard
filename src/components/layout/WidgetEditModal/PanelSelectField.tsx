@@ -31,12 +31,12 @@ export function PanelSelectField({ value, onChange, label }: { value: string; on
         className='fixed z-[200] overflow-hidden rounded-[20px] bg-[var(--ds-sheet)] shadow-[var(--ds-shadow-sheet)]'
         style={{ ...dropStyle, maxHeight: 320, overflowY: 'auto' }}
       >
-        <div className='p-1.5 space-y-0.5'>
+        <div className='p-1 space-y-1'>
           {/* None option */}
           <button
             onClick={() => select('')}
             className={cn(
-              'flex h-11 w-full items-center gap-2.5 rounded-[var(--ds-radius-md)] px-3 text-left text-base',
+              'flex h-11 w-full items-center gap-2 rounded-[var(--ds-radius-md)] px-3 text-left text-base',
               !value ? 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]' : 'text-[var(--ds-ink-muted)]'
             )}
           >
@@ -55,7 +55,7 @@ export function PanelSelectField({ value, onChange, label }: { value: string; on
                     key={p.id}
                     onClick={() => select(ref)}
                     className={cn(
-                      'flex h-11 w-full items-center gap-2.5 rounded-[var(--ds-radius-md)] px-3 text-left text-base',
+                      'flex h-11 w-full items-center gap-2 rounded-[var(--ds-radius-md)] px-3 text-left text-base',
                       value === ref ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink)]'
                     )}
                   >

@@ -49,7 +49,7 @@ export function GroupCard() {
     <div className='flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] text-[var(--ds-ink)]'>
       {/* Header */}
       {!hideTitle && title && (
-        <div className='shrink-0 px-4 pb-2 pt-3.5'>
+        <div className='shrink-0 px-4 pb-2 pt-4'>
           <span className='text-[17px] font-semibold'>{title}</span>
         </div>
       )}

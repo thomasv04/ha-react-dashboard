@@ -33,7 +33,7 @@ function formatAttrValue(val: unknown): string {
 /** Un bloc du panneau d'appareil : fond blanc en clair, bleu plus clair que la feuille en sombre. */
 export function SheetSection({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-5', className)}>
+    <section className={cn('rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4', className)}>
       {title && <h3 className='mb-3 text-center text-[17px] font-bold'>{title}</h3>}
       {children}
     </section>
@@ -183,7 +183,7 @@ export function PowerBarsModule({ entries }: { entries: PowerBarEntry[] }) {
       <div className='flex flex-col gap-3'>
         {entries.map(e => (
           <div key={e.label}>
-            <div className='mb-1.5 flex justify-between text-[15px]'>
+            <div className='mb-1 flex justify-between text-[15px]'>
               <span className='text-[var(--ds-ink-muted)]'>{e.label}</span>
               <span className='font-semibold'>
                 {e.value} <span className='text-[var(--ds-ink-muted)]'>{e.unit}</span>
@@ -269,7 +269,7 @@ export function EntityIdModule({ entityIds }: { entityIds: string[] }) {
   const ids = entityIds.filter(Boolean);
   if (ids.length === 0) return null;
   return (
-    <div className='flex flex-col gap-0.5 px-2'>
+    <div className='flex flex-col gap-1 px-2'>
       {ids.map(eid => (
         <p key={eid} className='select-all truncate font-mono text-xs text-[var(--ds-ink-muted)]'>
           {eid}

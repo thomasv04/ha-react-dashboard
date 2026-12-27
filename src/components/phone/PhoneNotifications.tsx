@@ -55,7 +55,7 @@ export function PhoneNotifications({
   ];
 
   return (
-    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+    <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
       <div className='flex h-11 items-center gap-3'>
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
@@ -73,14 +73,14 @@ export function PhoneNotifications({
           return (
             <Chip key={id ?? 'all'} current={source === id} onClick={() => setSource(id)}>
               {label}
-              {count > 0 && <span className='ml-1.5 opacity-70'>{count}</span>}
+              {count > 0 && <span className='ml-2 opacity-70'>{count}</span>}
             </Chip>
           );
         })}
       </div>
 
       {shown.length === 0 && (
-        <div className='flex flex-col items-center gap-3.5 px-4 pt-16 text-center'>
+        <div className='flex flex-col items-center gap-4 px-4 pt-16 text-center'>
           <span className='flex size-24 items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
             <Bell size={40} aria-hidden='true' />
           </span>
@@ -99,9 +99,9 @@ export function PhoneNotifications({
                 {/* En retrait d'un pixel : sinon le rouge déborde au bord arrondi de la carte. */}
                 <span
                   aria-hidden='true'
-                  className='absolute inset-px flex items-center justify-end rounded-[var(--ds-radius-lg)] bg-[var(--ds-alert-fill)] pr-5 text-xs font-bold text-white'
+                  className='absolute inset-px flex items-center justify-end rounded-[var(--ds-radius-lg)] bg-[var(--ds-alert-fill)] pr-4 text-xs font-bold text-white'
                 >
-                  <span className='flex flex-col items-center gap-0.5'>
+                  <span className='flex flex-col items-center gap-1'>
                     <Trash2 size={20} />
                     {t('layout.phone.notifications.remove')}
                   </span>

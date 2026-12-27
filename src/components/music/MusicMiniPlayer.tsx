@@ -59,13 +59,13 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
       />
       <div
         data-testid='music-mini-player'
-        className='fixed inset-x-10 bottom-7 z-20 flex h-24 items-center overflow-hidden rounded-[28px] phone:inset-x-2 phone:bottom-[calc(env(safe-area-inset-bottom)+100px)] phone:h-16 phone:rounded-[20px] bg-[var(--music-raised)] shadow-[0_18px_50px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.07)]'
+        className='fixed inset-x-8 bottom-6 z-20 flex h-24 items-center gap-2 overflow-hidden rounded-[28px] phone:inset-x-2 phone:bottom-[calc(env(safe-area-inset-bottom)+100px)] phone:h-16 phone:rounded-[20px] bg-[var(--music-raised)] shadow-[0_18px_50px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.07)]'
       >
         <button
           type='button'
           onClick={() => moreInfo?.openMoreInfo(entityId, 'media_player', entityId)}
           aria-label={t('widgets.music.openPlayer')}
-          className='flex h-full min-w-0 flex-1 items-center gap-[18px] pl-3 pr-5 text-left phone:gap-3 phone:pl-2 phone:pr-1'
+          className='flex h-full min-w-0 flex-1 items-center gap-4 pl-3 pr-2 text-left phone:gap-3 phone:pl-2 phone:pr-0'
         >
           <span className='flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-[var(--ds-surface-3)] phone:size-12 phone:rounded-[12px]'>
             {cover ? (
@@ -74,10 +74,10 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
               <Music size={30} strokeWidth={1.8} aria-hidden='true' className='text-[var(--ds-ink-muted)]' />
             )}
           </span>
-          <span className='flex min-w-0 flex-1 flex-col gap-[3px] phone:gap-0.5'>
+          <span className='flex min-w-0 flex-1 flex-col gap-1'>
             <span className='truncate text-[21px] font-semibold phone:text-[15px]'>{title}</span>
             {/* Téléphone : l'enceinte et l'artiste sur une ligne. */}
-            <span className='flex min-w-0 items-center gap-1.5 text-[13px] text-[var(--ds-ink-muted)] tablet:hidden'>
+            <span className='flex min-w-0 items-center gap-2 text-[13px] text-[var(--ds-ink-muted)] tablet:hidden'>
               {live ? (
                 <span aria-hidden='true' className='size-2 shrink-0 rounded-full bg-[var(--music-love)]' />
               ) : (
@@ -94,12 +94,12 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
               artist && <span className='truncate text-[16px] text-[var(--ds-ink-muted)] phone:hidden'>{artist}</span>
             )}
           </span>
-          <span className='flex h-11 shrink-0 items-center gap-2.5 rounded-[22px] bg-[var(--music-raised-2)] px-[18px] text-[17px] font-semibold phone:hidden'>
+          <span className='flex h-11 shrink-0 items-center gap-2 rounded-[22px] bg-[var(--music-raised-2)] px-4 text-[17px] font-semibold phone:hidden'>
             <Speaker size={20} aria-hidden='true' />
             {speaker}
           </span>
         </button>
-        <div className='flex shrink-0 items-center gap-3.5 pr-6 phone:gap-2 phone:pr-2.5'>
+        <div className='flex shrink-0 items-center gap-4 pr-6 phone:gap-2 phone:pr-2'>
           <button
             type='button'
             onClick={() => call('media_play_pause')}
@@ -109,6 +109,7 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
             {playing ? (
               <Pause size={28} strokeWidth={3.4} aria-hidden='true' className='phone:size-5' />
             ) : (
+              // Correction optique : le triangle paraît décalé à gauche.
               <Play size={28} aria-hidden='true' className='ml-0.5 fill-current phone:size-5' />
             )}
           </button>
@@ -118,7 +119,7 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
             disabled={!canNext}
             aria-label={t('widgets.media_player.next')}
             className={cn(
-              'flex size-14 items-center justify-center rounded-full bg-[var(--music-raised-2)] phone:size-10',
+              'flex size-14 items-center justify-center rounded-full bg-[var(--music-raised-2)] phone:size-11',
               !canNext && 'opacity-[0.38]'
             )}
           >

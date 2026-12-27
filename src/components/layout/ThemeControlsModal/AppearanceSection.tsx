@@ -66,7 +66,7 @@ export function AppearanceSection() {
                   <ThemePreview tokens={theme.tokens} />
                 </span>
                 <span
-                  className={cn('flex items-center gap-2.5 px-1 text-lg', on ? 'font-semibold' : 'font-medium text-[var(--ds-ink-muted)]')}
+                  className={cn('flex items-center gap-2 px-1 text-lg', on ? 'font-semibold' : 'font-medium text-[var(--ds-ink-muted)]')}
                 >
                   <span
                     className={cn(

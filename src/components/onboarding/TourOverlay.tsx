@@ -261,10 +261,10 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
           <p className='text-sm font-semibold text-[var(--ds-ink-muted)]' data-testid='tour-progress'>
             {index + 1}/{steps.length}
           </p>
-          <h3 className='mt-1 pr-10 text-lg font-bold leading-tight'>{t(`tour.steps.${step.key}.title`)}</h3>
+          <h3 className='mt-1 pr-12 text-lg font-bold leading-tight'>{t(`tour.steps.${step.key}.title`)}</h3>
           <p className='mt-2 text-base leading-relaxed text-[var(--ds-ink-muted)]'>{t(`tour.steps.${step.key}.body`)}</p>
 
-          <div className='mt-5 flex items-center gap-2'>
+          <div className='mt-6 flex items-center gap-2'>
             <button onClick={finish} className='h-11 px-2 text-[15px] font-semibold text-[var(--ds-ink-muted)]'>
               {t('tour.skip')}
             </button>
@@ -280,7 +280,7 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
             <button
               onClick={next}
               data-testid='tour-next'
-              className='h-11 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
+              className='h-11 rounded-full bg-[var(--ds-tile-on)] px-4 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
             >
               {isLast ? t('tour.done') : t('tour.next')}
             </button>

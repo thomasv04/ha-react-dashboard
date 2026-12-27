@@ -113,7 +113,7 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
 
   return (
     <div className='mt-3'>
-      <div className='flex items-center justify-between gap-2 mb-1.5'>
+      <div className='flex items-center justify-between gap-2 mb-1'>
         <div className='flex items-center gap-2'>
           {[
             { on: false, label: t('help.events.formAutomation') },
@@ -133,7 +133,7 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
         <button
           onClick={copy}
           aria-label={t('common.copy')}
-          className='touch-target flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-[13px] font-semibold transition-colors'
+          className='touch-target flex items-center gap-2 h-9 px-3 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-[13px] font-semibold transition-colors'
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? t('help.events.copied') : failed ? t('help.events.copyFailed') : t('common.copy')}
@@ -205,7 +205,7 @@ export function EventsDoc() {
             <button
               onClick={preview}
               data-testid={`events-preview-${id}`}
-              className='flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)] transition-colors text-xs font-semibold flex-shrink-0'
+              className='flex items-center gap-2 px-3 py-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)] transition-colors text-xs font-semibold flex-shrink-0'
             >
               <Eye size={11} /> {t('help.events.preview')}
             </button>

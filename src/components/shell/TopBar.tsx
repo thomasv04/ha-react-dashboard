@@ -111,7 +111,7 @@ export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boole
   return (
     // Au-dessus du voile du lanceur : le bouton devient son X, comme sur l'Echo Show.
     <header
-      className={`fixed inset-x-0 top-0 ${launcherOpen ? 'z-[62]' : 'z-40'} flex items-center justify-between px-6 sm:px-10 pt-6 pointer-events-none`}
+      className={`fixed inset-x-0 top-0 ${launcherOpen ? 'z-[62]' : 'z-40'} flex items-center justify-between px-6 sm:px-8 pt-6 pointer-events-none`}
     >
       <QuickHandle />
       <LauncherButton open={launcherOpen} onClick={onToggleLauncher} tour='settings' />

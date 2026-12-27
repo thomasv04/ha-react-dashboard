@@ -62,7 +62,7 @@ export function PhoneCamera({
   }, [full]);
   const rotated = full && !!window.matchMedia?.('(orientation: portrait)').matches;
   return (
-    <div className={cn('flex flex-col pb-[180px]', PHONE_TOP)}>
+    <div className={cn('flex flex-col pb-(--reserve-phone-music)', PHONE_TOP)}>
       <div className='flex h-11 items-center gap-3 px-4'>
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />

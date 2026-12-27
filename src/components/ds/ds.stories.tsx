@@ -22,7 +22,7 @@ export const Tuiles: Story = {
     const [fan, setFan] = useState(false);
     const [lock, setLock] = useState(true);
     return (
-      <div className='grid w-[440px] grid-cols-2 gap-3 rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-[22px]'>
+      <div className='grid w-[440px] grid-cols-2 gap-3 rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-6'>
         <DeviceTile name='Ventilateur' state={fan ? 'En marche' : 'Arrêté'} icon={Fan} active={fan} onToggle={() => setFan(v => !v)} />
         <DeviceTile
           name="Porte d'entrée"
@@ -75,7 +75,7 @@ export const Thermostat: Story = {
     const [target, setTarget] = useState(21);
     const [hvac, setHvac] = useState<ThermostatMode>('heat');
     return (
-      <div className='w-[400px] rounded-[26px] bg-[var(--ds-surface-2)] px-5 pb-3 pt-5 text-[var(--ds-ink)]'>
+      <div className='w-[400px] rounded-[26px] bg-[var(--ds-surface-2)] px-4 pb-3 pt-6 text-[var(--ds-ink)]'>
         <span className='text-xl font-medium'>Thermostat</span>
         <Dial
           value={target}
@@ -127,7 +127,7 @@ export const Feuille: Story = {
     const [brightness, setBrightness] = useState(35);
     return (
       <>
-        <button onClick={() => setOpen(true)} className='rounded-full bg-[var(--ds-accent)] px-5 py-3 text-[var(--ds-accent-ink)]'>
+        <button onClick={() => setOpen(true)} className='rounded-full bg-[var(--ds-accent)] px-4 py-3 text-[var(--ds-accent-ink)]'>
           Ouvrir la feuille
         </button>
         <Sheet open={open} onClose={() => setOpen(false)} title='Lumières chambre' subtitle='2 allumées' closeLabel='Fermer'>

@@ -106,7 +106,7 @@ export function ServicePicker({
             />
           </div>
         </div>
-        <div className='space-y-0.5 overflow-y-auto px-2 pb-2' style={{ maxHeight: 260 }}>
+        <div className='space-y-1 overflow-y-auto px-2 pb-2' style={{ maxHeight: 260 }}>
           {filtered.map(p => {
             const isActive = p.domain === domain && p.service === service;
             return (
@@ -548,7 +548,7 @@ function WidgetTypeField({ value, onChange }: { value: string; onChange: (v: str
                     close();
                   }}
                   className={cn(
-                    'flex min-h-[56px] items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-2.5 text-left',
+                    'flex min-h-[56px] items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 text-left',
                     meta.type === value && 'ring-2 ring-[var(--ds-accent)]'
                   )}
                 >

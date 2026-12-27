@@ -107,7 +107,7 @@ export function AreaControlsField({
             ref={triggerRef}
             onClick={handleToggle}
             aria-expanded={open}
-            className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
+            className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
           >
             <Plus size={16} /> {t('layout.areaControls.add')}
             {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}

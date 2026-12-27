@@ -101,7 +101,7 @@ export function CalendarCard() {
           {events.map((event, i) => (
             <li
               key={`${event.start}-${i}`}
-              className='flex shrink-0 gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 py-2.5'
+              className='flex shrink-0 gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 py-2'
             >
               <span aria-hidden='true' className='w-1.5 shrink-0 rounded-full bg-[var(--ds-accent)]' />
               <div className='flex min-w-0 flex-1 flex-col'>

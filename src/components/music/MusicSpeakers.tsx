@@ -72,11 +72,9 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
   };
 
   return (
-    <div className='mt-9 grid items-start gap-10 lg:grid-cols-[1fr_500px] phone:mt-4 phone:gap-5' data-testid='music-speakers'>
+    <div className='mt-8 grid items-start gap-8 lg:grid-cols-[1fr_500px] phone:mt-4 phone:gap-4' data-testid='music-speakers'>
       <section className='min-w-0'>
-        <h3 className='mb-3.5 text-[22px] font-semibold phone:mb-2.5 phone:text-lg phone:font-bold'>
-          {t('widgets.music.speakersToGroup')}
-        </h3>
+        <h3 className='mb-4 text-[22px] font-semibold phone:mb-2 phone:text-lg phone:font-bold'>{t('widgets.music.speakersToGroup')}</h3>
         <ul className='flex flex-col gap-3 phone:gap-2'>
           {speakers.map(({ id, e, name }) => {
             const offline = e.state === 'unavailable';
@@ -84,7 +82,7 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
             return (
               <li
                 key={id}
-                className='flex h-[92px] items-center gap-5 rounded-[24px] bg-[var(--ds-surface-2)] px-6 phone:h-auto phone:flex-wrap phone:gap-x-3 phone:gap-y-2.5 phone:rounded-[22px] phone:p-3.5'
+                className='flex h-[92px] items-center gap-6 rounded-[24px] bg-[var(--ds-surface-2)] px-6 phone:h-auto phone:flex-wrap phone:gap-x-3 phone:gap-y-2 phone:rounded-[22px] phone:p-4'
               >
                 <button
                   type='button'
@@ -104,7 +102,7 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
                 >
                   {checked && <Check size={26} strokeWidth={3} aria-hidden='true' className='phone:size-[18px]' />}
                 </button>
-                <span className='flex min-w-0 flex-1 flex-col gap-0.5 phone:basis-[calc(100%-40px)]'>
+                <span className='flex min-w-0 flex-1 flex-col gap-1 phone:basis-[calc(100%-40px)]'>
                   <span className={cn('truncate text-[24px] font-semibold phone:text-[17px]', offline && 'text-[var(--music-dim)]')}>
                     {name}
                   </span>
@@ -138,12 +136,12 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
         <span className='text-[16px] font-semibold uppercase text-[var(--ds-ink-muted)] phone:text-xs'>
           {t('widgets.music.currentGroup')}
         </span>
-        <span className='mt-2.5 text-[30px] font-semibold phone:mt-1 phone:text-lg phone:font-bold'>{names.join(', ')}</span>
-        <span className='mt-2 text-[17px] text-[var(--ds-ink-muted)] phone:mt-0.5 phone:text-[13px]'>
+        <span className='mt-2 text-[30px] font-semibold phone:mt-1 phone:text-lg phone:font-bold'>{names.join(', ')}</span>
+        <span className='mt-2 text-[17px] text-[var(--ds-ink-muted)] phone:mt-1 phone:text-[13px]'>
           {group.length > 1 ? t('widgets.music.groupSize', { count: group.length }) : t('widgets.music.groupAlone')}
         </span>
         <span className='mt-8 text-[20px] font-semibold phone:mt-3 phone:text-[15px]'>{t('widgets.music.groupVolume')}</span>
-        <div className='mt-3.5 flex items-center gap-4 phone:mt-2 phone:gap-3'>
+        <div className='mt-4 flex items-center gap-4 phone:mt-2 phone:gap-3'>
           <PillSlider
             value={groupVolume(groupVolumes)}
             onChange={v => {
@@ -160,7 +158,7 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
           <span className='w-10 text-right text-[28px] font-semibold tabular-nums phone:text-lg'>{groupVolume(groupVolumes)}</span>
         </div>
         {group.length > 1 && (
-          <p className='mt-3.5 text-[16px] text-[var(--ds-ink-muted)] phone:mt-2 phone:text-[13px]'>
+          <p className='mt-4 text-[16px] text-[var(--ds-ink-muted)] phone:mt-2 phone:text-[13px]'>
             {t(fixed ? 'widgets.music.fixedGroupHint' : 'widgets.music.groupVolumeHint')}
           </p>
         )}

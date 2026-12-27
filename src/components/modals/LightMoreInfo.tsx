@@ -59,11 +59,11 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
           aria-label={name}
           onClick={actions.toggle}
           className={cn(
-            'flex h-[76px] w-[170px] items-center rounded-[var(--ds-radius-pill)] p-1.5 transition-colors',
+            'flex h-[76px] w-[170px] items-center rounded-[var(--ds-radius-pill)] p-1 transition-colors',
             isOn ? 'justify-end bg-[var(--ds-tile-on)]' : 'justify-start bg-[var(--ds-surface-3)]'
           )}
         >
-          <span className='flex size-16 items-center justify-center rounded-full bg-white'>
+          <span className='flex size-[68px] items-center justify-center rounded-full bg-white'>
             <Lightbulb
               size={28}
               aria-hidden='true'

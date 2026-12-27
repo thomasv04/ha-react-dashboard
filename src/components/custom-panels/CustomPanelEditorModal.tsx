@@ -26,7 +26,7 @@ import {
 } from './editor/BlockForms';
 
 /** Section Echo : fond `surface-1`, coins de 30 px. */
-const SECTION = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-[22px]';
+const SECTION = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-6';
 /** Ligne Echo : fond `surface-2`, coins de 22 px, assez haute pour le doigt. */
 const ROW = 'rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)]';
 const ROUND = 'touch-target flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] disabled:opacity-30';
@@ -317,14 +317,12 @@ function PanelEditor({
 
       <PanelRefBadge panelId={panel.id} />
 
-      <h3 className='mt-3 px-1.5 text-xl font-semibold'>
+      <h3 className='mt-3 px-2 text-xl font-semibold'>
         {t('layout.customPanel.blocks')}
         <span className='ml-2 text-base font-normal text-[var(--ds-ink-muted)]'>{panel.blocks.length}</span>
       </h3>
 
-      {panel.blocks.length === 0 && !showPicker && (
-        <p className='px-1.5 text-[var(--ds-ink-muted)]'>{t('layout.customPanel.noBlockHint')}</p>
-      )}
+      {panel.blocks.length === 0 && !showPicker && <p className='px-2 text-[var(--ds-ink-muted)]'>{t('layout.customPanel.noBlockHint')}</p>}
 
       {panel.blocks.map((block, i) => (
         <BlockItem
@@ -343,7 +341,7 @@ function PanelEditor({
 
       {showPicker ? (
         <div className={cn(ROW, 'p-3')}>
-          <div className='mb-2 flex items-center justify-between px-1.5'>
+          <div className='mb-2 flex items-center justify-between px-2'>
             <span className='text-[17px] font-semibold'>{t('layout.customPanel.chooseBlockType')}</span>
             <button onClick={() => setShowPicker(false)} aria-label={t('common.close')} className={ROUND}>
               <X size={16} />
@@ -380,7 +378,7 @@ function PanelEditor({
       {/* Toujours visible : une corbeille qui n'apparaît qu'au survol n'existe pas au doigt. */}
       <button
         onClick={onDelete}
-        className='mt-4 flex h-12 items-center justify-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-5 font-semibold text-[var(--ds-alert-text)]'
+        className='mt-4 flex h-12 items-center justify-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4 font-semibold text-[var(--ds-alert-text)]'
       >
         <Trash2 size={18} />
         {t('layout.customPanel.deletePanel')}
@@ -485,12 +483,12 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
     >
       <header className='relative shrink-0'>
         <div aria-hidden='true' className='mx-auto mt-4 h-[5px] w-20 rounded-full bg-[var(--ds-ink-muted)]' />
-        <h2 className='px-20 pt-5 text-center text-2xl font-semibold'>{t('layout.customPanel.title')}</h2>
+        <h2 className='mx-auto max-w-[calc(100%-160px)] pt-6 text-center text-2xl font-semibold'>{t('layout.customPanel.title')}</h2>
         <div className='absolute right-6 top-6 flex items-center gap-3'>
           {confirmClose ? (
             <>
               <span className='hidden text-sm text-[var(--ds-warm-text)] md:inline'>{t('layout.customPanel.unsavedWarning')}</span>
-              <button onClick={onClose} className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-5 font-semibold'>
+              <button onClick={onClose} className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 font-semibold'>
                 {t('layout.customPanel.discard')}
               </button>
             </>
@@ -500,7 +498,7 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] px-5 font-semibold text-[var(--ds-tile-on-ink)] disabled:opacity-50'
+            className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] px-4 font-semibold text-[var(--ds-tile-on-ink)] disabled:opacity-50'
           >
             {isSaving && <Loader2 size={16} className='animate-spin' />}
             {t('layout.customPanel.saveAndClose')}
@@ -516,10 +514,10 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
       </header>
 
       {/* Écran étroit : les sections s'empilent et la feuille défile. */}
-      <div className='flex min-h-0 flex-1 gap-[22px] px-4 pb-8 pt-6 max-md:flex-col max-md:overflow-y-auto sm:px-10'>
+      <div className='flex min-h-0 flex-1 gap-6 px-4 pb-8 pt-6 max-md:flex-col max-md:overflow-y-auto sm:px-8'>
         <section className={cn(SECTION, 'flex shrink-0 flex-col gap-1 md:w-[260px] md:overflow-y-auto')}>
-          <h3 className='mb-2 px-1.5 text-xl font-semibold'>{t('layout.customPanel.listTitle')}</h3>
-          {localPanels.length === 0 && <p className='px-1.5 py-2 text-[var(--ds-ink-muted)]'>{t('layout.customPanel.noPanel')}</p>}
+          <h3 className='mb-2 px-2 text-xl font-semibold'>{t('layout.customPanel.listTitle')}</h3>
+          {localPanels.length === 0 && <p className='px-2 py-2 text-[var(--ds-ink-muted)]'>{t('layout.customPanel.noPanel')}</p>}
           {localPanels.map(panel => {
             const Icon = resolveIcon(panel.icon) ?? LayoutGrid;
             const active = panel.id === selectedId;
@@ -576,7 +574,7 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
             qui ferme le volet du salon quand on le regarde n'en est pas un. */}
         {selectedPanel && (
           <section className={cn(SECTION, 'w-[340px] shrink-0 overflow-y-auto max-xl:hidden')}>
-            <h3 className='mb-3 px-1.5 text-xl font-semibold'>{t('layout.preview')}</h3>
+            <h3 className='mb-3 px-2 text-xl font-semibold'>{t('layout.preview')}</h3>
             <div className='pointer-events-none'>
               <CustomPanelBlocks panel={selectedPanel} />
             </div>

@@ -86,7 +86,7 @@ export function EventViewer({
         <ChevronLeft size={26} />
       </button>
 
-      <div className='relative mx-10 mb-8 mt-auto flex flex-col gap-4'>
+      <div className='relative mx-8 mb-8 mt-auto flex flex-col gap-4'>
         <p className='text-2xl font-semibold'>
           {live ? t('widgets.camera_events.live') : `${labelText(selected.label)} · ${formatTime(new Date(selected.start_time * 1000))}`}
         </p>
@@ -98,7 +98,7 @@ export function EventViewer({
               onClick={() => setLabel(l)}
               aria-pressed={label === l}
               className={cn(
-                'h-11 rounded-[var(--ds-radius-pill)] border px-5 text-[15px] font-semibold',
+                'h-11 rounded-[var(--ds-radius-pill)] border px-4 text-[15px] font-semibold',
                 label === l ? 'border-white bg-white text-black' : 'border-white/30 bg-white/10'
               )}
             >
@@ -110,7 +110,7 @@ export function EventViewer({
               onClick={() => setLive(true)}
               aria-pressed={live}
               className={cn(
-                'ml-auto flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-5 text-[15px] font-bold',
+                'ml-auto flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[15px] font-bold',
                 live ? 'bg-[var(--ds-alert)]' : 'bg-white/15'
               )}
             >
@@ -129,7 +129,7 @@ export function EventViewer({
                 setLive(false);
               }}
               aria-pressed={e.id === selected.id && !live}
-              className='flex w-36 shrink-0 flex-col gap-1.5 text-left'
+              className='flex w-36 shrink-0 flex-col gap-2 text-left'
             >
               <img
                 src={resolve(frigateMedia(e.id, 'thumbnail.jpg'))}

@@ -48,14 +48,14 @@ export function PartPopover({
       <div className='flex items-center gap-2'>
         <button
           onClick={() => onChange({ ...part, side: part.side === 1 ? -1 : 1 })}
-          className='flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
+          className='flex items-center gap-2 px-2 py-2 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
         >
           <ArrowLeftRight size={12} /> {t('layout.floorplan.partFlip')}
         </button>
         <button
           onClick={onAdd}
           disabled={!part.entityId}
-          className='ml-auto min-h-11 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
+          className='ml-auto min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
         >
           {t('common.add')}
         </button>

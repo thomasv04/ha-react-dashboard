@@ -42,7 +42,7 @@ export function ScreensaverClock({
         e.stopPropagation();
         onLauncher();
       }}
-      className='absolute left-6 top-6 z-[201] sm:left-10'
+      className='absolute left-6 top-6 z-[201] sm:left-8'
     />
   );
   const badge = onLauncher && <UserBadge className='text-[var(--ds-ink)] [text-shadow:none]' />;
@@ -72,7 +72,7 @@ export function ScreensaverClock({
         />
         <div className={`pointer-events-none absolute right-12 top-8 flex items-center gap-6 text-white ${SHADOW}`}>
           {temperature != null && (
-            <span className='flex items-center gap-2.5 text-5xl font-medium leading-none'>
+            <span className='flex items-center gap-2 text-5xl font-medium leading-none'>
               <Icon size={40} aria-hidden='true' />
               {Math.round(temperature)}°
             </span>
@@ -100,10 +100,10 @@ export function ScreensaverClock({
           </span>
         )}
         <span className='mt-1 text-3xl font-medium first-letter:uppercase'>{formatDate(now, 'long')}</span>
-        <time className='mt-[18px] text-[clamp(96px,12vw,190px)] font-medium leading-none tracking-[-0.03em] tabular-nums'>
+        <time className='mt-4 text-[clamp(96px,12vw,190px)] font-medium leading-none tracking-[-0.03em] tabular-nums'>
           {formatTime(now)}
         </time>
-        {arrows && <div className='mt-[34px]'>{arrows}</div>}
+        {arrows && <div className='mt-8'>{arrows}</div>}
       </div>
       {launcher}
     </>

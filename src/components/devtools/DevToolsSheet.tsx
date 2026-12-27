@@ -41,7 +41,7 @@ type Status = { kind: 'sent' } | { kind: 'error'; message: string } | null;
 function Field({ label, group, children }: { label: string; group?: boolean; children: ReactNode }) {
   const Tag = group ? 'div' : 'label';
   return (
-    <Tag className='flex flex-col gap-1.5'>
+    <Tag className='flex flex-col gap-2'>
       <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{label}</span>
       {children}
     </Tag>
@@ -152,7 +152,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 </Field>
               )}
               {kind === 'modal' && (
-                <div className='flex flex-col gap-1.5'>
+                <div className='flex flex-col gap-2'>
                   <PanelSelectField label={t('help.devtools.panel')} value={form.panel} onChange={panel => set({ panel })} />
                   <span className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.panelDesc')}</span>
                 </div>

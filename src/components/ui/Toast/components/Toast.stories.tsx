@@ -239,7 +239,7 @@ function SoundTester() {
       {/* Play button */}
       <button
         onClick={handlePlay}
-        className={`flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold transition-all ${
+        className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
           playing ? 'bg-blue-500/60 scale-95 text-white' : 'bg-blue-500/80 hover:bg-blue-500 text-white'
         }`}
       >

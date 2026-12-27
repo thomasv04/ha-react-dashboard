@@ -179,7 +179,7 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
       {active === 'cameras' && <PhoneCameras request={cameraRequest} />}
       {active === 'plan' && (
         // Le plan tient dans l'écran : sa marge du bas laisse la place des barres, pas plus.
-        <div className={cn('flex h-dvh flex-col px-4', musicOn ? 'pb-[180px]' : 'pb-[110px]', PHONE_TOP)}>
+        <div className={cn('flex h-dvh flex-col px-4', musicOn ? 'pb-(--reserve-phone-music)' : 'pb-(--reserve-phone-nav)', PHONE_TOP)}>
           <WidgetErrorBoundary messageKey='common.panelUnavailable'>
             <Suspense fallback={null}>
               <FloorplanView />
@@ -238,8 +238,8 @@ function PhoneHome({
   const empty = layoutWidgets(layout).length === 0;
 
   return (
-    <div className={cn('flex flex-col gap-3.5 px-4 pb-[180px]', PHONE_TOP)}>
-      <div className='flex items-center gap-2.5'>
+    <div className={cn('flex flex-col gap-4 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
+      <div className='flex items-center gap-2'>
         <button
           data-focus-return
           onClick={onMenu}
@@ -330,7 +330,7 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
         onClick={() => choices.length > 1 && setOpen(o => !o)}
         aria-haspopup='listbox'
         aria-expanded={open}
-        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-1.5 pr-3.5 text-[15px] font-semibold'
+        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-2 pr-4 text-[15px] font-semibold'
       >
         <span className='flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-home)] text-[var(--ds-home-ink)]'>
           {renderPageIcon(currentPage, '', 16)}
@@ -437,9 +437,9 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
       aria-label={current ? undefined : label}
       title={label}
       className={cn(
-        'flex h-12 shrink-0 items-center rounded-full px-[13px] text-[15px] font-semibold',
+        'flex h-12 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold',
         'transition-[background-color,color,padding] duration-300 ease-out motion-reduce:transition-none',
-        current ? 'bg-[var(--ds-tile-on)] pl-3.5 pr-[18px] text-[var(--ds-tile-on-ink)]' : 'bg-transparent text-[var(--ds-ink-muted)]'
+        current ? 'bg-[var(--ds-tile-on)] pl-4 pr-4 text-[var(--ds-tile-on-ink)]' : 'bg-transparent text-[var(--ds-ink-muted)]'
       )}
     >
       {children}

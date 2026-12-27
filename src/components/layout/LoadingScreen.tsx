@@ -59,7 +59,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className='bg-[var(--ds-surface-2)] rounded-[var(--ds-radius-xl)] w-full max-w-sm px-6 py-7 flex flex-col items-center gap-6'
+        className='bg-[var(--ds-surface-2)] rounded-[var(--ds-radius-xl)] w-full max-w-sm px-6 py-6 flex flex-col items-center gap-6'
       >
         {/* Marque animée — trois anneaux concentriques qui respirent */}
         <div className='relative w-16 h-16 shrink-0'>
@@ -79,7 +79,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
         </div>
 
         {/* Étapes */}
-        <ul className='w-full flex flex-col gap-2.5'>
+        <ul className='w-full flex flex-col gap-2'>
           {STAGES.map((s, i) => {
             const done = i < currentIndex;
             const active = i === currentIndex;
@@ -124,7 +124,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
             className='w-full flex flex-col items-center gap-3 overflow-hidden'
           >
             <div className='flex items-start gap-2 text-[var(--ds-warm-text)] text-xs leading-snug'>
-              <TriangleAlert size={14} className='shrink-0 mt-0.5' />
+              <TriangleAlert size={14} className='shrink-0 mt-1' />
               <span>{t('dashboard.boot.slow')}</span>
             </div>
             {onRetry && (

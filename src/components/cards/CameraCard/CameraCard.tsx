@@ -108,7 +108,7 @@ export function CameraCard() {
     return (
       <div
         ref={cardRef}
-        className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-5 text-center'
+        className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-4 text-center'
       >
         <p className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.camera.empty')}</p>
       </div>
@@ -137,7 +137,7 @@ export function CameraCard() {
 
         {/* Camera name overlay */}
         {/* Nom en haut à gauche, sur l'image, comme les vignettes de la maquette */}
-        <div className='pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent px-3.5 pb-6 pt-3 text-white'>
+        <div className='pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 pb-6 pt-3 text-white'>
           <div className='min-w-0'>
             {!hideTitle && <div className='truncate text-[17px] font-semibold'>{current.name}</div>}
             {sinceEvent && (
@@ -148,7 +148,7 @@ export function CameraCard() {
           </div>
           {protocol && (
             // Détail technique : pas sur le téléphone, où il ne dit rien à qui regarde la sonnette.
-            <span className='shrink-0 rounded-[var(--ds-radius-pill)] bg-black/55 px-2.5 py-1 text-xs font-semibold phone:hidden'>
+            <span className='shrink-0 rounded-[var(--ds-radius-pill)] bg-black/55 px-3 py-1 text-xs font-semibold phone:hidden'>
               {protocol}
             </span>
           )}

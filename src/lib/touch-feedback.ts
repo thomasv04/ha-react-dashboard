@@ -98,7 +98,7 @@ export function showValueBubble(x: number, y: number, label: string, step: numbe
   if (!bubble) {
     bubble = document.createElement('div');
     bubble.style.cssText =
-      'position:fixed; z-index:9999; pointer-events:none; opacity:0; transform:scale(.7); transform-origin:50% 100%; transition:opacity .12s, transform .12s cubic-bezier(.2,.8,.2,1); padding:.3em .75em; border-radius:999px; font-size:16px; font-weight:800; letter-spacing:-0.01em; box-shadow:0 10px 28px rgba(0,0,0,.4); white-space:nowrap;';
+      'position:fixed; z-index:9999; pointer-events:none; opacity:0; transform:scale(.7); transform-origin:50% 100%; transition:opacity .12s, transform .12s cubic-bezier(.2,.8,.2,1); padding:4px 12px; border-radius:999px; font-size:16px; font-weight:800; letter-spacing:-0.01em; box-shadow:0 10px 28px rgba(0,0,0,.4); white-space:nowrap;';
     document.body.appendChild(bubble);
   }
   bubble.style.background = colors.accent;

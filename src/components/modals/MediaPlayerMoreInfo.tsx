@@ -177,7 +177,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
 
   return (
     <div
-      className='music-theme relative isolate -mt-4 flex min-h-full flex-col overflow-hidden pb-10 leading-[normal] text-white phone:pb-[calc(env(safe-area-inset-bottom)+16px)]'
+      className='music-theme relative isolate -mt-4 flex min-h-full flex-col overflow-hidden pb-12 leading-[normal] text-white phone:pb-[calc(env(safe-area-inset-bottom)+16px)]'
       data-testid='media-player-more-info'
     >
       {/* Fond : la pochette, floutée et assombrie ; sans pochette, le dégradé de la maquette. */}
@@ -240,29 +240,29 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             type='button'
             onClick={moreInfo?.closeMoreInfo}
             aria-label={t('common.close')}
-            className='absolute left-1/2 top-2 flex h-11 w-[130px] -translate-x-1/2 items-start justify-center pt-2.5'
+            className='absolute left-1/2 top-2 flex h-11 w-[130px] -translate-x-1/2 items-start justify-center pt-2'
           >
             <span className='h-1.5 w-[90px] rounded-[3px] bg-[var(--music-highlight)]' />
           </button>
 
-          <header className='flex items-start justify-between pl-14 pr-16 pt-11'>
+          <header className='flex items-start justify-between pl-12 pr-16 pt-12'>
             {mass ? (
               <button
                 type='button'
                 onClick={() => openMusic()}
-                className='h-[52px] rounded-[26px] bg-white/[0.14] px-[22px] text-[19px] font-semibold'
+                className='h-[52px] rounded-[26px] bg-white/[0.14] px-6 text-[19px] font-semibold'
               >
                 {t('widgets.music.title')}
               </button>
             ) : (
-              <span className='flex h-[52px] items-center rounded-[26px] bg-white/[0.14] px-[22px] text-[19px] font-semibold'>{name}</span>
+              <span className='flex h-[52px] items-center rounded-[26px] bg-white/[0.14] px-6 text-[19px] font-semibold'>{name}</span>
             )}
             <time className='text-[44px] font-medium'>{formatTime(clock)}</time>
           </header>
         </>
       )}
 
-      <div className='mt-11 flex flex-col items-center px-14 text-center phone:mt-5 phone:items-stretch phone:px-8 phone:text-left'>
+      <div className='mt-12 flex flex-col items-center px-12 text-center phone:mt-4 phone:items-stretch phone:px-8 phone:text-left'>
         <div className='flex size-[300px] items-center justify-center overflow-hidden rounded-[28px] bg-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.4)] phone:aspect-square phone:size-auto phone:w-full phone:rounded-[24px] phone:shadow-[0_24px_60px_rgba(0,0,0,0.45)]'>
           {cover ? (
             <img src={cover} alt='' data-testid='media-cover' className='size-full object-cover' />
@@ -270,21 +270,21 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             <Music size={72} aria-hidden='true' className='text-white/60' />
           )}
         </div>
-        <h2 className='mt-8 max-w-full truncate text-[34px] font-medium phone:mt-5 phone:text-2xl phone:font-bold'>
+        <h2 className='mt-8 max-w-full truncate text-[34px] font-medium phone:mt-4 phone:text-2xl phone:font-bold'>
           {isOff ? t('widgets.media_player.off') : title || t('widgets.media_player.nothingPlaying')}
         </h2>
         {!isOff && (artist || album) && (
-          <p className='mt-2.5 max-w-full truncate text-[20px] text-white/[0.84] phone:mt-0.5 phone:text-[17px]'>
+          <p className='mt-2 max-w-full truncate text-[20px] text-white/[0.84] phone:mt-1 phone:text-[17px]'>
             {artist && <span>{artist}</span>}
             {artist && album && ' · '}
             {album && <span>{album}</span>}
           </p>
         )}
-        <p className='mt-2.5 text-[16px] text-white/[0.76] phone:hidden'>{speaker}</p>
+        <p className='mt-2 text-[16px] text-white/[0.76] phone:hidden'>{speaker}</p>
       </div>
 
       {/* Progression : un trait sur toute la largeur ; un curseur natif invisible le rend réglable. */}
-      <div className={cn('mt-[74px] px-14 phone:mt-6 phone:px-8', (isOff || duration <= 0) && 'invisible')}>
+      <div className={cn('mt-16 px-12 phone:mt-6 phone:px-8', (isOff || duration <= 0) && 'invisible')}>
         <div className='relative h-1.5 rounded-[3px] bg-white/25'>
           <div
             className='h-full rounded-[3px] bg-white'
@@ -306,14 +306,14 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             className='absolute -inset-y-5 inset-x-0 h-auto w-full cursor-pointer opacity-0'
           />
         </div>
-        <div className='mt-2.5 flex justify-between text-[15px] tabular-nums text-white/[0.84] phone:mt-2 phone:text-sm'>
+        <div className='mt-2 flex justify-between text-[15px] tabular-nums text-white/[0.84] phone:text-sm'>
           <span>{formatMediaTime(position)}</span>
           <span>{formatMediaTime(duration)}</span>
         </div>
       </div>
 
       {/* Commandes : l'enceinte à gauche, la file à droite (Music Assistant), le reste au centre. */}
-      <div className='mt-[26px] flex h-[72px] items-center px-14 phone:mt-4 phone:h-[76px] phone:px-6'>
+      <div className='mt-6 flex h-[72px] items-center px-12 phone:mt-4 phone:h-[76px] phone:px-6'>
         <div className='w-14 shrink-0 phone:hidden'>
           {mass && (
             <RoundButton label={t('widgets.music.choosePlayer')} onClick={() => setPicking(true)}>
@@ -321,7 +321,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             </RoundButton>
           )}
         </div>
-        <div className='flex flex-1 items-center justify-center gap-[18px] phone:justify-between phone:gap-0'>
+        <div className='flex flex-1 items-center justify-center gap-4 phone:justify-between phone:gap-0'>
           {can('SHUFFLE_SET') && (
             <RoundButton
               label={t('widgets.media_player.shuffle')}
@@ -345,6 +345,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             {isPlaying ? (
               <Pause size={28} strokeWidth={phone ? 3 : 2.5} aria-hidden='true' />
             ) : (
+              // Correction optique : le triangle paraît décalé à gauche.
               <Play size={28} aria-hidden='true' className='ml-0.5 fill-current' />
             )}
           </RoundButton>
@@ -369,7 +370,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
       {/* Hors Music Assistant : le volume et la sortie, que la maquette musique ne prévoit pas. */}
       {/* Au téléphone, la maquette garde le volume, même sur Music Assistant. */}
       {(!mass || phone) && (can('VOLUME_SET') || (!mass && can('SELECT_SOURCE') && sources.length > 0)) && (
-        <div className='mt-8 flex flex-col gap-5 px-14 phone:mt-4 phone:px-8'>
+        <div className='mt-8 flex flex-col gap-6 px-12 phone:mt-4 phone:px-8'>
           {can('VOLUME_SET') && (
             <div className='flex items-center gap-3'>
               {can('VOLUME_MUTE') && !phone && (
@@ -421,11 +422,11 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
       )}
 
       {phone && mass && (
-        <div className='mt-auto flex gap-2.5 px-4 pt-5'>
+        <div className='mt-auto flex gap-2 px-4 pt-6'>
           <button
             type='button'
             onClick={() => setPicking(true)}
-            className='flex h-12 min-w-0 flex-1 items-center justify-center gap-2.5 rounded-full bg-white/[0.14] text-[15px] font-semibold'
+            className='flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-white/[0.14] text-[15px] font-semibold'
           >
             <Speaker size={18} aria-hidden='true' className='shrink-0' />
             <span className='truncate'>{speaker}</span>
@@ -433,7 +434,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
           <button
             type='button'
             onClick={() => openMusic('queue')}
-            className='flex h-12 flex-1 items-center justify-center gap-2.5 rounded-full bg-white/[0.14] text-[15px] font-semibold'
+            className='flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white/[0.14] text-[15px] font-semibold'
           >
             <ListMusic size={18} aria-hidden='true' />
             {t('widgets.music.queue')}
@@ -442,11 +443,11 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
       )}
 
       {!phone && row.length > 0 && (
-        <section className='mt-9 pl-14'>
-          <h3 className='mb-3.5 text-[19px] font-medium text-white/90'>
+        <section className='mt-8 pl-12'>
+          <h3 className='mb-4 text-[19px] font-medium text-white/90'>
             {mass ? t('widgets.music.youMayLike') : t('widgets.media_player.library')}
           </h3>
-          <div className='flex gap-6 overflow-x-auto pr-14' style={{ scrollbarWidth: 'none' }}>
+          <div className='flex gap-6 overflow-x-auto pr-16' style={{ scrollbarWidth: 'none' }}>
             {row.map(item => {
               const thumb = resolveUrl(item.image ?? undefined);
               return (

@@ -125,7 +125,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
                 return (
                   <div
                     key={fc.datetime}
-                    className='flex flex-col items-center gap-1.5 px-3 py-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-sheet-section)] min-w-[60px] shrink-0'
+                    className='flex flex-col items-center gap-2 px-3 py-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-sheet-section)] min-w-[60px] shrink-0'
                   >
                     <span className='text-xs font-semibold capitalize text-[var(--ds-ink-muted)]'>{label}</span>
                     <span className='text-sm text-[var(--ds-ink)] font-semibold'>{fc.temperature}°</span>

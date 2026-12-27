@@ -31,7 +31,7 @@ export function MusicQueueList({
   const target = drag && shift !== 0 ? drag.index + shift + (shift > 0 ? 1 : 0) : null;
 
   return (
-    <ol className='mt-1.5 flex flex-col'>
+    <ol className='mt-1 flex flex-col'>
       {items.map((item, index) => {
         const dragged = drag?.index === index;
         return (
@@ -39,8 +39,8 @@ export function MusicQueueList({
             {target === index && <DropLine />}
             <div
               className={cn(
-                'flex h-[76px] items-center gap-3.5 rounded-[18px] px-2 phone:h-16 phone:gap-2.5 phone:px-0',
-                dragged && 'relative z-10 -mx-3 bg-[var(--music-raised-2)] px-5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
+                'flex h-[76px] items-center gap-4 rounded-[18px] px-2 phone:h-16 phone:gap-2 phone:px-0',
+                dragged && 'relative z-10 -mx-2 bg-[var(--music-raised-2)] px-4 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
               )}
               style={dragged ? { transform: `translateY(${drag.dy}px)` } : undefined}
             >
@@ -48,7 +48,7 @@ export function MusicQueueList({
                 role='button'
                 tabIndex={0}
                 aria-label={t('widgets.music.reorder', { name: item.name })}
-                className='flex h-[52px] w-10 shrink-0 cursor-grab touch-none items-center justify-center text-[var(--music-dim)] phone:w-8'
+                className='flex h-[52px] w-11 shrink-0 cursor-grab touch-none items-center justify-center text-[var(--music-dim)]'
                 onPointerDown={e => {
                   e.currentTarget.setPointerCapture(e.pointerId);
                   setDrag({ index, startY: e.clientY, dy: 0 });
@@ -67,7 +67,7 @@ export function MusicQueueList({
               >
                 <GripVertical size={22} aria-hidden='true' />
               </span>
-              <button type='button' onClick={() => onPlay(item, index)} className='flex min-w-0 flex-1 items-center gap-3.5 text-left'>
+              <button type='button' onClick={() => onPlay(item, index)} className='flex min-w-0 flex-1 items-center gap-4 text-left'>
                 <MusicCover
                   image={item.image}
                   name={item.name}
@@ -78,7 +78,7 @@ export function MusicQueueList({
                 <span className='min-w-0 flex-1'>
                   <span className='block truncate text-[20px] font-semibold phone:text-base'>{item.name}</span>
                   {item.artists.length > 0 && (
-                    <span className='mt-0.5 block truncate text-[16px] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[13px]'>
+                    <span className='mt-1 block truncate text-[16px] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[13px]'>
                       {item.artists.join(', ')}
                     </span>
                   )}
@@ -93,7 +93,7 @@ export function MusicQueueList({
                 type='button'
                 onClick={() => onRemove(item)}
                 aria-label={t('widgets.music.removeFromQueue', { name: item.name })}
-                className='flex size-[52px] shrink-0 items-center justify-center rounded-full text-[var(--ds-ink-muted)] phone:size-10'
+                className='flex size-[52px] shrink-0 items-center justify-center rounded-full text-[var(--ds-ink-muted)] phone:size-11'
               >
                 <X size={22} aria-hidden='true' />
               </button>

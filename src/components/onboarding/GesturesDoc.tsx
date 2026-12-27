@@ -27,15 +27,15 @@ export function GesturesDoc() {
         {GESTURES.map(({ id, Icon, Second }) => (
           <li
             key={id}
-            className='flex items-start gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] px-3 py-2.5'
+            className='flex items-start gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] px-3 py-3'
           >
-            <div className='flex items-center gap-0.5 p-1.5 rounded-[var(--ds-radius-sm)] bg-teal-500/15 text-teal-300 flex-shrink-0'>
+            <div className='flex items-center gap-1 p-1 rounded-[var(--ds-radius-sm)] bg-teal-500/15 text-teal-300 flex-shrink-0'>
               <Icon size={13} />
               {Second && <Second size={13} />}
             </div>
             <div className='min-w-0'>
               <p className='text-[var(--ds-ink)] text-xs font-semibold'>{t(`help.gestures.${id}.title`)}</p>
-              <p className='text-[var(--ds-ink-muted)] text-xs mt-0.5 leading-relaxed'>{t(`help.gestures.${id}.body`)}</p>
+              <p className='text-[var(--ds-ink-muted)] text-xs mt-1 leading-relaxed'>{t(`help.gestures.${id}.body`)}</p>
             </div>
           </li>
         ))}

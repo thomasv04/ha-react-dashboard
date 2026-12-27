@@ -45,7 +45,7 @@ function PersonPill({ entry }: { entry: PersonEntry }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center gap-3 rounded-[var(--ds-radius-pill)] py-2 pl-2 pr-5',
+        'flex shrink-0 items-center gap-3 rounded-[var(--ds-radius-pill)] py-2 pl-2 pr-4',
         isHome ? 'bg-[var(--ds-surface-2)]' : 'bg-[var(--ds-surface-2)] opacity-60'
       )}
     >

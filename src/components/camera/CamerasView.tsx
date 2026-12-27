@@ -52,7 +52,7 @@ export function CamerasView() {
   };
 
   if (!picked || !(shown.includes(picked) || playback.selected))
-    return <p className='py-20 text-center text-[17px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>;
+    return <p className='py-24 text-center text-[17px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>;
 
   const floorEvents = events.filter(e => onFloor(entityOf(e)));
   const eventCameras = [...new Set(floorEvents.map(entityOf))];
@@ -95,7 +95,7 @@ export function CamerasView() {
           />
           {shown.length > 1 && (
             // La barre de défilement reste visible : une souris ne fait pas glisser.
-            <ul aria-label={t('layout.phone.cameras.allCameras')} className='flex shrink-0 gap-2.5 overflow-x-auto'>
+            <ul aria-label={t('layout.phone.cameras.allCameras')} className='flex shrink-0 gap-2 overflow-x-auto'>
               {shown.map(id => (
                 <li key={id} className='shrink-0'>
                   <CameraTile

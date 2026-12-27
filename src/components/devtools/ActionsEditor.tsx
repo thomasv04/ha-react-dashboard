@@ -9,7 +9,7 @@ import { NEW_ACTION, parseActionData, type ActionForm } from './event-data';
 /** Un intitulé et son champ. */
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className='flex flex-col gap-1.5'>
+    <label className='flex flex-col gap-2'>
       <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{label}</span>
       {children}
     </label>
@@ -61,7 +61,7 @@ export function ActionsEditor({
             <Labeled label={t('help.devtools.actionLabel')}>
               <input className={INPUT} value={action.label} onChange={e => update(index, { label: e.target.value })} />
             </Labeled>
-            <div className='flex flex-col gap-1.5'>
+            <div className='flex flex-col gap-2'>
               <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{t('help.devtools.actionVariant')}</span>
               <Segmented
                 label={t('help.devtools.actionVariant')}

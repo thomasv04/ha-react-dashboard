@@ -123,7 +123,7 @@ export function ClockCard() {
 
   const digital = (
     <div className={cn('min-w-0', sideBySide ? 'text-left' : 'text-center')}>
-      {!hideTitle && config?.name && <div className='mb-0.5 truncate text-sm font-semibold text-[var(--ds-ink-muted)]'>{config.name}</div>}
+      {!hideTitle && config?.name && <div className='mb-1 truncate text-sm font-semibold text-[var(--ds-ink-muted)]'>{config.name}</div>}
       <div
         className={cn(
           'truncate font-light leading-none tracking-tight tabular-nums text-[var(--ds-ink)]',
@@ -132,7 +132,7 @@ export function ClockCard() {
       >
         {time}
       </div>
-      {showDate && tier !== 'sm' && <div className='mt-1.5 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>{date}</div>}
+      {showDate && tier !== 'sm' && <div className='mt-1 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>{date}</div>}
     </div>
   );
 
@@ -143,7 +143,7 @@ export function ClockCard() {
       className={cn(
         'flex h-full select-none items-center justify-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
         tier === 'sm' ? 'gap-3 px-4' : 'p-[var(--ds-space-4)]',
-        sideBySide ? 'flex-row gap-4' : 'flex-col gap-2.5'
+        sideBySide ? 'flex-row gap-4' : 'flex-col gap-2'
       )}
     >
       {analog && <AnalogFace date={now} size={size.h === 'tall' ? 120 : 92} />}

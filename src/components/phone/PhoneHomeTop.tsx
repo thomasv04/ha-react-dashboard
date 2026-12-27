@@ -49,7 +49,7 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
   const picture = resolve(entity.attributes.entity_picture as string | undefined);
 
   return (
-    <div className='flex h-16 min-w-[160px] flex-1 items-center gap-2.5 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
+    <div className='flex h-16 min-w-[160px] flex-1 items-center gap-2 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
       <span className={cn('relative shrink-0', !home && picture && 'opacity-55')}>
         {picture ? (
           <img src={picture} alt='' className={cn('size-10 rounded-full object-cover', home && 'ring-2 ring-[var(--ds-good)]')} />
@@ -110,7 +110,7 @@ function QuickAction({ entityId }: { entityId: string }) {
   return (
     <button
       onClick={run}
-      className='flex h-[76px] items-center gap-2.5 rounded-[20px] bg-[var(--ds-surface-2)] px-3 text-left transition-transform active:scale-[0.98]'
+      className='flex h-[76px] items-center gap-2 rounded-[20px] bg-[var(--ds-surface-2)] px-3 text-left transition-transform active:scale-[0.98]'
     >
       <span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'>
         {scene ? <Sparkles size={20} aria-hidden='true' /> : <Play size={20} aria-hidden='true' />}

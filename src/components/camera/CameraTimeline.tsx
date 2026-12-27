@@ -214,7 +214,7 @@ export function CameraTimeline({
     <div
       className={cn(
         'flex h-[72px] overflow-hidden rounded-[20px] bg-[var(--ds-surface-2)]',
-        wide ? 'relative min-w-0 flex-1 select-none' : 'mx-4 mt-3.5'
+        wide ? 'relative min-w-0 flex-1 select-none' : 'mx-4 mt-4'
       )}
     >
       <div
@@ -243,7 +243,8 @@ export function CameraTimeline({
           onScrub(timeAt(e.clientX - e.currentTarget.getBoundingClientRect().left + e.currentTarget.scrollLeft));
         }}
       >
-        {/* Au milieu, le repère de ce qu'on lira en lâchant la frise. */}
+        {/* Au milieu, le repère de ce qu'on lira en lâchant la frise.
+            Correction optique : 1 px, la moitié du trait. */}
         {onScrub && !wide && (
           <span
             aria-hidden='true'

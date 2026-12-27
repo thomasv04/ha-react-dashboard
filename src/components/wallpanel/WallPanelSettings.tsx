@@ -35,7 +35,7 @@ const duration = (s: number) => {
 const PREVIEW_COLUMN_MIN = 1000;
 
 /** Un groupe de réglages : un bloc arrondi sur le fond de la feuille. */
-const CARD = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-5';
+const CARD = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4';
 
 type Tab = 'activation' | 'background' | 'widgets' | 'style' | 'gestures';
 
@@ -63,7 +63,7 @@ function ToggleRow({
     >
       <span className='min-w-0'>
         <span className='block text-lg font-semibold text-[var(--ds-ink)]'>{label}</span>
-        {description && <span className='mt-0.5 block text-[15px] text-[var(--ds-ink-muted)]'>{description}</span>}
+        {description && <span className='mt-1 block text-[15px] text-[var(--ds-ink-muted)]'>{description}</span>}
       </span>
       <SwitchTrack on={checked} />
     </button>
@@ -77,26 +77,26 @@ function SaveStatus({ autosave }: { autosave: AutoSave<WallPanelConfig> }) {
   return (
     <div role='status' aria-live='polite' data-testid='wallpanel-save-status' data-status={status} className='flex items-center gap-2'>
       {status === 'saved' && (
-        <span className='flex items-center gap-1.5 text-[15px] text-[var(--ds-ink-muted)]'>
+        <span className='flex items-center gap-2 text-[15px] text-[var(--ds-ink-muted)]'>
           <Check size={16} className='text-[var(--ds-good-text)]' />
           {t('layout.wallPanel.autosave.saved')}
         </span>
       )}
       {(status === 'pending' || status === 'saving') && (
-        <span className='flex items-center gap-1.5 text-[15px] text-[var(--ds-ink-muted)]'>
+        <span className='flex items-center gap-2 text-[15px] text-[var(--ds-ink-muted)]'>
           <Loader2 size={16} className='animate-spin' />
           {t('layout.wallPanel.autosave.saving')}
         </span>
       )}
       {status === 'error' && (
         <>
-          <span className='flex items-center gap-1.5 text-[15px] font-semibold text-[var(--ds-alert-text)]'>
+          <span className='flex items-center gap-2 text-[15px] font-semibold text-[var(--ds-alert-text)]'>
             <AlertCircle size={16} />
             {t('layout.wallPanel.autosave.error')}
           </span>
           <button
             onClick={() => void autosave.retry()}
-            className='touch-target flex h-9 items-center gap-1.5 rounded-full bg-[var(--ds-surface-3)] px-3 text-sm font-semibold text-[var(--ds-ink)]'
+            className='touch-target flex h-9 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-3 text-sm font-semibold text-[var(--ds-ink)]'
           >
             <RotateCw size={14} />
             {t('layout.wallPanel.autosave.retry')}
@@ -253,7 +253,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
   );
 
   return (
-    <div ref={rootRef} className='flex h-full min-h-0 gap-5'>
+    <div ref={rootRef} className='flex h-full min-h-0 gap-6'>
       <div className='flex min-h-0 min-w-0 flex-1 flex-col'>
         {/* Tabs */}
         <div className='flex shrink-0 flex-wrap items-center gap-2 pb-3'>
@@ -329,10 +329,10 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                 <p className='mt-2 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.haEntityDesc')}</p>
               </div>
 
-              <div className='rounded-[var(--ds-radius-xl)] bg-[var(--ds-tile-on)] p-5 text-[var(--ds-tile-on-ink)]'>
+              <div className='rounded-[var(--ds-radius-xl)] bg-[var(--ds-tile-on)] p-4 text-[var(--ds-tile-on-ink)]'>
                 <p className='text-[15px] leading-relaxed'>
                   <span className='font-semibold'>{t('layout.wallPanel.forcedActivation')}</span> — ajoutez
-                  <code className='mx-1 rounded bg-black/25 px-2 py-0.5 font-mono text-sm'>?hrd_screensaver=true</code>à l'URL pour activer
+                  <code className='mx-1 rounded bg-black/25 px-2 py-1 font-mono text-sm'>?hrd_screensaver=true</code>à l'URL pour activer
                   immédiatement (utile pour tablette murale).
                 </p>
               </div>
@@ -479,7 +479,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex flex-col gap-3')}>
                 <div>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.widgetAnchor')}</p>
-                  <p className='mt-0.5 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetAnchorDesc')}</p>
+                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetAnchorDesc')}</p>
                 </div>
                 <Segmented
                   value={draft.widgetAnchor ?? 'top'}
@@ -492,7 +492,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex flex-col gap-3')}>
                 <div>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.widgetSize')}</p>
-                  <p className='mt-0.5 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetSizeDesc')}</p>
+                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetSizeDesc')}</p>
                 </div>
                 <Segmented
                   value={widgetExtentOf(draft)}
@@ -508,7 +508,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex flex-col gap-3')}>
                 <div>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.presenceEntity')}</p>
-                  <p className='mt-0.5 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.presenceEntityDesc')}</p>
+                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.presenceEntityDesc')}</p>
                 </div>
                 <div className='flex items-center gap-2'>
                   <div className='min-w-0 flex-1'>
@@ -535,7 +535,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex items-center justify-between gap-4')}>
                 <div className='min-w-0'>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.editWidgets')}</p>
-                  <p className='mt-0.5 text-[15px] text-[var(--ds-ink-muted)]'>
+                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>
                     {t(widgetTotal === 1 ? 'layout.wallPanel.widgetCount_one' : 'layout.wallPanel.widgetCount_other', {
                       count: widgetTotal,
                     })}
@@ -636,7 +636,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                 />
               </div>
 
-              <div className='rounded-[var(--ds-radius-xl)] bg-[var(--ds-tile-on)] p-5 text-[var(--ds-tile-on-ink)]'>
+              <div className='rounded-[var(--ds-radius-xl)] bg-[var(--ds-tile-on)] p-4 text-[var(--ds-tile-on-ink)]'>
                 <p className='text-[15px] leading-relaxed'>{t('layout.wallPanel.gestures.help')}</p>
               </div>
             </>
@@ -655,7 +655,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   </button>
                   <button
                     onClick={() => void closeAfterSave()}
-                    className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-bold text-[var(--ds-tile-on-ink)]'
+                    className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[15px] font-bold text-[var(--ds-tile-on-ink)]'
                   >
                     <RotateCw size={16} />
                     {t('layout.wallPanel.autosave.retry')}

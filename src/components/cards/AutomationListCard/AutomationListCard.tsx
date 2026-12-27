@@ -49,7 +49,7 @@ function AutomationRow({
         role='switch'
         aria-checked={isOn}
         onClick={handleToggle}
-        className='flex w-full select-none items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] px-3 py-2.5 text-left text-[var(--ds-ink)]'
+        className='flex w-full select-none items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] px-3 py-2 text-left text-[var(--ds-ink)]'
       >
         {customIconUrl ? (
           <img src={customIconUrl} alt='' className='size-5 shrink-0 object-contain' />

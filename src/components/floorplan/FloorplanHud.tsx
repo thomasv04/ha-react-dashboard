@@ -71,7 +71,7 @@ function StatusChip({
       aria-pressed={pressed}
       className={cn(
         // Téléphone : plus petites, pour ne pas cacher la maquette.
-        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-3.5 pr-4 text-[15px] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-9 phone:pl-2.5 phone:pr-3 phone:text-[13px]',
+        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-4 pr-4 text-[15px] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-11 phone:pl-2 phone:pr-3 phone:text-[13px]',
         pressed ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
       )}
     >
@@ -144,7 +144,7 @@ export function StatusChips({
             <>
               {/* Un toucher ailleurs referme la liste. */}
               <div className='fixed inset-0 z-10' onClick={() => setListing(false)} />
-              <ul className='absolute left-0 top-full z-20 mt-2 max-h-72 min-w-64 overflow-y-auto rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-1.5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'>
+              <ul className='absolute left-0 top-full z-20 mt-2 max-h-72 min-w-64 overflow-y-auto rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-1 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'>
                 {[...lit, ...lamps.filter(l => !lit.includes(l))].map(({ entityId, entity }) => {
                   const on = entity?.state === 'on';
                   return (
@@ -152,7 +152,7 @@ export function StatusChips({
                       <button
                         onClick={() => callHAService(helpers, ...toggleService('light', on), { entity_id: entityId })}
                         aria-pressed={on}
-                        className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-2.5 text-left text-[15px]'
+                        className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[15px]'
                       >
                         <Lightbulb
                           size={18}

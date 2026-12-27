@@ -113,7 +113,7 @@ export function BatteriesCard() {
             </span>
           </div>
         ) : (
-          <ul className='flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto' style={{ scrollbarWidth: 'none' }}>
+          <ul className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto' style={{ scrollbarWidth: 'none' }}>
             {shown.map(b => {
               const color = levelColor(b.level, threshold);
               return (

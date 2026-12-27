@@ -60,7 +60,7 @@ export function LightSwatches({
 }) {
   const { t } = useI18n();
   return (
-    <div className={cn('flex flex-wrap justify-center gap-3.5', className)}>
+    <div className={cn('flex flex-wrap justify-center gap-4', className)}>
       {SWATCHES.map(h => {
         const picked = isOn && Math.abs(hue - h) < 3;
         return (

@@ -52,7 +52,7 @@ export function WeatherCard() {
 }
 
 const CHIP =
-  'inline-flex h-9 max-w-full items-center truncate whitespace-nowrap rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3.5 text-sm font-semibold';
+  'inline-flex h-9 max-w-full items-center truncate whitespace-nowrap rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold';
 
 function WeatherCardInner({ entityId, config }: { entityId: string; config: WeatherCardConfig | null }) {
   const hideTitle = useHideTitle();
@@ -86,12 +86,17 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
     return (
       <div
         ref={cardRef}
-        className='flex h-full items-center gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4 text-[var(--ds-ink)]'
+        className={`flex h-full items-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] ${size.w === 'md' ? 'gap-2 px-3' : 'gap-3 px-4'}`}
       >
         <ConditionIcon condition={weather.state} size={28} customIcons={config?.customIcons} />
         <div className='min-w-0 flex-1'>
-          <div className='truncate text-[17px] font-semibold capitalize leading-tight'>{label}</div>
-          {range && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{range}</div>}
+          {/* Tuile étroite : sur deux lignes, plus petit, plutôt que coupé. */}
+          <div
+            className={`font-semibold capitalize leading-tight ${size.w === 'md' ? 'line-clamp-2 break-words text-sm' : 'truncate text-[17px]'}`}
+          >
+            {label}
+          </div>
+          {range && <div className='text-sm leading-tight text-[var(--ds-ink-muted)]'>{range}</div>}
         </div>
         <span className='shrink-0 text-3xl font-light'>{tempText}</span>
       </div>
@@ -108,11 +113,12 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
         className='flex h-full flex-col justify-center gap-1 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-[var(--ds-space-4)] text-[var(--ds-ink)]'
       >
         {!hideTitle && config?.name && <div className='truncate text-[15px] font-semibold'>{config.name}</div>}
-        <div className='flex items-center gap-3'>
+        {/* Tuile étroite : les textes passent sous la température au lieu d'être coupés. */}
+        <div className={`flex items-center gap-x-3 gap-y-1 ${size.w === 'md' ? 'flex-wrap' : ''}`}>
           <ConditionIcon condition={weather.state} size={36} customIcons={config?.customIcons} />
           <span className='shrink-0 text-5xl font-light leading-none tracking-[-2px]'>{tempText}</span>
           {showSide && (
-            <div className='ml-auto min-w-0 text-right'>
+            <div className={size.w === 'md' ? 'w-full' : 'ml-auto min-w-0 text-right'}>
               <div className='truncate text-[15px] font-semibold capitalize'>{label}</div>
               {range && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{range}</div>}
             </div>
@@ -125,17 +131,18 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
   return (
     <div
       ref={cardRef}
-      className='flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
+      className='@container flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
       {!hideTitle && config?.name && <div className='truncate text-[15px] font-semibold'>{config.name}</div>}
-      <div className='flex items-start justify-between gap-3'>
-        <div className='min-w-0'>
-          <div className={`font-light leading-none ${tempClass}`}>{tempText}</div>
-          <div className='mt-1 truncate text-sm capitalize text-[var(--ds-ink-muted)]'>{subtitle}</div>
+      <div>
+        <div className='flex items-start justify-between gap-3'>
+          <div className={`min-w-0 font-light leading-none ${tempClass}`}>{tempText}</div>
+          <div className='shrink-0'>
+            <ConditionIcon condition={weather.state} size={iconSize} customIcons={config?.customIcons} />
+          </div>
         </div>
-        <div className='shrink-0'>
-          <ConditionIcon condition={weather.state} size={iconSize} customIcons={config?.customIcons} />
-        </div>
+        {/* Sous l'icône, sur toute la largeur : à côté d'elle, la température minimale était coupée. */}
+        <div className='mt-1 text-sm capitalize text-[var(--ds-ink-muted)]'>{subtitle}</div>
       </div>
 
       {showStats && (
@@ -154,15 +161,18 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
         </div>
       )}
 
-      {/* Prévisions : une colonne par jour, la journée et ses deux températures. */}
+      {/* Prévisions : une colonne par jour, la journée et ses deux températures.
+          Sur trois rangées et deux colonnes, elles n'ont pas la place : elles seraient coupées. */}
       {showForecast && (
-        <div className='grid min-h-0 flex-1 grid-cols-4 gap-2'>
+        <div className={`min-h-0 flex-1 grid-cols-4 gap-2 ${size.h === 'tall' ? 'grid' : 'hidden @min-[240px]:grid'}`}>
           {next4.map(day => (
             <div
               key={day.datetime}
-              className='flex min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] px-1 py-2'
+              className='flex min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-1'
             >
-              <span className='text-sm font-semibold capitalize text-[var(--ds-ink-muted)]'>{days[new Date(day.datetime).getDay()]}</span>
+              <span className='text-sm font-semibold capitalize leading-none text-[var(--ds-ink-muted)]'>
+                {days[new Date(day.datetime).getDay()]}
+              </span>
               <ConditionIcon condition={day.condition ?? ''} size={24} customIcons={config?.customIcons} />
               <span className='font-bold leading-none'>{day.temperature}°</span>
               {day.templow !== undefined && <span className='text-sm leading-none text-[var(--ds-ink-muted)]'>{day.templow}°</span>}

@@ -70,7 +70,7 @@ export function PelletCard() {
         <Flame
           size={22}
           aria-hidden='true'
-          className={cn('mt-0.5 shrink-0', isOn ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]')}
+          className={cn('mt-1 shrink-0', isOn ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]')}
         />
         <div className='min-w-0 flex-1'>
           {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}

@@ -120,7 +120,7 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
   return (
     <div
       {...openProps}
-      className='flex cursor-pointer items-center justify-between rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-5 py-4'
+      className='flex cursor-pointer items-center justify-between rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-4 py-4'
     >
       <div>
         <div className='text-[17px] font-semibold'>{label}</div>

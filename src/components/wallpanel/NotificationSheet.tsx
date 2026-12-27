@@ -59,7 +59,7 @@ export function NotificationCard({ item, onDismiss, unread }: { item: DashboardN
   const when = relativeTime(item.created_at, language);
 
   const Custom = item.icon ? resolveIcon(item.icon) : null;
-  const iconClass = cn('shrink-0 mt-0.5', level.tint);
+  const iconClass = cn('shrink-0 mt-1', level.tint);
   // eslint-disable-next-line react-hooks/static-components
   const icon = Custom ? <Custom size={20} className={iconClass} /> : <LevelIcon level={levelName} className={iconClass} />;
 
@@ -80,9 +80,9 @@ export function NotificationCard({ item, onDismiss, unread }: { item: DashboardN
           <RichText
             type={item.content_type}
             value={item.message}
-            className='mt-0.5 whitespace-pre-line break-words text-sm text-[var(--ds-ink-muted)]'
+            className='mt-1 whitespace-pre-line break-words text-sm text-[var(--ds-ink-muted)]'
           />
-          {when && <p className='mt-1.5 text-xs text-[var(--ds-ink-muted)]'>{when}</p>}
+          {when && <p className='mt-1 text-xs text-[var(--ds-ink-muted)]'>{when}</p>}
         </div>
         {unread && (
           <span
@@ -152,7 +152,7 @@ export function NotificationSheet({ onClose }: { onClose: () => void }) {
         <NotificationCard key={item.id} item={item} onDismiss={() => dismiss(item.id)} />
       ))}
       {notifications.length === 0 && (
-        <div className='flex flex-col items-center gap-2 py-10 text-[var(--ds-ink-muted)]'>
+        <div className='flex flex-col items-center gap-2 py-12 text-[var(--ds-ink-muted)]'>
           <BellOff size={28} />
           <p className='text-sm'>{t('layout.wallPanel.gestures.noNotifications')}</p>
         </div>

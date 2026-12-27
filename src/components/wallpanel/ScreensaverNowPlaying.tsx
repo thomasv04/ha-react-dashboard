@@ -93,7 +93,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
               </span>
               <span className='min-w-0'>
                 <span className='block truncate text-[16px] font-semibold'>{title}</span>
-                {artist && <span className='mt-0.5 block truncate text-[14px] text-white/65'>{artist}</span>}
+                {artist && <span className='mt-1 block truncate text-[14px] text-white/65'>{artist}</span>}
               </span>
             </button>
             <div className='flex shrink-0 items-center gap-2'>
@@ -108,6 +108,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                 {playing ? (
                   <Pause size={20} aria-hidden='true' className='fill-current' />
                 ) : (
+                  // Correction optique : le triangle paraît décalé à gauche.
                   <Play size={20} aria-hidden='true' className='ml-0.5 fill-current' />
                 )}
               </Control>
@@ -117,7 +118,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
             </div>
           </div>
           {volume !== undefined && (
-            <label className='mt-6 flex items-center gap-2.5 px-1 text-white/70'>
+            <label className='mt-6 flex items-center gap-2 px-1 text-white/70'>
               <VolumeIcon size={16} aria-hidden='true' className='shrink-0' />
               {/* Un trait fin : le remplissage suit la valeur, le range natif invisible prend le doigt. */}
               <span className='relative h-1 flex-1 rounded-full bg-white/20'>

@@ -94,8 +94,13 @@ export function CoverSectionsCard() {
         />
       ))}
       {(!inline || !sections.length) && allBlock && (
-        // Aligné sur les volets quand les titres de section sont à gauche (w-44 + gap-5).
-        <div className={cn(sections.length > 0 && '@2xl:pl-[12.25rem]', separator === 'line' && sections.length > 0 && 'pt-4')}>
+        // Aligné sur les volets quand les titres de section sont à gauche (w-44 + gap-6).
+        <div
+          className={cn(
+            sections.length > 0 && '@2xl:ml-auto @2xl:w-[calc(100%-12.5rem)]',
+            separator === 'line' && sections.length > 0 && 'pt-4'
+          )}
+        >
           {allBlock}
         </div>
       )}
@@ -119,7 +124,7 @@ function SectionRow({
   extra?: ReactNode;
 }) {
   return (
-    <section className={cn('flex flex-col gap-3 @2xl:flex-row @2xl:items-start @2xl:gap-5', padded && 'py-4 first:pt-0 last:pb-0')}>
+    <section className={cn('flex flex-col gap-3 @2xl:flex-row @2xl:items-start @2xl:gap-6', padded && 'py-4 first:pt-0 last:pb-0')}>
       <SectionHeader section={section} onCommand={onCommand} />
       <div className='@container/tiles min-w-0 flex-1'>
         <div className='grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3' style={{ gridTemplateColumns }}>

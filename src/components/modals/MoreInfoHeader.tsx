@@ -19,7 +19,7 @@ interface MoreInfoHeaderProps {
  */
 export function MoreInfoHeader({ icon: Icon, name, state, unit, stateColor, image }: MoreInfoHeaderProps) {
   return (
-    <div className='mb-5 flex flex-col items-center gap-2 px-12 text-center'>
+    <div className='mb-6 flex flex-col items-center gap-2 px-12 text-center'>
       {image ? (
         <img src={image} alt={name} className='size-16 rounded-full object-cover' />
       ) : (

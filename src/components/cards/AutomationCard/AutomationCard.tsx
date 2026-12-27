@@ -109,7 +109,7 @@ export function AutomationCard() {
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
           {!hideTitle && <span className='truncate text-[17px] font-semibold leading-tight'>{name}</span>}
-          <span className='flex min-w-0 items-center gap-1.5 text-sm text-[var(--ds-ink-muted)]'>
+          <span className='flex min-w-0 items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
             {size.compact ? (
               <span className='truncate'>{isOn ? t('widgets.automation.active') : t('widgets.automation.inactive')}</span>
             ) : (
@@ -125,7 +125,7 @@ export function AutomationCard() {
       {showTime && (
         <div className={cn('px-4 pb-4 text-[var(--ds-ink)]', embedded && 'px-0 pb-0')}>
           <p className='mb-2 text-sm font-medium'>{t('widgets.automation.triggerTime')}</p>
-          <div className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2.5'>
+          <div className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2'>
             <span className='grid size-11 shrink-0 place-items-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
               <Clock size={20} aria-hidden='true' />
             </span>

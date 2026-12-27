@@ -66,7 +66,7 @@ export function ShortcutsCard() {
     <div className='flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
       {!hideTitle && <div className='shrink-0 text-[17px] font-semibold'>{t('widgets.shortcuts.header')}</div>}
       {shortcuts.length === 0 && <p className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.shortcuts.empty')}</p>}
-      <div className='grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2.5'>
+      <div className='grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2'>
         {shortcuts.map((s, i) => {
           // État dynamique, lu sur l'entité associée
           let entityState: string | null = null;
@@ -82,7 +82,7 @@ export function ShortcutsCard() {
             <button
               key={s.id ?? i}
               onClick={() => s.id !== null && openPanel(s.id)}
-              className='flex min-h-[72px] flex-col justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-3.5 text-left transition-transform active:scale-[0.98]'
+              className='flex min-h-[72px] flex-col justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-4 text-left transition-transform active:scale-[0.98]'
             >
               {s.customIconUrl ? (
                 <img src={s.customIconUrl} alt='' className='size-6 object-contain' />

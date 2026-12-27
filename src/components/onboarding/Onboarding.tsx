@@ -255,7 +255,7 @@ export function Onboarding({ onCreate, onClose }: { onCreate: (starter: StarterR
                         aria-checked={look === value}
                         onClick={() => setLook(value)}
                         className={cn(
-                          'flex flex-col items-start gap-3 rounded-[var(--ds-radius-xl)] p-5 text-left transition-colors',
+                          'flex flex-col items-start gap-3 rounded-[var(--ds-radius-xl)] p-4 text-left transition-colors',
                           look === value ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-sheet-section)]'
                         )}
                       >
@@ -303,7 +303,7 @@ export function Onboarding({ onCreate, onClose }: { onCreate: (starter: StarterR
                               return nextSet;
                             })
                           }
-                          className='flex min-h-[72px] items-center gap-4 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-5 text-left'
+                          className='flex min-h-[72px] items-center gap-4 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-4 text-left'
                         >
                           <span
                             className={cn(

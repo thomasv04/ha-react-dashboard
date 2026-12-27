@@ -189,7 +189,7 @@ export function SensorCard() {
               </div>
             ) : (
               <>
-                <div className='flex items-baseline gap-1.5' style={thresholdColor ? { color: thresholdColor } : undefined}>
+                <div className='flex items-baseline gap-2' style={thresholdColor ? { color: thresholdColor } : undefined}>
                   <span className={cn('font-light leading-none tracking-[-1.5px] tabular-nums', isCompact ? 'text-4xl' : 'text-[56px]')}>
                     {Number.isInteger(numericValue) ? numericValue : numericValue.toFixed(1)}
                   </span>

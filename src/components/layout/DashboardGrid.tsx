@@ -303,13 +303,13 @@ export function useFitHeight<T extends HTMLElement>() {
 /** Sous cette largeur d'écran (`md`), les panneaux s'empilent et la page défile. */
 const STACK_BELOW = 768;
 /** Marge intérieure d'un panneau, de chaque côté. */
-const PANEL_PADDING = 22;
+const PANEL_PADDING = 24;
 /**
  * Marge du plateau, de chaque côté : le contour en pointillés d'un panneau en
  * édition et le trait de dépôt d'un panneau glissé dépassent de sa boîte, et le
  * défilement les rognerait.
  */
-const BOARD_PAD = 14;
+const BOARD_PAD = 16;
 /** Échelle la plus petite de la carte des panneaux. */
 const MAP_MIN_SCALE = 0.6;
 
@@ -668,7 +668,7 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
           // Le plateau tient dans l'écran : chaque colonne en prend toute la
           // hauteur, et ce sont les panneaux — pas la page — qui défilent.
           className={cn(
-            stacked ? 'w-full' : 'absolute -inset-x-3.5 -inset-y-1 overscroll-x-contain px-3.5 py-1',
+            stacked ? 'w-full' : 'absolute -inset-x-4 -inset-y-1 overscroll-x-contain px-4 py-1',
             // Une carte réduite tient en largeur : rien à faire défiler.
             // Pas de barre de défilement : on sait que le plateau se fait glisser.
             !stacked && (map && scale > MAP_MIN_SCALE ? 'overflow-x-hidden' : 'overflow-x-auto scrollbar-none'),
@@ -679,14 +679,14 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
         >
           <div
             ref={innerRef}
-            className={cn('flex gap-[22px]', stacked ? 'flex-col' : 'h-full w-max min-w-full')}
+            className={cn('flex gap-6', stacked ? 'flex-col' : 'h-full w-max min-w-full')}
             style={scale === 1 ? undefined : { transform: `scale(${scale})`, transformOrigin: '0 0', height: `calc(100% / ${scale})` }}
           >
             {columns.map(column => {
               const head = column[0].panel;
               const total = column.reduce((sum, { panel }) => sum + (panel.weight ?? 1), 0);
               return (
-                <div key={head.id} className={cn('flex shrink-0 flex-col gap-[22px]', stacked && 'w-full')}>
+                <div key={head.id} className={cn('flex shrink-0 flex-col gap-6', stacked && 'w-full')}>
                   {column.map(({ panel, index }) => (
                     <PanelSection
                       key={panel.id}
@@ -749,7 +749,7 @@ function MiniTile({ widget, cols }: { widget: GridWidget; cols: number }) {
   const Icon = meta?.icon;
   return (
     <div
-      className='flex min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-2 text-center text-[15px] font-semibold text-[var(--ds-ink-muted)]'
+      className='flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-2 text-center text-[15px] font-semibold text-[var(--ds-ink-muted)]'
       style={{ gridColumn: `span ${Math.min(widget.w, cols)}`, gridRow: `span ${widget.h}` }}
     >
       {Icon && <Icon size={28} style={{ color: iconTint(meta.color) }} />}
@@ -851,7 +851,7 @@ function PanelSection({
           )}
 
           {/* La marge est ici et non sur le panneau : sa part de hauteur reste exacte. */}
-          <div inert={dimmed} className={cn('flex min-h-0 flex-1 flex-col', phone ? 'gap-2' : 'gap-3.5 p-[22px]')}>
+          <div inert={dimmed} className={cn('flex min-h-0 flex-1 flex-col', phone ? 'gap-2' : 'gap-4 p-6')}>
             {(panel.title || (controls && !editing)) && (
               <div className={cn('flex shrink-0 items-center gap-2', !phone && 'min-h-11', map && 'gap-3')}>
                 {map && controls && (
@@ -879,7 +879,7 @@ function PanelSection({
                 <h2
                   className={cn(
                     'min-w-0 flex-1 truncate',
-                    phone ? 'text-lg font-bold' : 'mx-1.5 text-xl font-semibold',
+                    phone ? 'text-lg font-bold' : 'mx-2 text-xl font-semibold',
                     !panel.title && 'text-[var(--ds-ink-muted)]'
                   )}
                 >
@@ -1208,9 +1208,9 @@ function UnavailableVeil() {
     <div
       data-unavailable
       // La mention en coin, pas au centre : au milieu, elle cachait le nom de l'appareil — ce qu'on cherche.
-      className='pointer-events-none absolute inset-0 z-[5] flex items-start justify-end rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_60%,transparent)] p-2.5'
+      className='pointer-events-none absolute inset-0 z-[5] flex items-start justify-end rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_60%,transparent)] p-3'
     >
-      <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-2.5 py-1 text-xs font-semibold text-[var(--ds-ink)]'>
+      <span className='rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3 py-1 text-xs font-semibold text-[var(--ds-ink)]'>
         {t('common.unavailable')}
       </span>
     </div>

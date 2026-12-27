@@ -41,7 +41,7 @@ export function WeatherIconsEditor({
         <p className='text-xs text-[var(--ds-ink-muted)] mt-1'>
           {t('layout.weatherIconsHint')}
           {customCount > 0 && (
-            <span className='ml-1.5 px-1.5 py-0.5 rounded-full bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] text-xs'>
+            <span className='ml-2 px-2 py-1 rounded-full bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] text-xs'>
               {t(customCount > 1 ? 'layout.weatherIconsCountPlural' : 'layout.weatherIconsCount', { count: customCount })}
             </span>
           )}
@@ -69,7 +69,7 @@ export function WeatherIconsEditor({
                   delete next[cond.key];
                   onChange(next);
                 }}
-                className='p-2 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink-muted)] transition-colors mb-[1px]'
+                className='p-2 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink-muted)] transition-colors'
                 title='Réinitialiser'
               >
                 <RotateCcw size={13} />

@@ -39,7 +39,7 @@ function RowText({ id }: { id: string }) {
   return (
     <span className='min-w-0 flex-1'>
       <span className='block text-[17px] font-semibold'>{t(`help.sections.${id}.title`)}</span>
-      <span className='mt-0.5 block text-sm leading-relaxed text-[var(--ds-ink-muted)]'>{t(`help.sections.${id}.body`)}</span>
+      <span className='mt-1 block text-sm leading-relaxed text-[var(--ds-ink-muted)]'>{t(`help.sections.${id}.body`)}</span>
     </span>
   );
 }
@@ -98,7 +98,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
                   <button
                     onClick={() => launch(id)}
                     data-testid={`help-launch-${id}`}
-                    className='mt-3 flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
+                    className='mt-3 flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
                   >
                     <Play size={16} /> {t('help.launch')}
                   </button>

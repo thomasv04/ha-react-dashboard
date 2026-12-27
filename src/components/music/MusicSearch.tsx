@@ -70,7 +70,7 @@ export function MusicSearch({
           const limit = filter === 'all' ? (PREVIEW[type] ?? PREVIEW_DEFAULT) : items.length;
           const shown = items.slice(0, limit);
           return (
-            <section key={type} className='mb-8 phone:mb-5'>
+            <section key={type} className='mb-8 phone:mb-4'>
               <div className='mb-3 flex items-center justify-between'>
                 <h3 className='text-[17px] font-semibold phone:text-lg phone:font-bold'>{t(`widgets.music.tabs.${type}`)}</h3>
                 {items.length > limit && (

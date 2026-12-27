@@ -193,7 +193,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
                       : undefined
                   }
                   onClick={() => select(day.key)}
-                  className='flex h-12 flex-col items-center justify-center gap-0.5'
+                  className='flex h-12 flex-col items-center justify-center gap-1'
                 >
                   <span
                     className={cn(
@@ -205,7 +205,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
                   >
                     {day.date}
                   </span>
-                  <span className='flex h-1.5 gap-0.5' aria-hidden='true'>
+                  <span className='flex h-1.5 gap-1' aria-hidden='true'>
                     {colors.map(c => (
                       <span key={c} className='size-1.5 rounded-full' style={{ background: c }} />
                     ))}
@@ -273,7 +273,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
 
   return (
     <div className='flex h-full flex-col gap-4 p-6'>
-      <header className='flex flex-wrap items-center justify-between gap-3 pr-14'>
+      <header className='flex flex-wrap items-center justify-between gap-3 pr-16'>
         <h2 className='flex items-center gap-3 text-[22px] font-bold'>
           <CalendarDays size={26} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
           {config?.name ?? t('widgets.calendar.moreInfo.title')}

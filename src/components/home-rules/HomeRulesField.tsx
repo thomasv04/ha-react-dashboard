@@ -40,7 +40,7 @@ export function HomeRulesField() {
       {active.length > 0 && (
         <p
           role='status'
-          className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-home)] px-4 py-3.5 text-base font-semibold text-[var(--ds-home-ink)]'
+          className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-home)] px-4 py-4 text-base font-semibold text-[var(--ds-home-ink)]'
         >
           {t('layout.homeRules.nowSummary', { names: active.map(r => r.name).join(', ') })}
         </p>
@@ -74,7 +74,7 @@ function RuleRow({ rule, active, onOpen, onToggle }: { rule: HomeRule; active: b
   const summary = useRuleSummary(rule);
   const Icon = TEMPLATE_ICONS[rule.template ?? 'blank'] ?? TEMPLATE_ICONS.blank;
   return (
-    <li className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] py-3 pl-3.5 pr-3'>
+    <li className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] py-3 pl-4 pr-3'>
       <button
         onClick={onOpen}
         aria-label={t('layout.homeRules.edit', { name: rule.name })}

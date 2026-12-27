@@ -30,7 +30,7 @@ export function ColorSwatches({
         role='radio'
         aria-checked={!value}
         onClick={() => onChange('')}
-        className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] pr-4 pl-1.5 text-[15px] font-semibold text-[var(--ds-ink)]'
+        className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] pr-4 pl-2 text-[15px] font-semibold text-[var(--ds-ink)]'
       >
         <span className={cn('size-8 rounded-full', ring(!value))} style={{ background: defaultColor }} />
         {t('common.defaultColor')}

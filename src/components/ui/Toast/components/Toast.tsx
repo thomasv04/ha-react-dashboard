@@ -30,11 +30,11 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       role='status'
       // Le gabarit des feuilles Echo, comme les modales : fond de feuille, grands coins, cibles au doigt.
-      className='w-full max-w-md rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet)] p-5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
+      className='w-full max-w-md rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet)] p-4 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
     >
       <div className='flex items-start gap-4'>
         {/* Icon */}
-        {toast.icon && <div className='flex-shrink-0 mt-0.5 text-[var(--ds-ink)]'>{toast.icon}</div>}
+        {toast.icon && <div className='flex-shrink-0 mt-1 text-[var(--ds-ink)]'>{toast.icon}</div>}
 
         {/* Body */}
         <div className='flex-1 min-w-0'>
@@ -64,7 +64,7 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
                     action.onClick();
                     onDismiss();
                   }}
-                  className={cn('h-11 rounded-full px-5 text-[15px] font-semibold', variantClass[action.variant ?? 'default'])}
+                  className={cn('h-11 rounded-full px-4 text-[15px] font-semibold', variantClass[action.variant ?? 'default'])}
                 >
                   {action.label}
                 </button>
