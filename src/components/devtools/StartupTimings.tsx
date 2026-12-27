@@ -57,16 +57,16 @@ export function StartupTimings() {
       <h3 className='flex items-center gap-2 text-lg font-semibold'>
         <Gauge size={20} /> {t('help.devtools.startup.title')}
       </h3>
-      <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.hint')}</p>
+      <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.hint')}</p>
 
       {latest ? (
         <>
           <div className='flex items-baseline gap-2'>
             <span className='text-3xl font-bold tabular-nums'>{seconds(latest.marks.widget ?? 0)}</span>
-            <span className='text-[15px] text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.toFirstCard')}</span>
+            <span className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.toFirstCard')}</span>
           </div>
           <StepBar run={latest} />
-          <ul className='flex flex-col gap-2 text-[15px]'>
+          <ul className='flex flex-col gap-2 text-[0.9375rem]'>
             {steps(latest).map(step => (
               <li key={step.key} className='flex items-center gap-2'>
                 <span aria-hidden='true' className='size-2.5 shrink-0 rounded-full' style={{ background: step.color }} />
@@ -113,7 +113,7 @@ export function StartupTimings() {
           </div>
         </>
       ) : (
-        <p className='text-[15px] text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.empty')}</p>
+        <p className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('help.devtools.startup.empty')}</p>
       )}
     </section>
   );

@@ -92,8 +92,8 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                 )}
               </span>
               <span className='min-w-0'>
-                <span className='block truncate text-[16px] font-semibold'>{title}</span>
-                {artist && <span className='mt-1 block truncate text-[14px] text-white/65'>{artist}</span>}
+                <span className='block truncate text-[1rem] font-semibold'>{title}</span>
+                {artist && <span className='mt-1 block truncate text-[0.875rem] text-white/65'>{artist}</span>}
               </span>
             </button>
             <div className='flex shrink-0 items-center gap-2'>

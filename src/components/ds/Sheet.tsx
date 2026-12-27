@@ -71,8 +71,8 @@ export function Sheet({
           >
             <header className='flex items-start gap-1 phone:items-center'>
               <div className='flex-1 text-center pl-12 phone:pl-0 phone:pr-12'>
-                <h2 className='text-[22px] font-bold phone:text-xl'>{title}</h2>
-                {subtitle && <p className='text-[15px] font-semibold text-[var(--ds-ink-muted)] phone:hidden'>{subtitle}</p>}
+                <h2 className='text-[1.375rem] font-bold phone:text-xl'>{title}</h2>
+                {subtitle && <p className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)] phone:hidden'>{subtitle}</p>}
               </div>
               <button
                 onClick={onClose}

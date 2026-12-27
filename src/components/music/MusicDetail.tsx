@@ -50,7 +50,7 @@ function ActionButton({
       type='button'
       onClick={onClick}
       className={cn(
-        'flex h-14 items-center justify-center gap-2 rounded-[28px] text-[19px] font-semibold phone:h-[52px] phone:text-base',
+        'flex h-14 items-center justify-center gap-2 rounded-[28px] text-[1.1875rem] font-semibold phone:h-[52px] phone:text-base',
         primary ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]',
         wide && 'col-span-2'
       )}
@@ -110,12 +110,12 @@ export function MusicDetail({
           )}
         />
         <div className='min-w-0'>
-          <h2 className='mt-6 text-[40px] font-bold leading-[45px] phone:mt-0 phone:text-2xl phone:leading-tight'>{item.name}</h2>
+          <h2 className='mt-6 text-[2.5rem] font-bold leading-[2.8125rem] phone:mt-0 phone:text-2xl phone:leading-tight'>{item.name}</h2>
           {!isArtist && artist && (
-            <p className='mt-2 truncate text-[24px] font-semibold text-[var(--music-highlight)] phone:mt-1 phone:text-base'>{artist}</p>
+            <p className='mt-2 truncate text-[1.5rem] font-semibold text-[var(--music-highlight)] phone:mt-1 phone:text-base'>{artist}</p>
           )}
           {data && (
-            <p className='mt-1 text-[18px] text-[var(--ds-ink-muted)] phone:text-sm'>
+            <p className='mt-1 text-[1.125rem] text-[var(--ds-ink-muted)] phone:text-sm'>
               {t(`widgets.music.${isArtist ? 'albumCount' : 'trackCount'}_${children.length === 1 ? 'one' : 'other'}`, {
                 count: children.length,
               })}
@@ -146,7 +146,7 @@ export function MusicDetail({
           <RowsSkeleton />
         ) : isArtist ? (
           <>
-            <h3 className='mb-4 text-[22px] font-semibold phone:mb-2 phone:text-xl phone:font-bold'>{t('widgets.music.tabs.album')}</h3>
+            <h3 className='mb-4 text-[1.375rem] font-semibold phone:mb-2 phone:text-xl phone:font-bold'>{t('widgets.music.tabs.album')}</h3>
             <ItemGrid items={children.map(child => albumOf(child, item))} onOpen={onOpen} onMore={onMore} />
           </>
         ) : children.length === 0 ? (
@@ -154,7 +154,7 @@ export function MusicDetail({
         ) : (
           <ol>
             {/* En-têtes de colonnes : le gris de l'heure, sans majuscules. */}
-            <li aria-hidden='true' className='flex h-10 items-center text-[15px] text-[var(--music-dim)] phone:hidden'>
+            <li aria-hidden='true' className='flex h-10 items-center text-[0.9375rem] text-[var(--music-dim)] phone:hidden'>
               <span className='w-16 text-center'>#</span>
               <span>{t('widgets.music.trackTitle')}</span>
             </li>
@@ -175,7 +175,7 @@ export function MusicDetail({
                     aria-current={current || undefined}
                     className='flex h-full min-w-0 flex-1 items-center text-left'
                   >
-                    <span className='flex w-16 shrink-0 justify-center text-[20px] tabular-nums text-[var(--music-dim)] phone:mr-3 phone:w-9 phone:text-base'>
+                    <span className='flex w-16 shrink-0 justify-center text-[1.25rem] tabular-nums text-[var(--music-dim)] phone:mr-3 phone:w-9 phone:text-base'>
                       {current ? (
                         <AudioLines size={22} aria-hidden='true' className='text-[var(--music-highlight)] phone:size-[18px]' />
                       ) : (
@@ -185,14 +185,14 @@ export function MusicDetail({
                     <span className='min-w-0 flex-1'>
                       <span
                         className={cn(
-                          'block truncate text-[21px] font-semibold phone:text-base',
+                          'block truncate text-[1.3125rem] font-semibold phone:text-base',
                           current && 'text-[var(--music-highlight)]'
                         )}
                       >
                         {track.title}
                       </span>
                       {item.media_type === 'playlist' && track.artist && (
-                        <span className='block truncate text-[16px] text-[var(--ds-ink-muted)] phone:text-[13px]'>{track.artist}</span>
+                        <span className='block truncate text-[1rem] text-[var(--ds-ink-muted)] phone:text-[0.8125rem]'>{track.artist}</span>
                       )}
                     </span>
                   </button>

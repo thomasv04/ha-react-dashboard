@@ -68,8 +68,8 @@ export function MoreInfoModal() {
                     : cn(
                         'bottom-4 right-4 top-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] sm:bottom-10 sm:top-10',
                         MORE_INFO_WIDE.has(state.widgetType)
-                          ? 'w-[min(calc(100vw-4rem),1480px)] xl:right-12'
-                          : 'w-[min(calc(100vw-2rem),560px)] sm:right-12'
+                          ? 'w-[min(calc(100vw-4rem),92.5rem)] xl:right-12'
+                          : 'w-[min(calc(100vw-2rem),35rem)] sm:right-12'
                       )
             )}
             onClick={e => e.stopPropagation()}

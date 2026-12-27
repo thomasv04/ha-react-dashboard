@@ -60,9 +60,9 @@ export function PhoneNotifications({
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
-        <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{t('layout.phone.notifications.title')}</h1>
+        <h1 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>{t('layout.phone.notifications.title')}</h1>
         {shown.length > 0 && (
-          <button onClick={() => shown.forEach(onRemove)} className='text-[15px] font-semibold text-[var(--ds-accent-text)]'>
+          <button onClick={() => shown.forEach(onRemove)} className='text-[0.9375rem] font-semibold text-[var(--ds-accent-text)]'>
             {t('layout.wallPanel.gestures.dismissAll')}
           </button>
         )}
@@ -84,8 +84,8 @@ export function PhoneNotifications({
           <span className='flex size-24 items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
             <Bell size={40} aria-hidden='true' />
           </span>
-          <h2 className='text-[22px] font-bold'>{t('layout.phone.notifications.empty')}</h2>
-          <p className='max-w-[290px] text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.notifications.emptyHint')}</p>
+          <h2 className='text-[1.375rem] font-bold'>{t('layout.phone.notifications.empty')}</h2>
+          <p className='max-w-[290px] text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.notifications.emptyHint')}</p>
         </div>
       )}
 

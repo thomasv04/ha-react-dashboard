@@ -57,7 +57,7 @@ export function AlarmKeypadCard() {
           <visual.Icon size={20} />
         </span>
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className={cn('truncate text-sm', alert ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-ink-muted)]')}>{visual.label}</div>
         </div>
       </div>

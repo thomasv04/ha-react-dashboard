@@ -105,7 +105,7 @@ export function SettingsContent({ onClose, guard }: { onClose: () => void; guard
               >
                 <X size={20} aria-hidden='true' />
               </button>
-              <h2 className='text-[22px] font-bold'>{t('settings.title')}</h2>
+              <h2 className='text-[1.375rem] font-bold'>{t('settings.title')}</h2>
             </div>
           ) : (
             <h2 className='px-3 pb-2 pt-2 text-lg font-semibold text-[var(--ds-ink-muted)]'>{t('settings.title')}</h2>
@@ -120,7 +120,7 @@ export function SettingsContent({ onClose, guard }: { onClose: () => void; guard
                 phone
                   ? 'min-h-[58px] shrink-0 gap-4 text-lg font-semibold'
                   : cn(
-                      'h-14 gap-3 rounded-[var(--ds-radius-lg)] px-3 text-[17px]',
+                      'h-14 gap-3 rounded-[var(--ds-radius-lg)] px-3 text-[1.0625rem]',
                       section === id ? 'bg-[var(--ds-surface-3)] font-semibold' : 'font-medium text-[var(--ds-ink-muted)]'
                     )
               )}
@@ -159,11 +159,11 @@ export function SettingsContent({ onClose, guard }: { onClose: () => void; guard
             >
               <ChevronLeft size={22} aria-hidden='true' />
             </button>
-            <h2 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{current.label}</h2>
+            <h2 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>{current.label}</h2>
           </div>
         ) : (
           <div className='flex shrink-0 items-center justify-between px-3 pb-3 pt-2'>
-            <h2 className='text-[32px] font-semibold'>{current.label}</h2>
+            <h2 className='text-[2rem] font-semibold'>{current.label}</h2>
             <button
               onClick={onClose}
               aria-label={t('common.close')}

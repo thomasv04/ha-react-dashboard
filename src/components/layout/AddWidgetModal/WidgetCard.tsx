@@ -21,7 +21,7 @@ export function WidgetCard({ meta, selected, onClick }: { meta: WidgetMeta; sele
         <meta.icon size={38} style={{ color: iconTint(meta.color) }} />
       </span>
       <span className='min-w-0 px-1'>
-        <span className='block truncate text-[17px] font-semibold text-[var(--ds-ink)]'>{t(meta.label)}</span>
+        <span className='block truncate text-[1.0625rem] font-semibold text-[var(--ds-ink)]'>{t(meta.label)}</span>
         <span className='block truncate text-sm text-[var(--ds-ink-muted)]'>{t(meta.description)}</span>
       </span>
     </button>

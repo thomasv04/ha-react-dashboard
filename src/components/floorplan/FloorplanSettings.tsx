@@ -84,7 +84,7 @@ export function SettingsPanel({
               <span
                 aria-hidden
                 className={cn(
-                  'absolute top-0.5 right-1 min-w-4 px-1 rounded-full text-xs leading-[14px] font-semibold tabular-nums',
+                  'absolute top-0.5 right-1 min-w-4 px-1 rounded-full text-xs leading-[0.875rem] font-semibold tabular-nums',
                   tab === id ? 'bg-[var(--ds-tile-on-ink)] text-[var(--ds-tile-on)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
                 )}
               >

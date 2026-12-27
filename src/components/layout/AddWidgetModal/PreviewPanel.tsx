@@ -262,7 +262,7 @@ export function PreviewPanel({
             {/* ── Widget info ─────────────────────────────────────── */}
             <div className='px-6 pt-2 shrink-0 space-y-2'>
               <div className='flex items-center gap-2'>
-                <h3 className='text-[var(--ds-ink)] font-bold text-[26px] truncate'>{t(meta.label)}</h3>
+                <h3 className='text-[var(--ds-ink)] font-bold text-[1.625rem] truncate'>{t(meta.label)}</h3>
                 {catalogEntry && (
                   <span className='shrink-0 rounded-full bg-[var(--ds-surface-3)] px-3 py-1 text-[var(--ds-ink-muted)] text-sm font-semibold'>
                     {catalogEntry.lg.w}×{catalogEntry.lg.h}

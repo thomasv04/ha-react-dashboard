@@ -715,7 +715,7 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
                 data-add-panel
                 onClick={addPanel}
                 className={cn(
-                  'flex shrink-0 flex-col items-center justify-center gap-2 rounded-[30px] border-2 border-dashed border-[var(--ds-surface-3)] text-[15px] font-semibold text-[var(--ds-ink-muted)]',
+                  'flex shrink-0 flex-col items-center justify-center gap-2 rounded-[30px] border-2 border-dashed border-[var(--ds-surface-3)] text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]',
                   stacked ? 'min-h-[160px] w-full' : 'w-[200px]'
                 )}
               >
@@ -750,7 +750,7 @@ function MiniTile({ widget, cols }: { widget: GridWidget; cols: number }) {
   const Icon = meta?.icon;
   return (
     <div
-      className='flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-2 text-center text-[15px] font-semibold text-[var(--ds-ink-muted)]'
+      className='flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-2 text-center text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'
       style={{ gridColumn: `span ${Math.min(widget.w, cols)}`, gridRow: `span ${widget.h}` }}
     >
       {Icon && <Icon size={28} style={{ color: iconTint(meta.color) }} />}
@@ -1010,7 +1010,7 @@ function Stepper({
 }) {
   return (
     <div className={SETTING_ROW}>
-      <span className='text-[15px] font-bold'>{label}</span>
+      <span className='text-[0.9375rem] font-bold'>{label}</span>
       <div className='flex items-center gap-2' onKeyDown={onStepKey(min, max, onChange)}>
         <button onClick={() => min || onChange(-1)} aria-disabled={min} aria-label={less} className={ROUND}>
           <Minus size={18} />
@@ -1048,7 +1048,7 @@ function HeightRow({
   };
   return (
     <div className={SETTING_ROW}>
-      <span className='text-[15px] font-bold'>{t('layout.panel.height')}</span>
+      <span className='text-[0.9375rem] font-bold'>{t('layout.panel.height')}</span>
       <div className='flex items-center gap-2' onKeyDown={onStepKey(min, max, onStep)}>
         <button onClick={() => min || onStep(-1)} aria-disabled={min} aria-label={t('layout.panel.shorter')} className={ROUND}>
           <Minus size={18} />
@@ -1102,12 +1102,12 @@ function PanelSettings({
     <Sheet open={open} onClose={onClose} title={panel.title || t('layout.panel.untitled')} closeLabel={t('common.close')}>
       <div className='flex flex-col gap-3'>
         <label className='flex flex-col gap-2 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4'>
-          <span className='text-[15px] font-bold'>{t('layout.panel.title')}</span>
+          <span className='text-[0.9375rem] font-bold'>{t('layout.panel.title')}</span>
           <input
             value={panel.title ?? ''}
             onChange={e => updatePanel(panel.id, { title: e.target.value || undefined })}
             placeholder={t('layout.panel.untitled')}
-            className='h-11 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] px-3 text-[17px] font-semibold outline-none placeholder:text-[var(--ds-ink-muted)]'
+            className='h-11 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] px-3 text-[1.0625rem] font-semibold outline-none placeholder:text-[var(--ds-ink-muted)]'
           />
         </label>
 
@@ -1142,7 +1142,7 @@ function PanelSettings({
             className={cn(SETTING_ROW, 'text-left')}
           >
             <span>
-              <span className='block text-[15px] font-bold'>{t('layout.panel.below')}</span>
+              <span className='block text-[0.9375rem] font-bold'>{t('layout.panel.below')}</span>
               <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.panel.belowDesc')}</span>
             </span>
             <SwitchTrack on={!!panel.below} />
@@ -1156,7 +1156,7 @@ function PanelSettings({
             onClose();
             removePanel(panel.id);
           }}
-          className='flex h-12 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] text-[15px] font-semibold text-white'
+          className='flex h-12 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] text-[0.9375rem] font-semibold text-white'
         >
           <Trash2 size={18} />
           {confirming ? t('layout.panel.removeConfirm') : t('layout.panel.remove')}

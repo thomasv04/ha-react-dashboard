@@ -121,7 +121,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
                 onClick={() => setCategory(cat.id)}
                 aria-current={category === cat.id}
                 className={cn(
-                  'flex h-14 items-center gap-3 rounded-[var(--ds-radius-lg)] px-3 text-left text-[17px]',
+                  'flex h-14 items-center gap-3 rounded-[var(--ds-radius-lg)] px-3 text-left text-[1.0625rem]',
                   category === cat.id ? 'bg-[var(--ds-surface-3)] font-semibold' : 'font-medium text-[var(--ds-ink-muted)]'
                 )}
               >

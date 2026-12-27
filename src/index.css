@@ -9,31 +9,31 @@
    haut). Même requête que `PHONE_QUERY` (src/hooks/useIsMobile.ts) : les deux ne doivent jamais diverger. */
 /* Écrite comme le contraire de `tablet` : Tailwind ne gardait que la première requête d'une liste
    `(max-width: 639px), (max-height: 499px)`, et le téléphone couché recevait le style tablette. */
-@custom-variant phone (@media not all and (min-width: 640px) and (min-height: 500px));
-@custom-variant tablet (@media (min-width: 640px) and (min-height: 500px));
+@custom-variant phone (@media not all and (min-width: 40rem) and (min-height: 31.25rem));
+@custom-variant tablet (@media (min-width: 40rem) and (min-height: 31.25rem));
 /* Le téléphone couché seulement : large, mais trop bas pour empiler les barres. */
-@custom-variant couche (@media (min-width: 640px) and (max-height: 499.98px));
+@custom-variant couche (@media (min-width: 40rem) and (max-height: 31.249rem));
 
 /* Place laissée aux barres fixes : taille de l'élément + écarts de l'échelle d'espacement.
-   Changer une barre, c'est changer sa ligne ici. */
+   Changer une barre, c'est changer sa ligne ici. En `rem` : les barres grandissent avec le texte. */
 :root {
   /* Barre du haut : 24 de marge, 64 de haut, 24 dessous. */
-  --reserve-topbar: calc(24px + 64px + 24px);
+  --reserve-topbar: calc(1.5rem + 4rem + 1.5rem);
   /* Rail de la tablette : 32 de marge, 60 de large, 24 après. */
-  --reserve-rail: calc(32px + 60px + 24px);
+  --reserve-rail: calc(2rem + 3.75rem + 1.5rem);
   /* Barre du téléphone : 24 sous elle, 64 de haut, 24 au-dessus. */
-  --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 24px + 64px + 24px);
+  --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 1.5rem + 4rem + 1.5rem);
   /* La même, 12 d'écart, puis le mini-lecteur (64) et 16 au-dessus. */
-  --reserve-phone-music: calc(env(safe-area-inset-bottom) + 24px + 64px + 12px + 64px + 16px);
+  --reserve-phone-music: calc(env(safe-area-inset-bottom) + 1.5rem + 4rem + 0.75rem + 4rem + 1rem);
   /* Mini-lecteur de la tablette : 24 sous lui, 96 de haut, 24 au-dessus. */
-  --reserve-music-bar: calc(24px + 96px + 24px);
+  --reserve-music-bar: calc(1.5rem + 6rem + 1.5rem);
   /* Deux boutons de 44 px au coin d'une caméra. */
-  --reserve-camera-actions: calc(12px + 44px + 8px + 44px + 12px);
+  --reserve-camera-actions: calc(0.75rem + 2.75rem + 0.5rem + 2.75rem + 0.75rem);
 }
-@media (min-width: 640px) and (max-height: 499.98px) {
+@media (min-width: 40rem) and (max-height: 31.249rem) {
   /* Téléphone couché : le mini-lecteur est à côté de la barre, 12 px au-dessus et au-dessous. */
   :root {
-    --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 12px + 64px + 12px);
+    --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 0.75rem + 4rem + 0.75rem);
     --reserve-phone-music: var(--reserve-phone-nav);
   }
 }

@@ -62,8 +62,8 @@ function AutomationRow({
           />
         )}
         <span className='flex min-w-0 flex-1 flex-col'>
-          <span className='truncate text-[15px] font-semibold leading-tight'>{name as string}</span>
-          <span className='truncate text-[13px] text-[var(--ds-ink-muted)]'>
+          <span className='truncate text-[0.9375rem] font-semibold leading-tight'>{name as string}</span>
+          <span className='truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>
             {isOn ? t('widgets.automation_list.active') : t('widgets.automation_list.inactive')}
           </span>
         </span>
@@ -101,7 +101,7 @@ export function AutomationListCard() {
     <div className='flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
       {/* En-tête avec le compteur d'actives */}
       <div className='min-w-0 shrink-0'>
-        {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+        {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
         <div className='text-sm tabular-nums text-[var(--ds-ink-muted)]'>
           {t('widgets.automation_list.activeCount', { count: activeCount, total: items.length })}
         </div>

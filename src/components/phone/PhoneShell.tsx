@@ -52,7 +52,7 @@ export type PhoneTab = 'home' | 'rooms' | 'plan' | 'cameras' | 'music' | `page:$
 
 /** Bouton rond de 44 px des en-têtes de la maquette « Téléphone ». */
 export const PHONE_ROUND =
-  'flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink)] active:scale-95 transition-transform';
+  'flex size-11 max-[15rem]:size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink)] active:scale-95 transition-transform';
 
 /** La marge du haut des écrans : la barre d'état du téléphone, puis 16 px. */
 export const PHONE_TOP = 'pt-[calc(env(safe-area-inset-top)+16px)]';
@@ -239,7 +239,8 @@ function PhoneHome({
 
   return (
     <div className={cn('flex flex-col gap-4 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
-      <div className='flex items-center gap-2 max-[359px]:gap-1'>
+      {/* Texte très agrandi : le nom de la page passe sur sa propre ligne, sous les boutons. */}
+      <div className='flex items-center gap-2 max-[22.4375rem]:gap-1 max-[15rem]:flex-wrap'>
         <button
           data-focus-return
           onClick={onMenu}
@@ -325,16 +326,16 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
   const label = currentPage.label || t('layout.shell.home');
 
   return (
-    <div ref={ref} className='relative min-w-0'>
+    <div ref={ref} className='relative min-w-0 max-[15rem]:order-last max-[15rem]:w-full'>
       <button
         onClick={() => choices.length > 1 && setOpen(o => !o)}
         aria-haspopup='listbox'
         aria-expanded={open}
         title={label}
         // Petit téléphone : le nom de la page passe avant son icône.
-        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-2 pr-4 text-[15px] font-semibold max-[359px]:gap-1 max-[359px]:px-3 max-[359px]:text-sm'
+        className='flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-2 pr-4 text-[0.9375rem] font-semibold max-[22.4375rem]:gap-1 max-[22.4375rem]:px-3 max-[22.4375rem]:text-sm'
       >
-        <span className='max-[359px]:hidden flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-home)] text-[var(--ds-home-ink)]'>
+        <span className='max-[22.4375rem]:hidden flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-home)] text-[var(--ds-home-ink)]'>
           {renderPageIcon(currentPage, '', 16)}
         </span>
         <span className='truncate'>{label}</span>
@@ -344,7 +345,7 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
         <div
           role='listbox'
           aria-label={t('layout.shell.pages')}
-          className='absolute left-0 top-[52px] z-30 flex max-h-[60dvh] w-[min(280px,calc(100vw-32px))] flex-col gap-1 overflow-y-auto rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-2 shadow-[var(--ds-shadow-sheet)]'
+          className='absolute left-0 top-13 z-30 flex max-h-[60dvh] w-[min(280px,calc(100vw-32px))] flex-col gap-1 overflow-y-auto rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-2 shadow-[var(--ds-shadow-sheet)]'
         >
           {choices.map(page => {
             const selected = page.id === currentPage.id;
@@ -358,7 +359,7 @@ function PagePill({ fixed = false }: { fixed?: boolean }) {
                   setOpen(false);
                 }}
                 className={cn(
-                  'flex h-12 items-center gap-3 rounded-[var(--ds-radius-md)] px-3 text-left text-[15px] font-semibold',
+                  'flex h-12 items-center gap-3 rounded-[var(--ds-radius-md)] px-3 text-left text-[0.9375rem] font-semibold',
                   selected && 'bg-[var(--ds-surface-3)]'
                 )}
               >
@@ -401,7 +402,7 @@ function PhoneTabBar({
       aria-label={t('layout.phone.navigation')}
       // Des onglets de page en plus peuvent dépasser la largeur : la barre défile alors.
       // Couché, elle partage sa rangée avec le mini-lecteur : l'une sur l'autre, elles prenaient la moitié de l'écran.
-      className='fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+24px)] couche:bottom-[calc(env(safe-area-inset-bottom)+12px)] couche:[body:has([data-testid=music-mini-player])_&]:left-[calc(50%+6px)] z-30 flex h-16 items-center justify-between overflow-x-auto rounded-[32px] bg-[var(--ds-surface-1)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.08)] scrollbar-none'
+      className='fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+24px)] couche:bottom-[calc(env(safe-area-inset-bottom)+12px)] couche:[body:has([data-testid=music-mini-player])_&]:left-[calc(50%+6px)] z-30 flex h-16 items-center justify-between overflow-x-auto rounded-[2rem] bg-[var(--ds-surface-1)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(255,255,255,0.08)] scrollbar-none'
     >
       {tabs
         .filter(tab => tab.show)
@@ -440,10 +441,10 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
       aria-label={current ? undefined : label}
       title={label}
       className={cn(
-        'flex h-12 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold max-[359px]:text-xs',
+        'flex h-12 shrink-0 items-center rounded-full px-3 text-[0.9375rem] font-semibold max-[22.4375rem]:text-xs',
         'transition-[background-color,color,padding] duration-200 ease-out motion-reduce:transition-none',
         current
-          ? 'bg-[var(--ds-tile-on)] pl-4 pr-4 max-[359px]:px-2 text-[var(--ds-tile-on-ink)]'
+          ? 'bg-[var(--ds-tile-on)] pl-4 pr-4 max-[22.4375rem]:px-2 text-[var(--ds-tile-on-ink)]'
           : 'bg-transparent text-[var(--ds-ink-muted)]'
       )}
     >
@@ -453,7 +454,7 @@ function TabButton({ current, label, onClick, children }: { current: boolean; la
         aria-hidden={!current}
         className={cn(
           'grid transition-[grid-template-columns,opacity,margin] duration-200 ease-out motion-reduce:transition-none',
-          current ? 'ml-2 max-[359px]:ml-1 grid-cols-[1fr] opacity-100' : 'ml-0 grid-cols-[0fr] opacity-0'
+          current ? 'ml-2 max-[22.4375rem]:ml-1 grid-cols-[1fr] opacity-100' : 'ml-0 grid-cols-[0fr] opacity-0'
         )}
       >
         <span className='min-w-0 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap'>{label}</span>

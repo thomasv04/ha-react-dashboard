@@ -68,7 +68,7 @@ export function CameraTile({
     >
       {offline ? (
         live && (
-          <span className='absolute left-3 top-3 flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[13px] font-semibold'>
+          <span className='absolute left-3 top-3 flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[0.8125rem] font-semibold'>
             <CloudOff size={14} aria-hidden='true' />
             {t('layout.phone.cameras.offline')}
           </span>
@@ -86,7 +86,7 @@ export function CameraTile({
         />
       )}
       {live && !offline && (
-        <span className='absolute left-3 top-3 flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[13px] font-semibold'>
+        <span className='absolute left-3 top-3 flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[0.8125rem] font-semibold'>
           <span aria-hidden='true' className='size-2 rounded-full bg-[#ff7b93]' />
           {t('layout.phone.cameras.live')}
         </span>
@@ -94,7 +94,7 @@ export function CameraTile({
       <span
         className={cn(
           'absolute max-w-[calc(100%-24px)] truncate font-bold',
-          live ? 'bottom-3 left-3.5 text-[17px]' : 'left-2.5 top-2 text-sm'
+          live ? 'bottom-3 left-3.5 text-[1.0625rem]' : 'left-2.5 top-2 text-sm'
         )}
       >
         {name}

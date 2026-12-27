@@ -120,7 +120,7 @@ export function TempoCard() {
         className='flex h-full items-center gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4 text-[var(--ds-ink)]'
       >
         <div className='min-w-0 shrink'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{title}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{title}</div>}
           {period && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{period}</div>}
         </div>
         <div className='ml-auto flex gap-2'>
@@ -144,7 +144,7 @@ export function TempoCard() {
       className='flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
       <div className='min-w-0'>
-        {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{title}</div>}
+        {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{title}</div>}
         {period && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{period}</div>}
       </div>
 
@@ -152,7 +152,7 @@ export function TempoCard() {
         {days.map(d => (
           <div key={d.label} className='flex min-h-[64px] flex-col justify-between rounded-[var(--ds-radius-lg)] p-3' style={d.style}>
             <span className='text-sm'>{d.label}</span>
-            <span className={cn('font-semibold leading-tight', size.h === 'short' ? 'text-xl' : 'text-[28px]')}>{d.text}</span>
+            <span className={cn('font-semibold leading-tight', size.h === 'short' ? 'text-xl' : 'text-[1.75rem]')}>{d.text}</span>
           </div>
         ))}
       </div>

@@ -35,7 +35,7 @@ function AccentPicker() {
   return (
     <section className={SETTINGS_CARD}>
       <h3 className={SECTION_HEADING}>{t('settings.appearance_section.accent')}</h3>
-      <p className='mt-1 mb-4 text-[15px] text-[var(--ds-ink-muted)]'>{t('settings.appearance_section.accentDesc')}</p>
+      <p className='mt-1 mb-4 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('settings.appearance_section.accentDesc')}</p>
       {/* « Par défaut » montre le bleu du thème, même quand une autre couleur a pris la place de l'accent. */}
       <ColorSwatches value={accentColor} onChange={setAccentColor} label={t('settings.appearance_section.accent')} defaultColor='#3b74e8' />
     </section>
@@ -99,7 +99,7 @@ export function AppearanceSection() {
         >
           <span className='min-w-0'>
             <span className={cn(SECTION_HEADING, 'block')}>{t('settings.appearance_section.autoTheme')}</span>
-            <span className='mt-1 block text-[15px] text-[var(--ds-ink-muted)]'>{t('settings.appearance_section.autoThemeDesc')}</span>
+            <span className='mt-1 block text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('settings.appearance_section.autoThemeDesc')}</span>
           </span>
           <SwitchTrack on={autoTheme.enabled} />
         </button>

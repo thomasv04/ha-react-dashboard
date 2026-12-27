@@ -204,7 +204,7 @@ export function Dial<T extends string>({
 
   // Aux deux coins du bas, sur la ligne du mode actif, comme sur l'Echo Show.
   const arrow =
-    'absolute bottom-[6cqw] flex size-[13cqw] min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)] disabled:opacity-40';
+    'absolute bottom-[6cqw] flex size-[13cqw] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)] disabled:opacity-40';
 
   return (
     <div
@@ -250,7 +250,7 @@ export function Dial<T extends string>({
           <div
             role='radiogroup'
             aria-label={labels.modes}
-            className='absolute inset-x-0 bottom-[6cqw] flex h-[13cqw] min-h-11 items-center justify-center text-[max(12px,3.8cqw)]'
+            className='absolute inset-x-0 bottom-[6cqw] flex h-[13cqw] min-h-[44px] items-center justify-center text-[max(12px,3.8cqw)]'
           >
             {visible.map((m, i) =>
               m ? (
@@ -270,7 +270,7 @@ export function Dial<T extends string>({
                     // Le bord de la tuile est trop proche pour 44 px : la zone du suivant
                     // remonte sur le mode actif, dont l'appui fait déjà la même chose.
                     i === 2 &&
-                      'top-full after:bottom-0 after:left-1/2 after:top-[calc(5px-max(13cqw,2.75rem))] after:w-[40cqw] after:-translate-x-1/2'
+                      'top-full after:bottom-0 after:left-1/2 after:top-[calc(5px-max(13cqw,44px))] after:w-[40cqw] after:-translate-x-1/2'
                   )}
                 >
                   {m.label}

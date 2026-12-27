@@ -7,7 +7,7 @@ describe('getWeatherLayout', () => {
       showStats: true,
       showPressure: true,
       showForecast: true,
-      tempClass: 'text-[72px] tracking-[-2px]',
+      tempClass: 'text-[4.5rem] tracking-[-2px]',
       iconSize: 56,
     });
   });

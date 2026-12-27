@@ -89,7 +89,7 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
         <div className='min-w-0 flex-1'>
           {/* Tuile étroite : sur deux lignes, plus petit, plutôt que coupé. */}
           <div
-            className={`font-semibold capitalize leading-tight ${size.w === 'md' ? 'line-clamp-2 break-words text-sm' : 'truncate text-[17px]'}`}
+            className={`font-semibold capitalize leading-tight ${size.w === 'md' ? 'line-clamp-2 break-words text-sm' : 'truncate text-[1.0625rem]'}`}
           >
             {label}
           </div>
@@ -109,14 +109,14 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
         ref={cardRef}
         className='flex h-full flex-col justify-center gap-1 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-[var(--ds-space-4)] text-[var(--ds-ink)]'
       >
-        {!hideTitle && config?.name && <div className='truncate text-[15px] font-semibold'>{config.name}</div>}
+        {!hideTitle && config?.name && <div className='truncate text-[0.9375rem] font-semibold'>{config.name}</div>}
         {/* Tuile étroite : les textes passent sous la température au lieu d'être coupés. */}
         <div className={`flex items-center gap-x-3 gap-y-1 ${size.w === 'md' ? 'flex-wrap' : ''}`}>
           <ConditionIcon condition={weather.state} size={36} customIcons={config?.customIcons} />
           <span className='shrink-0 text-5xl font-light leading-none tracking-[-2px]'>{tempText}</span>
           {showSide && (
             <div className={size.w === 'md' ? 'w-full' : 'ml-auto min-w-0 text-right'}>
-              <div className='truncate text-[15px] font-semibold capitalize'>{label}</div>
+              <div className='truncate text-[0.9375rem] font-semibold capitalize'>{label}</div>
               {range && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{range}</div>}
             </div>
           )}
@@ -130,7 +130,7 @@ function WeatherCardInner({ entityId, config }: { entityId: string; config: Weat
       ref={cardRef}
       className='@container flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
-      {!hideTitle && config?.name && <div className='truncate text-[15px] font-semibold'>{config.name}</div>}
+      {!hideTitle && config?.name && <div className='truncate text-[0.9375rem] font-semibold'>{config.name}</div>}
       <div>
         <div className='flex items-start justify-between gap-3'>
           <div className={`min-w-0 font-light leading-none ${tempClass}`}>{tempText}</div>

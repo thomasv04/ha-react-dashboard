@@ -92,13 +92,13 @@ export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: s
       {/* Info */}
       <div className='mt-6 space-y-3'>
         {lastTriggered && (
-          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[15px]'>
+          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[0.9375rem]'>
             <span className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.lastTriggered')}</span>
             <span className='font-semibold'>{new Date(lastTriggered).toLocaleString(language)}</span>
           </div>
         )}
         {mode && (
-          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[15px]'>
+          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[0.9375rem]'>
             <span className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.mode')}</span>
             <span className='font-semibold'>{mode}</span>
           </div>

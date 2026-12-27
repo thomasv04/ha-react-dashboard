@@ -91,7 +91,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
       )}
 
       {/* Toggle hourly/daily */}
-      <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mt-4 mb-6'>
+      <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit max-w-full flex-wrap mt-4 mb-6'>
         {(['hourly', 'daily'] as const).map(type => (
           <button
             key={type}
@@ -139,7 +139,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
 
         {/* Right: Details (1 col) */}
         <div className='space-y-3'>
-          <h3 className='text-[15px] font-bold text-[var(--ds-ink-muted)] mb-3'>{t('widgets.weather.details')}</h3>
+          <h3 className='text-[0.9375rem] font-bold text-[var(--ds-ink-muted)] mb-3'>{t('widgets.weather.details')}</h3>
           {details.map(d => (
             <div key={d.label} className='flex items-center gap-3 text-sm'>
               <d.icon size={16} className='text-[var(--ds-ink-muted)] shrink-0' />

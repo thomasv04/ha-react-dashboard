@@ -74,7 +74,7 @@ export function PelletCard() {
           className={cn('mt-1 shrink-0', isOn ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]')}
         />
         <div className='min-w-0 flex-1'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className={cn('truncate text-sm', isOn ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]')}>
             {isOn ? t('widgets.pellet.on') : t('widgets.pellet.off')}
           </div>
@@ -91,7 +91,7 @@ export function PelletCard() {
       </div>
 
       <div className={cn('flex min-h-0 flex-1 flex-col items-center justify-center', !isOn && 'opacity-50')}>
-        <span className='text-[56px] font-light leading-none tracking-[-2px]'>{temp(targetTemp)}</span>
+        <span className='text-[3.5rem] font-light leading-none tracking-[-2px]'>{temp(targetTemp)}</span>
         <span className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.pellet.currently', { value: temp(currentTemp) })}</span>
       </div>
 

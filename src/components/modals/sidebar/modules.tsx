@@ -34,7 +34,7 @@ function formatAttrValue(val: unknown): string {
 export function SheetSection({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
     <section className={cn('rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4', className)}>
-      {title && <h3 className='mb-3 text-center text-[17px] font-bold'>{title}</h3>}
+      {title && <h3 className='mb-3 text-center text-[1.0625rem] font-bold'>{title}</h3>}
       {children}
     </section>
   );
@@ -57,12 +57,12 @@ export function TimelineModule({ entityId }: { entityId: string }) {
 
   return (
     <SheetSection title={t('common.moreInfo.timeline')}>
-      <dl className='flex flex-col gap-2 text-[15px]'>
-        <div className='flex justify-between gap-3'>
+      <dl className='flex flex-col gap-2 text-[0.9375rem]'>
+        <div className='flex flex-wrap justify-between gap-x-3'>
           <dt className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.lastChanged')}</dt>
           <dd className='font-semibold'>{formatDate(rawEntity.last_changed, language)}</dd>
         </div>
-        <div className='flex justify-between gap-3'>
+        <div className='flex flex-wrap justify-between gap-x-3'>
           <dt className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.lastUpdated')}</dt>
           <dd className='font-semibold'>{formatDate(rawEntity.last_updated, language)}</dd>
         </div>
@@ -125,7 +125,7 @@ export function DetailsModule({ title, entries }: { title: string; entries: Deta
   if (entries.length === 0) return null;
   return (
     <SheetSection title={title}>
-      <dl className='flex flex-col gap-2 text-[15px]'>
+      <dl className='flex flex-col gap-2 text-[0.9375rem]'>
         {entries.map(e => (
           <div key={e.label} className='flex justify-between gap-3'>
             <dt className='text-[var(--ds-ink-muted)]'>{e.label}</dt>
@@ -149,7 +149,7 @@ export function PowerBalanceModule({ production, consumption }: { production: nu
       <div className='flex items-center justify-center gap-3'>
         <Icon size={28} aria-hidden='true' className={tone} />
         <div>
-          <p className={cn('text-[28px] font-semibold leading-none', tone)}>
+          <p className={cn('text-[1.75rem] font-semibold leading-none', tone)}>
             {balance > 0 ? '+' : ''}
             {balance.toFixed(0)} W
           </p>
@@ -183,7 +183,7 @@ export function PowerBarsModule({ entries }: { entries: PowerBarEntry[] }) {
       <div className='flex flex-col gap-3'>
         {entries.map(e => (
           <div key={e.label}>
-            <div className='mb-1 flex justify-between text-[15px]'>
+            <div className='mb-1 flex justify-between text-[0.9375rem]'>
               <span className='text-[var(--ds-ink-muted)]'>{e.label}</span>
               <span className='font-semibold'>
                 {e.value} <span className='text-[var(--ds-ink-muted)]'>{e.unit}</span>

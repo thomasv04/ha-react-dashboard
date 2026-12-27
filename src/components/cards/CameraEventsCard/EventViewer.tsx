@@ -91,14 +91,14 @@ export function EventViewer({
           {live ? t('widgets.camera_events.live') : `${labelText(selected.label)} · ${formatTime(new Date(selected.start_time * 1000))}`}
         </p>
         <div className='flex flex-wrap items-center gap-2'>
-          <span className='mr-2 text-[15px] font-bold'>{selected.camera}</span>
+          <span className='mr-2 text-[0.9375rem] font-bold'>{selected.camera}</span>
           {[null, ...labels].map(l => (
             <button
               key={l ?? 'all'}
               onClick={() => setLabel(l)}
               aria-pressed={label === l}
               className={cn(
-                'h-11 rounded-[var(--ds-radius-pill)] border px-4 text-[15px] font-semibold',
+                'h-11 rounded-[var(--ds-radius-pill)] border px-4 text-[0.9375rem] font-semibold',
                 label === l ? 'border-white bg-white text-black' : 'border-white/30 bg-white/10'
               )}
             >
@@ -110,7 +110,7 @@ export function EventViewer({
               onClick={() => setLive(true)}
               aria-pressed={live}
               className={cn(
-                'ml-auto flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[15px] font-bold',
+                'ml-auto flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[0.9375rem] font-bold',
                 live ? 'bg-[var(--ds-alert)]' : 'bg-white/15'
               )}
             >

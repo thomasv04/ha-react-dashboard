@@ -53,7 +53,7 @@ export function HAThemeImport() {
   return (
     <section className={SETTINGS_CARD}>
       <h3 className={cn(SECTION_HEADING, 'mb-1')}>{t('settings.appearance_section.haThemeTitle')}</h3>
-      <p className='mb-4 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.appearance_section.haThemeDesc')}</p>
+      <p className='mb-4 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.appearance_section.haThemeDesc')}</p>
 
       {importedTheme && (
         <div className='flex items-center gap-2 mb-3'>

@@ -89,7 +89,7 @@ export function AreaControlsField({
             {controls.map(token => (
               <span
                 key={token}
-                className='flex h-10 items-center gap-1 rounded-full bg-[var(--ds-surface-3)] pl-4 pr-1 text-[15px] font-semibold'
+                className='flex h-10 items-center gap-1 rounded-full bg-[var(--ds-surface-3)] pl-4 pr-1 text-[0.9375rem] font-semibold'
               >
                 {isEntityToken(token) ? entityLabel(token) : domainLabel(token)}
                 <button
@@ -107,7 +107,7 @@ export function AreaControlsField({
             ref={triggerRef}
             onClick={handleToggle}
             aria-expanded={open}
-            className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
+            className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[0.9375rem] font-semibold text-[var(--ds-tile-on-ink)]'
           >
             <Plus size={16} /> {t('layout.areaControls.add')}
             {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -137,7 +137,7 @@ export function AreaControlsField({
                   autoFocus
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className='flex-1 bg-transparent text-[15px] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
+                  className='flex-1 bg-transparent text-[0.9375rem] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
                   placeholder={t('layout.entitySearch')}
                 />
               </div>
@@ -151,7 +151,7 @@ export function AreaControlsField({
                 <button
                   key={d}
                   onClick={() => add(d)}
-                  className='flex min-h-11 w-full items-center rounded-[var(--ds-radius-sm)] px-3 text-left text-[15px]'
+                  className='flex min-h-11 w-full items-center rounded-[var(--ds-radius-sm)] px-3 text-left text-[0.9375rem]'
                 >
                   {domainLabel(d)}
                 </button>
@@ -166,7 +166,7 @@ export function AreaControlsField({
                   onClick={() => add(e.entity_id)}
                   className='w-full rounded-[var(--ds-radius-sm)] px-3 py-2 text-left'
                 >
-                  <span className='block truncate text-[15px]'>{friendlyName(e) ?? e.entity_id}</span>
+                  <span className='block truncate text-[0.9375rem]'>{friendlyName(e) ?? e.entity_id}</span>
                   <span className='block truncate font-mono text-xs text-[var(--ds-ink-muted)]'>{e.entity_id}</span>
                 </button>
               ))}

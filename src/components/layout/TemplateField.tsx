@@ -20,7 +20,7 @@ const TOOL = 'touch-target flex h-10 items-center gap-2 rounded-full bg-[var(--d
 /** Menu déroulant de la barre d'outils. */
 const MENU =
   'absolute left-0 top-full z-50 mt-2 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]';
-const MENU_ITEM = 'flex min-h-11 w-full items-center px-4 text-left text-[15px]';
+const MENU_ITEM = 'flex min-h-11 w-full items-center px-4 text-left text-[0.9375rem]';
 
 // ── Éditeur de template ───────────────────────────────────────────────────────
 
@@ -109,7 +109,7 @@ export function TemplateEditor({ value, onChange, entityId }: { value: string; o
                     autoFocus
                     value={entitySearch}
                     onChange={e => setEntitySearch(e.target.value)}
-                    className='flex-1 bg-transparent text-[15px] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
+                    className='flex-1 bg-transparent text-[0.9375rem] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
                     placeholder={t('layout.templateEditor.searchEntity')}
                     aria-label={t('layout.templateEditor.searchEntity')}
                   />

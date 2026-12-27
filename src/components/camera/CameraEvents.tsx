@@ -80,12 +80,12 @@ export function EventRow({
           {who ? who[0].toUpperCase() : createElement(frigateIcon(event.label), { size: 13 })}
         </span>
         <span
-          className='line-clamp-2 text-[15px] font-semibold leading-snug'
+          className='line-clamp-2 text-[0.9375rem] font-semibold leading-snug'
           style={current ? { color: 'var(--ds-accent-text)' } : undefined}
         >
           {frigateTitle(t, event)}
         </span>
-        <span className='mt-1 block truncate text-[13px] text-[var(--ds-ink-muted)]'>
+        <span className='mt-1 block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>
           {camera && <>{camera} · </>}
           {showDay && `${day ? t(`layout.phone.cameras.${day}`) : formatDate(new Date(at))} · `}
           {formatTime(new Date(at))}
@@ -176,7 +176,7 @@ export function NoEvents() {
         <Check size={24} aria-hidden='true' />
       </span>
       <p className='text-base font-bold'>{t('layout.phone.cameras.noEvents', { count: CAMERA_HOURS })}</p>
-      <p className='max-w-[270px] text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.noEventsHint')}</p>
+      <p className='max-w-[270px] text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.noEventsHint')}</p>
     </div>
   );
 }

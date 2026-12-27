@@ -215,7 +215,7 @@ function ModalCard({ modal, onClose }: ModalCardProps) {
         {/* Header */}
         <div className='mb-4 flex items-start justify-between gap-3'>
           {modal.title && (
-            <h2 id='modal-title' className='text-[22px] font-bold leading-tight'>
+            <h2 id='modal-title' className='text-[1.375rem] font-bold leading-tight'>
               {modal.title}
             </h2>
           )}

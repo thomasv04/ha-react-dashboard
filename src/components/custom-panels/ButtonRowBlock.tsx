@@ -36,7 +36,7 @@ export function InlineButtonRenderer({ btn, compact = false, tile = false }: { b
       // `compact` : la version d'en-tête, qui partage sa ligne avec le titre et
       // la fermeture — elle se serre au lieu de prendre toute la largeur.
       className={`flex min-w-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] font-semibold ${
-        compact ? 'h-11 px-4 text-sm' : 'h-[52px] flex-1 text-[15px]'
+        compact ? 'h-11 px-4 text-sm' : 'h-[52px] flex-1 text-[0.9375rem]'
       } ${isPrimary ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]' : 'bg-[var(--ds-sheet-section)] text-[var(--ds-ink)]'}`}
     >
       {/* eslint-disable-next-line react-hooks/static-components */}

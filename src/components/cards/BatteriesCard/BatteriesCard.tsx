@@ -97,7 +97,7 @@ export function BatteriesCard() {
           <BatteryFull size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-good-text)]' />
         )}
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className={cn('truncate text-sm', lowCount > 0 ? 'text-[var(--ds-alert-text)]' : 'text-[var(--ds-ink-muted)]')}>
             {t('widgets.batteries.lowCount', { count: lowCount, threshold })}
           </div>
@@ -118,7 +118,7 @@ export function BatteriesCard() {
               const color = levelColor(b.level, threshold);
               return (
                 <li key={b.id} className='flex shrink-0 items-center gap-3'>
-                  <span className='min-w-0 flex-1 truncate text-[15px]'>{b.name}</span>
+                  <span className='min-w-0 flex-1 truncate text-[0.9375rem]'>{b.name}</span>
                   <div
                     role='progressbar'
                     aria-label={b.name}

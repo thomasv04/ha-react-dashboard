@@ -104,7 +104,7 @@ export function AutomationCard() {
           )}
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
-          {!hideTitle && <span className='truncate text-[17px] font-semibold leading-tight'>{name}</span>}
+          {!hideTitle && <span className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>}
           <span className='flex min-w-0 items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
             {size.compact ? (
               <span className='truncate'>{isOn ? t('widgets.automation.active') : t('widgets.automation.inactive')}</span>

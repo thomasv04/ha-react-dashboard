@@ -17,7 +17,7 @@ export function HomePill({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-floorplan-home
       title={t('layout.floorplan.homeBack')}
-      className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-4 pr-4 text-[17px] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)] phone:h-11 phone:pl-3 phone:text-sm'
+      className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-4 pr-4 text-[1.0625rem] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)] phone:h-11 phone:pl-3 phone:text-sm'
     >
       <Home size={20} />
       {t('layout.floorplan.homePill')}
@@ -60,7 +60,7 @@ export function LevelPicker({
             aria-label={l.name}
             title={l.name}
             className={cn(
-              'flex size-12 items-center justify-center rounded-full text-[15px] font-semibold tabular-nums transition-colors',
+              'flex size-12 items-center justify-center rounded-full text-[0.9375rem] font-semibold tabular-nums transition-colors',
               level === l.id && ACTIVE
             )}
           >
@@ -125,7 +125,7 @@ export function ChipFilter({
                     role='switch'
                     aria-checked={shown}
                     onClick={() => onToggle(kind)}
-                    className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[15px]'
+                    className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[0.9375rem]'
                   >
                     <span className='flex-1'>{t(`layout.floorplan.filterKind.${kind}`)}</span>
                     <span
@@ -190,7 +190,7 @@ export function LightPopover({
       >
         <div className='flex items-center justify-between gap-3'>
           <div className='min-w-0'>
-            <p className='truncate text-[17px] font-semibold'>{name}</p>
+            <p className='truncate text-[1.0625rem] font-semibold'>{name}</p>
             <p className='text-sm text-[var(--ds-ink-muted)]'>
               {s.isOn ? (s.dimmable ? `${s.brightnessPct} %` : t('widgets.light.on')) : t('widgets.light.off')}
             </p>

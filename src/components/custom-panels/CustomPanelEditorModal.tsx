@@ -92,7 +92,7 @@ function BlockItem({
 
         <button onClick={onToggle} aria-expanded={expanded} className='flex min-w-0 flex-1 items-center gap-3 self-stretch text-left'>
           <span className='min-w-0 flex-1'>
-            <span className='block truncate text-[17px] font-semibold'>{t(meta.labelKey)}</span>
+            <span className='block truncate text-[1.0625rem] font-semibold'>{t(meta.labelKey)}</span>
             <span className='block truncate text-sm text-[var(--ds-ink-muted)]'>{blockSummary(block, t)}</span>
           </span>
           <ChevronDown size={18} className={cn('shrink-0 transition-transform', expanded && 'rotate-180')} />
@@ -233,7 +233,7 @@ function PanelEditor({
       />
 
       <div className={cn(ROW, 'flex flex-col gap-2 p-4')}>
-        <span className='text-[17px] font-semibold'>{t('layout.customPanel.columns')}</span>
+        <span className='text-[1.0625rem] font-semibold'>{t('layout.customPanel.columns')}</span>
         <Segmented
           label={t('layout.customPanel.columns')}
           value={panel.columns ?? 0}
@@ -250,7 +250,7 @@ function PanelEditor({
         className={cn(ROW, 'flex min-h-[68px] items-center gap-4 px-4 text-left')}
       >
         <span className='min-w-0 flex-1'>
-          <span className='block text-[17px] font-semibold'>{t('layout.customPanel.centered')}</span>
+          <span className='block text-[1.0625rem] font-semibold'>{t('layout.customPanel.centered')}</span>
           <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.customPanel.centeredDesc')}</span>
         </span>
         <SwitchTrack on={!!panel.centered} />
@@ -263,7 +263,7 @@ function PanelEditor({
         className={cn(ROW, 'flex min-h-[68px] items-center gap-4 px-4 text-left')}
       >
         <span className='min-w-0 flex-1'>
-          <span className='block text-[17px] font-semibold'>{t('layout.customPanel.showInLauncher')}</span>
+          <span className='block text-[1.0625rem] font-semibold'>{t('layout.customPanel.showInLauncher')}</span>
           <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.customPanel.showInLauncherDesc')}</span>
         </span>
         <SwitchTrack on={!panel.hiddenFromLauncher} />
@@ -276,7 +276,7 @@ function PanelEditor({
         className={cn(ROW, 'flex min-h-[68px] items-center gap-4 px-4 text-left')}
       >
         <span className='min-w-0 flex-1'>
-          <span className='block text-[17px] font-semibold'>{t('layout.customPanel.showInRail')}</span>
+          <span className='block text-[1.0625rem] font-semibold'>{t('layout.customPanel.showInRail')}</span>
           <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.customPanel.showInRailDesc')}</span>
         </span>
         <SwitchTrack on={pinned} />
@@ -296,7 +296,7 @@ function PanelEditor({
       {/* Boutons d'en-tête — repliés : la plupart des modales n'en ont pas. */}
       <div className={cn(ROW, 'px-4')}>
         <button onClick={() => setShowHeaderButtons(v => !v)} className='flex min-h-[60px] w-full items-center justify-between text-left'>
-          <span className='text-[17px] font-semibold'>
+          <span className='text-[1.0625rem] font-semibold'>
             {t('layout.customPanel.headerButtons')}
             <span className='ml-2 text-sm font-normal text-[var(--ds-ink-muted)]'>{panel.headerButtons?.length ?? 0}</span>
           </span>
@@ -342,7 +342,7 @@ function PanelEditor({
       {showPicker ? (
         <div className={cn(ROW, 'p-3')}>
           <div className='mb-2 flex items-center justify-between px-2'>
-            <span className='text-[17px] font-semibold'>{t('layout.customPanel.chooseBlockType')}</span>
+            <span className='text-[1.0625rem] font-semibold'>{t('layout.customPanel.chooseBlockType')}</span>
             <button onClick={() => setShowPicker(false)} aria-label={t('common.close')} className={ROUND}>
               <X size={16} />
             </button>
@@ -358,8 +358,8 @@ function PanelEditor({
                   <bt.Icon size={20} />
                 </AppIcon>
                 <span className='min-w-0'>
-                  <span className='block text-[17px] font-semibold'>{t(bt.labelKey)}</span>
-                  <span className='line-clamp-2 text-[13px] text-[var(--ds-ink-muted)]'>{t(bt.descriptionKey)}</span>
+                  <span className='block text-[1.0625rem] font-semibold'>{t(bt.labelKey)}</span>
+                  <span className='line-clamp-2 text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t(bt.descriptionKey)}</span>
                 </span>
               </button>
             ))}
@@ -368,7 +368,7 @@ function PanelEditor({
       ) : (
         <button
           onClick={() => setShowPicker(true)}
-          className='flex min-h-[64px] items-center justify-center gap-2 rounded-[var(--ds-radius-lg)] border-2 border-dashed border-[var(--ds-surface-3)] text-[17px] font-semibold text-[var(--ds-ink-muted)]'
+          className='flex min-h-[64px] items-center justify-center gap-2 rounded-[var(--ds-radius-lg)] border-2 border-dashed border-[var(--ds-surface-3)] text-[1.0625rem] font-semibold text-[var(--ds-ink-muted)]'
         >
           <Plus size={20} />
           {t('layout.customPanel.addBlock')}
@@ -527,7 +527,7 @@ export function CustomPanelEditorModal({ onClose }: { onClose: () => void }) {
                 onClick={() => setSelectedId(panel.id)}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'flex min-h-[62px] items-center gap-4 rounded-2xl px-2 text-left text-[17px] font-semibold',
+                  'flex min-h-[62px] items-center gap-4 rounded-2xl px-2 text-left text-[1.0625rem] font-semibold',
                   active && 'bg-[var(--ds-surface-3)]'
                 )}
               >

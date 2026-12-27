@@ -160,7 +160,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
         >
           <ChevronRight size={18} className='rotate-180' />
         </button>
-        <div className='truncate text-[17px] font-semibold'>{t('widgets.vacuum.cleanAreas')}</div>
+        <div className='truncate text-[1.0625rem] font-semibold'>{t('widgets.vacuum.cleanAreas')}</div>
       </div>
 
       {/* Les pièces : le numéro dit l'ordre de passage */}
@@ -211,7 +211,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
         onClick={onStart}
         disabled={selectedRooms.length === 0}
         className={cn(
-          'flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] text-[15px] font-semibold',
+          'flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] text-[0.9375rem] font-semibold',
           selectedRooms.length > 0
             ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]'
             : 'cursor-not-allowed bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -371,7 +371,7 @@ export function VacuumCard() {
     battery === undefined ? undefined : battery > 50 ? 'var(--ds-good)' : battery > 20 ? 'var(--ds-warm-light)' : 'var(--ds-alert)';
 
   return (
-    <div className='flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
+    <div className='@container/vacuum flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
       {step === 'rooms' ? (
         <RoomSelect
           rooms={rooms}
@@ -387,7 +387,7 @@ export function VacuumCard() {
         <div className='flex h-full flex-col gap-3'>
           <div className='flex items-start justify-between gap-3'>
             <div className='min-w-0'>
-              {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+              {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
               <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{stateLabel}</div>
             </div>
             {battery !== undefined && (
@@ -408,11 +408,11 @@ export function VacuumCard() {
             </div>
           )}
 
-          <div className='flex min-h-[100px] flex-1 items-center justify-center'>
+          <div className='flex min-h-[100px] flex-1 items-center @max-[14rem]/vacuum:hidden justify-center'>
             <VacuumDisc state={stateKey} />
           </div>
 
-          <div className='flex shrink-0 items-center justify-center gap-3'>
+          <div className='flex shrink-0 flex-wrap items-center justify-center gap-3'>
             {CONTROLS.map(({ icon: Icon, action, label }, i) => (
               <button
                 key={action}

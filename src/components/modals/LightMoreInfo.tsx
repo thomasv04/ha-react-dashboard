@@ -109,7 +109,7 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
                   aria-selected={tab === id}
                   onClick={() => setColorTab(id)}
                   className={cn(
-                    'h-11 flex-1 rounded-[var(--ds-radius-sm)] text-[15px] font-bold',
+                    'h-11 flex-1 rounded-[var(--ds-radius-sm)] text-[0.9375rem] font-bold',
                     tab === id && 'bg-[var(--ds-sheet-section)] shadow-[var(--ds-shadow-pin)]'
                   )}
                 >

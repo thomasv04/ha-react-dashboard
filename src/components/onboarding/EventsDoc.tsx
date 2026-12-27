@@ -122,7 +122,7 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
             <button
               key={label}
               onClick={() => setDevTools(on)}
-              className={`touch-target h-9 px-3 rounded-full text-[13px] font-semibold transition-colors ${
+              className={`touch-target h-9 px-3 rounded-full text-[0.8125rem] font-semibold transition-colors ${
                 devTools === on ? 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]' : 'text-[var(--ds-ink-muted)]'
               }`}
             >
@@ -133,13 +133,13 @@ export function Snippet({ automation, eventType }: { automation: string; eventTy
         <button
           onClick={copy}
           aria-label={t('common.copy')}
-          className='touch-target flex items-center gap-2 h-9 px-3 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-[13px] font-semibold transition-colors'
+          className='touch-target flex items-center gap-2 h-9 px-3 rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-[0.8125rem] font-semibold transition-colors'
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? t('help.events.copied') : failed ? t('help.events.copyFailed') : t('common.copy')}
         </button>
       </div>
-      <pre className='overflow-x-auto rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] p-3 text-[13px] leading-relaxed text-[var(--ds-ink)]'>
+      <pre className='overflow-x-auto rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] p-3 text-[0.8125rem] leading-relaxed text-[var(--ds-ink)]'>
         <code ref={code}>{yaml}</code>
       </pre>
     </div>

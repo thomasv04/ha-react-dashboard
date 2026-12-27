@@ -91,12 +91,12 @@ export default function PersonMoreInfo({ entityId, widgetId }: { entityId: strin
 
       {/* Location info */}
       <div className='mt-4 space-y-2'>
-        <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[15px]'>
+        <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[0.9375rem]'>
           <span className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.zone')}</span>
           <span className='text-[var(--ds-ink)] font-medium'>{zone}</span>
         </div>
         {lat != null && lon != null && (
-          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[15px]'>
+          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[0.9375rem]'>
             <span className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.coordinates')}</span>
             <span className='text-[var(--ds-ink)] font-mono text-xs'>
               {lat.toFixed(4)}, {lon.toFixed(4)}

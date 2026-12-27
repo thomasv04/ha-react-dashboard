@@ -36,8 +36,8 @@ export function FrigateNotice({ state }: { state: 'down' | 'none' }) {
         className={cn('mx-1 shrink-0', down ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]')}
       />
       <div className='min-w-0'>
-        <p className='text-[15px] font-bold'>{t(down ? 'layout.phone.cameras.frigateDown' : 'layout.cameras.notFrigate')}</p>
-        <p className='mt-1 text-[13px] text-[var(--ds-ink-muted)]'>
+        <p className='text-[0.9375rem] font-bold'>{t(down ? 'layout.phone.cameras.frigateDown' : 'layout.cameras.notFrigate')}</p>
+        <p className='mt-1 text-[0.8125rem] text-[var(--ds-ink-muted)]'>
           {t(down ? 'layout.cameras.downHint' : 'layout.cameras.notFrigateHint')}
         </p>
       </div>
@@ -46,7 +46,7 @@ export function FrigateNotice({ state }: { state: 'down' | 'none' }) {
 }
 
 const Message = ({ children }: { children: ReactNode }) => (
-  <div className='flex size-full flex-col items-center justify-center gap-2 p-6 text-center text-[15px] text-white/75'>
+  <div className='flex size-full flex-col items-center justify-center gap-2 p-6 text-center text-[0.9375rem] text-white/75'>
     <VideoOff size={28} aria-hidden='true' />
     {children}
   </div>
@@ -201,7 +201,7 @@ export function CameraStage({
               onScrub={frigate ? playback.scrub : undefined}
             />
           </div>
-          <p className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>
+          <p className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>
         </div>
       )}
     </section>

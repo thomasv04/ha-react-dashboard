@@ -106,7 +106,7 @@ function FPSMeter() {
       </div>
 
       {!measuring && (
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.fpsDescription')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.fpsDescription')}</p>
       )}
     </div>
   );
@@ -125,7 +125,7 @@ export function PerformanceSection() {
       <FPSMeter />
 
       <div className='flex flex-col gap-3'>
-        <p className='px-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.intro')}</p>
+        <p className='px-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.intro')}</p>
         <PerfToggle
           checked={perfSettings.reduceAnimations}
           onChange={() => toggle('reduceAnimations')}

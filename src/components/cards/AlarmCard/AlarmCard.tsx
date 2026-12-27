@@ -177,10 +177,12 @@ function AlarmKeypadModal({
               role='dialog'
               aria-modal='true'
               aria-label={name}
-              className='pointer-events-auto flex max-h-full w-full max-w-sm flex-col gap-4 overflow-y-auto overscroll-contain couche:grid couche:max-w-2xl couche:grid-cols-2 couche:content-start couche:gap-3 couche:p-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
+              className='pointer-events-auto flex max-h-full w-full max-w-sm flex-col gap-4 overflow-y-auto *:shrink-0 overscroll-contain couche:grid couche:max-w-2xl couche:grid-cols-2 couche:content-start couche:gap-3 couche:p-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
             >
               <header className='flex items-center gap-3'>
-                <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-full', PEBBLE[visual.tone])}>
+                <span
+                  className={cn('flex size-12 shrink-0 items-center justify-center rounded-full max-[15rem]:hidden', PEBBLE[visual.tone])}
+                >
                   <visual.Icon size={22} />
                 </span>
                 <div className='min-w-0 flex-1'>
@@ -201,14 +203,17 @@ function AlarmKeypadModal({
               {/* ── Mode selector ── */}
               <div>
                 <div className='mb-2 text-sm text-[var(--ds-ink-muted)]'>{t('widgets.alarm.selectMode')}</div>
-                <div className='grid gap-2' style={{ gridTemplateColumns: `repeat(${Math.min(visibleModes.length, 3)}, 1fr)` }}>
+                <div
+                  className='grid gap-2'
+                  style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(max(4.5rem, (100% - 1rem) / 3), 1fr))' }}
+                >
                   {visibleModes.map(m => (
                     <button
                       key={m.mode}
                       onClick={() => setSelected(m.mode)}
                       aria-pressed={selected === m.mode}
                       className={cn(
-                        'flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] text-sm font-semibold transition-colors',
+                        'flex min-h-16 flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] text-sm font-semibold transition-colors',
                         selected === m.mode
                           ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                           : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
@@ -372,7 +377,7 @@ function TriggeredAlarm({
           <Icon size={20} />
         </span>
         <div className='min-w-0'>
-          <div className='truncate text-[17px] font-semibold leading-tight'>{t('widgets.alarm.intrusion')}</div>
+          <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{t('widgets.alarm.intrusion')}</div>
           <div className='truncate text-sm text-[var(--ds-alert-text)]'>{[causeName, when].filter(Boolean).join(' · ') || name}</div>
         </div>
       </div>
@@ -537,7 +542,7 @@ export function AlarmCard() {
         </motion.button>
 
         <div className={cn('min-w-0', isRow || isShort ? 'flex-1' : 'order-1')}>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div
             className={cn(
               'truncate text-sm',

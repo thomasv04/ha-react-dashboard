@@ -10,7 +10,7 @@ import { NEW_ACTION, parseActionData, type ActionForm } from './event-data';
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className='flex flex-col gap-2'>
-      <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{label}</span>
+      <span className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>{label}</span>
       {children}
     </label>
   );
@@ -35,7 +35,7 @@ export function ActionsEditor({
   return (
     <section className={cn(SETTINGS_CARD, 'flex flex-col gap-4')} aria-label={t('help.devtools.actions')}>
       <h3 className='text-lg font-semibold'>{t('help.devtools.actions')}</h3>
-      <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.actionsDesc')}</p>
+      <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.actionsDesc')}</p>
 
       {actions.map((action, index) => {
         const invalid = !!parseActionData(action.data).error;
@@ -62,7 +62,7 @@ export function ActionsEditor({
               <input className={INPUT} value={action.label} onChange={e => update(index, { label: e.target.value })} />
             </Labeled>
             <div className='flex flex-col gap-2'>
-              <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{t('help.devtools.actionVariant')}</span>
+              <span className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>{t('help.devtools.actionVariant')}</span>
               <Segmented
                 label={t('help.devtools.actionVariant')}
                 value={action.variant}
@@ -97,7 +97,7 @@ export function ActionsEditor({
                 className={cn(INPUT, 'h-auto py-3 font-mono text-sm', invalid && 'outline-2 outline-[var(--ds-alert)]')}
               />
               {invalid && (
-                <span role='alert' className='text-[15px] font-semibold text-[var(--ds-alert-text)]'>
+                <span role='alert' className='text-[0.9375rem] font-semibold text-[var(--ds-alert-text)]'>
                   {t('help.devtools.jsonInvalid')}
                 </span>
               )}
@@ -111,7 +111,7 @@ export function ActionsEditor({
               >
                 <span className='min-w-0'>
                   <span className='block text-base font-semibold'>{t('help.devtools.keep')}</span>
-                  <span className='block text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.keepDesc')}</span>
+                  <span className='block text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.keepDesc')}</span>
                 </span>
                 <SwitchTrack on={action.keep} />
               </button>

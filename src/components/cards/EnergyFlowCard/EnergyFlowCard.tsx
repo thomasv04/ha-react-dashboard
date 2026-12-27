@@ -70,13 +70,14 @@ function FlowNode({ vb, nodeKey, label, value, unit, color, ink, Icon }: FlowNod
   const n = corner(nodeKey, vb);
   return (
     <foreignObject x={n.x} y={n.y} width={NODE.w} height={NODE.h}>
-      <div className='flex h-full w-full items-center gap-2 rounded-full px-3' style={{ background: color, color: ink }}>
+      {/* En pixels, pas en `rem` : le schéma s'agrandit déjà en entier avec sa tuile. */}
+      <div className='flex h-full w-full items-center gap-[8px] rounded-full px-[12px]' style={{ background: color, color: ink }}>
         <Icon size={14} className='shrink-0' />
         <div className='min-w-0 leading-none'>
-          <div className='truncate text-xs'>{label}</div>
+          <div className='truncate text-[12px]/[16px]'>{label}</div>
           <div className='truncate text-[13px] font-semibold tabular-nums'>
             {value}
-            <span className='ml-1 text-xs font-normal'>{unit}</span>
+            <span className='ml-[4px] text-[12px] font-normal'>{unit}</span>
           </div>
         </div>
       </div>
@@ -217,7 +218,7 @@ export function EnergyFlowCard() {
         ).map(([Icon, color, v], i) => (
           <div key={i} className='flex items-center gap-2 min-w-0'>
             <Icon size={16} style={{ color: iconTint(color) }} className='shrink-0' />
-            <span className='text-[15px] font-semibold tabular-nums'>
+            <span className='text-[0.9375rem] font-semibold tabular-nums'>
               {v.value}
               <span className='ml-1 text-xs text-[var(--ds-ink-muted)]'>{v.unit}</span>
             </span>
@@ -238,7 +239,7 @@ export function EnergyFlowCard() {
         size.h === 'short' ? 'p-3' : 'p-[var(--ds-space-4)]'
       )}
     >
-      {!hideTitle && config?.name && <div className='mb-1 shrink-0 truncate text-[17px] font-semibold'>{config.name}</div>}
+      {!hideTitle && config?.name && <div className='mb-1 shrink-0 truncate text-[1.0625rem] font-semibold'>{config.name}</div>}
 
       <FlowDiagram>
         {vb => (

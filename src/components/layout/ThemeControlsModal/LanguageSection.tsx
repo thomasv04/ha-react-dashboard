@@ -55,7 +55,7 @@ export function LanguageSection() {
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
         <div>
           <h3 className={SECTION_HEADING}>{t('settings.language_section.overridesTitle')}</h3>
-          <p className='mt-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>
+          <p className='mt-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>
             {t('settings.language_section.overridesDescription')}
           </p>
         </div>
@@ -94,7 +94,7 @@ export function LanguageSection() {
           {/* Rows */}
           <div className='max-h-[360px] divide-y divide-[var(--ds-surface-1)] overflow-y-auto'>
             {filtered.length === 0 ? (
-              <div className='py-8 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('settings.language_section.noResults')}</div>
+              <div className='py-8 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('settings.language_section.noResults')}</div>
             ) : (
               filtered.map(({ key, value }) => {
                 const override = overrides[key];

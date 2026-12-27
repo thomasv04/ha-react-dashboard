@@ -30,7 +30,7 @@ function OverlayButton({
       onPointerDown={e => e.stopPropagation()}
       onClick={onClick}
       className={cn(
-        'flex h-11 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-4 text-[15px] font-semibold text-white ring-1 ring-white/25',
+        'flex h-11 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-4 text-[0.9375rem] font-semibold text-white ring-1 ring-white/25',
         className
       )}
     >

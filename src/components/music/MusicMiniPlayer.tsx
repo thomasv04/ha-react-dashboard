@@ -55,19 +55,19 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
       {/* Le fondu sous la barre : la grille s'efface au lieu de passer dessous en net. */}
       <div
         aria-hidden='true'
-        className='pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[190px] phone:h-[220px] couche:h-[110px] bg-[linear-gradient(color-mix(in_srgb,var(--ds-ground)_0%,transparent),var(--ds-ground)_72%)]'
+        className='pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[11.875rem] phone:h-55 couche:h-27.5 bg-[linear-gradient(color-mix(in_srgb,var(--ds-ground)_0%,transparent),var(--ds-ground)_72%)]'
       />
       <div
         data-testid='music-mini-player'
-        className='fixed inset-x-8 bottom-6 z-20 flex h-24 items-center gap-2 overflow-hidden rounded-[28px] phone:inset-x-2 phone:bottom-[calc(env(safe-area-inset-bottom)+100px)] phone:h-16 phone:rounded-[20px] couche:left-4 couche:right-[calc(50%+6px)] couche:bottom-[calc(env(safe-area-inset-bottom)+12px)] bg-[var(--music-raised)] shadow-[0_18px_50px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.07)]'
+        className='fixed inset-x-8 bottom-6 z-20 flex h-24 items-center gap-2 overflow-hidden rounded-[28px] phone:inset-x-2 phone:bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] phone:h-16 phone:rounded-[20px] couche:left-4 couche:right-[calc(50%+6px)] couche:bottom-[calc(env(safe-area-inset-bottom)+12px)] bg-[var(--music-raised)] shadow-[0_18px_50px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.07)]'
       >
         <button
           type='button'
           onClick={() => moreInfo?.openMoreInfo(entityId, 'media_player', entityId)}
           aria-label={t('widgets.music.openPlayer')}
-          className='flex h-full min-w-0 flex-1 items-center gap-4 pl-3 pr-2 text-left phone:gap-3 phone:pl-2 phone:pr-0'
+          className='flex h-full min-w-0 flex-1 items-center gap-4 pl-3 pr-2 text-left phone:gap-3 phone:pl-2 phone:pr-0 max-[15rem]:pl-4'
         >
-          <span className='flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-[var(--ds-surface-3)] phone:size-12 phone:rounded-[12px]'>
+          <span className='flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-[var(--ds-surface-3)] phone:size-12 phone:rounded-[12px] max-[15rem]:hidden'>
             {cover ? (
               <img src={cover} alt='' className='size-full object-cover' />
             ) : (
@@ -75,9 +75,9 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
             )}
           </span>
           <span className='flex min-w-0 flex-1 flex-col gap-1'>
-            <span className='truncate text-[21px] font-semibold phone:text-[15px]'>{title}</span>
+            <span className='truncate text-[1.3125rem] font-semibold phone:text-[0.9375rem]'>{title}</span>
             {/* Téléphone : l'enceinte et l'artiste sur une ligne. */}
-            <span className='flex min-w-0 items-center gap-2 text-[13px] text-[var(--ds-ink-muted)] tablet:hidden'>
+            <span className='flex min-w-0 items-center gap-2 text-[0.8125rem] text-[var(--ds-ink-muted)] tablet:hidden'>
               {live ? (
                 <span aria-hidden='true' className='size-2 shrink-0 rounded-full bg-[var(--music-love)]' />
               ) : (
@@ -86,15 +86,15 @@ export function MusicMiniPlayer({ entityId }: { entityId: string }) {
               <span className='truncate'>{[speaker, live ? t('widgets.music.live') : artist].filter(Boolean).join(' · ')}</span>
             </span>
             {live ? (
-              <span className='flex items-center gap-2 text-[16px] text-[var(--ds-ink-muted)] phone:hidden'>
+              <span className='flex items-center gap-2 text-[1rem] text-[var(--ds-ink-muted)] phone:hidden'>
                 <span aria-hidden='true' className='size-2.5 rounded-full bg-[var(--music-love)]' />
                 {t('widgets.music.live')}
               </span>
             ) : (
-              artist && <span className='truncate text-[16px] text-[var(--ds-ink-muted)] phone:hidden'>{artist}</span>
+              artist && <span className='truncate text-[1rem] text-[var(--ds-ink-muted)] phone:hidden'>{artist}</span>
             )}
           </span>
-          <span className='flex h-11 shrink-0 items-center gap-2 rounded-[22px] bg-[var(--music-raised-2)] px-4 text-[17px] font-semibold phone:hidden'>
+          <span className='flex h-11 shrink-0 items-center gap-2 rounded-[22px] bg-[var(--music-raised-2)] px-4 text-[1.0625rem] font-semibold phone:hidden'>
             <Speaker size={20} aria-hidden='true' />
             {speaker}
           </span>

@@ -51,7 +51,7 @@ export function DashboardEmptyState() {
         </div>
 
         <div className='flex max-w-xl flex-col gap-3'>
-          <h2 className='font-[family-name:var(--ds-font-display)] text-[32px] font-extrabold leading-tight text-[var(--ds-ink)]'>
+          <h2 className='font-[family-name:var(--ds-font-display)] text-[2rem] font-extrabold leading-tight text-[var(--ds-ink)]'>
             {t('dashboard.emptyState.title')}
           </h2>
           <p className='text-lg leading-relaxed text-[var(--ds-ink-muted)]'>

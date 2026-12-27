@@ -37,7 +37,7 @@ export function NotificationBadge({ onOpen }: { onOpen: () => void }) {
       >
         <Bell size={18} />
       </motion.span>
-      <span className='text-[15px] font-semibold tabular-nums'>{count}</span>
+      <span className='text-[0.9375rem] font-semibold tabular-nums'>{count}</span>
     </motion.button>
   );
 }

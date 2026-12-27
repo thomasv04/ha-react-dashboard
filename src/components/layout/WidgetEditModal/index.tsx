@@ -319,7 +319,7 @@ export function WidgetEditModal() {
       >
         <header className='flex shrink-0 items-start justify-between gap-3 px-6 pb-3 pt-6'>
           <div className='min-w-0'>
-            <h2 className='truncate text-[26px] font-bold'>{label}</h2>
+            <h2 className='truncate text-[1.625rem] font-bold'>{label}</h2>
             <p className='text-base text-[var(--ds-ink-muted)]'>{t('layout.livePreview')}</p>
           </div>
           <button
@@ -354,7 +354,7 @@ export function WidgetEditModal() {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold',
+                'h-11 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold',
                 activeTab === tab.id
                   ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                   : 'bg-[var(--ds-surface-1)] text-[var(--ds-ink-muted)]'

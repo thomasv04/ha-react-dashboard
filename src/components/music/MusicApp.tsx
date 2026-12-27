@@ -145,7 +145,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
               type='button'
               onClick={() => (screen ? setScreen(null) : setStack(s => s.slice(0, -1)))}
               aria-label={`${t('widgets.music.back')} — ${back}`}
-              className='flex min-w-0 items-center gap-6 text-[24px] font-semibold text-[var(--ds-ink-muted)] phone:gap-3 phone:text-lg phone:text-[var(--ds-ink)]'
+              className='flex min-w-0 items-center gap-6 text-[1.5rem] font-semibold text-[var(--ds-ink-muted)] phone:gap-3 phone:text-lg phone:text-[var(--ds-ink)]'
             >
               <span className='flex size-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] phone:size-11 phone:rounded-full'>
                 <ChevronLeft size={26} aria-hidden='true' />
@@ -171,7 +171,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
               >
                 <Grip size={28} aria-hidden='true' />
               </button>
-              <h2 className='text-[38px] font-semibold leading-none'>{t('widgets.music.title')}</h2>
+              <h2 className='text-[2.375rem] font-semibold leading-none'>{t('widgets.music.title')}</h2>
             </div>
           )}
           {!sub && (
@@ -192,7 +192,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                 placeholder={t(global ? 'widgets.music.searchAll' : `widgets.music.searchPlaceholder.${tab}`)}
                 aria-label={t('widgets.music.search')}
                 // Le focus se lit sur la pilule entière ; `!` passe devant la règle globale de focus (index.css, hors couche).
-                className='min-w-0 flex-1 bg-transparent text-[19px] phone:text-base outline-none! placeholder:text-[var(--ds-ink-muted)] [&::-webkit-search-cancel-button]:hidden'
+                className='min-w-0 flex-1 bg-transparent text-[1.1875rem] phone:text-base outline-none! placeholder:text-[var(--ds-ink-muted)] [&::-webkit-search-cancel-button]:hidden'
               />
               {draft && (
                 <button
@@ -228,7 +228,9 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
             </button>
           )}
           {!phone && (
-            <time className={cn('shrink-0 text-[38px] font-medium text-[var(--music-dim)]', sub && 'ml-auto')}>{formatTime(clock)}</time>
+            <time className={cn('shrink-0 text-[2.375rem] font-medium text-[var(--music-dim)]', sub && 'ml-auto')}>
+              {formatTime(clock)}
+            </time>
           )}
         </header>
       )}
@@ -253,7 +255,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                     onClick={() => setTab(type)}
                     aria-pressed={tab === type}
                     className={cn(
-                      'h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold',
+                      'h-11 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold',
                       tab === type ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
                     )}
                   >
@@ -267,7 +269,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                   onClick={() => setFavorite(f => !f)}
                   aria-pressed={favorite}
                   className={cn(
-                    'flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold',
+                    'flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold',
                     favorite ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
                   )}
                 >
@@ -278,7 +280,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                   type='button'
                   onClick={() => setSorting(true)}
                   aria-label={`${t('widgets.music.sort')} : ${t(`widgets.music.order.${order}`)}`}
-                  className='flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] px-4 text-[15px] font-semibold'
+                  className='flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] px-4 text-[0.9375rem] font-semibold'
                 >
                   <ArrowDownUp size={16} aria-hidden='true' className='shrink-0' />
                   <span className='min-w-0 flex-1 truncate text-left'>{t(`widgets.music.order.${order}`)}</span>
@@ -305,7 +307,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                   onClick={() => setFavorite(f => !f)}
                   aria-pressed={favorite}
                   className={cn(
-                    'flex h-14 items-center gap-2 rounded-[28px] px-6 text-[19px] font-semibold',
+                    'flex h-14 items-center gap-2 rounded-[28px] px-6 text-[1.1875rem] font-semibold',
                     favorite ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
                   )}
                 >
@@ -361,7 +363,9 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
             <>
               {showRecent && (recent.data?.items.length ?? 0) > 0 && (
                 <section className='mb-8 phone:mb-4'>
-                  <h3 className='mb-4 text-[22px] font-semibold phone:mb-2 phone:text-xl phone:font-bold'>{t('widgets.music.recent')}</h3>
+                  <h3 className='mb-4 text-[1.375rem] font-semibold phone:mb-2 phone:text-xl phone:font-bold'>
+                    {t('widgets.music.recent')}
+                  </h3>
                   {phone ? (
                     <div className='-mr-4 flex gap-3 overflow-x-auto pr-4 scrollbar-none'>
                       {recent.data!.items.map(item => (
@@ -404,8 +408,8 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
                             className={cn('w-[88px] rounded-none', item.media_type === 'artist' && 'ml-3 w-16 rounded-full')}
                           />
                           <span className='min-w-0'>
-                            <span className='block truncate text-[19px] font-semibold'>{item.name}</span>
-                            <span className='mt-1 block truncate text-[15px] text-[var(--ds-ink-muted)]'>{subtitle(item)}</span>
+                            <span className='block truncate text-[1.1875rem] font-semibold'>{item.name}</span>
+                            <span className='mt-1 block truncate text-[0.9375rem] text-[var(--ds-ink-muted)]'>{subtitle(item)}</span>
                           </span>
                         </button>
                       ))}
@@ -415,7 +419,7 @@ export default function MusicApp({ entityId, widgetId }: { entityId: string; wid
               )}
 
               <section>
-                <h3 className='mb-4 text-[22px] font-semibold phone:sr-only'>{t(`widgets.music.tabs.${tab}`)}</h3>
+                <h3 className='mb-4 text-[1.375rem] font-semibold phone:sr-only'>{t(`widgets.music.tabs.${tab}`)}</h3>
                 {tab === 'track' ? (
                   <TrackList items={items} onPlay={item => play(item)} onMore={more} />
                 ) : (
@@ -476,7 +480,7 @@ function PhoneLibraryHeader({
   return (
     <div className='flex shrink-0 flex-col gap-2'>
       <div className='flex h-11 items-center gap-2'>
-        <h1 className='flex-1 text-[30px] font-bold'>{t('widgets.music.title')}</h1>
+        <h1 className='flex-1 text-[1.875rem] font-bold'>{t('widgets.music.title')}</h1>
         <button
           type='button'
           onClick={onPick}
@@ -541,7 +545,7 @@ function SortSheet({ order, onPick, onClose }: { order: MassOrder; onPick: (orde
             onClick={() => onPick(o)}
             aria-pressed={order === o}
             className={cn(
-              'flex h-14 w-full items-center rounded-[16px] px-3 text-left text-[17px] font-semibold',
+              'flex h-14 w-full items-center rounded-[16px] px-3 text-left text-[1.0625rem] font-semibold',
               order === o && 'bg-[var(--music-raised-2)]'
             )}
           >

@@ -164,19 +164,19 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
       <div className='flex items-center justify-center gap-3 mt-6'>
         <button
           onClick={() => callService('open_cover')}
-          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] font-semibold'
+          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
         >
           <ChevronUp size={16} /> {t('widgets.cover.openAction')}
         </button>
         <button
           onClick={() => callService('stop_cover')}
-          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] font-semibold'
+          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
         >
           <Square size={14} /> {t('common.stop')}
         </button>
         <button
           onClick={() => callService('close_cover')}
-          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] font-semibold'
+          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
         >
           <ChevronDown size={16} /> {t('widgets.cover.closeAction')}
         </button>

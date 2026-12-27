@@ -61,7 +61,7 @@ export function AssistSheet({ open, onClose }: { open: boolean; onClose: () => v
               </span>
               <div>
                 <p className='text-lg font-bold'>{t('layout.assist.emptyTitle')}</p>
-                <p className='text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.assist.emptyHint')}</p>
+                <p className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.assist.emptyHint')}</p>
               </div>
               <ul aria-label={t('layout.assist.suggestionsLabel')} className='flex w-full flex-col gap-2'>
                 {SUGGESTIONS.map(key => (
@@ -69,7 +69,7 @@ export function AssistSheet({ open, onClose }: { open: boolean; onClose: () => v
                     <button
                       type='button'
                       onClick={() => void send(t(`layout.assist.suggestions.${key}`))}
-                      className='w-full rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-3 text-left text-[15px] font-semibold'
+                      className='w-full rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-3 text-left text-[0.9375rem] font-semibold'
                     >
                       {t(`layout.assist.suggestions.${key}`)}
                     </button>
@@ -95,7 +95,7 @@ export function AssistSheet({ open, onClose }: { open: boolean; onClose: () => v
             aria-label={t('layout.assist.inputLabel')}
             placeholder={t('layout.assist.placeholder')}
             autoComplete='off'
-            className='h-12 min-w-0 flex-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] phone:h-[60px] phone:text-[17px] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]'
+            className='h-12 min-w-0 flex-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] phone:h-[60px] phone:text-[1.0625rem] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]'
           />
           {/* Reconnaissance vocale : hors de ce lot — le bouton reste, désactivé. */}
           <button
@@ -126,7 +126,7 @@ function Bubble({ message }: { message: AssistMessage }) {
   const { t } = useI18n();
   if (message.role === 'user') {
     return (
-      <p className='max-w-[85%] self-end rounded-[var(--ds-radius-lg)] rounded-br-md bg-[var(--ds-tile-on)] px-4 py-3 text-[15px] text-[var(--ds-tile-on-ink)]'>
+      <p className='max-w-[85%] self-end rounded-[var(--ds-radius-lg)] rounded-br-md bg-[var(--ds-tile-on)] px-4 py-3 text-[0.9375rem] text-[var(--ds-tile-on-ink)]'>
         {message.text}
       </p>
     );
@@ -135,7 +135,7 @@ function Bubble({ message }: { message: AssistMessage }) {
     return (
       <div
         role='alert'
-        className='flex max-w-[92%] items-start gap-3 self-start rounded-[var(--ds-radius-lg)] border-2 border-[var(--ds-alert)] bg-[var(--ds-sheet-section)] px-4 py-3 text-[15px]'
+        className='flex max-w-[92%] items-start gap-3 self-start rounded-[var(--ds-radius-lg)] border-2 border-[var(--ds-alert)] bg-[var(--ds-sheet-section)] px-4 py-3 text-[0.9375rem]'
       >
         <AlertTriangle size={18} aria-hidden='true' className='mt-1 shrink-0 text-[var(--ds-alert-text)]' />
         {t(`layout.assist.errors.${message.kind}`)}
@@ -146,7 +146,7 @@ function Bubble({ message }: { message: AssistMessage }) {
     <div className='flex max-w-[92%] flex-col gap-2 self-start'>
       <p
         className={cn(
-          'rounded-[var(--ds-radius-lg)] rounded-bl-md bg-[var(--ds-sheet-section)] px-4 py-3 text-[15px]',
+          'rounded-[var(--ds-radius-lg)] rounded-bl-md bg-[var(--ds-sheet-section)] px-4 py-3 text-[0.9375rem]',
           message.type === 'error' && 'border-2 border-[var(--ds-alert)]'
         )}
       >

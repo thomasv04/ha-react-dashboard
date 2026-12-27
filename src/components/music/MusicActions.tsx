@@ -78,8 +78,8 @@ function DialogHeader({
         {onBack && <RoundButton label={t('widgets.music.back')} onClick={onBack} icon={ChevronLeft} />}
         {children}
         <div className='min-w-0 flex-1'>
-          <p className={cn('truncate font-semibold phone:text-[17px]', big ? 'text-[26px]' : 'text-[24px]')}>{title}</p>
-          {subtitle && <p className='truncate text-[17px] text-[var(--ds-ink-muted)] phone:text-sm'>{subtitle}</p>}
+          <p className={cn('truncate font-semibold phone:text-[1.0625rem]', big ? 'text-[1.625rem]' : 'text-[1.5rem]')}>{title}</p>
+          {subtitle && <p className='truncate text-[1.0625rem] text-[var(--ds-ink-muted)] phone:text-sm'>{subtitle}</p>}
         </div>
         <RoundButton label={t('common.close')} onClick={onClose} icon={X} />
       </div>
@@ -102,7 +102,7 @@ function ActionRow({
   return (
     <button type='button' onClick={onClick} className='flex h-[68px] w-full items-center gap-4 rounded-[18px] px-4 text-left phone:h-14'>
       <Icon size={28} aria-hidden='true' className='shrink-0 phone:size-[22px]' />
-      <span className='min-w-0 flex-1 truncate text-[21px] font-medium phone:text-[17px]'>{children}</span>
+      <span className='min-w-0 flex-1 truncate text-[1.3125rem] font-medium phone:text-[1.0625rem]'>{children}</span>
       {end}
     </button>
   );
@@ -145,8 +145,8 @@ function PlayerList({ current, onPick, onGroup }: { current: string; onPick: (en
               <Speaker size={24} aria-hidden='true' />
             </span>
             <span className='min-w-0 flex-1'>
-              <span className='block truncate text-[21px] font-semibold phone:text-[17px]'>{name}</span>
-              <span className='block truncate text-[16px] text-[var(--ds-ink-muted)] phone:text-[13px]'>{status}</span>
+              <span className='block truncate text-[1.3125rem] font-semibold phone:text-[1.0625rem]'>{name}</span>
+              <span className='block truncate text-[1rem] text-[var(--ds-ink-muted)] phone:text-[0.8125rem]'>{status}</span>
             </span>
             {e.state === 'playing' && <AudioLines size={24} aria-hidden='true' className='shrink-0 text-[var(--music-highlight)]' />}
           </button>
@@ -254,7 +254,7 @@ export function MusicActions({
               icon={Speaker}
               onClick={() => setView('players')}
               end={
-                <span className='flex shrink-0 items-center gap-2 text-[18px] font-medium text-[var(--ds-ink-muted)] phone:text-[15px]'>
+                <span className='flex shrink-0 items-center gap-2 text-[1.125rem] font-medium text-[var(--ds-ink-muted)] phone:text-[0.9375rem]'>
                   {playerName}
                   <ChevronRight size={22} aria-hidden='true' />
                 </span>

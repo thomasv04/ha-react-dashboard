@@ -134,7 +134,7 @@ export function CameraCard() {
         {/* Nom en haut à gauche, sur l'image, comme les vignettes de la maquette */}
         <div className='pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 pb-6 pt-3 text-white'>
           <div className='min-w-0'>
-            {!hideTitle && <div className='truncate text-[17px] font-semibold'>{current.name}</div>}
+            {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold'>{current.name}</div>}
             {sinceEvent && (
               <div className='truncate text-sm font-medium text-white/80'>
                 {sinceEvent === JUST_NOW ? t('widgets.sensor.justNow') : t('widgets.sensor.updatedAgo', { value: sinceEvent })}

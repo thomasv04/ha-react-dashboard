@@ -109,7 +109,7 @@ export function CalendarCard() {
                   {formatWhen(event)}
                   {event.location && <span className='font-normal text-[var(--ds-ink-muted)]'> · {event.location}</span>}
                 </span>
-                <span className='truncate text-[17px] leading-tight'>{event.summary}</span>
+                <span className='truncate text-[1.0625rem] leading-tight'>{event.summary}</span>
               </div>
             </li>
           ))}
@@ -135,8 +135,8 @@ export function CalendarCard() {
           aria-label={formats.formatDate(now, 'long')}
           className='flex w-[38%] max-w-[300px] shrink-0 flex-col items-center font-[family-name:var(--ds-font-display)] font-extrabold leading-none text-[var(--ds-accent)] [font-stretch:125%]'
         >
-          <span className='text-[28px] tracking-wide'>{head}</span>
-          <span className={size.h === 'short' ? 'text-[72px]' : 'text-[120px]'}>{now.getDate()}</span>
+          <span className='text-[1.75rem] tracking-wide'>{head}</span>
+          <span className={size.h === 'short' ? 'text-[4.5rem]' : 'text-[7.5rem]'}>{now.getDate()}</span>
         </div>
         <div className='flex h-full min-w-0 flex-1 flex-col'>{list}</div>
       </div>
@@ -154,7 +154,7 @@ export function CalendarCard() {
       {/* En-tête */}
       <div className='flex shrink-0 items-center gap-3'>
         <CalendarDays size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-heat-ink)]' />
-        {!hideTitle && <span className='truncate text-[17px] font-semibold'>{name}</span>}
+        {!hideTitle && <span className='truncate text-[1.0625rem] font-semibold'>{name}</span>}
       </div>
 
       {/* Liste */}

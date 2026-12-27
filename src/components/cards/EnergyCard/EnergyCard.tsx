@@ -99,7 +99,7 @@ export function EnergyCard() {
     >
       <div className={cn('flex min-w-0 items-start justify-between gap-3', isRow && 'shrink-0')}>
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className='truncate text-sm text-[var(--ds-ink-muted)]'>
             {isRow ? `${t('widgets.energy.solar')} ${asText(solar)}` : stateLabel}
           </div>
@@ -121,7 +121,7 @@ export function EnergyCard() {
           <Sun size={34} aria-hidden='true' className='shrink-0 text-[var(--ds-warm-text)]' />
           <div className='min-w-0'>
             <div className='flex items-baseline gap-2'>
-              <span className='text-[64px] font-light leading-none tracking-[-2px]'>{solar?.value ?? '—'}</span>
+              <span className='text-[4rem] font-light leading-none tracking-[-2px]'>{solar?.value ?? '—'}</span>
               {solar && <span className='text-2xl text-[var(--ds-ink-muted)]'>{solar.unit}</span>}
             </div>
             <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{t('widgets.energy.producing')}</div>

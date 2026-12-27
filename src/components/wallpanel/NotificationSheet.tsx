@@ -76,7 +76,7 @@ export function NotificationCard({ item, onDismiss, unread }: { item: DashboardN
       <div className='flex items-start gap-3'>
         {icon}
         <div className='flex-1 min-w-0'>
-          {item.title && <p className='text-[17px] font-semibold'>{item.title}</p>}
+          {item.title && <p className='text-[1.0625rem] font-semibold'>{item.title}</p>}
           <RichText
             type={item.content_type}
             value={item.message}

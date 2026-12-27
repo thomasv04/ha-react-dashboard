@@ -75,7 +75,7 @@ test('dit quoi faire quand l’alarme est introuvable', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (useSafeEntity as any).mockImplementationOnce(() => null);
   render(<AlarmCard />);
-  expect(screen.getByTitle(/common\.missingEntityHint/)).toBeTruthy();
+  expect(screen.getByText('common.missingEntityHint')).toBeTruthy();
 });
 
 test('shows state label and numpad, handles code input and disarm', () => {

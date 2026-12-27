@@ -1802,7 +1802,7 @@ export function FloorplanView() {
                     onClick={() => setFocusId(null)}
                     title={t('layout.floorplan.focusBack')}
                     // La puce « maison » de l'Echo Show : le retour à toute la maison.
-                    className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-3 pr-4 text-[17px] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)]'
+                    className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-3 pr-4 text-[1.0625rem] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)]'
                   >
                     <ChevronLeft size={20} />
                     {focusRoom.name}
@@ -1824,7 +1824,7 @@ export function FloorplanView() {
                   <div
                     role='status'
                     className={cn(
-                      'flex h-11 max-w-full items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4 text-[15px] font-semibold text-[var(--ds-ink)] shadow-[var(--ds-shadow-pin)]'
+                      'flex h-11 max-w-full items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4 text-[0.9375rem] font-semibold text-[var(--ds-ink)] shadow-[var(--ds-shadow-pin)]'
                     )}
                   >
                     {openedNames.length ? (

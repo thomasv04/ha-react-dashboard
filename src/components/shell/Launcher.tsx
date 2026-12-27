@@ -125,7 +125,7 @@ export function Launcher({
                   >
                     <X size={20} aria-hidden='true' />
                   </button>
-                  <h1 className='text-[22px] font-bold'>{t('layout.phone.menu')}</h1>
+                  <h1 className='text-[1.375rem] font-bold'>{t('layout.phone.menu')}</h1>
                 </div>
                 <PhoneUserCard onClick={run(() => setDialog('settings'))} />
                 {onNotifications && (
@@ -310,7 +310,7 @@ function PhoneUserCard({ onClick }: { onClick: () => void }) {
         {user.name.charAt(0).toUpperCase()}
       </span>
       <span className='min-w-0 flex-1'>
-        <span className='block truncate text-[17px] font-bold'>{user.name}</span>
+        <span className='block truncate text-[1.0625rem] font-bold'>{user.name}</span>
         {home && <span className='block truncate text-sm text-[var(--ds-ink-muted)]'>{home}</span>}
       </span>
       <ChevronRight size={20} aria-hidden='true' className='shrink-0 text-[var(--ds-ink-muted)]' />
@@ -319,12 +319,12 @@ function PhoneUserCard({ onClick }: { onClick: () => void }) {
 }
 
 /** Le titre d'une rubrique du menu du téléphone. */
-const MENU_HEADING = 'mb-1 mt-1 text-[13px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]';
+const MENU_HEADING = 'mb-1 mt-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]';
 
 /** Le compteur rouge des notifications non lues. */
 function Count({ children }: { children: ReactNode }) {
   return (
-    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-2 text-[13px] font-bold text-white'>
+    <span className='flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-alert-fill)] px-2 text-[0.8125rem] font-bold text-white'>
       {children}
     </span>
   );

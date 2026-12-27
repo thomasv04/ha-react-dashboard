@@ -78,7 +78,7 @@ export function PhoneRooms({ onSearch }: { onSearch: () => void }) {
   return (
     <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
       <div className='flex items-center justify-between'>
-        <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.rooms')}</h1>
+        <h1 className='flex h-11 items-center text-[1.875rem] font-bold'>{t('layout.phone.tabs.rooms')}</h1>
         <button
           onClick={onSearch}
           aria-label={t('layout.phone.search.title')}
@@ -101,7 +101,7 @@ export function PhoneRooms({ onSearch }: { onSearch: () => void }) {
         </div>
       )}
       {shown.length === 0 ? (
-        <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.empty')}</p>
+        <p className='py-12 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.empty')}</p>
       ) : (
         <div className='grid grid-cols-2 gap-2'>
           {shown.map(area => (
@@ -120,7 +120,7 @@ export function Chip({ current, onClick, children }: { current: boolean; onClick
       onClick={onClick}
       aria-pressed={current}
       className={cn(
-        'flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold',
+        'flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-semibold',
         current ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)]'
       )}
     >
@@ -154,11 +154,11 @@ function RoomTile({ area, onOpen }: { area: Area; onOpen: () => void }) {
         >
           {createElement(resolveIcon(roomIconName(area.icon)) ?? Lightbulb, { size: 20, 'aria-hidden': true })}
         </span>
-        {temperature !== undefined && <span className='text-[15px] font-semibold tabular-nums'>{Math.round(temperature)}°</span>}
+        {temperature !== undefined && <span className='text-[0.9375rem] font-semibold tabular-nums'>{Math.round(temperature)}°</span>}
       </span>
       <span className='min-w-0'>
         <span className='block truncate text-lg font-bold'>{area.name}</span>
-        <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{label}</span>
+        <span className='block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>{label}</span>
       </span>
     </button>
   );
@@ -211,12 +211,12 @@ function PhoneRoom({ area, onBack }: { area: Area; onBack: () => void }) {
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
-        <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{area.name}</h1>
+        <h1 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>{area.name}</h1>
       </div>
       {summary.length > 0 && <p className='mt-1 text-sm text-[var(--ds-ink-muted)]'>{summary.join(' · ')}</p>}
       <div className='mt-3'>
         {built.empty ? (
-          <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.noDevices')}</p>
+          <p className='py-12 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.rooms.noDevices')}</p>
         ) : (
           // Fournisseurs à part : les tuiles de la pièce ne touchent pas à la configuration du dashboard.
           <PageProvider key={key} initialPages={ROOM_PAGE}>

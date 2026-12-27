@@ -193,7 +193,7 @@ export function ChipCard() {
           unavailable && 'opacity-45'
         )}
         // `cqi` : sur un plan, le texte suit la largeur du plan dans des bornes lisibles.
-        style={{ fontSize: 'clamp(12px, 0.85cqi, 15px)' }}
+        style={{ fontSize: 'clamp(0.75rem, 0.85cqi, 0.9375rem)' }}
       >
         {customIconUrl ? (
           <img src={customIconUrl} alt='' className='object-contain' style={{ width: '1.15em', height: '1.15em' }} />

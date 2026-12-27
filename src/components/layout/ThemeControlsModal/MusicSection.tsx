@@ -98,7 +98,7 @@ export function MusicSection() {
     <div className='flex flex-col gap-3'>
       <div className={cn(SETTINGS_CARD, 'flex items-center gap-4')}>
         <Music size={24} className='shrink-0 text-[var(--ds-ink-muted)]' />
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.music_section.intro')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.music_section.intro')}</p>
       </div>
 
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-4')}>
@@ -119,7 +119,7 @@ export function MusicSection() {
         </div>
 
         {status?.source === 'integration' ? (
-          <p className='text-[15px] text-[var(--ds-ink-muted)]'>{t('settings.music_section.integrationHint')}</p>
+          <p className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('settings.music_section.integrationHint')}</p>
         ) : (
           <>
             <div className='flex flex-col gap-2'>
@@ -163,7 +163,7 @@ export function MusicSection() {
               <p
                 role='status'
                 className={cn(
-                  'flex items-center gap-2 text-[15px] font-semibold',
+                  'flex items-center gap-2 text-[0.9375rem] font-semibold',
                   result === 'saved' ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-alert-text)]'
                 )}
               >

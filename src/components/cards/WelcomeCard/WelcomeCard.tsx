@@ -72,7 +72,7 @@ export function WelcomeCard() {
       <h2
         className={cn(
           'm-0 text-center font-semibold leading-tight tracking-[-0.5px]',
-          size.squat ? 'truncate text-xl' : size.compact ? 'text-2xl' : 'text-[40px]'
+          size.squat ? 'truncate text-xl' : size.compact ? 'text-2xl' : 'text-[2.5rem]'
         )}
       >
         {headline}

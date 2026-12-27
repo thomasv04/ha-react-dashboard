@@ -216,7 +216,7 @@ export function RoomCard() {
             <div
               className={cn(
                 'truncate leading-tight',
-                embedded ? 'text-xl text-[var(--ds-accent-text)]' : 'text-[28px] text-[var(--ds-accent)]'
+                embedded ? 'text-xl text-[var(--ds-accent-text)]' : 'text-[1.75rem] text-[var(--ds-accent)]'
               )}
             >
               {label}

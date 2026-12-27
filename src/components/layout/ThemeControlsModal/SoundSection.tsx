@@ -20,7 +20,7 @@ export function SoundSection() {
     <div className='flex flex-col gap-3'>
       <div className={cn(SETTINGS_CARD, 'flex items-center gap-4')}>
         <Volume2 size={24} className='shrink-0 text-[var(--ds-ink-muted)]' />
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.sound_section.intro')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.sound_section.intro')}</p>
       </div>
 
       <div className='flex flex-col'>

@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
+import { TEXT_SCALE } from '@/lib/panel-grid';
 
 const MOBILE_BREAKPOINT = 640; // Tailwind sm
 
 export function useIsMobile(breakpoint = MOBILE_BREAKPOINT) {
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < breakpoint);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < breakpoint * TEXT_SCALE);
 
   useEffect(() => {
-    const handler = () => setIsMobile(window.innerWidth < breakpoint);
+    const handler = () => setIsMobile(window.innerWidth < breakpoint * TEXT_SCALE);
     // Absent de jsdom (tests) : la largeur lue au montage suffit alors.
-    const mq = window.matchMedia?.(`(max-width: ${breakpoint - 1}px)`);
+    const mq = window.matchMedia?.(`(max-width: ${breakpoint * TEXT_SCALE - 1}px)`);
     mq?.addEventListener('change', handler);
     return () => mq?.removeEventListener('change', handler);
   }, [breakpoint]);
@@ -16,8 +17,8 @@ export function useIsMobile(breakpoint = MOBILE_BREAKPOINT) {
   return isMobile;
 }
 
-/** Téléphone : étroit, ou couché. Même requête que la variante `phone:` (index.css). */
-export const PHONE_QUERY = '(max-width: 639px), (max-height: 499px)';
+/** Téléphone : étroit, ou couché. Même requête que la variante `phone:` (index.css), en `rem` pour suivre le texte agrandi. */
+export const PHONE_QUERY = '(max-width: 39.9375rem), (max-height: 31.1875rem)';
 
 /**
  * Le dashboard est-il sur un téléphone ? Par la plus petite dimension et non la

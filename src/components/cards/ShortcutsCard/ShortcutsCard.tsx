@@ -64,7 +64,7 @@ export function ShortcutsCard() {
 
   return (
     <div className='flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
-      {!hideTitle && <div className='shrink-0 text-[17px] font-semibold'>{t('widgets.shortcuts.header')}</div>}
+      {!hideTitle && <div className='shrink-0 text-[1.0625rem] font-semibold'>{t('widgets.shortcuts.header')}</div>}
       {shortcuts.length === 0 && <p className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.shortcuts.empty')}</p>}
       <div className='grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2'>
         {shortcuts.map((s, i) => {
@@ -90,8 +90,8 @@ export function ShortcutsCard() {
                 <s.Icon size={22} aria-hidden='true' style={{ color: s.accent }} />
               ) : null}
               <span className='min-w-0'>
-                <span className='block truncate text-[15px] font-bold leading-tight'>{s.label}</span>
-                {entityState && <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{entityState}</span>}
+                <span className='block truncate text-[0.9375rem] font-bold leading-tight'>{s.label}</span>
+                {entityState && <span className='block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>{entityState}</span>}
               </span>
             </button>
           );

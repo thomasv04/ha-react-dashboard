@@ -159,7 +159,7 @@ export function SensorCard() {
         <div className={cn('flex min-w-0 items-center gap-3', widgetSize.squat && 'flex-1')}>
           {icon}
           <div className='min-w-0'>
-            {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+            {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
             {widgetSize.squat || isToggleable || domain === 'binary_sensor' ? (
               <div className={cn('truncate text-sm', lit ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>
                 {displayState}
@@ -188,7 +188,7 @@ export function SensorCard() {
             ) : (
               <>
                 <div className='flex items-baseline gap-2' style={thresholdColor ? { color: thresholdColor } : undefined}>
-                  <span className={cn('font-light leading-none tracking-[-1.5px] tabular-nums', isCompact ? 'text-4xl' : 'text-[56px]')}>
+                  <span className={cn('font-light leading-none tracking-[-1.5px] tabular-nums', isCompact ? 'text-4xl' : 'text-[3.5rem]')}>
                     {Number.isInteger(numericValue) ? numericValue : numericValue.toFixed(1)}
                   </span>
                   {unit && <span className='text-xl text-[var(--ds-ink-muted)]'>{unit}</span>}

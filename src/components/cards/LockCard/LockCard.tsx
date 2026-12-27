@@ -130,7 +130,7 @@ export function LockCard() {
         )}
       >
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className={cn('truncate text-sm', secured ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>{label}</div>
         </div>
         <div className='flex min-h-0 flex-1 flex-col items-center justify-center gap-8'>

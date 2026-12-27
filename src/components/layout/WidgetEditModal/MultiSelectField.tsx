@@ -35,7 +35,7 @@ export function MultiSelectField({
               type='button'
               onClick={() => onChange(active ? current.filter(v => v !== opt.value) : [...current, opt.value])}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors',
+                'flex h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold transition-colors',
                 active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
               )}
             >

@@ -223,7 +223,7 @@ export function ActivityBar() {
         <div className={cn('flex min-w-0 items-center gap-2', squat ? 'overflow-x-auto scrollbar-none *:shrink-0' : 'flex-wrap')}>
           {visiblePills.map(pill => {
             const className = cn(
-              'flex h-11 items-center rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] text-[15px] font-semibold text-[var(--ds-ink)]',
+              'flex h-11 items-center rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] text-[0.9375rem] font-semibold text-[var(--ds-ink)]',
               pill.label ? 'gap-2 px-4' : 'px-3'
             );
             const content = (

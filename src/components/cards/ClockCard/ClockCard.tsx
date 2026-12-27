@@ -111,9 +111,11 @@ export function ClockCard() {
           size.squat ? 'gap-3 px-4' : 'flex-col gap-2 p-[var(--ds-space-4)]'
         )}
       >
-        <span className={cn('tracking-wide', size.squat ? 'text-xl' : size.h === 'short' ? 'text-xl' : 'text-[28px]')}>{head}</span>
+        <span className={cn('tracking-wide', size.squat ? 'text-xl' : size.h === 'short' ? 'text-xl' : 'text-[1.75rem]')}>{head}</span>
         <span
-          className={size.squat ? 'text-3xl' : size.h === 'short' ? 'text-[64px]' : size.h === 'normal' ? 'text-[104px]' : 'text-[140px]'}
+          className={
+            size.squat ? 'text-3xl' : size.h === 'short' ? 'text-[4rem]' : size.h === 'normal' ? 'text-[6.5rem]' : 'text-[8.75rem]'
+          }
         >
           {now.getDate()}
         </span>
@@ -127,7 +129,7 @@ export function ClockCard() {
       <div
         className={cn(
           'truncate font-light leading-none tracking-tight tabular-nums text-[var(--ds-ink)]',
-          tier === 'sm' ? 'text-3xl' : tier === 'md' ? 'text-5xl' : 'text-[56px]'
+          tier === 'sm' ? 'text-3xl' : tier === 'md' ? 'text-5xl' : 'text-[3.5rem]'
         )}
       >
         {time}

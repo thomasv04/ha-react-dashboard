@@ -115,7 +115,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
       {supportsSpeed && (
         <div className='mt-8 max-w-sm mx-auto'>
           <div className='flex justify-between mb-3'>
-            <span className='text-[15px] font-bold text-[var(--ds-ink-muted)]'>{t('widgets.fan.speed')}</span>
+            <span className='text-[0.9375rem] font-bold text-[var(--ds-ink-muted)]'>{t('widgets.fan.speed')}</span>
             <span className='text-[var(--ds-ink)] font-semibold tabular-nums'>{Math.round(percentage)}%</span>
           </div>
           <PillSlider
@@ -136,7 +136,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
             <button
               onClick={() => call('oscillate', { oscillating: !oscillating })}
               aria-pressed={oscillating}
-              className={`flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[15px] font-semibold ${
+              className={`flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[0.9375rem] font-semibold ${
                 oscillating ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-sheet-section)]'
               }`}
             >
@@ -147,7 +147,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
           {supportsDirection && (
             <button
               onClick={() => call('set_direction', { direction: direction === 'forward' ? 'reverse' : 'forward' })}
-              className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[15px] font-semibold'
+              className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
             >
               {direction === 'forward' ? <RotateCw size={15} /> : <RotateCcw size={15} />}
               {direction === 'forward' ? t('widgets.fan.forward') : t('widgets.fan.reverse')}

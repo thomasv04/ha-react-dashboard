@@ -22,15 +22,15 @@ interface MoreInfoHeaderProps {
 export function MoreInfoHeader({ icon: Icon, name, state, unit, stateColor, image }: MoreInfoHeaderProps) {
   const { t } = useI18n();
   return (
-    <div className='mb-6 flex flex-col items-center gap-2 px-12 text-center'>
+    <div className='mb-6 flex flex-col items-center gap-2 px-12 text-center max-[15rem]:px-0 max-[15rem]:pt-12'>
       {image ? (
         <img src={image} alt={name} className='size-16 rounded-full object-cover' />
       ) : (
         <Icon size={28} aria-hidden='true' style={{ color: stateColor && iconTint(stateColor) }} className='text-[var(--ds-ink-muted)]' />
       )}
       <div className='min-w-0 max-w-full'>
-        <h2 className='text-[22px] font-bold leading-tight wrap-anywhere'>{name}</h2>
-        <p className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>
+        <h2 className='text-[1.375rem] font-bold leading-tight wrap-anywhere'>{name}</h2>
+        <p className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>
           {readableState(state, t)}
           {unit && !isMissingState(state) && ` ${unit}`}
         </p>

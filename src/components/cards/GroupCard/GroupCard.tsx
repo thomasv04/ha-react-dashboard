@@ -50,7 +50,7 @@ export function GroupCard() {
       {/* Header */}
       {!hideTitle && title && (
         <div className='shrink-0 px-4 pb-2 pt-4'>
-          <span className='text-[17px] font-semibold'>{title}</span>
+          <span className='text-[1.0625rem] font-semibold'>{title}</span>
         </div>
       )}
 

@@ -39,8 +39,8 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
 
         {/* Body */}
         <div className='flex-1 min-w-0'>
-          <p className='pt-1 text-[17px] font-semibold leading-snug'>{toast.title}</p>
-          {toast.description && <p className='mt-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{toast.description}</p>}
+          <p className='pt-1 text-[1.0625rem] font-semibold leading-snug'>{toast.title}</p>
+          {toast.description && <p className='mt-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{toast.description}</p>}
 
           {/* Progress bar for auto-dismiss */}
           {!toast.persistent && (
@@ -65,7 +65,7 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
                     action.onClick();
                     onDismiss();
                   }}
-                  className={cn('h-11 rounded-full px-4 text-[15px] font-semibold', variantClass[action.variant ?? 'default'])}
+                  className={cn('h-11 rounded-full px-4 text-[0.9375rem] font-semibold', variantClass[action.variant ?? 'default'])}
                 >
                   {action.label}
                 </button>

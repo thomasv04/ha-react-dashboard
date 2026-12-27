@@ -67,7 +67,7 @@ export function PhoneCamera({
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
-        <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{name}</h1>
+        <h1 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>{name}</h1>
       </div>
 
       <div
@@ -121,7 +121,9 @@ export function PhoneCamera({
         <section className='mt-6 px-2'>
           <div className='mb-2 flex items-baseline justify-between px-2'>
             <h2 className='text-lg font-bold'>{t('layout.phone.cameras.events')}</h2>
-            <span className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}</span>
+            <span className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>
+              {t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}
+            </span>
           </div>
           <div className='mb-2 px-2'>
             <LabelCounts events={events} label={label} onLabel={setLabel} />

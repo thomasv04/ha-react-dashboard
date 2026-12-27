@@ -72,7 +72,7 @@ function StatusChip({
       aria-pressed={pressed}
       className={cn(
         // Téléphone : plus petites, pour ne pas cacher la maquette.
-        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-4 pr-4 text-[15px] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-11 phone:pl-2 phone:pr-3 phone:text-[13px]',
+        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-4 pr-4 text-[0.9375rem] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-11 phone:pl-2 phone:pr-3 phone:text-[0.8125rem]',
         pressed ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
       )}
     >
@@ -153,7 +153,7 @@ export function StatusChips({
                       <button
                         onClick={() => callHAService(helpers, ...toggleService('light', on), { entity_id: entityId })}
                         aria-pressed={on}
-                        className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[15px]'
+                        className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[0.9375rem]'
                       >
                         <Lightbulb
                           size={18}
@@ -226,14 +226,14 @@ export function LockBadge({ entityId, entity, at }: { entityId: string; entity?:
         <>
           <div className='fixed inset-0 z-10' onClick={() => setAsking(false)} />
           <div className='absolute left-1/2 top-full z-20 mt-2 flex w-60 -translate-x-1/2 flex-col gap-2 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'>
-            <p className='truncate text-[17px] font-semibold'>{name}</p>
+            <p className='truncate text-[1.0625rem] font-semibold'>{name}</p>
             <p className='text-sm text-[var(--ds-ink-muted)]'>{label}</p>
             <button
               onClick={() => {
                 callHAService(helpers, 'lock', locked ? 'unlock' : 'lock', { entity_id: entityId });
                 setAsking(false);
               }}
-              className='flex h-11 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-accent)] text-[15px] font-semibold text-[var(--ds-accent-ink)]'
+              className='flex h-11 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-accent)] text-[0.9375rem] font-semibold text-[var(--ds-accent-ink)]'
             >
               {locked ? <LockOpen size={18} /> : <Lock size={18} />}
               {t(locked ? 'layout.floorplan.lockUnlock' : 'layout.floorplan.lockLock')}

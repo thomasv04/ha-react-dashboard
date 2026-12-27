@@ -23,7 +23,7 @@ export function PerfToggle({
     >
       <span className='min-w-0'>
         <span className='block text-lg font-semibold text-[var(--ds-ink)]'>{label}</span>
-        {description && <span className='mt-1 block text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{description}</span>}
+        {description && <span className='mt-1 block text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{description}</span>}
       </span>
       <SwitchTrack on={checked} />
     </button>

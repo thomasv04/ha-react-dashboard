@@ -73,7 +73,7 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
       <CameraStage
         entityId={cameraEntityId}
         title={
-          <h2 className='min-w-0 flex-1 truncate text-[22px] font-bold'>
+          <h2 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>
             <CameraName entityId={cameraEntityId} />
           </h2>
         }
@@ -93,7 +93,9 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
         <aside aria-label={t('layout.phone.cameras.cameraEvents')} className='flex flex-col gap-3 lg:w-[340px] lg:shrink-0'>
           <div className='flex min-h-11 shrink-0 items-center gap-3 lg:pr-16'>
             <h3 className='text-lg font-bold'>{t('layout.phone.cameras.events')}</h3>
-            <span className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}</span>
+            <span className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>
+              {t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}
+            </span>
           </div>
           {events.length === 0 ? (
             <NoEvents />

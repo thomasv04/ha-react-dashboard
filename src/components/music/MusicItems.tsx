@@ -34,8 +34,8 @@ export function Pill({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'h-12 shrink-0 rounded-[24px] font-semibold phone:h-11 phone:px-4 phone:text-[15px]',
-        soft ? 'px-4 text-[17px]' : 'px-6 text-[19px]',
+        'h-12 shrink-0 rounded-[24px] font-semibold phone:h-11 phone:px-4 phone:text-[0.9375rem]',
+        soft ? 'px-4 text-[1.0625rem]' : 'px-6 text-[1.1875rem]',
         !active
           ? 'text-[var(--ds-ink-muted)]'
           : soft
@@ -82,9 +82,9 @@ export function ItemGrid({
           >
             <MusicCover image={item.image} name={item.name} type={item.media_type} favorite={item.favorite} />
             <span className={cn('min-w-0', isArtist && 'text-center')}>
-              <span className='block truncate text-[18px] font-semibold phone:text-[15px]'>{item.name}</span>
+              <span className='block truncate text-[1.125rem] font-semibold phone:text-[0.9375rem]'>{item.name}</span>
               {!isArtist && (
-                <span className='mt-1 block truncate text-[15px] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[13px]'>
+                <span className='mt-1 block truncate text-[0.9375rem] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[0.8125rem]'>
                   {itemSubtitle(item, t)}
                 </span>
               )}
@@ -123,8 +123,8 @@ export function TrackList({
               className='w-14 rounded-[12px] phone:w-11 phone:rounded-[10px]'
             />
             <span className='min-w-0 flex-1'>
-              <span className='block truncate text-[20px] font-semibold phone:text-base'>{item.name}</span>
-              <span className='mt-1 block truncate text-[16px] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[13px]'>
+              <span className='block truncate text-[1.25rem] font-semibold phone:text-base'>{item.name}</span>
+              <span className='mt-1 block truncate text-[1rem] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[0.8125rem]'>
                 {artistLine(item)}
               </span>
             </span>
@@ -167,7 +167,7 @@ function Bone({ className }: { className: string }) {
 function LoadingLabel() {
   const { t } = useI18n();
   return (
-    <span className='flex items-center gap-2 text-[17px] text-[var(--ds-ink-muted)]'>
+    <span className='flex items-center gap-2 text-[1.0625rem] text-[var(--ds-ink-muted)]'>
       <LoaderCircle size={22} strokeWidth={2.5} aria-hidden='true' className='animate-spin text-[var(--music-highlight)]' />
       {t('widgets.music.loadingLibrary')}
     </span>
@@ -265,8 +265,8 @@ export function EmptyState({
       <span className='flex size-28 items-center justify-center rounded-full bg-[var(--ds-surface-2)] phone:size-[88px]'>
         <Icon size={48} aria-hidden='true' className='phone:size-9' />
       </span>
-      <p className='mt-6 text-[32px] font-semibold phone:mt-4 phone:text-[22px] phone:font-bold'>{title}</p>
-      {hint && <p className='mt-3 max-w-[560px] text-[20px] text-[var(--ds-ink-muted)] phone:mt-2 phone:text-[15px]'>{hint}</p>}
+      <p className='mt-6 text-[2rem] font-semibold phone:mt-4 phone:text-[1.375rem] phone:font-bold'>{title}</p>
+      {hint && <p className='mt-3 max-w-[560px] text-[1.25rem] text-[var(--ds-ink-muted)] phone:mt-2 phone:text-[0.9375rem]'>{hint}</p>}
       {children && <div className='mt-8 flex gap-4 phone:mt-6 phone:w-full phone:flex-col phone:gap-3'>{children}</div>}
     </div>
   );
@@ -289,7 +289,7 @@ export function EmptyAction({
       type='button'
       onClick={onClick}
       className={cn(
-        'flex h-[60px] items-center gap-2 rounded-[30px] px-6 text-[20px] font-semibold phone:h-[52px] phone:justify-center phone:px-4 phone:text-base',
+        'flex h-[60px] items-center gap-2 rounded-[30px] px-6 text-[1.25rem] font-semibold phone:h-[52px] phone:justify-center phone:px-4 phone:text-base',
         primary ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
       )}
     >

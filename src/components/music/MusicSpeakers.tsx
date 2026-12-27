@@ -74,7 +74,9 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
   return (
     <div className='mt-8 grid items-start gap-8 lg:grid-cols-[1fr_500px] phone:mt-4 phone:gap-4' data-testid='music-speakers'>
       <section className='min-w-0'>
-        <h3 className='mb-4 text-[22px] font-semibold phone:mb-2 phone:text-lg phone:font-bold'>{t('widgets.music.speakersToGroup')}</h3>
+        <h3 className='mb-4 text-[1.375rem] font-semibold phone:mb-2 phone:text-lg phone:font-bold'>
+          {t('widgets.music.speakersToGroup')}
+        </h3>
         <ul className='flex flex-col gap-3 phone:gap-2'>
           {speakers.map(({ id, e, name }) => {
             const offline = e.state === 'unavailable';
@@ -103,10 +105,10 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
                   {checked && <Check size={26} strokeWidth={3} aria-hidden='true' className='phone:size-[18px]' />}
                 </button>
                 <span className='flex min-w-0 flex-1 flex-col gap-1 phone:basis-[calc(100%-40px)]'>
-                  <span className={cn('truncate text-[24px] font-semibold phone:text-[17px]', offline && 'text-[var(--music-dim)]')}>
+                  <span className={cn('truncate text-[1.5rem] font-semibold phone:text-[1.0625rem]', offline && 'text-[var(--music-dim)]')}>
                     {name}
                   </span>
-                  <span className='truncate text-[17px] text-[var(--ds-ink-muted)] phone:text-[13px]'>{status(id, e)}</span>
+                  <span className='truncate text-[1.0625rem] text-[var(--ds-ink-muted)] phone:text-[0.8125rem]'>{status(id, e)}</span>
                 </span>
                 {!offline && (
                   <>
@@ -120,7 +122,7 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
                       track='var(--music-track)'
                       className='h-12 w-[380px] shrink rounded-[24px] phone:h-11 phone:w-auto phone:min-w-0 phone:flex-1 phone:basis-[calc(100%-56px)]'
                     />
-                    <span className='w-12 shrink-0 text-right text-[20px] font-semibold tabular-nums phone:w-10 phone:text-[17px]'>
+                    <span className='w-12 shrink-0 text-right text-[1.25rem] font-semibold tabular-nums phone:w-10 phone:text-[1.0625rem]'>
                       {Math.round(volume(id) * 100)}
                     </span>
                   </>
@@ -133,14 +135,14 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
 
       {/* Au téléphone, le groupe en cours passe en tête (maquette « Enceintes » du téléphone). */}
       <aside className='flex flex-col rounded-[32px] bg-[var(--ds-surface-2)] p-8 phone:order-first phone:rounded-[22px] phone:p-4'>
-        <span className='text-[16px] font-semibold uppercase text-[var(--ds-ink-muted)] phone:text-xs'>
+        <span className='text-[1rem] font-semibold uppercase text-[var(--ds-ink-muted)] phone:text-xs'>
           {t('widgets.music.currentGroup')}
         </span>
-        <span className='mt-2 text-[30px] font-semibold phone:mt-1 phone:text-lg phone:font-bold'>{names.join(', ')}</span>
-        <span className='mt-2 text-[17px] text-[var(--ds-ink-muted)] phone:mt-1 phone:text-[13px]'>
+        <span className='mt-2 text-[1.875rem] font-semibold phone:mt-1 phone:text-lg phone:font-bold'>{names.join(', ')}</span>
+        <span className='mt-2 text-[1.0625rem] text-[var(--ds-ink-muted)] phone:mt-1 phone:text-[0.8125rem]'>
           {group.length > 1 ? t('widgets.music.groupSize', { count: group.length }) : t('widgets.music.groupAlone')}
         </span>
-        <span className='mt-8 text-[20px] font-semibold phone:mt-3 phone:text-[15px]'>{t('widgets.music.groupVolume')}</span>
+        <span className='mt-8 text-[1.25rem] font-semibold phone:mt-3 phone:text-[0.9375rem]'>{t('widgets.music.groupVolume')}</span>
         <div className='mt-4 flex items-center gap-4 phone:mt-2 phone:gap-3'>
           <PillSlider
             value={groupVolume(groupVolumes)}
@@ -155,10 +157,10 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
             track='var(--music-track)'
             className='h-[72px] flex-1 rounded-[36px] phone:h-11 phone:rounded-[22px]'
           />
-          <span className='w-10 text-right text-[28px] font-semibold tabular-nums phone:text-lg'>{groupVolume(groupVolumes)}</span>
+          <span className='w-10 text-right text-[1.75rem] font-semibold tabular-nums phone:text-lg'>{groupVolume(groupVolumes)}</span>
         </div>
         {group.length > 1 && (
-          <p className='mt-4 text-[16px] text-[var(--ds-ink-muted)] phone:mt-2 phone:text-[13px]'>
+          <p className='mt-4 text-[1rem] text-[var(--ds-ink-muted)] phone:mt-2 phone:text-[0.8125rem]'>
             {t(fixed ? 'widgets.music.fixedGroupHint' : 'widgets.music.groupVolumeHint')}
           </p>
         )}
@@ -166,7 +168,7 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
           <button
             type='button'
             onClick={onDone}
-            className='flex h-16 items-center justify-center rounded-[32px] bg-[var(--ds-tile-on)] text-[20px] font-semibold text-[var(--ds-tile-on-ink)] phone:h-[52px] phone:flex-1 phone:text-base'
+            className='flex h-16 items-center justify-center rounded-[32px] bg-[var(--ds-tile-on)] text-[1.25rem] font-semibold text-[var(--ds-tile-on-ink)] phone:h-[52px] phone:flex-1 phone:text-base'
           >
             {t('widgets.music.done')}
           </button>
@@ -174,7 +176,7 @@ export function MusicSpeakers({ player, onDone }: { player: string; onDone: () =
             type='button'
             onClick={ungroupAll}
             disabled={group.length < 2 || fixed}
-            className='flex h-16 items-center justify-center rounded-[32px] bg-[var(--ds-surface-3)] text-[20px] font-semibold disabled:opacity-40 phone:h-[52px] phone:flex-1 phone:text-base'
+            className='flex h-16 items-center justify-center rounded-[32px] bg-[var(--ds-surface-3)] text-[1.25rem] font-semibold disabled:opacity-40 phone:h-[52px] phone:flex-1 phone:text-base'
           >
             {t('widgets.music.ungroupAll')}
           </button>

@@ -7,7 +7,7 @@ import { clamp } from '@/lib/utils';
  * shortcut: lue au chargement, à suivre en direct si la taille se règle un jour dans l'appli.
  */
 export const TEXT_SCALE =
-  typeof document === 'undefined' ? 1 : clamp((parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16, 1, 2);
+  typeof document === 'undefined' ? 1 : clamp((parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16, 1, 4);
 
 /**
  * Trame des panneaux : colonnes et rangées de taille fixe, comme sur l'Echo

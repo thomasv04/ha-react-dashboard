@@ -76,15 +76,15 @@ export function MusicQueueList({
                   className='w-14 rounded-[12px] phone:w-11 phone:rounded-[10px]'
                 />
                 <span className='min-w-0 flex-1'>
-                  <span className='block truncate text-[20px] font-semibold phone:text-base'>{item.name}</span>
+                  <span className='block truncate text-[1.25rem] font-semibold phone:text-base'>{item.name}</span>
                   {item.artists.length > 0 && (
-                    <span className='mt-1 block truncate text-[16px] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[13px]'>
+                    <span className='mt-1 block truncate text-[1rem] text-[var(--ds-ink-muted)] phone:mt-0 phone:text-[0.8125rem]'>
                       {item.artists.join(', ')}
                     </span>
                   )}
                 </span>
                 {item.duration ? (
-                  <span className='w-14 shrink-0 text-right text-[17px] tabular-nums text-[var(--ds-ink-muted)] phone:w-10 phone:text-sm'>
+                  <span className='w-14 shrink-0 text-right text-[1.0625rem] tabular-nums text-[var(--ds-ink-muted)] phone:w-10 phone:text-sm'>
                     {formatMediaTime(item.duration)}
                   </span>
                 ) : null}

@@ -95,7 +95,7 @@ function FlowCard({
     <div className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-3'>
       <Icon size={22} aria-hidden='true' className='shrink-0' style={{ color: active ? iconTint(color) : 'var(--ds-ink-muted)' }} />
       <div className='flex-1 min-w-0'>
-        <p className='text-[15px] font-bold text-[var(--ds-ink-muted)]'>{label}</p>
+        <p className='text-[0.9375rem] font-bold text-[var(--ds-ink-muted)]'>{label}</p>
         <p className='text-lg font-semibold text-[var(--ds-ink)]'>
           {isMissingState(value) ? '—' : value} <span className='text-xs text-[var(--ds-ink-muted)]'>{unit}</span>
         </p>

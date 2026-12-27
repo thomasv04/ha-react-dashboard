@@ -250,14 +250,14 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
               <button
                 type='button'
                 onClick={() => openMusic()}
-                className='h-[52px] rounded-[26px] bg-white/[0.14] px-6 text-[19px] font-semibold'
+                className='h-[52px] rounded-[26px] bg-white/[0.14] px-6 text-[1.1875rem] font-semibold'
               >
                 {t('widgets.music.title')}
               </button>
             ) : (
-              <span className='flex h-[52px] items-center rounded-[26px] bg-white/[0.14] px-6 text-[19px] font-semibold'>{name}</span>
+              <span className='flex h-[52px] items-center rounded-[26px] bg-white/[0.14] px-6 text-[1.1875rem] font-semibold'>{name}</span>
             )}
-            <time className='text-[44px] font-medium'>{formatTime(clock)}</time>
+            <time className='text-[2.75rem] font-medium'>{formatTime(clock)}</time>
           </header>
         </>
       )}
@@ -270,17 +270,17 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             <Music size={72} aria-hidden='true' className='text-white/60' />
           )}
         </div>
-        <h2 className='mt-8 max-w-full truncate text-[34px] font-medium phone:mt-4 phone:text-2xl phone:font-bold'>
+        <h2 className='mt-8 max-w-full truncate text-[2.125rem] font-medium phone:mt-4 phone:text-2xl phone:font-bold'>
           {isOff ? t('widgets.media_player.off') : title || t('widgets.media_player.nothingPlaying')}
         </h2>
         {!isOff && (artist || album) && (
-          <p className='mt-2 max-w-full truncate text-[20px] text-white/[0.84] phone:mt-1 phone:text-[17px]'>
+          <p className='mt-2 max-w-full truncate text-[1.25rem] text-white/[0.84] phone:mt-1 phone:text-[1.0625rem]'>
             {artist && <span>{artist}</span>}
             {artist && album && ' · '}
             {album && <span>{album}</span>}
           </p>
         )}
-        <p className='mt-2 text-[16px] text-white/[0.76] phone:hidden'>{speaker}</p>
+        <p className='mt-2 text-[1rem] text-white/[0.76] phone:hidden'>{speaker}</p>
       </div>
 
       {/* Progression : un trait sur toute la largeur ; un curseur natif invisible le rend réglable. */}
@@ -306,7 +306,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
             className='absolute -inset-y-5 inset-x-0 h-auto w-full cursor-pointer opacity-0'
           />
         </div>
-        <div className='mt-2 flex justify-between text-[15px] tabular-nums text-white/[0.84] phone:text-sm'>
+        <div className='mt-2 flex justify-between text-[0.9375rem] tabular-nums text-white/[0.84] phone:text-sm'>
           <span>{formatMediaTime(position)}</span>
           <span>{formatMediaTime(duration)}</span>
         </div>
@@ -409,7 +409,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
                   aria-pressed={s === source}
                   onClick={() => call('select_source', { source: s })}
                   className={cn(
-                    'h-11 rounded-[22px] px-4 text-[15px] font-semibold',
+                    'h-11 rounded-[22px] px-4 text-[0.9375rem] font-semibold',
                     s === source ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-white/[0.14]'
                   )}
                 >
@@ -426,7 +426,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
           <button
             type='button'
             onClick={() => setPicking(true)}
-            className='flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-white/[0.14] text-[15px] font-semibold'
+            className='flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-white/[0.14] text-[0.9375rem] font-semibold'
           >
             <Speaker size={18} aria-hidden='true' className='shrink-0' />
             <span className='truncate'>{speaker}</span>
@@ -434,7 +434,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
           <button
             type='button'
             onClick={() => openMusic('queue')}
-            className='flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white/[0.14] text-[15px] font-semibold'
+            className='flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white/[0.14] text-[0.9375rem] font-semibold'
           >
             <ListMusic size={18} aria-hidden='true' />
             {t('widgets.music.queue')}
@@ -444,7 +444,7 @@ export default function MediaPlayerMoreInfo({ entityId: givenId, widgetId }: { e
 
       {!phone && row.length > 0 && (
         <section className='mt-8 pl-12'>
-          <h3 className='mb-4 text-[19px] font-medium text-white/90'>
+          <h3 className='mb-4 text-[1.1875rem] font-medium text-white/90'>
             {mass ? t('widgets.music.youMayLike') : t('widgets.media_player.library')}
           </h3>
           <div className='flex gap-6 overflow-x-auto pr-16' style={{ scrollbarWidth: 'none' }}>

@@ -89,7 +89,7 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
             <Blinds size={20} />
           </div>
           <div className='min-w-0'>
-            <div className='truncate text-[17px] font-semibold'>{label}</div>
+            <div className='truncate text-[1.0625rem] font-semibold'>{label}</div>
             <div className='text-sm text-[var(--ds-ink-muted)]'>{stateLabel}</div>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function CoverRowBlockRenderer({ block, card = false }: { block: CoverRow
       className='flex cursor-pointer items-center justify-between rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-4 py-4'
     >
       <div>
-        <div className='text-[17px] font-semibold'>{label}</div>
+        <div className='text-[1.0625rem] font-semibold'>{label}</div>
         <div className='text-sm text-[var(--ds-ink-muted)]'>{pos !== undefined ? `${pos} %` : stateLabel}</div>
       </div>
       <div className='flex items-center gap-3' onClick={stop}>

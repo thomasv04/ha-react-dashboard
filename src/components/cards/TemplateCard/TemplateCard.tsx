@@ -75,7 +75,7 @@ export function TemplateCard() {
 
       {/* Text content */}
       <div className='min-w-0 flex-1'>
-        {hasPrimary && <div className='truncate text-[17px] font-semibold leading-tight'>{readableState(primaryInfo, t)}</div>}
+        {hasPrimary && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{readableState(primaryInfo, t)}</div>}
         {hasSecondary && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{readableState(secondaryInfo, t)}</div>}
         {!hasPrimary && !hasSecondary && <div className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.template.placeholder')}</div>}
       </div>

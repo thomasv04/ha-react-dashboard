@@ -49,7 +49,7 @@ export function ImportPreview({
       tabIndex={-1}
       role='group'
       aria-labelledby='import-preview-title'
-      className='flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-4 text-[15px] text-[var(--ds-ink)] outline-none'
+      className='flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)] p-4 text-[0.9375rem] text-[var(--ds-ink)] outline-none'
     >
       <h4 id='import-preview-title' className='text-lg font-semibold'>
         {t('settings.system_section.importPreviewTitle')}

@@ -70,7 +70,7 @@ export function CoverCard() {
       className='flex h-full select-none flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
       <div className='min-w-0'>
-        {!hideTitle && <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>}
+        {!hideTitle && <span className='block truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>}
         <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
           {stateWithPosition}
         </span>

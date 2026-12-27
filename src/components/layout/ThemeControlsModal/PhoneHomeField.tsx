@@ -30,7 +30,7 @@ export function PhoneHomeField() {
     <section className='flex flex-col gap-3'>
       <h3 className={cn(SECTION_HEADING, 'mt-3 px-1')}>{t('layout.phone.home.settingsTitle')}</h3>
       <div className={cn(SETTINGS_CARD, 'flex flex-col gap-1')}>
-        <p className='mb-2 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.phone.home.settingsHint')}</p>
+        <p className='mb-2 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.phone.home.settingsHint')}</p>
         <ul role='radiogroup' aria-label={t('layout.phone.home.settingsTitle')} className='flex flex-col'>
           {rows.map(({ id, label, page }) => (
             <li key={id || 'same'} role='none'>
@@ -38,7 +38,7 @@ export function PhoneHomeField() {
                 role='radio'
                 aria-checked={chosen === id}
                 onClick={() => save(id)}
-                className='flex min-h-12 w-full items-center gap-3 py-2 text-left text-[17px] font-semibold'
+                className='flex min-h-12 w-full items-center gap-3 py-2 text-left text-[1.0625rem] font-semibold'
               >
                 {page && createElement(pageIcon(page), { size: 18, 'aria-hidden': true, className: 'shrink-0 text-[var(--ds-ink-muted)]' })}
                 <span className='min-w-0 flex-1 truncate'>{label}</span>

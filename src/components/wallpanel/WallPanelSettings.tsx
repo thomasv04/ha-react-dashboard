@@ -63,7 +63,7 @@ function ToggleRow({
     >
       <span className='min-w-0'>
         <span className='block text-lg font-semibold text-[var(--ds-ink)]'>{label}</span>
-        {description && <span className='mt-1 block text-[15px] text-[var(--ds-ink-muted)]'>{description}</span>}
+        {description && <span className='mt-1 block text-[0.9375rem] text-[var(--ds-ink-muted)]'>{description}</span>}
       </span>
       <SwitchTrack on={checked} />
     </button>
@@ -77,20 +77,20 @@ function SaveStatus({ autosave }: { autosave: AutoSave<WallPanelConfig> }) {
   return (
     <div role='status' aria-live='polite' data-testid='wallpanel-save-status' data-status={status} className='flex items-center gap-2'>
       {status === 'saved' && (
-        <span className='flex items-center gap-2 text-[15px] text-[var(--ds-ink-muted)]'>
+        <span className='flex items-center gap-2 text-[0.9375rem] text-[var(--ds-ink-muted)]'>
           <Check size={16} className='text-[var(--ds-good-text)]' />
           {t('layout.wallPanel.autosave.saved')}
         </span>
       )}
       {(status === 'pending' || status === 'saving') && (
-        <span className='flex items-center gap-2 text-[15px] text-[var(--ds-ink-muted)]'>
+        <span className='flex items-center gap-2 text-[0.9375rem] text-[var(--ds-ink-muted)]'>
           <Loader2 size={16} className='animate-spin' />
           {t('layout.wallPanel.autosave.saving')}
         </span>
       )}
       {status === 'error' && (
         <>
-          <span className='flex items-center gap-2 text-[15px] font-semibold text-[var(--ds-alert-text)]'>
+          <span className='flex items-center gap-2 text-[0.9375rem] font-semibold text-[var(--ds-alert-text)]'>
             <AlertCircle size={16} />
             {t('layout.wallPanel.autosave.error')}
           </span>
@@ -262,7 +262,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors',
+                'flex h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold transition-colors',
                 tab === t.id ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-1)] text-[var(--ds-ink-muted)]'
               )}
             >
@@ -295,7 +295,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   <label htmlFor='wp-idle' className='text-lg font-semibold'>
                     {t('layout.wallPanel.idleDelay')}
                   </label>
-                  <span className='text-[28px] font-bold text-[var(--ds-accent-text)]'>{duration(draft.idle_time)}</span>
+                  <span className='text-[1.75rem] font-bold text-[var(--ds-accent-text)]'>{duration(draft.idle_time)}</span>
                 </div>
                 <input
                   id='wp-idle'
@@ -326,11 +326,11 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   aria-label={t('layout.wallPanel.haEntity')}
                   className={INPUT}
                 />
-                <p className='mt-2 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.haEntityDesc')}</p>
+                <p className='mt-2 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.haEntityDesc')}</p>
               </div>
 
               <div className='rounded-[var(--ds-radius-xl)] bg-[var(--ds-tile-on)] p-4 text-[var(--ds-tile-on-ink)]'>
-                <p className='text-[15px] leading-relaxed'>
+                <p className='text-[0.9375rem] leading-relaxed'>
                   <span className='font-semibold'>{t('layout.wallPanel.forcedActivation')}</span> — ajoutez
                   <code className='mx-1 rounded bg-black/25 px-2 py-1 font-mono text-sm'>?hrd_screensaver=true</code>à l'URL pour activer
                   immédiatement (utile pour tablette murale).
@@ -355,7 +355,9 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                     ]}
                   />
                   {draft.floorplan_page && (
-                    <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.backgroundPlanHint')}</p>
+                    <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>
+                      {t('layout.wallPanel.backgroundPlanHint')}
+                    </p>
                   )}
                 </div>
               )}
@@ -377,7 +379,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                         </div>
                       ))}
                       {draft.image_urls.length === 0 && (
-                        <p className='py-3 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.noImages')}</p>
+                        <p className='py-3 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.noImages')}</p>
                       )}
                     </div>
                     <div className='flex gap-2'>
@@ -418,7 +420,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                           onClick={() => update({ style: { ...draft.style, containBlurBackground: !draft.style.containBlurBackground } })}
                           className='flex items-center justify-between gap-3 text-left'
                         >
-                          <span className='text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.blurBackground')}</span>
+                          <span className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.blurBackground')}</span>
                           <SwitchTrack on={draft.style.containBlurBackground ?? false} />
                         </button>
                       )}
@@ -428,7 +430,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                         onClick={() => update({ style: { ...draft.style, pairPortraits: draft.style.pairPortraits === false } })}
                         className='flex items-center justify-between gap-3 text-left'
                       >
-                        <span className='text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.pairPortraits')}</span>
+                        <span className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.pairPortraits')}</span>
                         <SwitchTrack on={draft.style.pairPortraits !== false} />
                       </button>
                     </div>
@@ -453,7 +455,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                       <label htmlFor='wp-duration' className='text-lg font-semibold'>
                         {t('layout.wallPanel.imageDuration')}
                       </label>
-                      <span className='text-[28px] font-bold text-[var(--ds-accent-text)]'>{duration(draft.image_duration)}</span>
+                      <span className='text-[1.75rem] font-bold text-[var(--ds-accent-text)]'>{duration(draft.image_duration)}</span>
                     </div>
                     <input
                       id='wp-duration'
@@ -474,12 +476,12 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
           {/* ── WIDGETS ── */}
           {tab === 'widgets' && (
             <>
-              <p className='px-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetsInfo')}</p>
+              <p className='px-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetsInfo')}</p>
 
               <div className={cn(CARD, 'flex flex-col gap-3')}>
                 <div>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.widgetAnchor')}</p>
-                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetAnchorDesc')}</p>
+                  <p className='mt-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetAnchorDesc')}</p>
                 </div>
                 <Segmented
                   value={draft.widgetAnchor ?? 'top'}
@@ -492,7 +494,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex flex-col gap-3')}>
                 <div>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.widgetSize')}</p>
-                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetSizeDesc')}</p>
+                  <p className='mt-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.widgetSizeDesc')}</p>
                 </div>
                 <Segmented
                   value={widgetExtentOf(draft)}
@@ -508,7 +510,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex flex-col gap-3')}>
                 <div>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.presenceEntity')}</p>
-                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.presenceEntityDesc')}</p>
+                  <p className='mt-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.presenceEntityDesc')}</p>
                 </div>
                 <div className='flex items-center gap-2'>
                   <div className='min-w-0 flex-1'>
@@ -535,7 +537,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <div className={cn(CARD, 'flex items-center justify-between gap-4')}>
                 <div className='min-w-0'>
                   <p className='text-lg font-semibold'>{t('layout.wallPanel.editWidgets')}</p>
-                  <p className='mt-1 text-[15px] text-[var(--ds-ink-muted)]'>
+                  <p className='mt-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>
                     {t(widgetTotal === 1 ? 'layout.wallPanel.widgetCount_one' : 'layout.wallPanel.widgetCount_other', {
                       count: widgetTotal,
                     })}
@@ -557,7 +559,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                   <label htmlFor='wp-blur' className='text-lg font-semibold'>
                     {t('layout.wallPanel.backgroundBlur')}
                   </label>
-                  <span className='text-[28px] font-bold text-[var(--ds-accent-text)]'>{draft.style.backgroundBlur ?? 0} px</span>
+                  <span className='text-[1.75rem] font-bold text-[var(--ds-accent-text)]'>{draft.style.backgroundBlur ?? 0} px</span>
                 </div>
                 <input
                   id='wp-blur'
@@ -616,7 +618,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
                     value={gestures.quickPanelId}
                     onChange={quickPanelId => setGesture({ quickPanelId })}
                   />
-                  <p className='mt-2 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.gestures.quickPanelDesc')}</p>
+                  <p className='mt-2 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.gestures.quickPanelDesc')}</p>
                 </div>
 
                 <ToggleRow
@@ -637,7 +639,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               </div>
 
               <div className='rounded-[var(--ds-radius-xl)] bg-[var(--ds-tile-on)] p-4 text-[var(--ds-tile-on-ink)]'>
-                <p className='text-[15px] leading-relaxed'>{t('layout.wallPanel.gestures.help')}</p>
+                <p className='text-[0.9375rem] leading-relaxed'>{t('layout.wallPanel.gestures.help')}</p>
               </div>
             </>
           )}
@@ -650,12 +652,12 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
               <>
                 <p className='text-sm text-[var(--ds-alert-text)]'>{t('layout.wallPanel.autosave.closeError')}</p>
                 <div className='flex shrink-0 items-center gap-2'>
-                  <button onClick={discard} className='h-11 rounded-full px-4 text-[15px] font-semibold text-[var(--ds-ink-muted)]'>
+                  <button onClick={discard} className='h-11 rounded-full px-4 text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>
                     {t('layout.wallPanel.discard')}
                   </button>
                   <button
                     onClick={() => void closeAfterSave()}
-                    className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[15px] font-bold text-[var(--ds-tile-on-ink)]'
+                    className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[0.9375rem] font-bold text-[var(--ds-tile-on-ink)]'
                   >
                     <RotateCw size={16} />
                     {t('layout.wallPanel.autosave.retry')}
@@ -677,7 +679,7 @@ export function WallPanelSettings({ onClose, guard }: WallPanelSettingsProps) {
         <aside aria-label={t('layout.wallPanel.preview.title')} className='flex w-[400px] shrink-0 flex-col gap-4 overflow-y-auto'>
           <p className='px-1 text-lg font-semibold text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.preview.title')}</p>
           {preview}
-          <p className='px-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.preview.hint')}</p>
+          <p className='px-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.wallPanel.preview.hint')}</p>
         </aside>
       )}
     </div>

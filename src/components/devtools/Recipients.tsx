@@ -32,7 +32,7 @@ export function Recipients({ value, onChange }: { value: string[]; onChange: (us
   return (
     <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
       <div role='group' aria-label={t('help.devtools.users')} className='flex flex-col gap-2'>
-        <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{t('help.devtools.users')}</span>
+        <span className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>{t('help.devtools.users')}</span>
         <div className='flex flex-wrap gap-2'>
           {names.map(name => {
             const on = value.includes(name);
@@ -50,7 +50,7 @@ export function Recipients({ value, onChange }: { value: string[]; onChange: (us
           })}
         </div>
       </div>
-      <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.usersDesc')}</p>
+      <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.usersDesc')}</p>
     </section>
   );
 }

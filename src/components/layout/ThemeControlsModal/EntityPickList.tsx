@@ -47,8 +47,8 @@ export function EntityPickList({
             >
               <SwitchTrack on={on} />
               <span className='min-w-0'>
-                <span className='block truncate text-[17px] font-semibold'>{nameOf(id)}</span>
-                {showIds && <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{id}</span>}
+                <span className='block truncate text-[1.0625rem] font-semibold'>{nameOf(id)}</span>
+                {showIds && <span className='block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>{id}</span>}
               </span>
             </button>
             {on && index > 0 && (

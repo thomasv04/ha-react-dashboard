@@ -93,7 +93,7 @@ export function UserBadge({ className }: { className?: string }) {
     <span
       role='img'
       aria-label={user.name}
-      className={cn('flex size-14 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[22px] font-bold', className)}
+      className={cn('flex size-14 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[1.375rem] font-bold', className)}
     >
       {user.name.charAt(0).toUpperCase()}
     </span>
@@ -122,12 +122,14 @@ export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boole
 
       <div className='flex items-center gap-6 text-[var(--ds-ink)]'>
         {temperature != null && (
-          <span className={cn('flex items-center gap-2 text-[44px] leading-none font-medium', behindEditBar)}>
+          <span className={cn('flex items-center gap-2 text-[2.75rem] leading-none font-medium', behindEditBar)}>
             <WeatherIcon size={34} aria-hidden='true' />
             {Math.round(temperature)}°
           </span>
         )}
-        <time className={cn('text-[56px] leading-none font-semibold tracking-[-1px] tabular-nums', behindEditBar)}>{formatTime(now)}</time>
+        <time className={cn('text-[3.5rem] leading-none font-semibold tracking-[-1px] tabular-nums', behindEditBar)}>
+          {formatTime(now)}
+        </time>
         <UserBadge />
       </div>
     </header>

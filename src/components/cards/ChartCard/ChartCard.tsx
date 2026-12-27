@@ -57,7 +57,7 @@ export function ChartCard() {
     >
       {/* En-tête : sur une seule rangée, la valeur passe à côté du titre */}
       <div className='flex shrink-0 items-baseline justify-between gap-3'>
-        {!hideTitle && <span className='truncate text-[17px] font-semibold'>{name}</span>}
+        {!hideTitle && <span className='truncate text-[1.0625rem] font-semibold'>{name}</span>}
         <span className={cn('shrink-0 font-light tracking-tight tabular-nums', size.squat ? 'text-xl' : 'text-3xl')}>
           {isMissingState(entity.state) ? '—' : entity.state}
           {unit && <span className='ml-1 text-sm text-[var(--ds-ink-muted)]'>{unit}</span>}

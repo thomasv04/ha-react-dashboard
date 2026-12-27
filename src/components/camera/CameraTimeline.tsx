@@ -306,13 +306,13 @@ export function CameraTimeline({
           hidden
           aria-hidden='true'
           data-testid='timeline-marker'
-          className='pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[var(--ds-accent)] before:absolute before:right-1 before:top-0.5 before:rounded-full before:bg-[var(--ds-accent)] before:px-2 before:text-[12px] before:font-bold before:text-[var(--ds-accent-ink)] before:content-[attr(data-time)] data-[start=true]:before:left-1 data-[start=true]:before:right-auto'
+          className='pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[var(--ds-accent)] before:absolute before:right-1 before:top-0.5 before:rounded-full before:bg-[var(--ds-accent)] before:px-2 before:text-[0.75rem] before:font-bold before:text-[var(--ds-accent-ink)] before:content-[attr(data-time)] data-[start=true]:before:left-1 data-[start=true]:before:right-auto'
         />
       )}
       <button
         onClick={() => onSelect(null)}
         aria-pressed={live}
-        className='flex w-[76px] shrink-0 items-center justify-center border-l border-[var(--ds-surface-3)] text-[15px] font-bold'
+        className='flex w-[76px] shrink-0 items-center justify-center border-l border-[var(--ds-surface-3)] text-[0.9375rem] font-bold'
         style={live ? { color: 'var(--ds-accent-text)' } : undefined}
       >
         {t('layout.phone.cameras.live')}

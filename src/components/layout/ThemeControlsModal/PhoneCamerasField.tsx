@@ -33,7 +33,7 @@ export function PhoneCamerasField() {
     <section className='flex flex-col gap-3'>
       <h3 className={cn(SECTION_HEADING, 'mt-3 px-1')}>{t('layout.phone.cameras.settingsTitle')}</h3>
       <div className={cn(SETTINGS_CARD, 'flex flex-col gap-1')}>
-        <p className='mb-2 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>
+        <p className='mb-2 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>
           {t(chosen.length > 0 ? 'layout.phone.cameras.settingsChosen' : 'layout.phone.cameras.settingsAuto')}
         </p>
         <EntityPickList
@@ -46,7 +46,7 @@ export function PhoneCamerasField() {
         {chosen.length > 0 && (
           <button
             onClick={() => save([])}
-            className='mt-2 h-11 self-start rounded-full bg-[var(--ds-surface-3)] px-4 text-[15px] font-semibold'
+            className='mt-2 h-11 self-start rounded-full bg-[var(--ds-surface-3)] px-4 text-[0.9375rem] font-semibold'
           >
             {t('layout.phone.cameras.settingsReset')}
           </button>

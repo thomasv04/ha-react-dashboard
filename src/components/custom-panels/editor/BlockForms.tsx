@@ -206,7 +206,7 @@ export function PanelRefBadge({ panelId }: { panelId: string }) {
   return (
     <div className='flex min-h-[64px] items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4'>
       <div className='min-w-0 flex-1'>
-        <p className='text-[17px] font-semibold'>{t('layout.customPanel.refBadgeTitle')}</p>
+        <p className='text-[1.0625rem] font-semibold'>{t('layout.customPanel.refBadgeTitle')}</p>
         <p className='truncate font-mono text-sm text-[var(--ds-ink-muted)]'>{ref}</p>
       </div>
       <button onClick={copy} title={t('common.copy')} aria-label={t('common.copy')} className={cn(ROUND, 'bg-[var(--ds-surface-3)]')}>

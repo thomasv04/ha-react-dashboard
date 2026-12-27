@@ -38,7 +38,7 @@ export function Segmented<T extends string | number>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-11 flex-1 rounded-full px-3 text-[15px] font-semibold transition-colors',
+            'h-11 flex-1 rounded-full px-3 text-[0.9375rem] font-semibold transition-colors',
             value === o.value ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
           )}
         >

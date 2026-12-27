@@ -266,7 +266,7 @@ function CoverTile({ entityId, stacked }: { entityId: string; stacked: boolean }
   return (
     <div className='flex min-w-0 flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4'>
       <div className='min-w-0'>
-        <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>
+        <span className='block truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>
         <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
           {stateWithPosition}
         </span>
@@ -307,7 +307,7 @@ function AllCoversBlock({
       className={cn('flex min-w-0 flex-col justify-between gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4', className)}
     >
       <div className='flex items-baseline justify-between gap-3'>
-        <span className='truncate text-[17px] font-semibold'>{title}</span>
+        <span className='truncate text-[1.0625rem] font-semibold'>{title}</span>
         <span className='shrink-0 text-sm text-[var(--ds-ink-muted)]'>
           {t('widgets.cover_sections.openCount', { open, total: entityIds.length })}
         </span>

@@ -139,7 +139,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
       )}
 
       {query.trim() && results.length === 0 && (
-        <p className='py-12 text-center text-[15px] text-[var(--ds-ink-muted)]'>
+        <p className='py-12 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>
           {t('layout.phone.search.empty', { query: query.trim() })}
         </p>
       )}
@@ -149,7 +149,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
         if (!rows.length) return null;
         return (
           <section key={domain} className='flex flex-col gap-2'>
-            <h2 className='mt-1 text-[13px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
+            <h2 className='mt-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
               {t(`layout.phone.search.domains.${domain}`)}
             </h2>
             {rows.map(item => (
@@ -159,7 +159,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
         );
       })}
 
-      {results.length > 0 && <p className='text-center text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.search.hint')}</p>}
+      {results.length > 0 && <p className='text-center text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.search.hint')}</p>}
     </div>
   );
 }
@@ -192,8 +192,8 @@ function ResultRow({ item, onOpen }: { item: SearchItem; onOpen: () => void }) {
           <Icon size={20} />
         </span>
         <span className='min-w-0'>
-          <span className='block truncate text-[15px] font-semibold'>{item.name}</span>
-          <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>
+          <span className='block truncate text-[0.9375rem] font-semibold'>{item.name}</span>
+          <span className='block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>
             {item.area ? `${item.area} · ${stateText}` : stateText}
           </span>
         </span>

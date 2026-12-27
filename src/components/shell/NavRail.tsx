@@ -128,8 +128,8 @@ export function NavRail() {
           <span
             aria-hidden='true'
             data-rail-bar
-            className='absolute -left-[18px] h-12 w-1.5 rounded-full bg-[var(--ds-accent)] transition-[top] duration-200 max-sm:hidden'
-            style={{ top: barTop - 24 }}
+            className='absolute -left-4.5 h-12 w-1.5 rounded-full bg-[var(--ds-accent)] transition-[top] duration-200 max-sm:hidden'
+            style={{ top: `calc(${barTop}px - 1.5rem)` }}
           />
         )}
         <button
@@ -137,7 +137,7 @@ export function NavRail() {
           title={home.label || t('layout.shell.home')}
           aria-label={home.label || t('layout.shell.home')}
           aria-current={home.id === currentPageId ? 'page' : undefined}
-          className={cn(RAIL_BUTTON, 'size-[60px] bg-[var(--ds-home)] text-[var(--ds-home-ink)]')}
+          className={cn(RAIL_BUTTON, 'size-15 bg-[var(--ds-home)] text-[var(--ds-home-ink)]')}
         >
           <Home size={26} />
         </button>
@@ -145,7 +145,7 @@ export function NavRail() {
         {/* Correction optique : 64 px de large, centrés sous le bouton d'accueil de 60 px. */}
         <div
           data-tour='pages'
-          className='flex max-h-[calc(100dvh-220px)] gap-2 overflow-auto scrollbar-none rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] p-2 sm:-mx-0.5 sm:flex-col max-sm:max-w-[calc(100vw-110px)]'
+          className='flex max-h-[calc(100dvh-13.75rem)] gap-2 overflow-auto scrollbar-none rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] p-2 sm:-mx-0.5 sm:flex-col max-sm:max-w-[calc(100vw-110px)]'
         >
           {others.map((page, index) => {
             const isActive = page.id === currentPageId;
@@ -284,7 +284,7 @@ export function NavRail() {
               aria-label={t('layout.shell.railModals')}
               className='absolute bottom-0 left-full ml-4 flex w-72 flex-col gap-1 rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-3 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] max-sm:bottom-full max-sm:left-1/2 max-sm:mb-3 max-sm:ml-0 max-sm:-translate-x-1/2'
             >
-              <p className='px-2 pb-1 text-[17px] font-semibold'>{t('layout.shell.railModals')}</p>
+              <p className='px-2 pb-1 text-[1.0625rem] font-semibold'>{t('layout.shell.railModals')}</p>
               {panels.map(panel => {
                 const on = dock.panels.includes(panel.id);
                 const Icon = resolveIcon(panel.icon) ?? LayoutGrid;
@@ -349,7 +349,7 @@ function PinnedModal({ panel, active, onClick }: { panel: CustomPanel; active: b
       className={cn(RAIL_BUTTON, active && 'outline-[3px] outline-offset-2 outline-[var(--ds-ink)]')}
     >
       {status.text ? (
-        <span className='text-[15px] font-bold tabular-nums'>{status.text}</span>
+        <span className='text-[0.9375rem] font-bold tabular-nums'>{status.text}</span>
       ) : (
         // `resolveIcon` rend une référence stable du catalogue, pas un composant neuf.
         // eslint-disable-next-line react-hooks/static-components
@@ -381,7 +381,7 @@ function TabStyleEditor({
         className='absolute top-0 left-full ml-4 flex w-[400px] flex-col gap-4 rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-4 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] max-sm:top-auto max-sm:bottom-full max-sm:left-1/2 max-sm:mb-3 max-sm:ml-0 max-sm:w-[calc(100vw-32px)] max-sm:-translate-x-1/2'
       >
         <div className='flex items-center justify-between gap-3'>
-          <p className='truncate text-[17px] font-semibold'>{page.label}</p>
+          <p className='truncate text-[1.0625rem] font-semibold'>{page.label}</p>
           <RailAction label={t('common.close')} onClick={onClose} Icon={X} />
         </div>
         <label className='flex flex-col gap-2'>
@@ -395,7 +395,7 @@ function TabStyleEditor({
           className='flex items-center gap-3 text-left'
         >
           <span className='min-w-0 flex-1'>
-            <span className='block text-[15px] font-semibold'>{t('layout.shell.phoneOnly')}</span>
+            <span className='block text-[0.9375rem] font-semibold'>{t('layout.shell.phoneOnly')}</span>
             <span className='block text-sm text-[var(--ds-ink-muted)]'>{t('layout.shell.phoneOnlyHint')}</span>
           </span>
           <SwitchTrack on={!!page.phoneOnly} />
