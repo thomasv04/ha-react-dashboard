@@ -5,7 +5,7 @@ import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { MoreInfoHeader } from './MoreInfoHeader';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
-import type { CameraCardConfig } from '@/types/widget-types';
+import type { CameraCardConfig, ChipCardConfig } from '@/types/widget-types';
 import { friendlyName } from '@/lib/ha-service';
 import { frigateOf } from '@/lib/phone-cameras';
 import { useFrigateCameraIds } from '@/hooks/useFrigateCameras';
@@ -35,6 +35,8 @@ function useSheetCamera(entityId: string, widgetId: string) {
   // de sélection.
   const cameraEntityId = (entityId.startsWith('camera.') ? entityId : config?.cameras?.[0]?.entityId) || '';
   return {
+    // Le nom choisi sur la pastille qui a ouvert la fiche.
+    customName: getWidgetConfig<ChipCardConfig>(widgetId)?.name,
     cameraEntityId,
     streamMode: config?.streamMode,
     posterEntity: config?.cameras?.find(c => c.entityId === cameraEntityId)?.posterEntity,
@@ -122,7 +124,7 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
 
 function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string }) {
   const { t } = useI18n();
-  const { cameraEntityId, streamMode, posterEntity } = useSheetCamera(entityId, widgetId);
+  const { customName, cameraEntityId, streamMode, posterEntity } = useSheetCamera(entityId, widgetId);
   const connection = useHass(s => s.connection);
   const [mode, setMode] = useState<CameraMode>('stream');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -132,7 +134,7 @@ function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string
   const stateLabel = useStateLabel(cameraEntityId, cameraEntity?.state, undefined);
 
   const accessToken = cameraEntity?.attributes.access_token as string | undefined;
-  const name = friendlyName(cameraEntity) ?? cameraEntityId;
+  const name = (customName || friendlyName(cameraEntity)) ?? cameraEntityId;
 
   // Build URL based on HA connection
   const baseUrl = connection

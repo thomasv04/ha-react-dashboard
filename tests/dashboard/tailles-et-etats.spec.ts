@@ -7,7 +7,8 @@ import { auditLayout } from './audit-mise-en-page';
 
 const LONG = 'Capteur de température et d’humidité de la chambre des enfants';
 /** Une tuile par type d'appareil dont l'état se lit en clair. */
-const TILES: [type: string, w: number, h: number, config: Record<string, unknown>][] = [
+type Tile = [type: string, w: number, h: number, config: Record<string, unknown>];
+const TILES: Tile[] = [
   ['alarm', 3, 3, { entityId: 'alarm_control_panel.home_alarm' }],
   ['light', 3, 2, { entityId: 'light.salon' }],
   ['sensor', 3, 2, { entityId: 'sensor.bedroom_temperature' }],
@@ -20,13 +21,16 @@ const TILES: [type: string, w: number, h: number, config: Record<string, unknown
 
 interface Options {
   theme?: string;
+  tiles?: Tile[];
   /** Réécrit la configuration d'une tuile. */
   config?: (type: string, config: Record<string, unknown>) => Record<string, unknown>;
   /** JavaScript joué sur chaque entité `e` de démonstration. */
   entities?: string;
 }
 
-async function open(page: Page, { theme = 'dark', config = (_, c) => c, entities }: Options = {}) {
+const tile = (page: Page, type: string) => page.locator(`[data-widget-id="t-${type}"]`);
+
+async function open(page: Page, { theme = 'dark', tiles = TILES, config = (_, c) => c, entities }: Options = {}) {
   await page.addInitScript(themeId => {
     localStorage.setItem('ha-dashboard-tour-done', 'true');
     localStorage.setItem('ha-dashboard-theme', JSON.stringify({ themeId }));
@@ -35,8 +39,8 @@ async function open(page: Page, { theme = 'dark', config = (_, c) => c, entities
     if (route.request().method() !== 'GET') return route.continue();
     const response = await route.fetch();
     const body = await response.json();
-    body.layouts.home.panels[0].widgets = TILES.map(([type, w, h]) => ({ id: `t-${type}`, type, w, h }));
-    body.widgetConfigs.home = Object.fromEntries(TILES.map(([type, , , c]) => [`t-${type}`, { ...config(type, c), type }]));
+    body.layouts.home.panels[0].widgets = tiles.map(([type, w, h]) => ({ id: `t-${type}`, type, w, h }));
+    body.widgetConfigs.home = Object.fromEntries(tiles.map(([type, , , c]) => [`t-${type}`, { ...config(type, c), type }]));
     await route.fulfill({ response, json: body });
   });
   if (entities)
@@ -47,7 +51,7 @@ async function open(page: Page, { theme = 'dark', config = (_, c) => c, entities
     });
   await page.goto('/');
   // Chaque card se charge à part : on ne mesure pas un écran encore vide.
-  for (const [type] of TILES) await expect(page.locator(`[data-widget-id="t-${type}"]`), type).toContainText(/\S/);
+  for (const [type] of tiles) await expect(tile(page, type), type).toContainText(/^(?!Chargement)[\s\S]*\S/);
 }
 
 // Une requête encore en vol à la fin d'un test ne le fait pas échouer (#152).
@@ -115,6 +119,58 @@ test.describe('téléphone', () => {
     await open(page, { config: (_, c) => (c.entityId ? { entityId: `${String(c.entityId).split('.')[0]}.supprime` } : c) });
     for (const [type] of TILES.filter(([t]) => t !== 'clock'))
       await expect(page.locator(`[data-widget-id="t-${type}"]`), type).toContainText(/Modifiez la tuile/);
+    // Pas seulement pour les lecteurs d'écran : deux rangées suffisent à montrer l'aide.
+    const hint = await tile(page, 'light')
+      .getByText(/Modifiez la tuile/)
+      .boundingBox();
+    expect(hint?.height).toBeGreaterThan(12);
+  });
+
+  test('flux d’énergie : aucun chiffre inventé sans capteur', async ({ page }) => {
+    const defaults = { solarProductionEntity: 'sensor.absent_1', homeOutputPowerEntity: 'sensor.absent_2' };
+    await open(page, { tiles: [['energy_flow', 4, 3, defaults]] });
+    await expect(tile(page, 'energy_flow')).toContainText(/Aucun capteur trouvé/);
+    await expect(tile(page, 'energy_flow')).toContainText(/Modifiez la tuile/);
+    await expect(tile(page, 'energy_flow')).not.toContainText(/\d/);
+  });
+
+  test('flux d’énergie : la consommation seule n’annonce pas d’autoconsommation', async ({ page }) => {
+    await open(page, { tiles: [['energy_flow', 4, 3, { homeOutputPowerEntity: 'sensor.bedroom_temperature' }]] });
+    await expect(tile(page, 'energy_flow')).toContainText('Autoconso');
+    await expect(tile(page, 'energy_flow')).not.toContainText('%');
+    await expect(tile(page, 'energy_flow')).not.toContainText(/\b0\s?W/);
+  });
+
+  test('énergie : la fiche dit comme la tuile quand le capteur d’état est hors ligne', async ({ page }) => {
+    await open(page, {
+      tiles: [
+        [
+          'energy',
+          4,
+          3,
+          { batteryLevelEntity: 'sensor.bedroom_temperature', batteryStateEntity: 'light.salon', solarProductionEntity: 'sensor.absent' },
+        ],
+      ],
+      entities: `if (e.entity_id === 'light.salon') e.state = 'unavailable';`,
+    });
+    await expect(tile(page, 'energy')).toContainText('Indisponible');
+    await tile(page, 'energy').tap();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Indisponible').first()).toBeVisible();
+    await expect(dialog).not.toContainText('Veille');
+  });
+
+  test('une tuile dont le code tarde affiche « Chargement »', async ({ page }) => {
+    let release = () => {};
+    const slow = new Promise<void>(resolve => (release = resolve));
+    await page.route('**/src/components/cards/SensorCard/SensorCard.tsx*', async route => {
+      await slow;
+      await route.continue();
+    });
+    const opened = open(page, { tiles: [['sensor', 2, 1, { entityId: 'sensor.bedroom_temperature' }]] });
+    await expect(tile(page, 'sensor').getByText(/^Chargement/)).toBeVisible();
+    release();
+    await opened;
   });
 
   test('la fiche du calendrier garde le mois lisible (#146)', async ({ page }) => {
@@ -125,6 +181,31 @@ test.describe('téléphone', () => {
     await expect.poll(() => defects(page)).toEqual([]);
   });
 });
+
+for (const [width, height] of [
+  [320, 640],
+  [390, 844],
+] as const)
+  test.describe(`pastille au nom de 60 caractères, ${width} px`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test('la valeur reste entière, le nom complet se lit dans la fiche', async ({ page }) => {
+      await open(page, { tiles: [['chip', 2, 1, { entityId: 'sensor.bedroom_temperature', name: LONG }]] });
+      const cell = (await tile(page, 'chip').boundingBox())!;
+      const value = tile(page, 'chip').locator('button > span').last();
+      const box = (await value.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(cell.x + cell.width);
+      // Au dixième de pixel : il en suffit d'un pour que le navigateur mette « … ».
+      const missing = await value.evaluate(e => {
+        const text = document.createRange();
+        text.selectNodeContents(e);
+        return text.getBoundingClientRect().width - e.getBoundingClientRect().width;
+      });
+      expect(missing).toBeLessThan(0.05);
+      await tile(page, 'chip').getByRole('button').tap();
+      await expect(page.getByRole('dialog').getByRole('heading', { name: LONG })).toBeVisible();
+    });
+  });
 
 test('une tuile qui plante laisse les autres en service, et le dit', async ({ page }) => {
   await page.route('**/src/components/cards/SensorCard/SensorCard.tsx*', async route => {

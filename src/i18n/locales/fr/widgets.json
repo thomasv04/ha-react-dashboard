@@ -1171,6 +1171,7 @@
     "home": "Maison",
     "battery": "Batterie",
     "grid": "Réseau",
+    "noSensor": "Aucun capteur trouvé",
     "selfUse": "Autoconso",
     "fields": {
       "name": {

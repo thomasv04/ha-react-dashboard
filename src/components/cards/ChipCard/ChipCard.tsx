@@ -118,7 +118,8 @@ export function ChipCard() {
   const haLabel = useStateLabel(entityId, state, deviceClass);
 
   const openMoreInfo = () => {
-    if (entityId) moreInfo?.openMoreInfo(entityId, modalTypeFor(entityId), entityId, ref.current?.getBoundingClientRect());
+    // L'identifiant de la tuile : la fiche y lit le nom choisi, raccourci sur la pastille.
+    if (entityId) moreInfo?.openMoreInfo(widgetId || entityId, modalTypeFor(entityId), entityId, ref.current?.getBoundingClientRect());
   };
 
   const { handlers: longPress, moved } = useLongPress(() => {
@@ -192,7 +193,7 @@ export function ChipCard() {
           longPress.onPointerDown(e);
         }}
         className={cn(
-          'touch-target flex cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] px-3 py-2 transition-colors',
+          'touch-target flex min-w-0 max-w-full cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] px-3 py-2 transition-colors',
           active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
           unavailable && 'opacity-45'
         )}
@@ -200,15 +201,26 @@ export function ChipCard() {
         style={{ fontSize: 'clamp(0.75rem, 0.85cqi, 0.9375rem)' }}
       >
         {customIconUrl ? (
-          <img src={customIconUrl} alt='' className='object-contain' style={{ width: '1.15em', height: '1.15em' }} />
+          <img src={customIconUrl} alt='' className='shrink-0 object-contain' style={{ width: '1.15em', height: '1.15em' }} />
         ) : Icon ? (
           // eslint-disable-next-line react-hooks/static-components
-          <Icon size='1.15em' aria-hidden='true' style={{ color: iconColor }} />
+          <Icon size='1.15em' aria-hidden='true' className='shrink-0' style={{ color: iconColor }} />
         ) : null}
+        {/* Trop étroite, la pastille raccourcit le nom : la valeur ne cède qu'après lui. */}
         {config?.name && (
-          <span className={cn('font-medium', active ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>{config.name}</span>
+          <span className={cn('min-w-0 truncate font-medium', active ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>
+            {config.name}
+          </span>
         )}
-        <span className='font-semibold tabular-nums'>{label}</span>
+        <span
+          className={cn(
+            'truncate font-semibold tabular-nums',
+            // Toute la place sauf l'icône et les deux intervalles.
+            config?.name ? 'max-w-[calc(100%-1.15em-1rem)] shrink-0' : 'min-w-0'
+          )}
+        >
+          {label}
+        </span>
       </button>
     </div>
   );

@@ -9,13 +9,15 @@ import { InfoSidebar, type SidebarModule } from './sidebar';
 import { HistoryGraph } from '@/components/charts/HistoryGraph';
 import type { EnergyCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
-import { isMissingState } from '@/i18n/translate-or';
+import { isMissingState, readableState } from '@/i18n/translate-or';
+import { normalizePackState, type PackState } from '@/lib/battery-state';
+import { reading } from '@/components/cards/EnergyFlowCard/readings';
 import { friendlyName } from '@/lib/ha-service';
 import { iconTint } from '@/lib/accent';
 
 type HistoryTab = 'battery' | 'solar' | 'grid' | 'home';
 
-function HorizontalBattery({ level, state }: { level: number; state: string }) {
+function HorizontalBattery({ level, state, label }: { level: number; state: PackState; label: string }) {
   const motionAllowed = useLowPowerMotion();
   const color = level > 60 ? '#22c55e' : level > 25 ? '#eab308' : '#ef4444';
   const isCharging = state === 'charging';
@@ -63,17 +65,11 @@ function HorizontalBattery({ level, state }: { level: number; state: string }) {
           className={`text-sm font-medium mt-1 ${isCharging ? 'text-[var(--ds-good-text)]' : isDischarging ? 'text-[var(--ds-heat-ink)]' : 'text-[var(--ds-ink-muted)]'}`}
         >
           {isCharging && <BatteryCharging size={14} className='inline mr-1' />}
-          {isCharging ? 'En charge' : isDischarging ? 'En décharge' : 'Veille'}
+          {label}
         </span>
       </div>
     </div>
   );
-}
-
-function normalizePackState(raw: string): string {
-  if (['charging', 'En charge', '1'].includes(raw)) return 'charging';
-  if (['discharging', 'En décharge', '2'].includes(raw)) return 'discharging';
-  return 'idle';
 }
 
 function FlowCard({
@@ -151,6 +147,16 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
   const known = Number.isFinite(parseFloat(entity.state));
   const level = known ? Number(entity.state) || 0 : 0;
   const packState = normalizePackState(batteryStateEntity?.state ?? 'idle');
+  // Même mot que sur la tuile : hors ligne ou supprimé, le capteur d'état ne dit pas « Veille ».
+  const packLabel = !batteryStateEntity
+    ? '—'
+    : isMissingState(batteryStateEntity.state)
+      ? readableState(batteryStateEntity.state, t)
+      : packState === 'charging'
+        ? t('widgets.energy.charging')
+        : packState === 'discharging'
+          ? t('widgets.energy.discharging')
+          : t('widgets.energy.standby');
 
   const solarVal = solarEntity?.state ?? '—';
   const solarUnit = (solarEntity?.attributes.unit_of_measurement as string) ?? 'W';
@@ -158,6 +164,9 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
   const gridUnit = (gridEntity?.attributes.unit_of_measurement as string) ?? 'W';
   const homeVal = homeEntity?.state ?? '—';
   const homeUnit = (homeEntity?.attributes.unit_of_measurement as string) ?? 'W';
+
+  const production = reading(solarEntity?.state);
+  const consumption = reading(homeEntity?.state);
 
   const historyColors: Record<HistoryTab, string> = {
     battery: '#facc15',
@@ -182,7 +191,7 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
         {/* Horizontal battery */}
         {known && (
           <div className='flex justify-center mt-6'>
-            <HorizontalBattery level={level} state={packState} />
+            <HorizontalBattery level={level} state={packState} label={packLabel} />
           </div>
         )}
 
@@ -247,16 +256,15 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
           <InfoSidebar
             modules={
               [
-                ...(isMissingState(solarVal) || isMissingState(homeVal)
-                  ? []
-                  : [{ type: 'powerBalance', production: Number(solarVal) || 0, consumption: Number(homeVal) || 0 }]),
+                // Une mesure absente ne vaut pas zéro : ni bilan, ni barre.
+                ...(production === null || consumption === null ? [] : [{ type: 'powerBalance', production, consumption }]),
                 {
                   type: 'powerBars',
                   entries: [
-                    { label: 'Solaire', value: Number(solarVal) || 0, unit: solarUnit, color: '#22c55e', state: solarVal },
-                    { label: 'Réseau', value: Number(gridVal) || 0, unit: gridUnit, color: '#60a5fa', state: gridVal },
-                    { label: 'Maison', value: Number(homeVal) || 0, unit: homeUnit, color: '#f97316', state: homeVal },
-                  ].filter(e => !isMissingState(e.state)),
+                    { label: 'Solaire', value: production, unit: solarUnit, color: '#22c55e' },
+                    { label: 'Réseau', value: reading(gridEntity?.state), unit: gridUnit, color: '#60a5fa' },
+                    { label: 'Maison', value: consumption, unit: homeUnit, color: '#f97316' },
+                  ].filter(e => e.value !== null),
                 },
                 {
                   type: 'details',
@@ -265,7 +273,7 @@ export default function EnergyMoreInfo({ entityId, widgetId }: { entityId: strin
                     { label: 'Niveau', value: known ? `${level}%` : '—' },
                     {
                       label: 'État',
-                      value: packState === 'charging' ? 'En charge' : packState === 'discharging' ? 'En décharge' : 'Veille',
+                      value: packLabel,
                       color:
                         packState === 'charging'
                           ? 'text-[var(--ds-good-text)]'

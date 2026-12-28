@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Cloud, Droplets, Wind, Gauge, Thermometer } from 'lucide-react';
 import { useHass } from '@hakit/core';
+import { useWidgetConfig } from '@/context/WidgetConfigContext';
+import type { ChipCardConfig } from '@/types/widget-configs';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useEntityHistory } from '@/hooks/useEntityHistory';
 import { MoreInfoHeader } from './MoreInfoHeader';
@@ -25,9 +27,11 @@ function tempColor(temp: number): string {
   return '#ef4444';
 }
 
-export default function WeatherMoreInfo({ entityId }: { entityId: string; widgetId: string }) {
+export default function WeatherMoreInfo({ entityId, widgetId }: { entityId: string; widgetId: string }) {
   const { t, tArray } = useI18n();
   const entity = useSafeEntity(entityId);
+  // Le nom choisi sur la tuile ou la pastille qui a ouvert la fiche.
+  const customName = useWidgetConfig().getWidgetConfig<ChipCardConfig>(widgetId)?.name;
   const connection = useHass(s => s.connection);
   const [forecastType, setForecastType] = useState<'hourly' | 'daily'>('hourly');
   const [forecasts, setForecasts] = useState<ForecastEntry[]>([]);
@@ -80,7 +84,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
 
   return (
     <div className='p-6'>
-      <MoreInfoHeader icon={Cloud} name={friendlyName(entity) ?? entityId} state={condition} stateColor={color} />
+      <MoreInfoHeader icon={Cloud} name={customName || friendlyName(entity) || entityId} state={condition} stateColor={color} />
 
       {/* Temperature */}
       {temp != null && (

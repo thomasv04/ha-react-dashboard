@@ -9,6 +9,8 @@ import { useI18n } from '@/i18n';
 import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useFormats } from '@/hooks/useFormats';
 import { formatPower } from './format-power';
+import { reading, selfUseRate } from './readings';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 import { cn, clamp } from '@/lib/utils';
 import { TEXT_SCALE } from '@/lib/panel-grid';
 import { iconTint } from '@/lib/accent';
@@ -150,11 +152,6 @@ function FlowDiagram({ children }: { children: (vb: Box) => ReactNode }) {
   );
 }
 
-const num = (s: string | undefined): number => {
-  const n = Number.parseFloat(s ?? '');
-  return Number.isFinite(n) ? n : 0;
-};
-
 export function EnergyFlowCard() {
   const { t } = useI18n();
   const { locale } = useFormats();
@@ -171,36 +168,35 @@ export function EnergyFlowCard() {
   const battLevelE = useSafeEntity(config?.batteryLevelEntity ?? '');
   const battStateE = useSafeEntity(config?.batteryStateEntity ?? '');
 
-  const solar = num(solarE?.state);
-  const home = num(homeE?.state);
+  if (![solarE, homeE, gridE, battLevelE, battStateE].some(Boolean))
+    return <MissingEntity icon={Zap} text={t('widgets.energy_flow.noSensor')} />;
+
+  const solar = reading(solarE?.state);
+  const home = reading(homeE?.state);
   // `gridInvert` : les onduleurs ne s'accordent pas sur le signe de la
   // puissance réseau. Positif = soutirage ici ; l'option inverse la convention
   // sans qu'il faille créer un capteur template côté Home Assistant.
-  const grid = (config?.gridInvert ? -1 : 1) * num(gridE?.state);
-  const battLevel = num(battLevelE?.state);
+  const gridRaw = reading(gridE?.state);
+  const grid = gridRaw === null ? null : (config?.gridInvert ? -1 : 1) * gridRaw;
+  const battLevel = reading(battLevelE?.state);
   // Certains onduleurs publient un code numérique (`1` / `2`) plutôt qu'un
   // libellé — c'est le cas ici : la normalisation est partagée avec EnergyCard.
   const battState = normalizePackState(battStateE?.state ?? '');
   const charging = battState === 'charging';
   const discharging = battState === 'discharging';
 
-  // Autoconsommation : part de la consommation qui ne vient pas du réseau.
-  // Sans consommation, le taux n'a pas de sens — afficher 100 % laissait croire
-  // à une autonomie parfaite alors qu'il n'y a simplement rien à couvrir.
-  const gridImport = Math.max(0, grid);
-  const selfUse = home > 0 && !isMissingState(gridE?.state) ? Math.round(clamp((home - gridImport) / home, 0, 1) * 100) : null;
+  const selfUse = selfUseRate(home, grid);
   const selfUseLabel = selfUse === null ? '—' : `${selfUse}%`;
 
   // Couleurs des nœuds et texte lisible dessus — les points du flux prennent celle du nœud.
   const COLORS = { solar: 'var(--ds-warm-light)', home: 'var(--ds-cool)', battery: 'var(--ds-good)', grid: 'var(--ds-tile-on)' };
   const INK = { solar: 'var(--ds-warm-light-ink)', home: 'var(--ds-cool-ink)', battery: 'var(--ds-good-ink)', grid: '#ffffff' };
 
-  // Un capteur hors ligne ne mesure pas « 0 W » : un tiret. Non réglé, il garde son zéro.
-  const power = (entity: typeof solarE, watts: number) =>
-    isMissingState(entity?.state) ? { value: '—', unit: '' } : formatPower(watts, locale);
-  const solarF = power(solarE, solar);
-  const homeF = power(homeE, home);
-  const gridF = power(gridE, Math.abs(grid));
+  // Un capteur hors ligne, supprimé ou non réglé ne mesure pas « 0 W » : un tiret.
+  const power = (watts: number | null) => (watts === null ? { value: '—', unit: '' } : formatPower(watts, locale));
+  const solarF = power(solar);
+  const homeF = power(home);
+  const gridF = power(grid === null ? null : Math.abs(grid));
 
   // Une seule rangée : le schéma n'a pas la place, on garde les chiffres.
   if (size.squat) {
@@ -245,10 +241,10 @@ export function EnergyFlowCard() {
         {vb => (
           <>
             {/* Liens — le sens de circulation traduit l'état réel de l'installation */}
-            <FlowLink vb={vb} nodeKey='solar' color={COLORS.solar} active={solar > 5} />
-            <FlowLink vb={vb} nodeKey='home' color={COLORS.home} active={home > 5} reverse />
+            <FlowLink vb={vb} nodeKey='solar' color={COLORS.solar} active={(solar ?? 0) > 5} />
+            <FlowLink vb={vb} nodeKey='home' color={COLORS.home} active={(home ?? 0) > 5} reverse />
             <FlowLink vb={vb} nodeKey='battery' color={COLORS.battery} active={charging || discharging} reverse={charging} />
-            <FlowLink vb={vb} nodeKey='grid' color={COLORS.grid} active={Math.abs(grid) > 5} reverse={grid < 0} />
+            <FlowLink vb={vb} nodeKey='grid' color={COLORS.grid} active={Math.abs(grid ?? 0) > 5} reverse={(grid ?? 0) < 0} />
 
             {/* Pastille centrale : autoconsommation */}
             <circle cx={vb.w / 2} cy={vb.h / 2 - 8} r={26} style={{ fill: 'var(--ds-surface-3)' }} />
@@ -282,8 +278,8 @@ export function EnergyFlowCard() {
               vb={vb}
               nodeKey='battery'
               label={t('widgets.energy_flow.battery')}
-              value={isMissingState(battLevelE?.state) ? '—' : String(Math.round(battLevel))}
-              unit={isMissingState(battLevelE?.state) ? '' : '%'}
+              value={battLevel === null ? '—' : String(Math.round(battLevel))}
+              unit={battLevel === null ? '' : '%'}
               color={COLORS.battery}
               ink={INK.battery}
               Icon={BatteryCharging}

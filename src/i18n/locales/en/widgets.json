@@ -1171,6 +1171,7 @@
     "home": "Home",
     "battery": "Battery",
     "grid": "Grid",
+    "noSensor": "No sensor found",
     "selfUse": "Self-use",
     "fields": {
       "name": {

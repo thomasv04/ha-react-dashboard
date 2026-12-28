@@ -52,8 +52,9 @@ export function EnergyCard() {
   const home = sensorPower(homeOutput?.state, language);
   const grid = sensorPower(gridInput?.state, language);
 
-  const stateLabel =
-    packState && isMissingState(packState.state)
+  const stateLabel = !packState
+    ? '—'
+    : isMissingState(packState.state)
       ? readableState(packState.state, t)
       : state === 'charging'
         ? t('widgets.energy.charging')

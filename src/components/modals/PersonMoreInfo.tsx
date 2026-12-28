@@ -4,7 +4,7 @@ import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { MoreInfoHeader } from './MoreInfoHeader';
 import { MoreInfoLayout } from './MoreInfoLayout';
 import { InfoSidebar, type SidebarModule } from './sidebar';
-import type { PersonStatusConfig } from '@/types/widget-types';
+import type { ChipCardConfig, PersonStatusConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
 import { friendlyName } from '@/lib/ha-service';
 import { getZoneLabel } from '@/components/cards/PersonStatus/zone';
@@ -13,6 +13,8 @@ export default function PersonMoreInfo({ entityId, widgetId }: { entityId: strin
   const { t } = useI18n();
   const { getWidgetConfig } = useWidgetConfig();
   const config = getWidgetConfig<PersonStatusConfig>(widgetId);
+  // Ouverte par une pastille : le nom choisi dessus.
+  const chipName = getWidgetConfig<ChipCardConfig>(widgetId)?.name;
   const showInfoPanel = config?.showInfoPanel !== false;
 
   // Use first person entity from config or fallback to entityId
@@ -21,7 +23,7 @@ export default function PersonMoreInfo({ entityId, widgetId }: { entityId: strin
 
   if (!entity) return <div className='p-12 text-[var(--ds-ink-muted)] text-center'>{t('common.entityNotFound')}</div>;
 
-  const name = config?.persons?.[0]?.name ?? friendlyName(entity) ?? personEntityId;
+  const name = config?.persons?.[0]?.name ?? chipName ?? friendlyName(entity) ?? personEntityId;
   const state = entity.state;
   const isHome = state === 'home';
   const zone = getZoneLabel(state, t);

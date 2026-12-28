@@ -1,4 +1,5 @@
 import React, { lazy, memo, Suspense, type ComponentType } from 'react';
+import { LoadingTile } from '@/components/ui/MissingEntity';
 import { WIDGETS } from './registry';
 import type { WidgetDefinition } from './define-widget';
 
@@ -34,7 +35,7 @@ const defs: readonly (Omit<WidgetDefinition, 'type'> & { type: WidgetType })[] =
 function lazyMemo(factory: () => Promise<{ default: ComponentType }>) {
   const Lazy = lazy(factory);
   return memo(function LazyWidget(props: Record<string, unknown>) {
-    return React.createElement(Suspense, { fallback: null }, React.createElement(Lazy, props));
+    return React.createElement(Suspense, { fallback: React.createElement(LoadingTile) }, React.createElement(Lazy, props));
   });
 }
 
