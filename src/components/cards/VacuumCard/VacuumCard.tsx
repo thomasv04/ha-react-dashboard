@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Play, Pause, Square, LocateFixed, Home, ChevronRight, Battery, MapPin, ListOrdered, ChevronDown } from 'lucide-react';
+import { Play, Pause, Square, LocateFixed, Home, ChevronRight, Battery, MapPin, ListOrdered, ChevronDown, Bot } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { callHAService, friendlyName } from '@/lib/ha-service';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
@@ -10,8 +10,10 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { VacuumCardConfig, VacuumSelectEntity } from '@/types/widget-configs';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { translateOr } from '@/i18n/translate-or';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { SwitchTrack } from '@/components/ds/Switch';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 type VacuumState = 'cleaning' | 'docked' | 'idle' | 'paused' | 'returning' | 'error' | string;
 
@@ -158,7 +160,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
         >
           <ChevronRight size={18} className='rotate-180' />
         </button>
-        <div className='truncate text-[17px] font-semibold'>{t('widgets.vacuum.cleanAreas')}</div>
+        <div className='truncate text-[1.0625rem] font-semibold'>{t('widgets.vacuum.cleanAreas')}</div>
       </div>
 
       {/* Les pièces : le numéro dit l'ordre de passage */}
@@ -171,14 +173,14 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
               onClick={() => onToggle(room.id)}
               aria-pressed={isSelected}
               className={cn(
-                'relative flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-md)] px-2 py-3 text-sm font-semibold',
+                'relative flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-[var(--ds-radius-md)] px-2 py-3 text-sm font-semibold',
                 isSelected ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
               )}
             >
               <MapPin size={18} aria-hidden='true' />
               <span className='text-center leading-tight'>{room.name}</span>
               {isSelected && (
-                <span className='absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[var(--ds-tile-on)]'>
+                <span className='absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-white text-xs font-bold text-[var(--ds-tile-on)]'>
                   {selectedRooms.indexOf(room.id) + 1}
                 </span>
               )}
@@ -209,7 +211,7 @@ function RoomSelect({ rooms, selectedRooms, sequentialMode, onToggle, onToggleSe
         onClick={onStart}
         disabled={selectedRooms.length === 0}
         className={cn(
-          'flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] text-[15px] font-semibold',
+          'flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] text-[0.9375rem] font-semibold',
           selectedRooms.length > 0
             ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]'
             : 'cursor-not-allowed bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -245,11 +247,7 @@ export function VacuumCard() {
 
   const stateKey = (vacuum?.state ?? 'idle') as VacuumState;
 
-  const stateLabel = useMemo(() => {
-    const key = `widgets.vacuum.states.${stateKey}`;
-    const translated = t(key);
-    return translated !== key ? translated : stateKey;
-  }, [stateKey, t]);
+  const stateLabel = translateOr(t, `widgets.vacuum.states.${stateKey}`, stateKey);
 
   const battery = vacuum?.attributes.battery_level as number | undefined;
   const name = config?.name ?? friendlyName(vacuum) ?? t('widgets.vacuum.label');
@@ -304,7 +302,7 @@ export function VacuumCard() {
     }
   }, [stateKey, queueActive, queueIndex, sendSegment]);
 
-  if (!vacuum) return null;
+  if (!vacuum) return <MissingEntity icon={Bot} />;
 
   function call(service: string) {
     if (service === 'stop' || service === 'return_to_base') {
@@ -373,7 +371,7 @@ export function VacuumCard() {
     battery === undefined ? undefined : battery > 50 ? 'var(--ds-good)' : battery > 20 ? 'var(--ds-warm-light)' : 'var(--ds-alert)';
 
   return (
-    <div className='flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
+    <div className='@container/vacuum flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'>
       {step === 'rooms' ? (
         <RoomSelect
           rooms={rooms}
@@ -389,11 +387,11 @@ export function VacuumCard() {
         <div className='flex h-full flex-col gap-3'>
           <div className='flex items-start justify-between gap-3'>
             <div className='min-w-0'>
-              {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+              {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
               <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{stateLabel}</div>
             </div>
             {battery !== undefined && (
-              <div className='flex shrink-0 items-center gap-1.5 text-sm text-[var(--ds-ink-muted)]'>
+              <div className='flex shrink-0 items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
                 <span>{battery} %</span>
                 <Battery size={18} aria-hidden='true' style={{ color: batteryColor }} />
               </div>
@@ -403,18 +401,18 @@ export function VacuumCard() {
           {/* Ménage pièce par pièce : où en est la file */}
           {/* eslint-disable-next-line react-hooks/refs */}
           {queueActive && queueRef.current.length > 0 && (
-            <div className='flex h-9 items-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-3.5 text-sm font-semibold'>
+            <div className='flex h-9 items-center gap-2 self-start rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'>
               <ListOrdered size={16} aria-hidden='true' className='text-[var(--ds-accent-text)]' />
               {/* eslint-disable-next-line react-hooks/refs */}
               {t('widgets.vacuum.queueProgress', { current: queueIndex + 1, total: queueRef.current.length })}
             </div>
           )}
 
-          <div className='flex min-h-[100px] flex-1 items-center justify-center'>
+          <div className='flex min-h-[100px] flex-1 items-center @max-[14rem]/vacuum:hidden justify-center'>
             <VacuumDisc state={stateKey} />
           </div>
 
-          <div className='flex shrink-0 items-center justify-center gap-3'>
+          <div className='flex shrink-0 flex-wrap items-center justify-center gap-3'>
             {CONTROLS.map(({ icon: Icon, action, label }, i) => (
               <button
                 key={action}

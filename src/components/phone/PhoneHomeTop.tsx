@@ -49,8 +49,8 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
   const picture = resolve(entity.attributes.entity_picture as string | undefined);
 
   return (
-    <div className='flex h-16 min-w-[160px] flex-1 items-center gap-2.5 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
-      <span className={cn('relative shrink-0', !home && 'opacity-55')}>
+    <div className='flex h-16 min-w-40 flex-1 items-center gap-2 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
+      <span className={cn('relative shrink-0', !home && picture && 'opacity-55')}>
         {picture ? (
           <img src={picture} alt='' className={cn('size-10 rounded-full object-cover', home && 'ring-2 ring-[var(--ds-good)]')} />
         ) : (
@@ -58,7 +58,7 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
             aria-hidden='true'
             className={cn(
               'flex size-10 items-center justify-center rounded-full bg-[var(--ds-surface-3)] font-bold',
-              home && 'ring-2 ring-[var(--ds-good)]'
+              home ? 'ring-2 ring-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]'
             )}
           >
             {name.charAt(0).toUpperCase()}
@@ -66,7 +66,7 @@ function Person({ entityId, now }: { entityId: string; now: number }) {
         )}
       </span>
       <span className='min-w-0'>
-        <span className='block truncate text-[15px] font-semibold'>{name}</span>
+        <span className='block truncate text-[0.9375rem] font-semibold'>{name}</span>
         <span className='block truncate text-xs text-[var(--ds-ink-muted)]'>{status}</span>
       </span>
     </div>
@@ -85,7 +85,7 @@ export function PhoneQuickActions({ override }: { override?: string[] }) {
   return (
     <section>
       <h2 className='mb-2 text-lg font-bold'>{t('layout.phone.actions.title')}</h2>
-      <div className='grid grid-cols-2 gap-2'>
+      <div className='grid grid-cols-2 gap-2 max-[15rem]:grid-cols-1'>
         {ids.split(',').map(id => (
           <QuickAction key={id} entityId={id} />
         ))}
@@ -110,12 +110,12 @@ function QuickAction({ entityId }: { entityId: string }) {
   return (
     <button
       onClick={run}
-      className='flex h-[76px] items-center gap-2.5 rounded-[20px] bg-[var(--ds-surface-2)] px-3 text-left transition-transform active:scale-[0.98]'
+      className='flex h-19 items-center gap-2 rounded-[20px] bg-[var(--ds-surface-2)] px-3 text-left transition-transform active:scale-[0.98]'
     >
       <span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'>
         {scene ? <Sparkles size={20} aria-hidden='true' /> : <Play size={20} aria-hidden='true' />}
       </span>
-      <span className='line-clamp-2 min-w-0 text-[15px] font-bold leading-tight'>{name}</span>
+      <span className='line-clamp-2 min-w-0 text-[0.9375rem] font-bold leading-tight'>{name}</span>
     </button>
   );
 }

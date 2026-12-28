@@ -96,7 +96,7 @@ function SoundButton({ info }: { info: SoundInfo }) {
   return (
     <button
       onClick={handlePlay}
-      className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all w-full ${
+      className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-colors w-full ${
         playing
           ? 'bg-blue-500/20 border border-blue-400/40 scale-[0.98]'
           : 'gc-inner border border-white/10 hover:border-white/25 hover:bg-white/5'
@@ -113,7 +113,7 @@ function SoundButton({ info }: { info: SoundInfo }) {
         <div className='text-white text-sm font-medium truncate'>{info.label}</div>
         <div className='text-white/35 text-xs truncate'>{info.description}</div>
       </div>
-      <code className='ml-auto text-[10px] text-white/20 font-mono shrink-0'>{info.value}</code>
+      <code className='ml-auto text-xs text-white/20 font-mono shrink-0'>{info.value}</code>
     </button>
   );
 }
@@ -136,7 +136,7 @@ function PlayAllButton({ sounds }: { sounds: SoundInfo[] }) {
     <button
       onClick={handlePlayAll}
       disabled={playing}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
         playing ? 'bg-blue-500/40 text-white/60 cursor-wait' : 'bg-blue-500/80 hover:bg-blue-500 text-white cursor-pointer'
       }`}
     >
@@ -166,7 +166,7 @@ function SoundLibrary() {
         <div key={category}>
           <div className='flex items-center gap-2 mb-3'>
             <h3 className='text-white/60 text-xs font-semibold uppercase tracking-wider'>{category}</h3>
-            <span className='text-white/20 text-[10px]'>({sounds.length})</span>
+            <span className='text-white/20 text-xs'>({sounds.length})</span>
           </div>
           <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
             {sounds.map(info => (

@@ -230,7 +230,7 @@ function StateStylesEditor({ draft, updateField }: { draft: Record<string, unkno
                   value={style.color ?? '#3b82f6'}
                   onChange={e => patch(i, { color: e.target.value })}
                   aria-label={t('layout.stateStyles.color')}
-                  className='size-12 shrink-0 cursor-pointer rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] p-1.5'
+                  className='size-12 shrink-0 cursor-pointer rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] p-1'
                 />
                 <input
                   value={style.color ?? ''}

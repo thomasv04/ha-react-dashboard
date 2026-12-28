@@ -60,7 +60,7 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
       className='flex flex-col h-full'
     >
       {/* Header */}
-      <div className='flex shrink-0 items-center gap-3 px-5 pb-3 pt-5'>
+      <div className='flex shrink-0 items-center gap-3 px-4 pb-3 pt-6'>
         <button onClick={onBack} className='flex size-11 items-center justify-center rounded-full bg-[var(--ds-surface-3)]'>
           <ArrowLeft size={18} />
         </button>
@@ -71,7 +71,7 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
       </div>
 
       {/* Search */}
-      <div className='px-5 py-2 shrink-0'>
+      <div className='px-4 py-2 shrink-0'>
         <div className='flex h-12 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 focus-within:outline-2 focus-within:outline-[var(--ds-accent)]'>
           <Search size={16} className='text-[var(--ds-ink-muted)] shrink-0' />
           <input
@@ -85,7 +85,7 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
       </div>
 
       {/* Entity list */}
-      <div className='flex-1 overflow-y-auto px-3 space-y-0.5 min-h-0 pb-2'>
+      <div className='flex-1 overflow-y-auto px-3 space-y-1 min-h-0 pb-2'>
         {entities.length === 0 ? (
           <div className='flex flex-col items-center justify-center h-full gap-2'>
             <Search size={20} className='text-[var(--ds-ink-muted)]' />
@@ -96,14 +96,14 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
             <button
               key={e.id}
               onClick={() => setPicked(e.id)}
-              className='w-full flex min-h-14 items-center gap-3 px-3 py-2 rounded-[var(--ds-radius-lg)] text-left transition-all'
+              className='w-full flex min-h-14 items-center gap-3 px-3 py-2 rounded-[var(--ds-radius-lg)] text-left transition-colors'
               style={{
                 background: picked === e.id ? `${meta.color}18` : 'transparent',
                 border: `1px solid ${picked === e.id ? meta.color + '40' : 'transparent'}`,
               }}
             >
               <div
-                className='w-4 h-4 rounded-full shrink-0 flex items-center justify-center border transition-all'
+                className='w-4 h-4 rounded-full shrink-0 flex items-center justify-center border transition-colors'
                 style={{
                   borderColor: picked === e.id ? meta.color : 'var(--ds-surface-3)',
                   background: picked === e.id ? meta.color : 'transparent',
@@ -121,11 +121,11 @@ function EntityPickerStep({ meta, onBack, onConfirm }: { meta: WidgetMeta; onBac
       </div>
 
       {/* Confirm button */}
-      <div className='px-5 pb-5 pt-2 shrink-0'>
+      <div className='px-4 pb-6 pt-2 shrink-0'>
         <button
           onClick={() => picked && onConfirm(picked)}
           disabled={!picked}
-          className='w-full flex h-14 items-center justify-center gap-2 rounded-full text-lg font-bold transition-all'
+          className='w-full flex h-14 items-center justify-center gap-2 rounded-full text-lg font-bold transition-colors'
           style={{
             background: picked ? 'var(--ds-tile-on)' : 'var(--ds-surface-2)',
             border: `1px solid ${picked ? 'var(--ds-tile-on)' : 'var(--ds-surface-3)'}`,
@@ -186,7 +186,7 @@ export function PreviewPanel({
             className='flex-1 flex flex-col items-center justify-center gap-4 text-center px-8'
           >
             <div
-              className='p-5 rounded-[var(--ds-radius-lg)]'
+              className='p-4 rounded-[var(--ds-radius-lg)]'
               style={{ background: 'var(--ds-surface-2)', border: '1px solid var(--ds-surface-3)' }}
             >
               <MousePointerClick size={30} className='text-[var(--ds-ink-muted)]' />
@@ -217,7 +217,7 @@ export function PreviewPanel({
                     le cadre, qui rogne, elle passait par-dessus le coin de la
                     card — sur l'aspirateur, elle recouvrait la batterie. */}
                 <div className='relative shrink-0' style={{ width: dims.displayW }}>
-                  <span className='absolute -top-6 right-0 px-2 py-0.5 rounded-full text-[10px] font-medium text-[var(--ds-ink-muted)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'>
+                  <span className='absolute -top-6 right-0 px-2 py-1 rounded-full text-xs font-medium text-[var(--ds-ink-muted)] bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)]'>
                     {t('layout.preview')}
                   </span>
                   <div
@@ -261,8 +261,8 @@ export function PreviewPanel({
 
             {/* ── Widget info ─────────────────────────────────────── */}
             <div className='px-6 pt-2 shrink-0 space-y-2'>
-              <div className='flex items-center gap-2.5'>
-                <h3 className='text-[var(--ds-ink)] font-bold text-[26px] truncate'>{t(meta.label)}</h3>
+              <div className='flex items-center gap-2'>
+                <h3 className='text-[var(--ds-ink)] font-bold text-[1.625rem] truncate'>{t(meta.label)}</h3>
                 {catalogEntry && (
                   <span className='shrink-0 rounded-full bg-[var(--ds-surface-3)] px-3 py-1 text-[var(--ds-ink-muted)] text-sm font-semibold'>
                     {catalogEntry.lg.w}×{catalogEntry.lg.h}

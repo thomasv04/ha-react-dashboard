@@ -28,7 +28,7 @@ const setup = () => {
   const onPlay = vi.fn();
   const onPlayerChange = vi.fn();
   const onClose = vi.fn();
-  render(
+  const { unmount } = render(
     <MusicActions
       item={ALBUM}
       player='media_player.salon_2'
@@ -38,7 +38,7 @@ const setup = () => {
       onClose={onClose}
     />
   );
-  return { onPlay, onPlayerChange, onClose };
+  return { onPlay, onPlayerChange, onClose, unmount };
 };
 
 describe('MusicActions', () => {
@@ -63,5 +63,27 @@ describe('MusicActions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Chambre/ }));
     expect(onPlayerChange).toHaveBeenCalledWith('media_player.chambre');
     expect(onPlay).toHaveBeenCalledWith(ALBUM, 'play', 'media_player.chambre');
+  });
+
+  it('garde le focus, même en changeant de vue, et Échap ne ferme qu’elle', () => {
+    const opener = document.body.appendChild(document.createElement('button'));
+    opener.focus();
+    const outside = vi.fn();
+    window.addEventListener('keydown', outside);
+    const { onClose, unmount } = setup();
+    expect(screen.getByRole('dialog')).toHaveFocus();
+
+    const playOn = screen.getByRole('button', { name: /widgets\.music\.playOn/ });
+    playOn.focus();
+    fireEvent.click(playOn);
+    expect(screen.getByRole('dialog')).toHaveFocus();
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(outside).not.toHaveBeenCalled();
+    unmount();
+    expect(opener).toHaveFocus();
+    window.removeEventListener('keydown', outside);
+    opener.remove();
   });
 });

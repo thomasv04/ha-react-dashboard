@@ -52,7 +52,7 @@ export function SoundTab({ widgetType, soundOverrides, onChange }: SoundTabProps
 
   if (!actions || actions.length === 0) {
     return (
-      <div className='flex flex-col items-center justify-center py-10 text-[var(--ds-ink-muted)] text-sm'>
+      <div className='flex flex-col items-center justify-center py-12 text-[var(--ds-ink-muted)] text-sm'>
         <VolumeX size={24} className='mb-2 opacity-50' />
         <p>{t('layout.soundTab.noActions')}</p>
       </div>
@@ -133,7 +133,7 @@ function SoundActionRow({
         disabled={resolved === 'none'}
         className={cn(
           ROUND,
-          'size-11 transition-all',
+          'size-11 transition-[color,background-color,transform]',
           resolved === 'none'
             ? 'cursor-not-allowed text-[var(--ds-ink-muted)] opacity-40'
             : playing

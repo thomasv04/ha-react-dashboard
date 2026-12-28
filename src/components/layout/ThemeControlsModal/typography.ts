@@ -10,4 +10,4 @@ export const SECTION_HEADING = 'text-[var(--ds-ink)] text-xl font-semibold';
 export const FIELD_LABEL = 'text-[var(--ds-ink-muted)] text-sm font-semibold';
 
 /** Un groupe de réglages : un bloc arrondi sur le fond de la feuille. */
-export const SETTINGS_CARD = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-5';
+export const SETTINGS_CARD = 'rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4';

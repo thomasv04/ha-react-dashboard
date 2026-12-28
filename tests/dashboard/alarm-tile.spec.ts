@@ -44,9 +44,9 @@ async function expectUsable(page: Page, id: string, modes: number) {
     expect(box.x + box.width, `${id} : ${name} à droite`).toBeLessThanOrEqual(cell.x + cell.width);
     expect(box.y, `${id} : ${name} en haut`).toBeGreaterThanOrEqual(cell.y);
     expect(box.y + box.height, `${id} : ${name} en bas`).toBeLessThanOrEqual(cell.y + cell.height);
-    // Assez large pour le doigt, icône comprise.
-    expect(box.width, `${id} : largeur de ${name}`).toBeGreaterThanOrEqual(24);
-    expect(box.height, `${id} : hauteur de ${name}`).toBeGreaterThanOrEqual(40);
+    // Assez grand pour le doigt.
+    expect(box.width, `${id} : largeur de ${name}`).toBeGreaterThanOrEqual(43.5);
+    expect(box.height, `${id} : hauteur de ${name}`).toBeGreaterThanOrEqual(43.5);
   }
   // Ni le nom ni l'état ne chevauchent les modes, et rien ne dépasse de la card.
   const state = (await tile.getByText('Désarmé', { exact: true }).boundingBox())!;

@@ -15,6 +15,7 @@ import { useHaUrl } from '@/hooks/useHaUrl';
 import { useNow } from '@/hooks/useNow';
 import { interpolatePosition, isMediaOff } from '@/lib/media-player';
 import { useAutoMassPlayer } from '@/hooks/useMusicAssistant';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 interface PlayerProps {
   name: string;
@@ -56,7 +57,7 @@ function Controls({
   // Carte étroite (téléphone) : précédent et suivant s'effacent, sinon le nom tombait à trois lettres.
   const side = cn(
     'touch-target flex shrink-0 items-center justify-center rounded-full',
-    big ? 'size-12' : 'size-10 @max-[380px]/media:hidden'
+    big ? 'size-12' : 'size-11 @max-[23.75rem]/media:hidden'
   );
   return (
     <div className='flex shrink-0 items-center gap-2' onClick={e => e.stopPropagation()}>
@@ -72,6 +73,7 @@ function Controls({
         {isPlaying ? (
           <Pause size={big ? 26 : 20} fill='currentColor' />
         ) : (
+          // Correction optique : le triangle paraît décalé à gauche.
           <Play size={big ? 26 : 20} fill='currentColor' className='ml-0.5' />
         )}
       </button>
@@ -88,7 +90,7 @@ function Progress({ progress, duration }: { progress: number; duration: number }
   return (
     <div aria-hidden='true' className='h-1.5 shrink-0 overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'>
       <div
-        className='h-full rounded-[var(--ds-radius-pill)] bg-[var(--ds-ink)] transition-[width] duration-1000'
+        className='h-full rounded-[var(--ds-radius-pill)] bg-[var(--ds-ink)] transition-[width] duration-1000 ease-linear'
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -117,7 +119,7 @@ function TrackInfo({ name, title, artist, isOff }: Pick<PlayerProps, 'name' | 't
   const { t } = useI18n();
   return (
     <div className='min-w-0'>
-      <div className='truncate text-[17px] font-semibold leading-tight'>{isOff ? name : title || t('widgets.media_player.idle')}</div>
+      <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{isOff ? name : title || t('widgets.media_player.idle')}</div>
       <div className='truncate text-sm text-[var(--ds-ink-muted)]'>
         {isOff ? t('widgets.media_player.off') : [artist, name].filter(Boolean).join(' · ')}
       </div>
@@ -129,7 +131,7 @@ function TrackInfo({ name, title, artist, isOff }: Pick<PlayerProps, 'name' | 't
 function CompactLayout(p: PlayerProps) {
   return (
     <div className='flex h-full items-center gap-3 px-4'>
-      <Cover cover={p.cover} className='size-14 rounded-[var(--ds-radius-md)]' iconSize={22} />
+      <Cover cover={p.cover} className='size-14 @max-[13rem]/media:hidden rounded-[var(--ds-radius-md)]' iconSize={22} />
       <div className='min-w-0 flex-1'>
         <TrackInfo {...p} />
       </div>
@@ -143,7 +145,7 @@ function HorizontalLayout(p: PlayerProps) {
   return (
     <div className='flex h-full flex-col justify-between gap-3 p-[var(--ds-space-4)]'>
       <div className='flex min-h-0 items-center gap-4'>
-        <Cover cover={p.cover} className='size-20 rounded-[var(--ds-radius-md)]' iconSize={30} />
+        <Cover cover={p.cover} className='size-20 @max-[13rem]/media:hidden rounded-[var(--ds-radius-md)]' iconSize={30} />
         <div className='min-w-0 flex-1'>
           <TrackInfo {...p} />
         </div>
@@ -208,11 +210,7 @@ export function MediaPlayerCard() {
   }, 150);
 
   if (!entity) {
-    return (
-      <div className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-5'>
-        <span className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.media_player.notFound')}</span>
-      </div>
-    );
+    return <MissingEntity icon={Music} text={t('widgets.media_player.notFound')} />;
   }
 
   const state = entity.state as string;

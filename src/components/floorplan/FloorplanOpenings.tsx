@@ -58,9 +58,9 @@ type Kinds = Record<string, OpeningKind | 'none'>;
 
 function SectionTitle({ title, aside }: { title: string; aside?: string }) {
   return (
-    <div className='flex items-baseline justify-between gap-2 px-0.5'>
-      <span className='text-[10px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>{title}</span>
-      {aside && <span className='text-[10px] text-[var(--ds-ink-muted)]'>{aside}</span>}
+    <div className='flex items-baseline justify-between gap-2 px-1'>
+      <span className='text-xs font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>{title}</span>
+      {aside && <span className='text-xs text-[var(--ds-ink-muted)]'>{aside}</span>}
     </div>
   );
 }
@@ -107,7 +107,7 @@ export function OpeningsTab({
           {suggested.length > 0 && (
             <button
               onClick={() => onLink(suggested)}
-              className='flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'
+              className='flex items-center justify-center gap-2 min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'
             >
               <Link2 size={12} />
               {t(suggested.length > 1 ? 'layout.floorplan.openingLinkSuggestedPlural' : 'layout.floorplan.openingLinkSuggested', {
@@ -127,15 +127,15 @@ export function OpeningsTab({
                 onClick={() => onSelect(opening.id)}
                 aria-pressed={selected === opening.id}
                 className={cn(
-                  'grid grid-cols-[0.875rem_minmax(0,1fr)_auto] gap-x-2 items-center px-2 py-1.5 rounded-lg text-left transition-colors',
+                  'grid grid-cols-[0.875rem_minmax(0,1fr)_auto] gap-x-2 items-center px-2 py-2 rounded-lg text-left transition-colors',
                   selected === opening.id ? 'bg-[var(--ds-surface-3)] ring-1 ring-amber-400/45' : 'bg-[var(--ds-surface-2)]'
                 )}
               >
-                <Icon size={13} className='row-span-2 self-start mt-0.5 text-[var(--ds-ink-muted)]' />
+                <Icon size={13} className='row-span-2 self-start mt-1 text-[var(--ds-ink-muted)]' />
                 <span className='truncate text-xs text-[var(--ds-ink)]'>{openingLabel(opening, model.families)}</span>
                 {entity ? (
                   <span
-                    className={cn('flex items-center gap-1 text-[10px]', open ? 'text-[var(--ds-good)]' : 'text-[var(--ds-ink-muted)]')}
+                    className={cn('flex items-center gap-1 text-xs', open ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]')}
                   >
                     <span
                       className={cn(
@@ -150,8 +150,8 @@ export function OpeningsTab({
                 )}
                 <span
                   className={cn(
-                    'col-span-2 truncate text-[11px]',
-                    entity ? 'text-[var(--ds-ink-muted)]' : proposal ? 'text-[var(--ds-accent)]' : 'text-[var(--ds-warm-light)]'
+                    'col-span-2 truncate text-xs',
+                    entity ? 'text-[var(--ds-ink-muted)]' : proposal ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-warm-text)]'
                   )}
                 >
                   {entity
@@ -169,8 +169,8 @@ export function OpeningsTab({
       )}
       <Types families={model.families} kinds={kinds} onKinds={onKinds} initiallyOpen={!typed.length} />
       {model.unnamed > 0 && (
-        <p className='flex items-start gap-1.5 px-2 py-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] border border-[var(--ds-warm-light)] text-[11px] leading-snug text-[var(--ds-warm-light)]'>
-          <TriangleAlert size={12} className='shrink-0 mt-0.5' />
+        <p className='flex items-start gap-2 px-2 py-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] border border-[var(--ds-warm-light)] text-xs leading-snug text-[var(--ds-warm-text)]'>
+          <TriangleAlert size={12} className='shrink-0 mt-1' />
           {t(model.unnamed > 1 ? 'layout.floorplan.openingUnnamedPlural' : 'layout.floorplan.openingUnnamed', { count: model.unnamed })}
         </p>
       )}
@@ -205,11 +205,11 @@ function Types({
       <button
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className='flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-left'
+        className='flex items-center gap-2 px-2 py-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-left'
       >
         <Chevron size={13} className='shrink-0 text-[var(--ds-ink-muted)]' />
         <span className='text-xs font-medium text-[var(--ds-ink)] whitespace-nowrap'>{t('layout.floorplan.openingTypes')}</span>
-        <span className='ml-auto min-w-0 truncate text-[10px] text-[var(--ds-ink-muted)]'>
+        <span className='ml-auto min-w-0 truncate text-xs text-[var(--ds-ink-muted)]'>
           {t(families.length > 1 ? 'layout.floorplan.openingFamiliesPlural' : 'layout.floorplan.openingFamilies', {
             count: families.length,
           })}
@@ -222,23 +222,23 @@ function Types({
           return (
             <div
               key={kind}
-              className='grid grid-cols-[5.25rem_minmax(0,1fr)] gap-1.5 p-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)]'
+              className='grid grid-cols-[5.25rem_minmax(0,1fr)] gap-2 p-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)]'
             >
-              <span className='flex items-start gap-1 pt-0.5 text-[11px] leading-tight text-[var(--ds-ink-muted)]'>
+              <span className='flex items-start gap-1 pt-1 text-xs leading-tight text-[var(--ds-ink-muted)]'>
                 <Icon size={12} className='shrink-0' /> {t(`layout.floorplan.openingKinds.${kind}`)}
               </span>
               <div className='flex flex-wrap items-start gap-1 min-w-0'>
                 {members.map(f => (
                   <span
                     key={f.name}
-                    className='inline-flex items-center gap-1 max-w-full pl-2 pr-1 py-0.5 rounded-full bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] text-[11px] text-[var(--ds-ink)]'
+                    className='inline-flex items-center gap-1 max-w-full pl-2 pr-1 py-1 rounded-full bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] text-xs text-[var(--ds-ink)]'
                   >
                     <span className='truncate'>{f.name}</span>
-                    {f.count > 1 && <span className='text-[10px] text-[var(--ds-ink-muted)]'>×{f.count}</span>}
+                    {f.count > 1 && <span className='text-xs text-[var(--ds-ink-muted)]'>×{f.count}</span>}
                     {!(f.name in kinds) && (
                       <span
                         title={t('layout.floorplan.openingAutoHint')}
-                        className='px-1 rounded border border-[var(--ds-accent)] text-[9px] leading-3 text-[var(--ds-accent)]'
+                        className='px-1 rounded border border-[var(--ds-accent)] text-xs leading-3 text-[var(--ds-accent-text)]'
                       >
                         {t('layout.floorplan.openingAuto')}
                       </span>
@@ -259,7 +259,7 @@ function Types({
                   aria-label={t('layout.floorplan.openingAddFamily')}
                   title={t('layout.floorplan.openingAddFamily')}
                   className={cn(
-                    'px-1.5 py-0.5 rounded-full border border-dashed text-[11px]',
+                    'px-2 py-1 rounded-full border border-dashed text-xs',
                     adding === kind
                       ? 'border-[var(--ds-accent)] bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                       : 'border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -307,22 +307,20 @@ function FamilyPicker({
     { title: t('layout.floorplan.openingOthers'), items: candidates.filter(f => !f.inWall && !familyKind(f.name, kinds)) },
   ].filter(g => g.items.length);
   return (
-    <div className='col-span-2 flex flex-col gap-0.5 p-1 rounded-[var(--ds-radius-sm)] bg-black/25 border border-[var(--ds-surface-3)]'>
-      <label className='flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
+    <div className='col-span-2 flex flex-col gap-2 p-1 rounded-[var(--ds-radius-sm)] bg-black/25 border border-[var(--ds-surface-3)]'>
+      <label className='flex items-center gap-2 px-2 py-1 rounded-md bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
         <Search size={12} className='shrink-0' />
         <input
           autoFocus
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder={t('layout.floorplan.openingSearch')}
-          className='w-full min-w-0 bg-transparent text-[11px] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none'
+          className='w-full min-w-0 bg-transparent text-xs text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none'
         />
       </label>
       {groups.map(group => (
         <div key={group.title} className='flex flex-col'>
-          <span className='px-2 pt-1.5 pb-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
-            {group.title}
-          </span>
+          <span className='px-2 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>{group.title}</span>
           {group.items.map(f => {
             const current = familyKind(f.name, kinds);
             return (
@@ -331,8 +329,8 @@ function FamilyPicker({
                 onClick={() => onPick(f.name)}
                 className='flex items-baseline justify-between gap-2 px-2 py-1 rounded-md text-left'
               >
-                <span className='truncate text-[11px] text-[var(--ds-ink)]'>{f.name}</span>
-                <span className='shrink-0 text-[10px] text-[var(--ds-ink-muted)]'>
+                <span className='truncate text-xs text-[var(--ds-ink)]'>{f.name}</span>
+                <span className='shrink-0 text-xs text-[var(--ds-ink-muted)]'>
                   {current && `${t(`layout.floorplan.openingKindsShort.${current}`)} · `}×{f.count} ·{' '}
                   {t('layout.floorplan.openingSize', { w: f.size[0], h: f.size[1] })}
                 </span>
@@ -341,7 +339,7 @@ function FamilyPicker({
           })}
         </div>
       ))}
-      {!groups.length && <span className='px-2 py-1.5 text-[11px] text-[var(--ds-ink-muted)]'>{t('layout.floorplan.openingNone')}</span>}
+      {!groups.length && <span className='px-2 py-2 text-xs text-[var(--ds-ink-muted)]'>{t('layout.floorplan.openingNone')}</span>}
     </div>
   );
 }
@@ -398,7 +396,7 @@ export function OpeningPopover({
       aria-pressed={!!link[key]}
       title={hint}
       className={cn(
-        'flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
+        'flex items-center gap-2 px-2 py-2 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
         link[key]
           ? 'bg-[var(--ds-surface-3)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
           : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
@@ -439,17 +437,18 @@ export function OpeningPopover({
       {kind && kind !== 'shutter' && kind !== 'garage' && extra('shutter', 'cover', t('layout.floorplan.openingShutter'))}
       {kind && kind !== 'shutter' && kind !== 'window' && extra('lock', 'lock', t('layout.floorplan.openingLock'))}
       {count > 1 && (
-        <p className='px-1 text-[10px] leading-snug text-[var(--ds-ink-muted)]'>
+        <p className='px-1 text-xs leading-snug text-[var(--ds-ink-muted)]'>
           {t('layout.floorplan.openingFamilyWide', { name: family, count })}
         </p>
       )}
       {single && (
-        <p className='flex items-start gap-1.5 px-1 text-[10px] leading-snug text-[var(--ds-warm-light)]'>
+        <p className='flex items-start gap-2 px-1 text-xs leading-snug text-[var(--ds-warm-text)]'>
+          {/* Correction optique : l'icône descend au milieu de la première ligne. */}
           <TriangleAlert size={11} className='shrink-0 mt-px' />
           {t('layout.floorplan.openingSingle')}
         </p>
       )}
-      <div className='flex flex-wrap items-center gap-1.5'>
+      <div className='flex flex-wrap items-center gap-2'>
         {kind !== 'shutter' &&
           kind !== 'garage' &&
           toggle('flip', ArrowLeftRight, t('layout.floorplan.openingFlip'), t('layout.floorplan.openingFlipHint'))}
@@ -460,7 +459,7 @@ export function OpeningPopover({
             onClick={onUnlink}
             title={t('layout.floorplan.openingUnlink')}
             aria-label={t('layout.floorplan.openingUnlink')}
-            className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert)]'
+            className='p-2 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert-text)]'
           >
             <Unlink size={13} />
           </button>
@@ -468,7 +467,7 @@ export function OpeningPopover({
         <button
           onClick={onSave}
           disabled={!link.entityId || !kind}
-          className='ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
+          className='ml-auto flex items-center gap-2 min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-accent)] text-[var(--ds-accent-ink)] disabled:opacity-40'
         >
           <Link2 size={12} /> {t('layout.floorplan.openingLink')}
         </button>

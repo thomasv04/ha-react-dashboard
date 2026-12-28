@@ -94,8 +94,13 @@ export function CoverSectionsCard() {
         />
       ))}
       {(!inline || !sections.length) && allBlock && (
-        // Aligné sur les volets quand les titres de section sont à gauche (w-44 + gap-5).
-        <div className={cn(sections.length > 0 && '@2xl:pl-[12.25rem]', separator === 'line' && sections.length > 0 && 'pt-4')}>
+        // Aligné sur les volets quand les titres de section sont à gauche (w-44 + gap-6).
+        <div
+          className={cn(
+            sections.length > 0 && '@2xl:ml-auto @2xl:w-[calc(100%-12.5rem)]',
+            separator === 'line' && sections.length > 0 && 'pt-4'
+          )}
+        >
           {allBlock}
         </div>
       )}
@@ -119,7 +124,7 @@ function SectionRow({
   extra?: ReactNode;
 }) {
   return (
-    <section className={cn('flex flex-col gap-3 @2xl:flex-row @2xl:items-start @2xl:gap-5', padded && 'py-4 first:pt-0 last:pb-0')}>
+    <section className={cn('flex flex-col gap-3 @2xl:flex-row @2xl:items-start @2xl:gap-6', padded && 'py-4 first:pt-0 last:pb-0')}>
       <SectionHeader section={section} onCommand={onCommand} />
       <div className='@container/tiles min-w-0 flex-1'>
         <div className='grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3' style={{ gridTemplateColumns }}>
@@ -199,7 +204,7 @@ function CoverTile({ entityId, stacked }: { entityId: string; stacked: boolean }
   if (!entity) {
     return (
       <div className='flex min-h-[132px] items-center rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4'>
-        <CardPlaceholder icon={Blinds} text={t('widgets.cover.notFound')} />
+        <CardPlaceholder icon={Blinds} text={t('widgets.cover.notFound')} hint={t('common.missingEntityHint')} />
       </div>
     );
   }
@@ -261,7 +266,7 @@ function CoverTile({ entityId, stacked }: { entityId: string; stacked: boolean }
   return (
     <div className='flex min-w-0 flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4'>
       <div className='min-w-0'>
-        <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>
+        <span className='block truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>
         <span className={cn('block truncate text-sm', isOpen ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
           {stateWithPosition}
         </span>
@@ -302,7 +307,7 @@ function AllCoversBlock({
       className={cn('flex min-w-0 flex-col justify-between gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4', className)}
     >
       <div className='flex items-baseline justify-between gap-3'>
-        <span className='truncate text-[17px] font-semibold'>{title}</span>
+        <span className='truncate text-[1.0625rem] font-semibold'>{title}</span>
         <span className='shrink-0 text-sm text-[var(--ds-ink-muted)]'>
           {t('widgets.cover_sections.openCount', { open, total: entityIds.length })}
         </span>

@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { DURATION_FAST, EASE_OUT } from '@/lib/motion-tokens';
 import { X } from 'lucide-react';
 import { useToast, type Toast, type ToastAction } from '@/context/ToastContext';
 import { cn } from '@/lib/utils';
@@ -27,19 +28,19 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
       initial={{ opacity: 0, y: -16, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92, y: -8 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+      transition={{ duration: DURATION_FAST, ease: EASE_OUT }}
       role='status'
       // Le gabarit des feuilles Echo, comme les modales : fond de feuille, grands coins, cibles au doigt.
-      className='w-full max-w-md rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet)] p-5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
+      className='w-full max-w-md rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet)] p-4 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
     >
       <div className='flex items-start gap-4'>
         {/* Icon */}
-        {toast.icon && <div className='flex-shrink-0 mt-0.5 text-[var(--ds-ink)]'>{toast.icon}</div>}
+        {toast.icon && <div className='flex-shrink-0 mt-1 text-[var(--ds-ink)]'>{toast.icon}</div>}
 
         {/* Body */}
         <div className='flex-1 min-w-0'>
-          <p className='pt-1 text-[17px] font-semibold leading-snug'>{toast.title}</p>
-          {toast.description && <p className='mt-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{toast.description}</p>}
+          <p className='pt-1 text-[1.0625rem] font-semibold leading-snug'>{toast.title}</p>
+          {toast.description && <p className='mt-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{toast.description}</p>}
 
           {/* Progress bar for auto-dismiss */}
           {!toast.persistent && (
@@ -64,7 +65,7 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
                     action.onClick();
                     onDismiss();
                   }}
-                  className={cn('h-11 rounded-full px-5 text-[15px] font-semibold', variantClass[action.variant ?? 'default'])}
+                  className={cn('h-11 rounded-full px-4 text-[0.9375rem] font-semibold', variantClass[action.variant ?? 'default'])}
                 >
                   {action.label}
                 </button>

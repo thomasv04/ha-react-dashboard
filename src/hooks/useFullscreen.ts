@@ -8,16 +8,21 @@ import { useEffect, useRef, useState } from 'react';
 export function useFullscreen<T extends HTMLElement>({ landscape = false }: { landscape?: boolean } = {}) {
   const [full, setFull] = useState(false);
   const boxRef = useRef<T>(null);
+  const wanted = useRef(false);
   const enterFull = async () => {
+    wanted.current = true;
     setFull(true);
     try {
       await boxRef.current?.requestFullscreen?.();
+      // Sortie demandée pendant que le navigateur entrait en plein écran.
+      if (!wanted.current) return exitFull();
       if (landscape) await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('landscape');
     } catch {
       /* refusé ou non pris en charge : la feuille de style prend le relais */
     }
   };
   const exitFull = () => {
+    wanted.current = false;
     setFull(false);
     if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
   };
@@ -33,8 +38,7 @@ export function useFullscreen<T extends HTMLElement>({ landscape = false }: { la
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.stopImmediatePropagation();
-      setFull(false);
-      if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+      exitFull();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);

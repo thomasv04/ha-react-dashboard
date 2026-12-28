@@ -9,6 +9,7 @@ import { EntityPicker } from '@/components/layout/WidgetEditModal/EntityPicker';
 import { IconPicker } from '@/components/layout/WidgetPickers';
 import { cn, clamp } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { readableInk } from '@/lib/accent';
 import { copyText } from '@/lib/clipboard';
 import { genId } from './block-meta';
 import type { ButtonBlock, ButtonRowBlock, InlineButton, CoverRowBlock, SectionHeaderBlock, WidgetBlock } from '@/types/custom-panel';
@@ -105,7 +106,7 @@ export function ServicePicker({
             />
           </div>
         </div>
-        <div className='space-y-0.5 overflow-y-auto px-2 pb-2' style={{ maxHeight: 260 }}>
+        <div className='space-y-1 overflow-y-auto px-2 pb-2' style={{ maxHeight: 260 }}>
           {filtered.map(p => {
             const isActive = p.domain === domain && p.service === service;
             return (
@@ -205,7 +206,7 @@ export function PanelRefBadge({ panelId }: { panelId: string }) {
   return (
     <div className='flex min-h-[64px] items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4'>
       <div className='min-w-0 flex-1'>
-        <p className='text-[17px] font-semibold'>{t('layout.customPanel.refBadgeTitle')}</p>
+        <p className='text-[1.0625rem] font-semibold'>{t('layout.customPanel.refBadgeTitle')}</p>
         <p className='truncate font-mono text-sm text-[var(--ds-ink-muted)]'>{ref}</p>
       </div>
       <button onClick={copy} title={t('common.copy')} aria-label={t('common.copy')} className={cn(ROUND, 'bg-[var(--ds-surface-3)]')}>
@@ -461,12 +462,12 @@ export function SectionHeaderBlockForm({ block, onChange }: { block: SectionHead
 
 // ── Widget block ──────────────────────────────────────────────────────────────
 
-/** Pastille de couleur du manifeste, icône blanche : les apps du lanceur. */
+/** Pastille de couleur du manifeste, comme les apps du lanceur : icône blanche ou foncée, selon ce qui s'y lit. */
 function WidgetIcon({ meta, size = 'size-9' }: { meta: (typeof WIDGET_META)[number]; size?: string }) {
   return (
     <span
-      className={cn(size, 'flex shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] text-white')}
-      style={{ background: meta.color }}
+      className={cn(size, 'flex shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)]')}
+      style={{ background: meta.color, color: readableInk(meta.color) }}
     >
       <meta.icon size={18} />
     </span>
@@ -547,7 +548,7 @@ function WidgetTypeField({ value, onChange }: { value: string; onChange: (v: str
                     close();
                   }}
                   className={cn(
-                    'flex min-h-[56px] items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-2.5 text-left',
+                    'flex min-h-[56px] items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 text-left',
                     meta.type === value && 'ring-2 ring-[var(--ds-accent)]'
                   )}
                 >

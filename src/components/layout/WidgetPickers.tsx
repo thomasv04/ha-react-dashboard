@@ -35,7 +35,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
     triggerRef,
     dropRef: dropdownRef,
     dropStyle,
-  } = useDropdownPortal<HTMLDivElement>({ minWidth: 320 });
+  } = useDropdownPortal<HTMLButtonElement>({ minWidth: 320 });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch custom icons when opening on the custom tab
@@ -97,9 +97,9 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
   }, [allNames, search]);
 
   // Virtual scroll state for icon grid
-  const COLS = 6;
-  const ROW_H = 60; // px per row
-  const GRID_H = 240; // visible viewport height
+  const COLS = 4;
+  const ROW_H = 64; // px per row, écart de 8 px compris
+  const GRID_H = 192; // trois rangées : le menu entier tient dans la place qu'il se réserve
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
 
@@ -120,11 +120,15 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
   const isCustom = isCustomIcon(value);
 
   return (
-    <div ref={triggerRef}>
+    <div>
       {/* Même gabarit que le sélecteur d'entité : les deux se côtoient dans les formulaires. */}
       {label && <label className='mb-2 block text-sm font-semibold text-[var(--ds-ink-muted)]'>{label}</label>}
-      <div
-        className='flex h-12 cursor-pointer items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 transition-colors'
+      <button
+        ref={triggerRef}
+        type='button'
+        aria-expanded={open}
+        aria-label={`${label || t('layout.iconChoose')} : ${isCustom ? t('layout.iconCustom') : value || '—'}`}
+        className='flex h-12 w-full items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 text-left'
         onClick={handleToggle}
       >
         {SelectedIcon ? (
@@ -143,7 +147,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
         ) : (
           <ChevronDown size={18} className='text-[var(--ds-ink-muted)]' />
         )}
-      </div>
+      </button>
 
       {open &&
         createPortal(
@@ -164,7 +168,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
             <div className='flex border-b border-[var(--ds-surface-3)]'>
               <button
                 onClick={() => setTab('lucide')}
-                className={`flex-1 px-3 py-2 text-xs font-medium transition-colors ${
+                className={`min-h-11 flex-1 px-3 py-2 text-xs font-medium transition-colors ${
                   tab === 'lucide' ? 'text-[var(--ds-accent-text)] border-b-2 border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
                 }`}
               >
@@ -172,7 +176,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
               </button>
               <button
                 onClick={() => setTab('custom')}
-                className={`flex-1 px-3 py-2 text-xs font-medium transition-colors ${
+                className={`min-h-11 flex-1 px-3 py-2 text-xs font-medium transition-colors ${
                   tab === 'custom' ? 'text-[var(--ds-accent-text)] border-b-2 border-[var(--ds-accent)]' : 'text-[var(--ds-ink-muted)]'
                 }`}
               >
@@ -184,7 +188,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
               <>
                 {/* Search */}
                 <div className='sticky top-0 p-2 border-b border-[var(--ds-surface-3)]' style={{ background: 'var(--ds-surface-1)' }}>
-                  <div className='flex items-center gap-2 px-2 py-1.5 rounded-md bg-[var(--ds-surface-2)]'>
+                  <div className='flex min-h-11 items-center gap-2 rounded-md px-3 bg-[var(--ds-surface-2)]'>
                     <Search size={13} className='text-[var(--ds-ink-muted)]' />
                     <input
                       autoFocus
@@ -211,7 +215,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                     <div style={{ height: totalH, position: 'relative' }}>
                       <div style={{ position: 'absolute', top: firstVisible * ROW_H, left: 0, right: 0 }}>
                         {visibleRows.map((row, ri) => (
-                          <div key={firstVisible + ri} className='grid grid-cols-6 gap-1' style={{ height: ROW_H }}>
+                          <div key={firstVisible + ri} className='grid grid-cols-4 gap-2 pb-2' style={{ height: ROW_H }}>
                             {row.map(name => {
                               const Ico = resolveIcon(name);
                               if (!Ico) return null;
@@ -225,14 +229,14 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                                     setOpen(false);
                                     setSearch('');
                                   }}
-                                  className={`flex flex-col items-center justify-center p-2 rounded-[var(--ds-radius-sm)] transition-colors ${
+                                  className={`flex flex-col items-center justify-center px-1 rounded-[var(--ds-radius-sm)] transition-colors ${
                                     isActive
                                       ? 'bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'
                                       : 'text-[var(--ds-ink-muted)] border border-transparent'
                                   }`}
                                 >
                                   <Ico size={20} />
-                                  <span className='text-[8px] mt-1 truncate w-full text-center leading-tight'>{name}</span>
+                                  <span className='text-xs mt-1 truncate w-full text-center leading-tight'>{name}</span>
                                 </button>
                               );
                             })}
@@ -251,7 +255,7 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  className='flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-all disabled:opacity-40'
+                  className='flex items-center justify-center gap-2 w-full min-h-11 px-3 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-colors disabled:opacity-40'
                 >
                   <Upload size={13} />
                   {uploading ? t('layout.iconUploading') : t('layout.uploadIcon')}
@@ -268,40 +272,37 @@ export function IconPicker({ value, onChange, label }: { value: string; onChange
 
                 {/* Custom icons grid */}
                 <div className='overflow-y-auto' style={{ maxHeight: 200 }}>
-                  <div className='grid grid-cols-5 gap-1'>
+                  <div className='grid grid-cols-2 gap-2'>
                     {customIcons.map(icon => {
                       const iconValue = `custom:${icon.url}`;
                       const isActive = value === iconValue;
                       return (
-                        <div key={icon.filename} className='relative'>
+                        <div key={icon.filename} className='flex min-w-0 items-center gap-2'>
                           <button
                             title={icon.originalName}
                             onClick={() => {
                               onChange(iconValue);
                               setOpen(false);
                             }}
-                            className={`flex flex-col items-center justify-center p-2 rounded-[var(--ds-radius-sm)] transition-colors w-full ${
+                            className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[var(--ds-radius-sm)] px-2 ${
                               isActive
                                 ? 'bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'
                                 : 'border border-transparent'
                             }`}
                           >
-                            <img src={assetUrl(icon.url)} alt={icon.originalName} className='w-6 h-6 object-contain' />
-                            <span className='text-[7px] mt-1 truncate w-full text-center text-[var(--ds-ink-muted)] leading-tight'>
+                            <img src={assetUrl(icon.url)} alt='' className='size-6 shrink-0 object-contain' />
+                            <span className={cn('truncate text-xs', !isActive && 'text-[var(--ds-ink-muted)]')}>
                               {icon.originalName.replace(/\.[^.]+$/, '')}
                             </span>
                           </button>
                           <button
-                            onClick={e => {
-                              e.stopPropagation();
-                              handleDeleteIcon(icon.filename);
-                            }}
+                            onClick={() => handleDeleteIcon(icon.filename)}
                             // Toujours visible : au doigt et au clavier, le survol n'existe pas.
-                            className='absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert-text)]'
+                            className='flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-alert-text)]'
                             aria-label={`${t('common.delete')} : ${icon.originalName}`}
                             title={t('common.delete')}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={16} />
                           </button>
                         </div>
                       );
@@ -350,7 +351,7 @@ export function GradientPicker({ value, onChange, label }: { value: string; onCh
         type='button'
         onClick={toggle}
         aria-expanded={open}
-        className='flex h-12 w-full items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] pl-2.5 pr-4 text-left'
+        className='flex h-12 w-full items-center gap-3 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] pl-2 pr-4 text-left'
       >
         <span
           className='size-7 shrink-0 rounded-[var(--ds-radius-sm)]'

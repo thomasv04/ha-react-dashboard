@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { Workflow, Clock } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useRelativeTime, JUST_NOW } from '@/hooks/useRelativeTime';
 import { useHass } from '@hakit/core';
@@ -11,11 +10,13 @@ import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { cn } from '@/lib/utils';
 import { resolveIcon, isCustomIcon, getCustomIconUrl } from '@/lib/lucide-icon-map';
 import type { AutomationCardConfig } from '@/types/widget-configs';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useI18n } from '@/i18n';
 import { useGroupEmbedded } from '@/components/cards/GroupCard/GroupCard';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { friendlyName } from '@/lib/ha-service';
 import { SwitchTrack } from '@/components/ds/Switch';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 export function AutomationCard() {
   const { t } = useI18n();
@@ -36,14 +37,15 @@ export function AutomationCard() {
   const timeEntity = useSafeEntity(timeEntityId ?? '');
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Workflow} text={t('widgets.automation.notFound')} compact={size.compact} />
-      </div>
-    );
+    return <MissingEntity icon={Workflow} text={t('widgets.automation.notFound')} />;
   }
 
   const isOn = entity.state === 'on';
+  const stateText = isMissingState(entity.state)
+    ? readableState(entity.state, t)
+    : isOn
+      ? t('widgets.automation.active')
+      : t('widgets.automation.inactive');
   const name = config?.name ?? friendlyName(entity) ?? entityId;
 
   // Seule information qui manquait vraiment sur une automatisation : quand
@@ -108,10 +110,10 @@ export function AutomationCard() {
           )}
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
-          {!hideTitle && <span className='truncate text-[17px] font-semibold leading-tight'>{name}</span>}
-          <span className='flex min-w-0 items-center gap-1.5 text-sm text-[var(--ds-ink-muted)]'>
+          {!hideTitle && <span className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>}
+          <span className='flex min-w-0 items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
             {size.compact ? (
-              <span className='truncate'>{isOn ? t('widgets.automation.active') : t('widgets.automation.inactive')}</span>
+              <span className='truncate'>{stateText}</span>
             ) : (
               <>
                 {!config?.subtitle && <Clock size={13} aria-hidden='true' className='shrink-0' />}
@@ -125,7 +127,7 @@ export function AutomationCard() {
       {showTime && (
         <div className={cn('px-4 pb-4 text-[var(--ds-ink)]', embedded && 'px-0 pb-0')}>
           <p className='mb-2 text-sm font-medium'>{t('widgets.automation.triggerTime')}</p>
-          <div className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2.5'>
+          <div className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2'>
             <span className='grid size-11 shrink-0 place-items-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
               <Clock size={20} aria-hidden='true' />
             </span>

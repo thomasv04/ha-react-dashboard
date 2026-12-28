@@ -95,7 +95,7 @@ export function PhoneDoorbell({
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(7,9,12,0.45),transparent_25%,transparent_55%,var(--ds-ground))]'
         />
-        <span className='absolute left-4 top-[calc(env(safe-area-inset-top)+20px)] flex h-7 items-center gap-1.5 rounded-full bg-[rgba(7,9,12,0.66)] px-2.5 text-[13px] font-semibold text-white'>
+        <span className='absolute left-4 top-[calc(env(safe-area-inset-top)+20px)] flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[0.8125rem] font-semibold text-white'>
           <span aria-hidden='true' className='size-2 rounded-full bg-[#ff7b93]' />
           {t('layout.phone.cameras.live')}
         </span>
@@ -109,8 +109,8 @@ export function PhoneDoorbell({
         </button>
         <div className='absolute inset-x-5 bottom-6'>
           <p className='text-sm font-semibold text-[var(--ds-accent-text)]'>{name}</p>
-          <h1 className='mt-0.5 text-[30px] font-bold leading-tight'>{t('layout.phone.doorbell.title')}</h1>
-          <p className='mt-1.5 text-[15px] text-[var(--ds-ink-muted)]'>{formatTime(rangAt)}</p>
+          <h1 className='mt-1 text-[1.875rem] font-bold leading-tight'>{t('layout.phone.doorbell.title')}</h1>
+          <p className='mt-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{formatTime(rangAt)}</p>
         </div>
       </div>
 
@@ -125,20 +125,20 @@ export function PhoneDoorbell({
             <div className='flex w-full gap-3'>
               <button
                 onClick={() => setConfirming(false)}
-                className='h-12 flex-1 rounded-full bg-[var(--ds-surface-2)] text-[15px] font-semibold'
+                className='h-12 flex-1 rounded-full bg-[var(--ds-surface-2)] text-[0.9375rem] font-semibold'
               >
                 {t('common.cancel')}
               </button>
               <button
                 onClick={unlock}
-                className='h-12 flex-1 rounded-full bg-[var(--ds-good)] text-[15px] font-bold text-[var(--ds-good-ink)]'
+                className='h-12 flex-1 rounded-full bg-[var(--ds-good)] text-[0.9375rem] font-bold text-[var(--ds-good-ink)]'
               >
                 {t('layout.phone.doorbell.unlock')}
               </button>
             </div>
           </div>
         ) : (
-          <div className='flex flex-col gap-3.5'>
+          <div className='flex flex-col gap-4'>
             <div className='flex justify-around'>
               <CallButton label={t('layout.phone.doorbell.ignore')} className='bg-[var(--ds-alert-fill)] text-white' onClick={onClose}>
                 <X size={30} aria-hidden='true' />
@@ -154,7 +154,7 @@ export function PhoneDoorbell({
               )}
             </div>
             {lock && lockState && (
-              <p className='text-center text-[13px] text-[var(--ds-ink-muted)]'>
+              <p className='text-center text-[0.8125rem] text-[var(--ds-ink-muted)]'>
                 {lockState === 'locked'
                   ? t('layout.phone.doorbell.openHint', { name: lockName })
                   : t('layout.phone.doorbell.lockState', { name: lockName, state: t(`layout.phone.doorbell.lockStates.${lockState}`) })}
@@ -165,14 +165,14 @@ export function PhoneDoorbell({
 
         {passages.length > 0 && (
           <section>
-            <h2 className='mb-2 text-[13px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
+            <h2 className='mb-2 text-[0.8125rem] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
               {t('layout.phone.doorbell.passages')}
             </h2>
             <div className='flex gap-2'>
               {passages.map(e => {
                 const label = `${frigateWho(e) ?? frigateLabel(t, e.label)} · ${formatTime(new Date(e.start_time * 1000))}`;
                 return (
-                  <button key={e.id} onClick={() => onOpenEvent(e.id)} className='flex min-w-0 flex-1 flex-col gap-1.5 text-left'>
+                  <button key={e.id} onClick={() => onOpenEvent(e.id)} className='flex min-w-0 flex-1 flex-col gap-2 text-left'>
                     <img
                       src={resolve(frigateMedia(e.id, 'thumbnail.jpg'))}
                       alt=''

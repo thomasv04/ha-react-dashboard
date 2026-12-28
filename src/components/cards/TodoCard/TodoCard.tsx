@@ -103,7 +103,7 @@ export function TodoCard() {
       <div className='flex shrink-0 items-center gap-3'>
         <ListChecks size={22} aria-hidden='true' className='shrink-0 text-[var(--ds-accent-text)]' />
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{t('widgets.todo.remaining', { count: remaining })}</div>
         </div>
       </div>
@@ -138,7 +138,7 @@ export function TodoCard() {
                       >
                         {done && <Check size={14} strokeWidth={3} />}
                       </span>
-                      <span className={cn('min-w-0 flex-1 truncate text-[17px]', done && 'text-[var(--ds-ink-muted)] line-through')}>
+                      <span className={cn('min-w-0 flex-1 truncate text-[1.0625rem]', done && 'text-[var(--ds-ink-muted)] line-through')}>
                         {item.summary}
                       </span>
                     </button>
@@ -162,7 +162,7 @@ export function TodoCard() {
             onChange={e => setDraft(e.target.value)}
             onClick={e => e.stopPropagation()}
             placeholder={t('widgets.todo.addPlaceholder')}
-            className='h-11 min-w-0 flex-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-[15px] outline-none placeholder:text-[var(--ds-ink-muted)]'
+            className='h-11 min-w-0 flex-1 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-[0.9375rem] outline-none placeholder:text-[var(--ds-ink-muted)]'
           />
           <button
             type='submit'

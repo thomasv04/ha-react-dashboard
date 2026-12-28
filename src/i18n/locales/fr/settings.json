@@ -139,6 +139,7 @@
     "languageLabel": "Langue de l'interface",
     "overridesTitle": "Traductions personnalisées",
     "overridesDescription": "Remplacez des clés de traduction spécifiques par votre propre texte.",
+    "overridesCount": "Traductions personnalisées actives : {value}",
     "searchPlaceholder": "Rechercher des traductions...",
     "keyColumn": "Clé",
     "defaultColumn": "Défaut",

@@ -55,7 +55,7 @@ function ReplayButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className='mt-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors'
+      className='mt-3 px-3 py-2 rounded-lg text-xs font-medium bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors'
     >
       ↻ Rejouer
     </button>
@@ -286,7 +286,7 @@ export const ModalBottomSheet: Story = {
                   <p className='text-sm text-white/80 mb-4'>Modal Center — scale 0.94 + y 8 + fade</p>
                   <button
                     onClick={() => setModalOpen(false)}
-                    className='px-4 py-1.5 rounded-lg bg-white/10 text-xs text-white/70 hover:bg-white/20 transition-colors'
+                    className='px-4 py-2 rounded-lg bg-white/10 text-xs text-white/70 hover:bg-white/20 transition-colors'
                   >
                     Fermer
                   </button>
@@ -326,7 +326,7 @@ export const ModalBottomSheet: Story = {
                   <p className='text-sm text-white/80 mb-4'>Bottom Sheet — y: 100% → 0</p>
                   <button
                     onClick={() => setSheetOpen(false)}
-                    className='px-4 py-1.5 rounded-lg bg-white/10 text-xs text-white/70 hover:bg-white/20 transition-colors'
+                    className='px-4 py-2 rounded-lg bg-white/10 text-xs text-white/70 hover:bg-white/20 transition-colors'
                   >
                     Fermer
                   </button>
@@ -361,7 +361,7 @@ export const MicroInteractions: Story = {
           <motion.button
             whileTap={{ scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-            className='px-6 py-2.5 rounded-xl bg-blue-500 text-sm text-white font-medium'
+            className='px-6 py-3 rounded-xl bg-blue-500 text-sm text-white font-medium'
           >
             Appuyer ici
           </motion.button>
@@ -524,7 +524,7 @@ export const Feedback: Story = {
           </motion.div>
           <button
             onClick={() => setHasError(true)}
-            className='mt-3 px-3 py-1.5 rounded-lg text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors'
+            className='mt-3 px-3 py-2 rounded-lg text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors'
           >
             Déclencher l'erreur
           </button>
@@ -624,7 +624,7 @@ export const Chargement: Story = {
 
       <SectionTitle>Loading Dots</SectionTitle>
       <DemoBox>
-        <div className='flex gap-1.5 items-center justify-center'>
+        <div className='flex gap-2 items-center justify-center'>
           {[0, 1, 2].map(i => (
             <motion.div
               key={i}
@@ -679,7 +679,7 @@ export const Notifications: Story = {
                 variants={badgePop}
                 initial='hidden'
                 animate='visible'
-                className='absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-[10px] text-white font-bold flex items-center justify-center'
+                className='absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-xs text-white font-bold flex items-center justify-center'
               >
                 3
               </motion.span>

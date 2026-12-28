@@ -55,14 +55,14 @@ export function PhoneNotifications({
   ];
 
   return (
-    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+    <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
       <div className='flex h-11 items-center gap-3'>
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
-        <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{t('layout.phone.notifications.title')}</h1>
+        <h1 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>{t('layout.phone.notifications.title')}</h1>
         {shown.length > 0 && (
-          <button onClick={() => shown.forEach(onRemove)} className='text-[15px] font-semibold text-[var(--ds-accent-text)]'>
+          <button onClick={() => shown.forEach(onRemove)} className='text-[0.9375rem] font-semibold text-[var(--ds-accent-text)]'>
             {t('layout.wallPanel.gestures.dismissAll')}
           </button>
         )}
@@ -73,19 +73,19 @@ export function PhoneNotifications({
           return (
             <Chip key={id ?? 'all'} current={source === id} onClick={() => setSource(id)}>
               {label}
-              {count > 0 && <span className='ml-1.5 opacity-70'>{count}</span>}
+              {count > 0 && <span className='ml-2 opacity-70'>{count}</span>}
             </Chip>
           );
         })}
       </div>
 
       {shown.length === 0 && (
-        <div className='flex flex-col items-center gap-3.5 px-4 pt-16 text-center'>
+        <div className='flex flex-col items-center gap-4 px-4 pt-16 text-center'>
           <span className='flex size-24 items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-[var(--ds-ink-muted)]'>
             <Bell size={40} aria-hidden='true' />
           </span>
-          <h2 className='text-[22px] font-bold'>{t('layout.phone.notifications.empty')}</h2>
-          <p className='max-w-[290px] text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.notifications.emptyHint')}</p>
+          <h2 className='text-[1.375rem] font-bold'>{t('layout.phone.notifications.empty')}</h2>
+          <p className='max-w-[290px] text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.notifications.emptyHint')}</p>
         </div>
       )}
 
@@ -99,9 +99,9 @@ export function PhoneNotifications({
                 {/* En retrait d'un pixel : sinon le rouge déborde au bord arrondi de la carte. */}
                 <span
                   aria-hidden='true'
-                  className='absolute inset-px flex items-center justify-end rounded-[var(--ds-radius-lg)] bg-[var(--ds-alert-fill)] pr-5 text-xs font-bold text-white'
+                  className='absolute inset-px flex items-center justify-end rounded-[var(--ds-radius-lg)] bg-[var(--ds-alert-fill)] pr-4 text-xs font-bold text-white'
                 >
-                  <span className='flex flex-col items-center gap-0.5'>
+                  <span className='flex flex-col items-center gap-1'>
                     <Trash2 size={20} />
                     {t('layout.phone.notifications.remove')}
                   </span>

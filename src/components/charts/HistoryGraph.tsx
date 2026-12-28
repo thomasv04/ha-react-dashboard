@@ -106,7 +106,7 @@ export function HistoryGraph({ data, height = 350, color = '#60a5fa' }: HistoryG
           y={lbl.y + 4}
           textAnchor='end'
           fill='var(--ds-ink-muted)'
-          fontSize={10}
+          fontSize={12}
           fontFamily='monospace'
         >
           {lbl.value}
@@ -115,7 +115,7 @@ export function HistoryGraph({ data, height = 350, color = '#60a5fa' }: HistoryG
 
       {/* X-axis labels */}
       {xLabels.map((lbl, i) => (
-        <text key={`x-${i}`} x={lbl.x} y={height - 5} textAnchor='middle' fill='var(--ds-ink-muted)' fontSize={10} fontFamily='monospace'>
+        <text key={`x-${i}`} x={lbl.x} y={height - 5} textAnchor='middle' fill='var(--ds-ink-muted)' fontSize={12} fontFamily='monospace'>
           {lbl.label}
         </text>
       ))}

@@ -1,5 +1,6 @@
 import { Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DURATION_FAST, DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 import { X, Loader2 } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { friendlyName } from '@/lib/ha-service';
@@ -67,15 +68,15 @@ export function MoreInfoModal() {
                     : cn(
                         'bottom-4 right-4 top-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] sm:bottom-10 sm:top-10',
                         MORE_INFO_WIDE.has(state.widgetType)
-                          ? 'w-[min(calc(100vw-4rem),1480px)] xl:right-12'
-                          : 'w-[min(calc(100vw-2rem),560px)] sm:right-12'
+                          ? 'w-[min(calc(100vw-4rem),92.5rem)] xl:right-12'
+                          : 'w-[min(calc(100vw-2rem),35rem)] sm:right-12'
                       )
             )}
             onClick={e => e.stopPropagation()}
             initial={app ? { opacity: 0, scale: 0.985 } : { x: '110%' }}
             animate={app ? { opacity: 1, scale: 1 } : { x: 0 }}
-            exit={app ? { opacity: 0, scale: 0.985 } : { x: '110%' }}
-            transition={app ? { duration: 0.2, ease: 'easeOut' } : { type: 'spring', stiffness: 380, damping: 38 }}
+            exit={app ? { opacity: 0, scale: 0.985 } : { x: '110%', transition: { duration: DURATION_FAST, ease: EASE_OUT } }}
+            transition={app ? { duration: 0.2, ease: 'easeOut' } : { duration: DURATION_NORMAL, ease: EASE_OUT }}
             onAnimationComplete={() => setContentReady(true)}
           >
             {!MORE_INFO_APPS.has(state.widgetType) && (

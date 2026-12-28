@@ -52,7 +52,7 @@ export function PillSlider({
   const ratioOf = (v: number) => (max > min ? clamp((v - min) / (max - min), 0, 1) : 0);
   const size = `${Math.round(ratioOf(value) * 100)}%`;
 
-  const iconPlace = vertical ? 'inset-x-0 bottom-0 items-end justify-center pb-5' : 'inset-y-0 left-0 items-center pl-4';
+  const iconPlace = vertical ? 'inset-x-0 bottom-0 items-end justify-center pb-6' : 'inset-y-0 left-0 items-center pl-4';
 
   const pillRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

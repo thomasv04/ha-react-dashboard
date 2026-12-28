@@ -97,7 +97,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
     const cameras = [...new Set(events.map(entityOf))];
     const shownEvents = events.filter(e => (!eventCamera || entityOf(e) === eventCamera) && (!eventLabel || e.label === eventLabel));
     return (
-      <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
+      <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
         <div className='flex h-11 items-center gap-3'>
           <button
             onClick={() => setFilter({ kind: 'all' })}
@@ -107,7 +107,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
           >
             <ChevronLeft size={22} aria-hidden='true' />
           </button>
-          <h1 className='min-w-0 flex-1 truncate text-[22px] font-bold'>{t('layout.phone.cameras.events')}</h1>
+          <h1 className='min-w-0 flex-1 truncate text-[1.375rem] font-bold'>{t('layout.phone.cameras.events')}</h1>
         </div>
         <div className='-mr-4 pr-4'>
           <LabelCounts events={events} label={eventLabel} onLabel={setEventLabel} />
@@ -137,8 +137,8 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
   }
 
   return (
-    <div className={cn('flex flex-col gap-2.5 px-4 pb-[180px]', PHONE_TOP)}>
-      <h1 className='flex h-11 items-center text-[30px] font-bold'>{t('layout.phone.tabs.cameras')}</h1>
+    <div className={cn('flex flex-col gap-2 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
+      <h1 className='flex h-11 items-center text-[1.875rem] font-bold'>{t('layout.phone.tabs.cameras')}</h1>
       {frigateDown && (
         <div
           role='alert'
@@ -148,8 +148,8 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
             <AlertTriangle size={18} aria-hidden='true' />
           </span>
           <div className='min-w-0'>
-            <p className='text-[15px] font-bold'>{t('layout.phone.cameras.frigateDown')}</p>
-            <p className='mt-0.5 text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.frigateDownHint')}</p>
+            <p className='text-[0.9375rem] font-bold'>{t('layout.phone.cameras.frigateDown')}</p>
+            <p className='mt-1 text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.frigateDownHint')}</p>
           </div>
         </div>
       )}
@@ -166,7 +166,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
         </div>
       )}
       {!first ? (
-        <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>
+        <p className='py-12 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>
       ) : (
         <div className='flex flex-col gap-2'>
           <CameraTile entityId={first} live onOpen={() => setOpen({ id: first, eventId: null })} />
@@ -181,7 +181,7 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
       )}
       {/* Frigate tombé ou rien vu : le bloc reste et le dit, au lieu de disparaître. */}
       {(frigateDown || (hasFrigate && status === 'ready' && events.length === 0)) && (
-        <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
+        <section className='mt-1 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-4'>
           <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
           {frigateDown ? (
             <p className='flex items-center gap-2 text-sm text-[var(--ds-ink-muted)]'>
@@ -195,10 +195,13 @@ export function PhoneCameras({ request = null }: { request?: CameraLinkRequest |
       )}
       {/* Les événements de l'Echo Show : les compteurs, qui ouvrent la liste filtrée, et les derniers. */}
       {!frigateDown && events.length > 0 && (
-        <section className='mt-1.5 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-3.5'>
+        <section className='mt-1 flex flex-col gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-4'>
           <div className='flex items-center justify-between'>
             <h2 className='text-lg font-bold'>{t('layout.phone.cameras.cameraEvents')}</h2>
-            <button onClick={() => openEvents(null)} className='text-[15px] font-semibold text-[var(--ds-accent-text)]'>
+            <button
+              onClick={() => openEvents(null)}
+              className='-my-3 min-h-11 px-2 text-[0.9375rem] font-semibold text-[var(--ds-accent-text)]'
+            >
               {t('layout.phone.cameras.seeAll')}
             </button>
           </div>

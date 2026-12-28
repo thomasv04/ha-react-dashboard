@@ -9,8 +9,34 @@
    haut). Même requête que `PHONE_QUERY` (src/hooks/useIsMobile.ts) : les deux ne doivent jamais diverger. */
 /* Écrite comme le contraire de `tablet` : Tailwind ne gardait que la première requête d'une liste
    `(max-width: 639px), (max-height: 499px)`, et le téléphone couché recevait le style tablette. */
-@custom-variant phone (@media not all and (min-width: 640px) and (min-height: 500px));
-@custom-variant tablet (@media (min-width: 640px) and (min-height: 500px));
+@custom-variant phone (@media not all and (min-width: 40rem) and (min-height: 31.25rem));
+@custom-variant tablet (@media (min-width: 40rem) and (min-height: 31.25rem));
+/* Le téléphone couché seulement : large, mais trop bas pour empiler les barres. */
+@custom-variant couche (@media (min-width: 40rem) and (max-height: 31.249rem));
+
+/* Place laissée aux barres fixes : taille de l'élément + écarts de l'échelle d'espacement.
+   Changer une barre, c'est changer sa ligne ici. En `rem` : les barres grandissent avec le texte. */
+:root {
+  /* Barre du haut : 24 de marge, 64 de haut, 24 dessous. */
+  --reserve-topbar: calc(1.5rem + 4rem + 1.5rem);
+  /* Rail de la tablette : 32 de marge, 60 de large, 24 après. */
+  --reserve-rail: calc(2rem + 3.75rem + 1.5rem);
+  /* Barre du téléphone : 24 sous elle, 64 de haut, 24 au-dessus. */
+  --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 1.5rem + 4rem + 1.5rem);
+  /* La même, 12 d'écart, puis le mini-lecteur (64) et 16 au-dessus. */
+  --reserve-phone-music: calc(env(safe-area-inset-bottom) + 1.5rem + 4rem + 0.75rem + 4rem + 1rem);
+  /* Mini-lecteur de la tablette : 24 sous lui, 96 de haut, 24 au-dessus. */
+  --reserve-music-bar: calc(1.5rem + 6rem + 1.5rem);
+  /* Deux boutons de 44 px au coin d'une caméra. */
+  --reserve-camera-actions: calc(0.75rem + 2.75rem + 0.5rem + 2.75rem + 0.75rem);
+}
+@media (min-width: 40rem) and (max-height: 31.249rem) {
+  /* Téléphone couché : le mini-lecteur est à côté de la barre, 12 px au-dessus et au-dessous. */
+  :root {
+    --reserve-phone-nav: calc(env(safe-area-inset-bottom) + 0.75rem + 4rem + 0.75rem);
+    --reserve-phone-music: var(--reserve-phone-nav);
+  }
+}
 
 /* shadcn/ui will append its CSS variables below this line after `npx shadcn init` */
 
@@ -312,7 +338,7 @@ select option {
    porter le retour visuel, et il doit être immédiat. */
 @media (hover: none) {
   button:active {
-    transition-duration: 0.06s;
+    transition-duration: 0.1s;
   }
 }
 
@@ -427,17 +453,6 @@ select option {
   }
 }
 
-/* ── Wall-tablet type scale ──────────────────────────────────────────────────
-   ~190 labels are pinned at 9–11px, which is a phone-distance size. On a
-   tablet-sized viewport give each step +1px: enough to read across a room,
-   small enough that no card layout reflows. */
-
-@media (min-width: 768px) {
-  [class~='text-[9px]']  { font-size: 10px; }
-  [class~='text-[10px]'] { font-size: 11px; }
-  [class~='text-[11px]'] { font-size: 12px; }
-}
-
 /* ── Couleur primaire choisie (Paramètres > Apparence) ───────────────────── */
 /* `ThemeContext` pose les `--ds-user-*` sur <html> (lib/accent.ts). Classe
    doublée : passe devant `:root` et `[data-theme='light']` de tokens.css, y
@@ -480,6 +495,20 @@ select option {
   --music-dim: color-mix(in srgb, var(--ds-ink-muted) 80%, var(--ds-ground));
 }
 
+/* Thème clair : sans ces valeurs, l'encre sombre tombe sur des surfaces sombres. La fiche du
+   lecteur (`text-white`, posée sur la pochette) reste sombre dans les deux thèmes. */
+[data-theme='light'] .music-theme:not(.text-white) {
+  --music-raised: var(--ds-surface-2);
+  --music-raised-2: var(--ds-surface-3);
+  --music-highlight: var(--ds-accent-text);
+  --music-highlight-soft: color-mix(in srgb, var(--ds-accent-text) 14%, transparent);
+  --music-line: var(--ds-surface-3);
+  --music-love: var(--ds-alert-text);
+  --music-track: var(--ds-surface-3);
+  --music-shine: var(--ds-surface-3);
+  --music-dim: var(--ds-ink-muted);
+}
+
 /* ── Squelettes de l'appli Musique (maquette « Bibliothèque — chargement ») ── */
 /* Le reflet glisse de droite à gauche sur la surface ; `--music-shine` est posée
    par la racine de l'appli. Classe simple : valable aussi dans la shadow root. */
@@ -505,12 +534,30 @@ select option {
   }
 }
 
+/* ── Contour des champs ──────────────────────────────────────────────────── */
+/* Un fond à peine teinté ne dit pas « on écrit ici » : 3:1 au moins autour du
+   champ. Un champ de recherche transparent le laisse à sa pilule. */
+
+@layer base {
+  input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file'], .bg-transparent),
+  select,
+  textarea,
+  :is(div, label):has(> svg + input.bg-transparent) {
+    border: 1px solid var(--ds-field-border);
+  }
+}
+
 /* ── Focus visibility (keyboard / HA remote navigation) ──────────────────── */
 
 :where(button, a, [role='button'], [role='slider'], [tabindex='0'], input, select, textarea):focus-visible {
   outline: 2px solid var(--ds-accent-text, #3b82f6);
   outline-offset: 2px;
   border-radius: 8px;
+}
+/* Une liste qui défile s'arrête aussi au clavier : contour rentré, son cadre le rognerait. */
+:where(ul):focus-visible {
+  outline: 2px solid var(--ds-accent-text, #3b82f6);
+  outline-offset: -2px;
 }
 /* Curseurs et nuancier : le vrai champ est transparent, le contour se pose sur
    ce qui l'entoure. Règle à part : un navigateur sans `:has()` garde la première. */
@@ -531,6 +578,16 @@ select option {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 
@@ -621,6 +678,7 @@ select option {
   background: rgb(255 255 255 / 0.28);
 }
 .xmas-star-shape {
+  /* Correction optique : l'étoile recouvre le bout de son fil. */
   margin-top: -2px;
   fill: #ffe9a8;
   stroke: #ffe9a8;

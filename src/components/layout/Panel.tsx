@@ -90,7 +90,9 @@ export function Panel({ children, title, actions }: PanelProps) {
       <div className='shrink-0 cursor-grab touch-none active:cursor-grabbing' onPointerDown={startDrag}>
         <div aria-hidden='true' className='mx-auto mt-4 h-[5px] w-20 rounded-full bg-[var(--ds-ink-muted)]' />
         {/* Marges larges : la croix et les boutons d'en-tête sont posés en haut à droite. */}
-        <h2 className='truncate px-20 pt-5 text-center text-2xl font-semibold sm:px-56'>{title}</h2>
+        <h2 className='mx-auto max-w-[calc(100%-160px)] truncate pt-6 text-center text-2xl font-semibold sm:max-w-[calc(100%-448px)]'>
+          {title}
+        </h2>
       </div>
 
       <div className='absolute right-6 top-6 flex items-center gap-2'>
@@ -116,8 +118,8 @@ export function Panel({ children, title, actions }: PanelProps) {
         </button>
       </div>
 
-      <div className='min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6 sm:px-10'>
-        <div className='mx-auto max-w-[1200px] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-[22px]'>{children}</div>
+      <div className='min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6 sm:px-8'>
+        <div className='mx-auto max-w-[1200px] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-6'>{children}</div>
       </div>
     </motion.div>
   );

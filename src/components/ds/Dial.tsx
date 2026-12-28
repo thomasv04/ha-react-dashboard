@@ -204,7 +204,7 @@ export function Dial<T extends string>({
 
   // Aux deux coins du bas, sur la ligne du mode actif, comme sur l'Echo Show.
   const arrow =
-    'absolute bottom-[6cqw] flex size-[13cqw] min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)] disabled:opacity-40';
+    'absolute bottom-[6cqw] flex size-[13cqw] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)] disabled:opacity-40';
 
   return (
     <div
@@ -227,7 +227,14 @@ export function Dial<T extends string>({
           <circle cx={geometry.knob.x} cy={geometry.knob.y} r={KNOB} fill={color} />
         </svg>
 
-        <div className='absolute inset-0 flex flex-col items-center justify-center pb-[12%]' role='status'>
+        {/* Un mode au-dessus de l'actif : la mesure remonte pour ne pas le toucher. */}
+        <div
+          className={cn(
+            'absolute inset-0 flex flex-col items-center justify-center',
+            visible[0] ? '-translate-y-[6cqw] @min-[13rem]:-translate-y-[12cqw]' : '-translate-y-[6cqw]'
+          )}
+          role='status'
+        >
           {icon}
           <span
             className={cn('text-[19cqw] leading-[1.05] tracking-[-1px]', mode === 'heat' ? 'font-bold' : 'font-light')}
@@ -243,7 +250,7 @@ export function Dial<T extends string>({
           <div
             role='radiogroup'
             aria-label={labels.modes}
-            className='absolute inset-x-0 bottom-[6cqw] flex h-[13cqw] min-h-11 items-center justify-center text-[max(12px,3.8cqw)]'
+            className='absolute inset-x-0 bottom-[6cqw] flex h-[13cqw] min-h-[44px] items-center justify-center text-[max(12px,3.8cqw)]'
           >
             {visible.map((m, i) =>
               m ? (
@@ -256,11 +263,14 @@ export function Dial<T extends string>({
                   onClick={() => onModeChange?.(i === 1 && modes ? modes[(index + 1) % modes.length].id : m.id)}
                   className={cn(
                     i === 1
-                      ? 'touch-target rounded-full bg-[var(--ds-surface-3)] px-[7cqw] py-[2.2cqw] text-[max(14px,4.6cqw)] font-medium text-[var(--ds-ink)]'
-                      : "absolute left-1/2 min-w-11 -translate-x-1/2 text-[var(--ds-ink-muted)] after:absolute after:-inset-x-2 after:h-11 after:content-[''] @max-[13rem]:hidden",
-                    // Leur zone tactile s'étend à l'opposé du mode actif, sans mordre sur la sienne.
-                    i === 0 && 'bottom-full after:bottom-0',
-                    i === 2 && 'top-full after:top-0'
+                      ? "relative rounded-full bg-[var(--ds-surface-3)] px-4 py-1 text-[max(14px,4.6cqw)] font-medium text-[var(--ds-ink)] after:absolute after:-inset-x-2 after:top-0 after:h-11 after:content-['']"
+                      : "absolute left-1/2 min-w-11 -translate-x-1/2 text-[var(--ds-ink-muted)] after:absolute after:content-[''] @max-[13rem]:hidden",
+                    // 8 px au-dessus du mode actif, zone tactile vers le haut.
+                    i === 0 && 'bottom-full mb-1 after:-inset-x-2 after:bottom-0 after:h-11',
+                    // Le bord de la tuile est trop proche pour 44 px : la zone du suivant
+                    // remonte sur le mode actif, dont l'appui fait déjà la même chose.
+                    i === 2 &&
+                      'top-full after:bottom-0 after:left-1/2 after:top-[calc(5px-max(13cqw,44px))] after:w-[40cqw] after:-translate-x-1/2'
                   )}
                 >
                   {m.label}

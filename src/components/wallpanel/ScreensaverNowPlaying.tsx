@@ -6,7 +6,7 @@ import { useHaUrl } from '@/hooks/useHaUrl';
 import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
 import { callHAService } from '@/lib/ha-service';
 import { pickPlayingMusic } from '@/lib/media-player';
-import { DURATION_ENTRANCE, EASE_OUT } from '@/lib/motion-tokens';
+import { DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 import { useI18n } from '@/i18n';
 
 type Entity = { state: string; attributes?: Record<string, unknown> };
@@ -23,7 +23,7 @@ function Control({ label, onClick, main, children }: { label: string; onClick: (
       className={
         main
           ? 'flex size-11 items-center justify-center rounded-full bg-white text-black'
-          : 'flex size-10 items-center justify-center rounded-full text-white/85 hover:bg-white/10'
+          : 'flex size-11 items-center justify-center rounded-full text-white/85 hover:bg-white/10'
       }
     >
       {children}
@@ -74,7 +74,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
-          transition={{ duration: DURATION_ENTRANCE, ease: EASE_OUT }}
+          transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
           className='pointer-events-auto absolute bottom-14 right-12 z-[201] w-[380px] rounded-[26px] bg-black/30 p-3 text-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] ring-1 ring-white/10 backdrop-blur-xl'
         >
           <div className='flex items-center gap-3'>
@@ -92,11 +92,11 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                 )}
               </span>
               <span className='min-w-0'>
-                <span className='block truncate text-[16px] font-semibold'>{title}</span>
-                {artist && <span className='mt-0.5 block truncate text-[14px] text-white/65'>{artist}</span>}
+                <span className='block truncate text-[1rem] font-semibold'>{title}</span>
+                {artist && <span className='mt-1 block truncate text-[0.875rem] text-white/65'>{artist}</span>}
               </span>
             </button>
-            <div className='flex shrink-0 items-center gap-0.5'>
+            <div className='flex shrink-0 items-center gap-2'>
               <Control label={t('widgets.media_player.previous')} onClick={() => call('media_previous_track')}>
                 <SkipBack size={18} aria-hidden='true' className='fill-current' />
               </Control>
@@ -108,6 +108,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                 {playing ? (
                   <Pause size={20} aria-hidden='true' className='fill-current' />
                 ) : (
+                  // Correction optique : le triangle paraît décalé à gauche.
                   <Play size={20} aria-hidden='true' className='ml-0.5 fill-current' />
                 )}
               </Control>
@@ -117,7 +118,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
             </div>
           </div>
           {volume !== undefined && (
-            <label className='mt-2.5 flex items-center gap-2.5 px-1 text-white/70'>
+            <label className='mt-6 flex items-center gap-2 px-1 text-white/70'>
               <VolumeIcon size={16} aria-hidden='true' className='shrink-0' />
               {/* Un trait fin : le remplissage suit la valeur, le range natif invisible prend le doigt. */}
               <span className='relative h-1 flex-1 rounded-full bg-white/20'>
@@ -134,7 +135,7 @@ export function ScreensaverNowPlaying({ onOpen }: { onOpen: (entityId: string) =
                   }}
                   aria-label={t('widgets.media_player.volume')}
                   aria-valuetext={`${Math.round(volume * 100)} %`}
-                  className='absolute -inset-y-3 inset-x-0 h-auto w-full cursor-pointer opacity-0'
+                  className='absolute -inset-y-5 inset-x-0 h-auto w-full cursor-pointer opacity-0'
                 />
               </span>
             </label>

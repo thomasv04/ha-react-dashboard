@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Check, Loader2, TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 
 /** Étapes du démarrage, dans l'ordre. */
 export type BootStage = 'connect' | 'config' | 'widgets';
@@ -58,28 +59,11 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
       <motion.div
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className='bg-[var(--ds-surface-2)] rounded-[var(--ds-radius-xl)] w-full max-w-sm px-6 py-7 flex flex-col items-center gap-6'
+        transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
+        className='bg-[var(--ds-surface-2)] rounded-[var(--ds-radius-xl)] w-full max-w-sm px-6 py-6 flex flex-col items-center gap-6'
       >
-        {/* Marque animée — trois anneaux concentriques qui respirent */}
-        <div className='relative w-16 h-16 shrink-0'>
-          {[0, 1, 2].map(i => (
-            <motion.span
-              key={i}
-              className='absolute inset-0 rounded-full border'
-              style={{ borderColor: 'var(--dash-accent, #3b82f6)' }}
-              animate={{ scale: [1, 1.35, 1], opacity: [0.55, 0, 0.55] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.8 }}
-            />
-          ))}
-          <div
-            className='absolute inset-[22%] rounded-full'
-            style={{ background: 'var(--dash-accent, #3b82f6)', boxShadow: '0 0 24px -4px var(--dash-accent, #3b82f6)' }}
-          />
-        </div>
-
         {/* Étapes */}
-        <ul className='w-full flex flex-col gap-2.5'>
+        <ul className='w-full flex flex-col gap-2'>
           {STAGES.map((s, i) => {
             const done = i < currentIndex;
             const active = i === currentIndex;
@@ -87,7 +71,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
               <li key={s} className='flex items-center gap-3'>
                 <span
                   className={cn(
-                    'w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-colors duration-300',
+                    'w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-colors duration-200',
                     done
                       ? 'bg-[var(--ds-good)] border-[var(--ds-good)] text-[var(--ds-good-ink)]'
                       : active
@@ -100,12 +84,12 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
                   ) : active ? (
                     <Loader2 size={13} className='animate-spin' />
                   ) : (
-                    <span className='text-[10px]'>{i + 1}</span>
+                    <span className='text-xs'>{i + 1}</span>
                   )}
                 </span>
                 <span
                   className={cn(
-                    'text-sm transition-colors duration-300',
+                    'text-sm transition-colors duration-200',
                     done ? 'text-[var(--ds-ink-muted)]' : active ? 'text-[var(--ds-ink)] font-medium' : 'text-[var(--ds-ink-muted)]'
                   )}
                 >
@@ -124,7 +108,7 @@ export function LoadingScreen({ stage, onSkip, onRetry }: LoadingScreenProps) {
             className='w-full flex flex-col items-center gap-3 overflow-hidden'
           >
             <div className='flex items-start gap-2 text-[var(--ds-warm-text)] text-xs leading-snug'>
-              <TriangleAlert size={14} className='shrink-0 mt-0.5' />
+              <TriangleAlert size={14} className='shrink-0 mt-1' />
               <span>{t('dashboard.boot.slow')}</span>
             </div>
             {onRetry && (

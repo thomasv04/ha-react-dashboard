@@ -86,6 +86,18 @@ export function WidgetEditModal() {
     };
   }, [editingWidgetId, draft, setPreviewConfig, clearPreviewConfig]);
 
+  // Échap ferme, comme les autres feuilles. Pas depuis une saisie : le brouillon y serait perdu d'une touche.
+  useEffect(() => {
+    if (!editingWidgetId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || (e.composedPath()[0] as Element).matches?.('input, textarea, select')) return;
+      clearPreviewConfig();
+      setEditingWidgetId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editingWidgetId, clearPreviewConfig, setEditingWidgetId]);
+
   if (!editingWidgetId || !draft || !fields) return null;
 
   const noBackground = (draft as WidgetConfigBase).noBackground === true;
@@ -307,7 +319,7 @@ export function WidgetEditModal() {
       >
         <header className='flex shrink-0 items-start justify-between gap-3 px-6 pb-3 pt-6'>
           <div className='min-w-0'>
-            <h2 className='truncate text-[26px] font-bold'>{label}</h2>
+            <h2 className='truncate text-[1.625rem] font-bold'>{label}</h2>
             <p className='text-base text-[var(--ds-ink-muted)]'>{t('layout.livePreview')}</p>
           </div>
           <button
@@ -334,7 +346,7 @@ export function WidgetEditModal() {
         </div>
 
         {/* Onglets : des pastilles, qui défilent s'il y en a trop pour la largeur. */}
-        <div role='tablist' className='flex shrink-0 gap-1.5 overflow-x-auto px-6 pb-3 scrollbar-none'>
+        <div role='tablist' className='flex shrink-0 gap-2 overflow-x-auto px-6 pb-3 scrollbar-none'>
           {tabs.map(tab => (
             <button
               key={tab.id}
@@ -342,7 +354,7 @@ export function WidgetEditModal() {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'h-11 shrink-0 rounded-full px-5 text-[15px] font-semibold',
+                'h-11 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold',
                 activeTab === tab.id
                   ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                   : 'bg-[var(--ds-surface-1)] text-[var(--ds-ink-muted)]'
@@ -417,12 +429,12 @@ export function WidgetEditModal() {
         </div>
 
         <footer className='flex shrink-0 items-center justify-end gap-2 px-6 py-4'>
-          <button onClick={handleClose} className='h-12 rounded-full px-5 text-base font-semibold text-[var(--ds-ink-muted)]'>
+          <button onClick={handleClose} className='h-12 rounded-full px-4 text-base font-semibold text-[var(--ds-ink-muted)]'>
             {t('layout.cancel')}
           </button>
           <button
             onClick={handleSave}
-            className='h-12 rounded-full bg-[var(--ds-tile-on)] px-7 text-base font-bold text-[var(--ds-tile-on-ink)]'
+            className='h-12 rounded-full bg-[var(--ds-tile-on)] px-6 text-base font-bold text-[var(--ds-tile-on-ink)]'
           >
             {t('layout.apply')}
           </button>

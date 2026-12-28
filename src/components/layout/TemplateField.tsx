@@ -16,11 +16,11 @@ const SNIPPETS = [
 ];
 
 /** Pastille de la barre d'outils, au gabarit de la fiche d'édition. */
-const TOOL = 'touch-target flex h-10 items-center gap-1.5 rounded-full bg-[var(--ds-surface-3)] px-4 text-sm font-semibold';
+const TOOL = 'touch-target flex h-10 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-sm font-semibold';
 /** Menu déroulant de la barre d'outils. */
 const MENU =
   'absolute left-0 top-full z-50 mt-2 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]';
-const MENU_ITEM = 'flex min-h-11 w-full items-center px-4 text-left text-[15px]';
+const MENU_ITEM = 'flex min-h-11 w-full items-center px-4 text-left text-[0.9375rem]';
 
 // ── Éditeur de template ───────────────────────────────────────────────────────
 
@@ -109,7 +109,7 @@ export function TemplateEditor({ value, onChange, entityId }: { value: string; o
                     autoFocus
                     value={entitySearch}
                     onChange={e => setEntitySearch(e.target.value)}
-                    className='flex-1 bg-transparent text-[15px] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
+                    className='flex-1 bg-transparent text-[0.9375rem] text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
                     placeholder={t('layout.templateEditor.searchEntity')}
                     aria-label={t('layout.templateEditor.searchEntity')}
                   />
@@ -162,12 +162,12 @@ export function TemplateEditor({ value, onChange, entityId }: { value: string; o
 
       {/* Preview / Error */}
       {error ? (
-        <div className='flex items-start gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 py-2.5'>
-          <AlertTriangle size={16} className='mt-0.5 shrink-0 text-[var(--ds-alert-text)]' />
+        <div className='flex items-start gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 py-3'>
+          <AlertTriangle size={16} className='mt-1 shrink-0 text-[var(--ds-alert-text)]' />
           <span className='font-mono text-sm leading-relaxed text-[var(--ds-alert-text)]'>{error}</span>
         </div>
       ) : preview ? (
-        <div className='flex items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 py-2.5 text-sm'>
+        <div className='flex items-center gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-3 py-3 text-sm'>
           <Check size={16} className='shrink-0 text-[var(--ds-good-text)]' />
           <span className='shrink-0 font-semibold text-[var(--ds-good-text)]'>{t('layout.previewLabel')}</span>
           <span className='truncate font-mono'>{preview}</span>

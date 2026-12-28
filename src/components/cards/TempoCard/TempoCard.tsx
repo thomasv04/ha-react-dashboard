@@ -1,5 +1,7 @@
 import { useRef } from 'react';
+import { Zap } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { cn } from '@/lib/utils';
@@ -8,6 +10,7 @@ import { useHideTitle } from '@/hooks/useHideTitle';
 import { useNow } from '@/hooks/useNow';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { TempoCardConfig } from '@/types/widget-configs';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 type TempoColor = 'Bleu' | 'Blanc' | 'Rouge' | string;
 
@@ -67,18 +70,20 @@ export function TempoCard() {
   const white = useSafeEntity(config?.remainingWhiteEntity ?? 'sensor.tempo_remaining_white');
   const red = useSafeEntity(config?.remainingRedEntity ?? 'sensor.tempo_remaining_red');
 
-  if (!current) return null;
+  if (!current) return <MissingEntity icon={Zap} />;
 
   const ejp = config?.mode === 'ejp';
   // EJP : pas d'heures creuses ni de jours blancs ; le sous-titre donne les jours de pointe restants.
   const title = ejp ? t('widgets.tempo.ejp.label') : t('widgets.tempo.label');
   const period = ejp
-    ? red?.state != null
+    ? red?.state != null && !isMissingState(red.state)
       ? t('widgets.tempo.ejp.remaining', { value: red.state })
       : ''
     : hc?.state === 'on'
       ? t('widgets.tempo.offPeak')
-      : t('widgets.tempo.peak');
+      : isMissingState(hc?.state)
+        ? ''
+        : t('widgets.tempo.peak');
   // `key` reste la couleur canonique renvoyée par HA : le style compare une
   // valeur stable, pas le libellé traduit.
   const remaining = ejp
@@ -87,18 +92,18 @@ export function TempoCard() {
         { key: 'Bleu', label: t('widgets.tempo.blue'), state: blue?.state },
         { key: 'Blanc', label: t('widgets.tempo.white'), state: white?.state },
         { key: 'Rouge', label: t('widgets.tempo.red'), state: red?.state },
-      ].filter(r => r.state != null);
+      ].filter(r => r.state != null && !isMissingState(r.state));
 
   /** Ce qu'affiche la tuile d'un jour : le texte et ses couleurs. */
   const show = (state: string | undefined, isTomorrow = false) => {
-    if (!ejp) return { text: state ?? '—', style: dayStyle(state ?? '') };
+    if (!ejp) return { text: readableState(state ?? '—', t), style: dayStyle(state ?? '') };
     const kind = ejpDay(state);
     const announceHour = Number(config?.ejpAnnounceHour ?? 14);
     if (isTomorrow && kind !== 'ejp' && ejpPending(now, config?.ejpMonths ?? EJP_SEASON, announceHour, red?.state)) {
       return { text: t('widgets.tempo.ejp.pending'), style: dayStyle('') };
     }
     return {
-      text: kind ? t(`widgets.tempo.ejp.${kind}`) : (state ?? '—'),
+      text: kind ? t(`widgets.tempo.ejp.${kind}`) : readableState(state ?? '—', t),
       style: dayStyle(kind === 'ejp' ? 'Rouge' : ''),
     };
   };
@@ -115,7 +120,7 @@ export function TempoCard() {
         className='flex h-full items-center gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-4 text-[var(--ds-ink)]'
       >
         <div className='min-w-0 shrink'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{title}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{title}</div>}
           {period && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{period}</div>}
         </div>
         <div className='ml-auto flex gap-2'>
@@ -139,15 +144,15 @@ export function TempoCard() {
       className='flex h-full flex-col gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
       <div className='min-w-0'>
-        {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{title}</div>}
+        {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{title}</div>}
         {period && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{period}</div>}
       </div>
 
-      <div className='grid min-h-0 flex-1 grid-cols-2 gap-2.5'>
+      <div className='grid min-h-0 flex-1 grid-cols-2 gap-2'>
         {days.map(d => (
           <div key={d.label} className='flex min-h-[64px] flex-col justify-between rounded-[var(--ds-radius-lg)] p-3' style={d.style}>
             <span className='text-sm'>{d.label}</span>
-            <span className={cn('font-semibold leading-tight', size.h === 'short' ? 'text-xl' : 'text-[28px]')}>{d.text}</span>
+            <span className={cn('font-semibold leading-tight', size.h === 'short' ? 'text-xl' : 'text-[1.75rem]')}>{d.text}</span>
           </div>
         ))}
       </div>

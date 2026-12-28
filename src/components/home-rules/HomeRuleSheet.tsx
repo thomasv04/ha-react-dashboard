@@ -54,7 +54,7 @@ const OFFSETS = [-60, -30, -15, 0, 15, 30, 60];
 const CARD = 'rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)]';
 const ROUND =
   'flex size-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] disabled:opacity-30';
-const PILL = 'touch-target h-9 rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] px-3 text-[13px] font-semibold';
+const PILL = 'touch-target h-9 rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] px-3 text-[0.8125rem] font-semibold';
 const PILL_ON = 'shadow-[inset_0_0_0_2px_var(--ds-accent)]';
 const DANGER = 'h-12 rounded-full text-base font-semibold text-[var(--ds-alert-text)]';
 
@@ -114,7 +114,7 @@ export function HomeRuleSheet({
       <div data-testid='home-rule-sheet' className='flex flex-col gap-4'>
         {ruleId === 'new' && <Templates onPick={create} />}
         {rule && sub && (
-          <button onClick={back} className='-mt-1 flex w-fit items-center gap-1 text-[15px] font-semibold text-[var(--ds-ink-muted)]'>
+          <button onClick={back} className='-mt-1 flex w-fit items-center gap-1 text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>
             <ChevronLeft size={18} aria-hidden='true' /> {rule.name || t('layout.homeRules.untitled')}
           </button>
         )}
@@ -193,7 +193,7 @@ export function HomeRuleSheet({
 /** Une rangée qu'on touche : icône dans un rond gris, intitulé, détail. */
 function Choice({ icon, title, detail, onClick }: { icon: ReactNode; title: string; detail: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={cn(CARD, 'flex min-h-[68px] items-center gap-3 px-3.5 py-3 text-left')}>
+    <button onClick={onClick} className={cn(CARD, 'flex min-h-[68px] items-center gap-3 px-4 py-3 text-left')}>
       <span
         aria-hidden='true'
         className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)]'
@@ -202,7 +202,7 @@ function Choice({ icon, title, detail, onClick }: { icon: ReactNode; title: stri
       </span>
       <span className='min-w-0 flex-1'>
         <span className='block text-base font-semibold'>{title}</span>
-        <span className='block text-[13px] leading-snug text-[var(--ds-ink-muted)]'>{detail}</span>
+        <span className='block text-[0.8125rem] leading-snug text-[var(--ds-ink-muted)]'>{detail}</span>
       </span>
     </button>
   );
@@ -212,7 +212,7 @@ function Templates({ onPick }: { onPick: (template: RuleTemplate) => void }) {
   const { t } = useI18n();
   return (
     <div className='flex flex-col gap-2'>
-      <p className='px-1 text-[15px] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.templatesHint')}</p>
+      <p className='px-1 text-[0.9375rem] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.templatesHint')}</p>
       {(Object.keys(RULE_TEMPLATES) as RuleTemplate[]).map(template => {
         const Icon = template === 'blank' ? Plus : TEMPLATE_ICONS[template];
         return (
@@ -233,7 +233,7 @@ function Templates({ onPick }: { onPick: (template: RuleTemplate) => void }) {
 const Blank = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => (
   <button
     onClick={onClick}
-    className='mx-0.5 inline-flex h-[38px] max-w-full items-center rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] px-3.5 align-middle text-lg font-semibold'
+    className='mx-1 inline-flex h-[38px] max-w-full items-center rounded-full bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)] px-4 align-middle text-lg font-semibold'
   >
     <span className='truncate'>{children}</span>
   </button>
@@ -245,7 +245,7 @@ const AddBlank = ({ label, onClick }: { label: string; onClick: () => void }) =>
     onClick={onClick}
     aria-label={label}
     title={label}
-    className='mx-0.5 inline-flex size-[38px] items-center justify-center rounded-full align-middle shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--ds-ink)_16%,transparent)]'
+    className='mx-1 inline-flex size-[38px] items-center justify-center rounded-full align-middle shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--ds-ink)_16%,transparent)]'
   >
     <Plus size={18} aria-hidden='true' />
   </button>
@@ -289,11 +289,11 @@ function RuleView({
             placeholder={t('layout.homeRules.untitled')}
             value={rule.name}
             onChange={e => update({ name: e.target.value })}
-            className='w-full rounded-md bg-transparent text-[28px] font-bold leading-tight outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:outline-2 focus-visible:outline-[var(--ds-accent)]'
+            className='w-full border-b border-[var(--ds-field-border)] bg-transparent text-[1.75rem] font-bold leading-tight outline-none placeholder:text-[var(--ds-ink-muted)] focus-visible:outline-2 focus-visible:outline-[var(--ds-accent)]'
           />
           <p
             role='status'
-            className={cn('mt-1 text-[15px] font-semibold', applies ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]')}
+            className={cn('mt-1 text-[0.9375rem] font-semibold', applies ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]')}
           >
             {!rule.enabled ? t('layout.homeRules.off') : applies ? t('layout.homeRules.appliesNow') : t('layout.homeRules.notNow')}
           </p>
@@ -303,13 +303,13 @@ function RuleView({
           aria-checked={rule.enabled}
           aria-label={t('layout.homeRules.enabled')}
           onClick={() => update({ enabled: !rule.enabled })}
-          className='mt-1.5 shrink-0'
+          className='mt-1 shrink-0'
         >
           <SwitchTrack on={rule.enabled} />
         </button>
       </div>
 
-      <p data-testid='home-rule-sentence' className={cn(CARD, 'px-[18px] py-3 text-[21px] font-medium leading-[48px]')}>
+      <p data-testid='home-rule-sentence' className={cn(CARD, 'px-4 py-3 text-[1.3125rem] font-medium leading-[3rem]')}>
         {rule.when.length
           ? rule.when.map((c, i) => (
               <Fragment key={i}>
@@ -345,7 +345,7 @@ function RuleView({
 
       {count > 1 && (
         <div className={cn(CARD, 'flex items-center gap-2 py-2 pl-4 pr-2')}>
-          <span className='min-w-0 flex-1 text-[15px]'>
+          <span className='min-w-0 flex-1 text-[0.9375rem]'>
             <span className='font-semibold'>{t('layout.homeRules.priority', { position: position + 1, count })}</span>
             <span className='text-[var(--ds-ink-muted)]'>
               {' · '}
@@ -397,7 +397,7 @@ function Preview({ rule }: { rule: HomeRule }) {
       <div className='flex items-baseline justify-between gap-3 px-1'>
         <h3 className='shrink-0 text-lg font-bold'>{t('layout.homeRules.preview')}</h3>
         {rule.hide.length > 0 && (
-          <span className='truncate text-[13px] text-[var(--ds-ink-muted)]'>
+          <span className='truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>
             {t('layout.homeRules.previewHidden', { names: rule.hide.map(nameOf).join(', ') })}
           </span>
         )}
@@ -410,7 +410,7 @@ function Preview({ rule }: { rule: HomeRule }) {
               <li
                 key={id}
                 className={cn(
-                  'h-[60px] rounded-[18px] px-3 py-2.5',
+                  'h-[60px] rounded-[18px] px-3 py-3',
                   pinned ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-sheet-section)]'
                 )}
               >
@@ -423,7 +423,7 @@ function Preview({ rule }: { rule: HomeRule }) {
           })}
         </ol>
       ) : (
-        <p className='px-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.homeRules.noCards')}</p>
+        <p className='px-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.homeRules.noCards')}</p>
       )}
     </section>
   );
@@ -454,7 +454,7 @@ function PickList({
             disabled={item.disabled}
             onClick={() => onChange(n >= 0 ? picked.filter(id => id !== item.id) : [...picked, item.id])}
             className={cn(
-              'flex min-h-[58px] w-full items-center gap-3 px-3.5 py-2 text-left disabled:opacity-50',
+              'flex min-h-[58px] w-full items-center gap-3 px-4 py-2 text-left disabled:opacity-50',
               i > 0 && 'border-t border-[color-mix(in_srgb,var(--ds-ink)_6%,transparent)]'
             )}
           >
@@ -471,7 +471,7 @@ function PickList({
             </span>
             <span className='min-w-0 flex-1'>
               <span className='block truncate text-base font-semibold'>{item.name}</span>
-              <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>{item.detail}</span>
+              <span className='block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>{item.detail}</span>
             </span>
           </button>
         );
@@ -504,7 +504,7 @@ function ConditionEditor({
         options={CONDITION_KINDS.map(k => ({ value: k, label: t(`layout.homeRules.conditions.${k}.short`) }))}
       />
       <ConditionFields c={c} onChange={setC} />
-      <p className='px-1 text-[15px] leading-snug text-[var(--ds-ink-muted)]'>
+      <p className='px-1 text-[0.9375rem] leading-snug text-[var(--ds-ink-muted)]'>
         {t('layout.homeRules.reads')} <span className='font-semibold text-[var(--ds-ink)]'>{conditionText(c, t, tArray, entities)}</span>
       </p>
       <button onClick={() => onDone(c)} disabled={c.kind === 'state' && !c.entityId} className={BUTTON_PRIMARY}>
@@ -540,19 +540,21 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
       <>
         <div className='grid grid-cols-2 gap-2'>
           {(['from', 'to'] as const).map(k => (
-            <label key={k} className={cn(CARD, 'flex flex-col gap-0.5 px-4 py-3')}>
-              <span className='text-[13px] font-semibold text-[var(--ds-ink-muted)]'>{t(`layout.homeRules.conditions.time.${k}`)}</span>
+            <label key={k} className={cn(CARD, 'flex flex-col gap-1 border border-[var(--ds-field-border)] px-4 py-3')}>
+              <span className='text-[0.8125rem] font-semibold text-[var(--ds-ink-muted)]'>
+                {t(`layout.homeRules.conditions.time.${k}`)}
+              </span>
               <input
                 type='time'
                 value={c[k]}
                 onChange={e => e.target.value && onChange({ ...c, [k]: e.target.value })}
-                className='w-full bg-transparent text-[32px] font-medium tabular-nums outline-none'
+                className='w-full bg-transparent text-[2rem] font-medium tabular-nums outline-none'
               />
             </label>
           ))}
         </div>
-        <div className='flex flex-col gap-2.5'>
-          <span className='px-1 text-[15px] font-semibold'>{t('layout.homeRules.conditions.time.days')}</span>
+        <div className='flex flex-col gap-2'>
+          <span className='px-1 text-[0.9375rem] font-semibold'>{t('layout.homeRules.conditions.time.days')}</span>
           <div role='group' aria-label={t('layout.homeRules.conditions.time.days')} className='flex justify-between gap-1'>
             {WEEK.map(d => {
               const on = !c.days.length || c.days.includes(d);
@@ -564,7 +566,7 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
                   title={long[d]}
                   onClick={() => toggle(d)}
                   className={cn(
-                    'flex size-[42px] items-center justify-center rounded-full text-[15px] font-semibold',
+                    'flex size-[42px] items-center justify-center rounded-full text-[0.9375rem] font-semibold',
                     on ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[color-mix(in_srgb,var(--ds-ink)_10%,transparent)]'
                   )}
                 >
@@ -585,7 +587,7 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
             ))}
           </div>
         </div>
-        <p className='px-1 text-[13px] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.conditions.time.overnight')}</p>
+        <p className='px-1 text-[0.8125rem] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.conditions.time.overnight')}</p>
       </>
     );
   }
@@ -603,7 +605,7 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
           ]}
         />
         <div className='flex flex-col gap-2'>
-          <span className='px-1 text-[15px] font-semibold'>{t('layout.homeRules.conditions.sun.offset')}</span>
+          <span className='px-1 text-[0.9375rem] font-semibold'>{t('layout.homeRules.conditions.sun.offset')}</span>
           <Segmented
             label={t('layout.homeRules.conditions.sun.offset')}
             value={c.offset}
@@ -611,7 +613,7 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
             className='[&>button]:px-0'
             options={OFFSETS.map(o => ({ value: o, label: o === 0 ? '0' : `${o > 0 ? '+' : '−'}${Math.abs(o)}` }))}
           />
-          <p className='px-1 text-[13px] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.conditions.sun.offsetHint')}</p>
+          <p className='px-1 text-[0.8125rem] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.conditions.sun.offsetHint')}</p>
         </div>
       </>
     );
@@ -632,7 +634,7 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
             { value: 'away', label: t('layout.homeRules.conditions.presence.away') },
           ]}
         />
-        <div role='radiogroup' aria-label={t('layout.homeRules.conditions.presence.who')} className={cn(CARD, 'flex flex-col p-1.5')}>
+        <div role='radiogroup' aria-label={t('layout.homeRules.conditions.presence.who')} className={cn(CARD, 'flex flex-col p-1')}>
           {['anyone', ...people].map(id => {
             const on = c.person === id;
             return (
@@ -680,8 +682,8 @@ function ConditionFields({ c, onChange }: { c: RuleCondition; onChange: (c: Rule
           { value: 'not', label: t('layout.homeRules.conditions.state.isNot') },
         ]}
       />
-      <label className='flex flex-col gap-1.5'>
-        <span className='px-1 text-[15px] font-semibold'>{t('layout.homeRules.conditions.state.value')}</span>
+      <label className='flex flex-col gap-2'>
+        <span className='px-1 text-[0.9375rem] font-semibold'>{t('layout.homeRules.conditions.state.value')}</span>
         <input className={INPUT} value={c.state} onChange={e => onChange({ ...c, state: e.target.value })} />
       </label>
       {options.length > 0 && (
@@ -717,7 +719,7 @@ function ActionEditor({ rule, slot, onDone }: { rule: HomeRule; slot: ActionSlot
   let body: ReactNode;
   if (slot === 'page') {
     body = (
-      <div role='radiogroup' aria-label={t('layout.homeRules.actions.page.label')} className={cn(CARD, 'flex flex-col p-1.5')}>
+      <div role='radiogroup' aria-label={t('layout.homeRules.actions.page.label')} className={cn(CARD, 'flex flex-col p-1')}>
         {sortPages(pages)
           .filter(isTilePage)
           .map(p => {
@@ -752,14 +754,14 @@ function ActionEditor({ rule, slot, onDone }: { rule: HomeRule; slot: ActionSlot
         onChange={setPicked}
       />
     ) : (
-      <p className='px-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.homeRules.actions.actions.empty')}</p>
+      <p className='px-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.homeRules.actions.actions.empty')}</p>
     );
   } else {
     // Une card déjà masquée ne se met pas en haut, et l'inverse : l'autre liste la garde.
     const other = slot === 'pin' ? rule.hide : rule.pin;
     body = ids.length ? (
       <>
-        <p className='px-1 text-[14px] text-[var(--ds-ink-muted)]'>
+        <p className='px-1 text-[0.875rem] text-[var(--ds-ink-muted)]'>
           {t(slot === 'pin' ? 'layout.homeRules.pickCardsOrdered' : 'layout.homeRules.pickCards', { page: page?.label ?? '' })}
         </p>
         <PickList
@@ -776,7 +778,7 @@ function ActionEditor({ rule, slot, onDone }: { rule: HomeRule; slot: ActionSlot
         />
       </>
     ) : (
-      <p className='px-1 text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.homeRules.noCards')}</p>
+      <p className='px-1 text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.homeRules.noCards')}</p>
     );
   }
 

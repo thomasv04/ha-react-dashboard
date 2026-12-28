@@ -69,7 +69,7 @@ export function ReleaseNotesModal({ onClose }: { onClose: () => void }) {
               <button
                 onClick={() => launch(item.tour!)}
                 data-testid={`release-tour-${item.tour}`}
-                className='mt-3 flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-5 text-[15px] font-semibold text-[var(--ds-tile-on-ink)]'
+                className='mt-3 flex h-11 items-center gap-2 rounded-full bg-[var(--ds-tile-on)] px-4 text-[0.9375rem] font-semibold text-[var(--ds-tile-on-ink)]'
               >
                 <Play size={16} /> {t('help.launch')}
               </button>

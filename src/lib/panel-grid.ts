@@ -2,12 +2,20 @@ import type { DashboardLayout, GridWidget, LayoutPanel } from '@/context/Dashboa
 import { clamp } from '@/lib/utils';
 
 /**
+ * Taille du texte réglée dans le navigateur (1 = normale). Les textes sont en `rem` :
+ * la trame grandit avec eux, sinon ils débordent de tuiles restées en pixels.
+ * shortcut: lue au chargement, à suivre en direct si la taille se règle un jour dans l'appli.
+ */
+export const TEXT_SCALE =
+  typeof document === 'undefined' ? 1 : clamp((parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16, 1, 4);
+
+/**
  * Trame des panneaux : colonnes et rangées de taille fixe, comme sur l'Echo
  * Show. Ce n'est plus un réglage — une tuile a la même taille partout, et les
  * cards règlent leurs seuils (`useWidgetSize`) sur cette trame.
  */
-export const GRID_COL = 96;
-export const GRID_ROW = 80;
+export const GRID_COL = 96 * TEXT_SCALE;
+export const GRID_ROW = 80 * TEXT_SCALE;
 export const GRID_GAP = 16;
 
 /**
@@ -103,6 +111,47 @@ export function placePanel(layout: DashboardLayout, id: string, targetId: string
   rest.splice(at, 0, placed);
   rest[0].below = undefined;
   return { ...layout, panels: rest };
+}
+
+/**
+ * Où va un panneau déplacé d'une flèche du clavier, mêmes places qu'au glisser :
+ * haut et bas dans sa colonne — seul dans la sienne, il rejoint la voisine —,
+ * gauche et droite d'une colonne à l'autre. Empilés, haut et bas seulement.
+ */
+export function panelStep(
+  layout: DashboardLayout,
+  id: string,
+  key: string,
+  stacked: boolean
+): { panelId: string; zone: PanelZone } | undefined {
+  const back = key === 'ArrowLeft' || key === 'ArrowUp';
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+  const step = back ? -1 : 1;
+  const to = (panel: LayoutPanel | undefined, zone: PanelZone) => panel && { panelId: panel.id, zone };
+
+  if (stacked) {
+    if (!vertical) return undefined;
+    return to(layout.panels[layout.panels.findIndex(p => p.id === id) + step], back ? 'above' : 'below');
+  }
+
+  const columns: LayoutPanel[][] = [];
+  for (const panel of layout.panels) {
+    if (panel.below && columns.length) columns[columns.length - 1].push(panel);
+    else columns.push([panel]);
+  }
+  const at = columns.findIndex(c => c.some(p => p.id === id));
+  if (at < 0) return undefined;
+  const column = columns[at];
+  if (column.length > 1) {
+    if (vertical) return to(column[column.findIndex(p => p.id === id) + step], back ? 'above' : 'below');
+    return to(
+      column.find(p => p.id !== id),
+      back ? 'left' : 'right'
+    );
+  }
+  if (!vertical) return to(columns[at + step]?.[0], back ? 'left' : 'right');
+  const beside = columns[at - 1] ?? columns[at + 1];
+  return to(back ? beside?.[0] : beside?.[beside.length - 1], back ? 'above' : 'below');
 }
 
 /** Un widget de la page et le panneau qui le porte. */

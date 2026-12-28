@@ -1,3 +1,4 @@
+import { iconTint } from '@/lib/accent';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import type { WidgetMeta } from './widget-meta';
@@ -17,10 +18,10 @@ export function WidgetCard({ meta, selected, onClick }: { meta: WidgetMeta; sele
       )}
     >
       <span className='flex h-24 items-center justify-center rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-3)]'>
-        <meta.icon size={38} style={{ color: meta.color }} />
+        <meta.icon size={38} style={{ color: iconTint(meta.color) }} />
       </span>
       <span className='min-w-0 px-1'>
-        <span className='block truncate text-[17px] font-semibold text-[var(--ds-ink)]'>{t(meta.label)}</span>
+        <span className='block truncate text-[1.0625rem] font-semibold text-[var(--ds-ink)]'>{t(meta.label)}</span>
         <span className='block truncate text-sm text-[var(--ds-ink-muted)]'>{t(meta.description)}</span>
       </span>
     </button>

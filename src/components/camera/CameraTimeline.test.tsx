@@ -107,6 +107,19 @@ describe('frise du grand écran', () => {
     expect(onSelect).toHaveBeenCalledWith('a');
   });
 
+  it.each([
+    [false, 'smooth'],
+    [true, 'auto'],
+  ])('se recentre sur l’événement sans glisser quand les animations sont réduites (%s)', (reduced, behavior) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query.includes('reduced-motion') }));
+    const scrollTo = vi.fn();
+    HTMLElement.prototype.scrollTo = scrollTo;
+    setup({ wide: false, selected: EVENTS[1], at: EVENTS[1].start_time * 1000 });
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior }));
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo');
+  });
+
   it('la molette parcourt la frise sans rien lancer', () => {
     const { onScrub, strip } = setup();
     strip.scrollLeft = 5000;

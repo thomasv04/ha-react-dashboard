@@ -8,6 +8,7 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import { useWidgetSize } from '@/hooks/useWidgetSize';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import type { LockCardConfig } from '@/types/widget-configs';
 import { friendlyName } from '@/lib/ha-service';
 import { DeviceTile } from '@/components/ds/DeviceTile';
@@ -15,6 +16,7 @@ import { Chip } from '@/components/ds/Chip';
 import { Sheet } from '@/components/ds/Sheet';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '@/components/layout/ThemeControlsModal/controls';
 import { cn } from '@/lib/utils';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /** `LockEntityFeature.OPEN` — le pêne peut être escamoté (gâche électrique) */
 const FEATURE_OPEN = 1;
@@ -54,14 +56,7 @@ export function LockCard() {
   }, [state]);
 
   if (!entity) {
-    return (
-      <div
-        ref={cardRef}
-        className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-4'
-      >
-        <span className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.lock.notFound')}</span>
-      </div>
-    );
+    return <MissingEntity icon={Lock} text={t('widgets.lock.notFound')} />;
   }
 
   const name = config?.name ?? friendlyName(entity) ?? entityId;
@@ -106,9 +101,11 @@ export function LockCard() {
         ? t(`widgets.lock.${state}`)
         : isLocked
           ? t('widgets.lock.locked')
-          : t('widgets.lock.unlocked');
+          : isMissingState(state)
+            ? readableState(state, t)
+            : t('widgets.lock.unlocked');
 
-  const StateIcon = isJammed ? TriangleAlert : isLocked ? Lock : LockOpen;
+  const StateIcon = isJammed ? TriangleAlert : isLocked || isMissingState(state) ? Lock : LockOpen;
   // Verrouillée = état sûr, mis en avant. Une demande de confirmation
   // repasse la tuile en neutre : on voit que le prochain appui ouvre.
   const secured = isLocked && !confirmingUnlock;
@@ -133,7 +130,7 @@ export function LockCard() {
         )}
       >
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className={cn('truncate text-sm', secured ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>{label}</div>
         </div>
         <div className='flex min-h-0 flex-1 flex-col items-center justify-center gap-8'>

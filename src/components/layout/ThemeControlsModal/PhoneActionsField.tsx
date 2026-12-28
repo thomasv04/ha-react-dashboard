@@ -28,7 +28,7 @@ export function PhoneActionsField() {
     <section className='flex flex-col gap-3'>
       <h3 className={cn(SECTION_HEADING, 'mt-3 px-1')}>{t('layout.phone.actions.settingsTitle')}</h3>
       <div className={cn(SETTINGS_CARD, 'flex flex-col gap-1')}>
-        <p className='mb-2 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.phone.actions.settingsHint')}</p>
+        <p className='mb-2 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('layout.phone.actions.settingsHint')}</p>
         <EntityPickList
           all={all}
           nameOf={nameOf}

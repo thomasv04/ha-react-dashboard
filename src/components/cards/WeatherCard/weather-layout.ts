@@ -27,7 +27,7 @@ export function getWeatherLayout(size: Pick<WidgetSize, 'w' | 'h'>, forecastCoun
     showStats: size.h !== 'squat' && size.h !== 'short',
     showPressure: !narrow,
     showForecast: !narrow && (size.h === 'normal' || size.h === 'tall') && forecastCount > 0,
-    tempClass: narrow ? 'text-3xl tracking-[-1px]' : 'text-[72px] tracking-[-2px]',
+    tempClass: narrow ? 'text-3xl tracking-[-1px]' : 'text-[4.5rem] tracking-[-2px]',
     iconSize: narrow ? 40 : 56,
   };
 }

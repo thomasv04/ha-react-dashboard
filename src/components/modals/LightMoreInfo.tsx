@@ -9,6 +9,7 @@ import { MoreInfoHeader } from './MoreInfoHeader';
 import { InfoSidebar, SheetSection, type SidebarModule } from './sidebar';
 import type { LightCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { friendlyName } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 
@@ -42,14 +43,11 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
   // Un seul des deux : pas d'onglets, la section montre celui qui existe.
   const tab: ColorTab = supportsColor && supportsColorTemp ? colorTab : supportsColor ? 'color' : 'color_temp';
 
+  const stateText = isMissingState(entity.state) ? readableState(entity.state, t) : isOn ? t('widgets.light.on') : t('widgets.light.off');
+
   return (
     <div className='flex flex-col gap-3 p-6'>
-      <MoreInfoHeader
-        icon={Lightbulb}
-        name={name}
-        state={isOn ? t('widgets.light.on') : t('widgets.light.off')}
-        stateColor={isOn ? 'var(--ds-warm-light)' : undefined}
-      />
+      <MoreInfoHeader icon={Lightbulb} name={name} state={stateText} stateColor={isOn ? 'var(--ds-warm-light)' : undefined} />
 
       {/* L'interrupteur en grand, l'ampoule dans la pastille. */}
       <SheetSection className='flex justify-center'>
@@ -59,11 +57,11 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
           aria-label={name}
           onClick={actions.toggle}
           className={cn(
-            'flex h-[76px] w-[170px] items-center rounded-[var(--ds-radius-pill)] p-1.5 transition-colors',
+            'flex h-[76px] w-[170px] items-center rounded-[var(--ds-radius-pill)] p-1 transition-colors',
             isOn ? 'justify-end bg-[var(--ds-tile-on)]' : 'justify-start bg-[var(--ds-surface-3)]'
           )}
         >
-          <span className='flex size-16 items-center justify-center rounded-full bg-white'>
+          <span className='flex size-[68px] items-center justify-center rounded-full bg-white'>
             <Lightbulb
               size={28}
               aria-hidden='true'
@@ -111,7 +109,7 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
                   aria-selected={tab === id}
                   onClick={() => setColorTab(id)}
                   className={cn(
-                    'h-11 flex-1 rounded-[var(--ds-radius-sm)] text-[15px] font-bold',
+                    'h-11 flex-1 rounded-[var(--ds-radius-sm)] text-[0.9375rem] font-bold',
                     tab === id && 'bg-[var(--ds-sheet-section)] shadow-[var(--ds-shadow-pin)]'
                   )}
                 >
@@ -157,7 +155,7 @@ export default function LightMoreInfo({ entityId, widgetId }: { entityId: string
                 type: 'details',
                 title: t('widgets.light.label'),
                 entries: [
-                  { label: t('widgets.light.state'), value: isOn ? t('widgets.light.on') : t('widgets.light.off') },
+                  { label: t('widgets.light.state'), value: stateText },
                   ...(brightness != null ? [{ label: t('widgets.light.brightness'), value: `${brightnessPct} %` }] : []),
                   ...(colorTempKelvin != null ? [{ label: t('widgets.light.colorTemp'), value: `${colorTempKelvin} K` }] : []),
                   ...(hsColor ? [{ label: t('widgets.light.hue'), value: `${hue}°` }] : []),

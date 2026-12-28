@@ -70,14 +70,14 @@ export function MusicSearch({
           const limit = filter === 'all' ? (PREVIEW[type] ?? PREVIEW_DEFAULT) : items.length;
           const shown = items.slice(0, limit);
           return (
-            <section key={type} className='mb-8 phone:mb-5'>
+            <section key={type} className='mb-8 phone:mb-4'>
               <div className='mb-3 flex items-center justify-between'>
-                <h3 className='text-[17px] font-semibold phone:text-lg phone:font-bold'>{t(`widgets.music.tabs.${type}`)}</h3>
+                <h3 className='text-[1.0625rem] font-semibold phone:text-lg phone:font-bold'>{t(`widgets.music.tabs.${type}`)}</h3>
                 {items.length > limit && (
                   <button
                     type='button'
                     onClick={() => setFilter(type)}
-                    className='flex h-11 items-center gap-1 px-2 text-[15px] font-semibold text-[var(--ds-accent-text)]'
+                    className='flex h-11 items-center gap-1 px-2 text-[0.9375rem] font-semibold text-[var(--ds-accent-text)]'
                   >
                     {t('widgets.music.seeAll')}
                     <ChevronRight size={16} aria-hidden='true' />

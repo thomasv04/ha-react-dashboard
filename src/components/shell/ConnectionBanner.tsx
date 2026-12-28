@@ -52,14 +52,14 @@ export function ConnectionBanner() {
     <div
       role='status'
       data-connection={status}
-      className='fixed left-1/2 top-4 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-[var(--ds-shadow-sheet)]'
+      className='fixed left-1/2 top-4 z-[70] flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-[var(--ds-shadow-sheet)]'
     >
       <WifiOff size={18} aria-hidden='true' />
       <span className='py-1 pr-2'>{t(status === 'lost' ? 'dashboard.connection.lost' : 'dashboard.connection.failed')}</span>
       {status === 'failed' && (
         <button
           onClick={() => window.location.reload()}
-          className='h-8 rounded-[var(--ds-radius-pill)] bg-white/20 px-4 text-sm font-semibold'
+          className='touch-target h-8 rounded-[var(--ds-radius-pill)] bg-white/20 px-4 text-sm font-semibold'
         >
           {t('dashboard.connection.reload')}
         </button>

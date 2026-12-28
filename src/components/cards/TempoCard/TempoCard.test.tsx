@@ -36,7 +36,7 @@ test.each([
   ['on', 'off', EJP, NORMAL],
   ['Jour EJP', 'Non EJP', EJP, NORMAL],
   ['Oui', 'Pas d’EJP', EJP, NORMAL],
-  ['unavailable', 'Normal', 'unavailable', NORMAL],
+  ['unavailable', 'Normal', 'common.unavailable', NORMAL],
 ])('mode EJP : « %s » / « %s » → %s / %s', (today, tomorrow, shownToday, shownTomorrow) => {
   config.value = { mode: 'ejp', currentColorEntity: 'sensor.a', nextColorEntity: 'sensor.b', remainingRedEntity: 'sensor.n' };
   entities.value = { 'sensor.a': { state: today }, 'sensor.b': { state: tomorrow }, 'sensor.n': { state: '17' } };

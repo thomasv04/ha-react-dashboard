@@ -55,7 +55,7 @@ export function LanguageSection() {
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
         <div>
           <h3 className={SECTION_HEADING}>{t('settings.language_section.overridesTitle')}</h3>
-          <p className='mt-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>
+          <p className='mt-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>
             {t('settings.language_section.overridesDescription')}
           </p>
         </div>
@@ -69,7 +69,7 @@ export function LanguageSection() {
               onChange={e => setSearch(e.target.value)}
               placeholder={t('settings.language_section.searchPlaceholder')}
               aria-label={t('settings.language_section.searchPlaceholder')}
-              className='flex-1 bg-transparent text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
+              className='h-full min-w-0 flex-1 bg-transparent text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)]'
             />
           </div>
           <button
@@ -94,13 +94,13 @@ export function LanguageSection() {
           {/* Rows */}
           <div className='max-h-[360px] divide-y divide-[var(--ds-surface-1)] overflow-y-auto'>
             {filtered.length === 0 ? (
-              <div className='py-8 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('settings.language_section.noResults')}</div>
+              <div className='py-8 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('settings.language_section.noResults')}</div>
             ) : (
               filtered.map(({ key, value }) => {
                 const override = overrides[key];
                 const isEditing = editingKey === key;
                 return (
-                  <div key={key} className='grid grid-cols-[2fr_2fr_2fr_auto] items-center gap-2 px-4 py-2.5'>
+                  <div key={key} className='grid grid-cols-[2fr_2fr_2fr_auto] items-center gap-2 px-4 py-3'>
                     <span className='truncate font-mono text-sm text-[var(--ds-ink-muted)]' title={key}>
                       {key}
                     </span>
@@ -168,7 +168,7 @@ export function LanguageSection() {
         </div>
 
         <p className='text-sm text-[var(--ds-ink-muted)]'>
-          {Object.keys(overrides).length} override{Object.keys(overrides).length !== 1 ? 's' : ''} active
+          {t('settings.language_section.overridesCount', { value: Object.keys(overrides).length })}
         </p>
       </section>
     </div>

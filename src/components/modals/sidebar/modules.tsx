@@ -33,8 +33,8 @@ function formatAttrValue(val: unknown): string {
 /** Un bloc du panneau d'appareil : fond blanc en clair, bleu plus clair que la feuille en sombre. */
 export function SheetSection({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-5', className)}>
-      {title && <h3 className='mb-3 text-center text-[17px] font-bold'>{title}</h3>}
+    <section className={cn('rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-4', className)}>
+      {title && <h3 className='mb-3 text-center text-[1.0625rem] font-bold'>{title}</h3>}
       {children}
     </section>
   );
@@ -43,7 +43,7 @@ export function SheetSection({ title, children, className }: { title?: string; c
 /** Choix parmi quelques valeurs : la pastille choisie est pleine. */
 function choice(active: boolean | undefined) {
   return cn(
-    'touch-target h-10 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
+    'h-11 rounded-[var(--ds-radius-pill)] px-4 text-sm font-semibold transition-colors',
     active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-3)]'
   );
 }
@@ -57,12 +57,12 @@ export function TimelineModule({ entityId }: { entityId: string }) {
 
   return (
     <SheetSection title={t('common.moreInfo.timeline')}>
-      <dl className='flex flex-col gap-2 text-[15px]'>
-        <div className='flex justify-between gap-3'>
+      <dl className='flex flex-col gap-2 text-[0.9375rem]'>
+        <div className='flex flex-wrap justify-between gap-x-3'>
           <dt className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.lastChanged')}</dt>
           <dd className='font-semibold'>{formatDate(rawEntity.last_changed, language)}</dd>
         </div>
-        <div className='flex justify-between gap-3'>
+        <div className='flex flex-wrap justify-between gap-x-3'>
           <dt className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.lastUpdated')}</dt>
           <dd className='font-semibold'>{formatDate(rawEntity.last_updated, language)}</dd>
         </div>
@@ -103,8 +103,8 @@ export function AttributesModule({ entityId, exclude = [] }: { entityId: string;
     <SheetSection title={t('common.moreInfo.attributes')}>
       <dl className='flex flex-col gap-2 text-sm'>
         {attrs.map(([key, val]) => (
-          <div key={key} className='flex items-start justify-between gap-3'>
-            <dt className='shrink-0 text-[var(--ds-ink-muted)]'>{key.replace(/_/g, ' ')}</dt>
+          <div key={key} className='flex flex-wrap items-start justify-between gap-3'>
+            <dt className='text-[var(--ds-ink-muted)]'>{key.replace(/_/g, ' ')}</dt>
             <dd className='break-all text-right font-semibold'>{formatAttrValue(val)}</dd>
           </div>
         ))}
@@ -125,9 +125,9 @@ export function DetailsModule({ title, entries }: { title: string; entries: Deta
   if (entries.length === 0) return null;
   return (
     <SheetSection title={title}>
-      <dl className='flex flex-col gap-2 text-[15px]'>
+      <dl className='flex flex-col gap-2 text-[0.9375rem]'>
         {entries.map(e => (
-          <div key={e.label} className='flex justify-between gap-3'>
+          <div key={e.label} className='flex flex-wrap justify-between gap-3'>
             <dt className='text-[var(--ds-ink-muted)]'>{e.label}</dt>
             <dd className={cn('font-semibold', e.color)}>{e.value}</dd>
           </div>
@@ -149,7 +149,7 @@ export function PowerBalanceModule({ production, consumption }: { production: nu
       <div className='flex items-center justify-center gap-3'>
         <Icon size={28} aria-hidden='true' className={tone} />
         <div>
-          <p className={cn('text-[28px] font-semibold leading-none', tone)}>
+          <p className={cn('text-[1.75rem] font-semibold leading-none', tone)}>
             {balance > 0 ? '+' : ''}
             {balance.toFixed(0)} W
           </p>
@@ -177,13 +177,14 @@ export interface PowerBarEntry {
 
 export function PowerBarsModule({ entries }: { entries: PowerBarEntry[] }) {
   const { t } = useI18n();
+  if (entries.length === 0) return null;
   const maxVal = Math.max(...entries.map(e => e.value), 1);
   return (
     <SheetSection title={t('common.moreInfo.breakdown')}>
       <div className='flex flex-col gap-3'>
         {entries.map(e => (
           <div key={e.label}>
-            <div className='mb-1.5 flex justify-between text-[15px]'>
+            <div className='mb-1 flex justify-between text-[0.9375rem]'>
               <span className='text-[var(--ds-ink-muted)]'>{e.label}</span>
               <span className='font-semibold'>
                 {e.value} <span className='text-[var(--ds-ink-muted)]'>{e.unit}</span>
@@ -191,7 +192,7 @@ export function PowerBarsModule({ entries }: { entries: PowerBarEntry[] }) {
             </div>
             <div className='h-2.5 overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'>
               <div
-                className='h-full rounded-[var(--ds-radius-pill)] transition-[width] duration-700'
+                className='h-full rounded-[var(--ds-radius-pill)] transition-[width] duration-200'
                 style={{ width: `${(e.value / maxVal) * 100}%`, backgroundColor: e.color }}
               />
             </div>
@@ -269,7 +270,7 @@ export function EntityIdModule({ entityIds }: { entityIds: string[] }) {
   const ids = entityIds.filter(Boolean);
   if (ids.length === 0) return null;
   return (
-    <div className='flex flex-col gap-0.5 px-2'>
+    <div className='flex flex-col gap-1 px-2'>
       {ids.map(eid => (
         <p key={eid} className='select-all truncate font-mono text-xs text-[var(--ds-ink-muted)]'>
           {eid}

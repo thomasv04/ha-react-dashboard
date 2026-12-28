@@ -40,7 +40,7 @@ export function RegionalSection() {
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-4')}>
         <div>
           <h3 className={SECTION_HEADING}>{t('settings.regional_section.formats')}</h3>
-          <p className='mt-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.intro')}</p>
+          <p className='mt-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.intro')}</p>
         </div>
 
         <Field label={t('settings.regional_section.hourFormat')}>
@@ -96,11 +96,11 @@ export function RegionalSection() {
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
         <div className='flex items-baseline justify-between gap-4'>
           <h3 className={SECTION_HEADING}>{t('settings.regional_section.returnHome')}</h3>
-          <span className='text-[28px] font-bold tabular-nums text-[var(--ds-accent-text)]'>
+          <span className='text-[1.75rem] font-bold tabular-nums text-[var(--ds-accent-text)]'>
             {minutes === 0 ? t('settings.regional_section.never') : t('settings.regional_section.minutes', { value: minutes })}
           </span>
         </div>
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.returnHomeDesc')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.returnHomeDesc')}</p>
         <input
           type='range'
           min={0}
@@ -124,7 +124,7 @@ export function RegionalSection() {
       {/* ── Code de verrouillage ── */}
       <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
         <h3 className={SECTION_HEADING}>{t('settings.regional_section.pin')}</h3>
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.pinDesc')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.pinDesc')}</p>
         <input
           type='text'
           inputMode='numeric'
@@ -137,7 +137,7 @@ export function RegionalSection() {
           placeholder={t('settings.regional_section.pinPlaceholder')}
           className={cn(INPUT, 'w-40 text-center font-mono tracking-[0.4em]')}
         />
-        <p className='text-[15px] leading-relaxed text-[var(--ds-warm-text)]'>{t('settings.regional_section.pinWarning')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-warm-text)]'>{t('settings.regional_section.pinWarning')}</p>
       </section>
 
       <BroadcastButton />
@@ -190,17 +190,17 @@ function BroadcastButton() {
   return (
     <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
       <h3 className={SECTION_HEADING}>{t('settings.regional_section.broadcast')}</h3>
-      <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.broadcastDesc')}</p>
+      <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.regional_section.broadcastDesc')}</p>
 
       {state === 'confirm' && (
-        <p className='flex items-center gap-2 text-[15px] text-[var(--ds-warm-text)]'>
+        <p className='flex items-center gap-2 text-[0.9375rem] text-[var(--ds-warm-text)]'>
           <AlertTriangle size={16} /> {t('settings.regional_section.broadcastConfirm')}
         </p>
       )}
       {state === 'done' && (
-        <p className='text-[15px] text-[var(--ds-good-text)]'>{t('settings.regional_section.broadcastDone', { value: count })}</p>
+        <p className='text-[0.9375rem] text-[var(--ds-good-text)]'>{t('settings.regional_section.broadcastDone', { value: count })}</p>
       )}
-      {state === 'error' && <p className='text-[15px] text-[var(--ds-alert-text)]'>{t('settings.regional_section.broadcastError')}</p>}
+      {state === 'error' && <p className='text-[0.9375rem] text-[var(--ds-alert-text)]'>{t('settings.regional_section.broadcastError')}</p>}
 
       <button
         onClick={broadcast}

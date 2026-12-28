@@ -34,9 +34,13 @@ export function DraftPopover({
       style={around ? besideStyle(around) : style}
     >
       <div className='flex items-center justify-between px-1'>
-        <span className='text-[11px] text-[var(--ds-ink-muted)]'>{title}</span>
-        <button onClick={onCancel} aria-label={t('common.cancel')} className='p-0.5 rounded text-[var(--ds-ink-muted)]'>
-          <X size={12} />
+        <span className='text-xs text-[var(--ds-ink-muted)]'>{title}</span>
+        <button
+          onClick={onCancel}
+          aria-label={t('common.cancel')}
+          className='-mr-1 flex size-11 items-center justify-center rounded-full text-[var(--ds-ink-muted)]'
+        >
+          <X size={16} />
         </button>
       </div>
       {children}
@@ -77,7 +81,7 @@ export function KindGrid<K extends string>({
   label: (kind: K) => string;
 }) {
   return (
-    <div className={cn('grid gap-1', kinds.length > 4 ? 'grid-cols-5' : 'grid-cols-4')}>
+    <div className='grid grid-cols-4 gap-2'>
       {kinds.map(kind => {
         const Icon: LucideIcon = icons[kind];
         return (
@@ -86,7 +90,7 @@ export function KindGrid<K extends string>({
             onClick={() => onChange(kind)}
             aria-pressed={value === kind}
             className={cn(
-              'flex flex-col items-center gap-0.5 py-1.5 rounded-[var(--ds-radius-sm)] text-[10px] border transition-colors',
+              'flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 py-2 rounded-[var(--ds-radius-sm)] text-xs border transition-colors',
               value === kind
                 ? 'bg-[var(--ds-surface-3)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
                 : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -118,17 +122,22 @@ export function DrawnList({
 }) {
   if (!items.length && !add) return null;
   return (
-    <div className='flex flex-col gap-1'>
-      <span className='text-[11px] text-[var(--ds-ink-muted)] px-0.5'>{title}</span>
+    <div className='flex flex-col gap-2'>
+      <span className='text-xs text-[var(--ds-ink-muted)] px-1'>{title}</span>
       {items.map(({ id, label, icon: Icon, color }) => (
         <div
           key={id}
-          className='flex items-center gap-2 px-2 py-1 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-xs text-[var(--ds-ink)]'
+          className='flex min-h-11 items-center gap-2 pl-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-2)] text-xs text-[var(--ds-ink)]'
         >
-          <Icon size={13} className={cn('shrink-0', !color && 'text-[var(--ds-ink-muted)]')} style={color ? { color } : undefined} />
+          <Icon size={13} className='shrink-0 text-[var(--ds-ink-muted)]' fill={color ?? 'none'} />
           <span className='flex-1 truncate'>{label}</span>
-          <button onClick={() => onRemove(id)} title={removeLabel} aria-label={removeLabel} className='text-[var(--ds-alert)]'>
-            <Trash2 size={12} />
+          <button
+            onClick={() => onRemove(id)}
+            title={removeLabel}
+            aria-label={`${removeLabel} : ${label}`}
+            className='flex size-11 shrink-0 items-center justify-center text-[var(--ds-alert-text)]'
+          >
+            <Trash2 size={16} />
           </button>
         </div>
       ))}
@@ -137,9 +146,9 @@ export function DrawnList({
           onClick={add.onArm}
           aria-pressed={add.armed}
           className={cn(
-            'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[var(--ds-radius-sm)] text-xs font-medium border transition-colors',
+            'flex items-center justify-center gap-2 min-h-11 px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs font-medium border transition-colors',
             add.armed
-              ? 'bg-[var(--ds-surface-3)] border-[var(--ds-warm-light)] text-[var(--ds-warm-light)]'
+              ? 'bg-[var(--ds-surface-3)] border-[var(--ds-warm-light)] text-[var(--ds-warm-text)]'
               : 'bg-[var(--ds-surface-2)] border-[var(--ds-surface-3)] text-[var(--ds-ink)]'
           )}
         >

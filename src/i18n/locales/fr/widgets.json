@@ -32,15 +32,7 @@
       "windy": "Venteux",
       "windy-variant": "Très venteux"
     },
-    "days": [
-      "dim",
-      "lun",
-      "mar",
-      "mer",
-      "jeu",
-      "ven",
-      "sam"
-    ],
+    "days": ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"],
     "dispositions": {
       "horizontal": {
         "label": "Horizontale",
@@ -567,7 +559,7 @@
     "streamMode": "Mode de streaming",
     "mjpeg": "MJPEG (faible latence)",
     "hls": "HLS (meilleure compression)",
-    "empty": "Aucune caméra configurée. Modifiez ce widget pour en ajouter une.",
+    "empty": "Aucune caméra configurée",
     "dispositions": {
       "default": {
         "label": "Standard"
@@ -923,6 +915,7 @@
   },
   "room": {
     "label": "Pièce",
+    "empty": "Modifiez la tuile pour choisir une pièce.",
     "description": "Carte pièce avec icône, température, humidité et contrôles.",
     "domains": {
       "light": "Lumières",
@@ -1178,7 +1171,8 @@
     "home": "Maison",
     "battery": "Batterie",
     "grid": "Réseau",
-    "selfUse": "AUTOCONSO",
+    "noSensor": "Aucun capteur trouvé",
+    "selfUse": "Autoconso",
     "fields": {
       "name": {
         "label": "Titre"

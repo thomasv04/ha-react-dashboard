@@ -36,6 +36,7 @@ import { useCardActions } from '@/hooks/useCardActions';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useStateLabel } from '@/hooks/useStateLabel';
 import { callHAService, friendlyName, isActiveState, toggleService } from '@/lib/ha-service';
+import { useI18n } from '@/i18n';
 import { lightColor } from '@/lib/floorplan';
 import { resolveIcon, isCustomIcon, getCustomIconUrl, useIconCatalog } from '@/lib/lucide-icon-map';
 import { cn } from '@/lib/utils';
@@ -96,6 +97,7 @@ const TOGGLE_DOMAINS = new Set(['light', 'switch', 'fan', 'input_boolean', 'cove
  */
 export function ChipCard() {
   useIconCatalog();
+  const { t } = useI18n();
   const { getWidgetConfig } = useWidgetConfig();
   const widgetId = useWidgetId();
   const config = getWidgetConfig<ChipCardConfig>(widgetId || 'chip');
@@ -116,7 +118,8 @@ export function ChipCard() {
   const haLabel = useStateLabel(entityId, state, deviceClass);
 
   const openMoreInfo = () => {
-    if (entityId) moreInfo?.openMoreInfo(entityId, modalTypeFor(entityId), entityId, ref.current?.getBoundingClientRect());
+    // L'identifiant de la tuile : la fiche y lit le nom choisi, raccourci sur la pastille.
+    if (entityId) moreInfo?.openMoreInfo(widgetId || entityId, modalTypeFor(entityId), entityId, ref.current?.getBoundingClientRect());
   };
 
   const { handlers: longPress, moved } = useLongPress(() => {
@@ -158,7 +161,7 @@ export function ChipCard() {
       // Repli juste en dessous.
     }
   }
-  label ??= state === undefined ? '—' : unit ? `${state} ${unit}` : state;
+  label ??= state === undefined ? t('common.entityNotFound') : unit ? `${state} ${unit}` : state;
 
   const unavailable = !entity || state === 'unavailable' || state === 'unknown';
   // Un capteur n'est ni « allumé » ni « éteint » : sa valeur n'a pas à se colorer.
@@ -170,10 +173,13 @@ export function ChipCard() {
   const customIconUrl = config?.icon && isCustomIcon(config.icon) ? getCustomIconUrl(config.icon) : undefined;
   const Icon = customIconUrl ? null : (resolveIcon(config?.icon) ?? defaultIcon(domain, deviceClass, state));
 
-  const title = `${config?.name || friendlyName(entity) || entityId} : ${label}`;
+  const title = entity
+    ? `${config?.name || friendlyName(entity) || entityId} : ${label}`
+    : [config?.name || entityId, label, t('common.missingEntityHint')].filter(Boolean).join(' : ');
 
   return (
-    <div className='h-full flex items-center justify-center'>
+    // 44 px au moins : la case du widget rogne ce qui dépasse, donc aussi la zone d'appui de la pastille.
+    <div className='flex h-full min-h-11 min-w-11 items-center justify-center'>
       <button
         ref={ref}
         type='button'
@@ -187,23 +193,34 @@ export function ChipCard() {
           longPress.onPointerDown(e);
         }}
         className={cn(
-          'touch-target flex cursor-pointer select-none items-center gap-[0.4em] whitespace-nowrap rounded-[var(--ds-radius-pill)] px-[0.9em] py-[0.45em] transition-colors',
+          'touch-target flex min-w-0 max-w-full cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] px-3 py-2 transition-colors',
           active ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
           unavailable && 'opacity-45'
         )}
         // `cqi` : sur un plan, le texte suit la largeur du plan dans des bornes lisibles.
-        style={{ fontSize: 'clamp(11px, 0.85cqi, 15px)' }}
+        style={{ fontSize: 'clamp(0.75rem, 0.85cqi, 0.9375rem)' }}
       >
         {customIconUrl ? (
-          <img src={customIconUrl} alt='' className='object-contain' style={{ width: '1.15em', height: '1.15em' }} />
+          <img src={customIconUrl} alt='' className='shrink-0 object-contain' style={{ width: '1.15em', height: '1.15em' }} />
         ) : Icon ? (
           // eslint-disable-next-line react-hooks/static-components
-          <Icon size='1.15em' aria-hidden='true' style={{ color: iconColor }} />
+          <Icon size='1.15em' aria-hidden='true' className='shrink-0' style={{ color: iconColor }} />
         ) : null}
+        {/* Trop étroite, la pastille raccourcit le nom : la valeur ne cède qu'après lui. */}
         {config?.name && (
-          <span className={cn('font-medium', active ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>{config.name}</span>
+          <span className={cn('min-w-0 truncate font-medium', active ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>
+            {config.name}
+          </span>
         )}
-        <span className='font-semibold tabular-nums'>{label}</span>
+        <span
+          className={cn(
+            'truncate font-semibold tabular-nums',
+            // Toute la place sauf l'icône et les deux intervalles.
+            config?.name ? 'max-w-[calc(100%-1.15em-1rem)] shrink-0' : 'min-w-0'
+          )}
+        >
+          {label}
+        </span>
       </button>
     </div>
   );

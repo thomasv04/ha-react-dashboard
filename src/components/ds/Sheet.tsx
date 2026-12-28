@@ -63,16 +63,16 @@ export function Sheet({
             role='dialog'
             aria-modal='true'
             aria-label={title}
-            className='fixed z-[61] outline-none right-4 top-4 bottom-4 w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-[26px] text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] flex flex-col gap-4 phone:inset-0 phone:w-full phone:rounded-none phone:bg-[var(--ds-ground)] phone:px-4 phone:pb-[calc(env(safe-area-inset-bottom)+16px)] phone:pt-[calc(env(safe-area-inset-top)+16px)] phone:[--ds-sheet-section:var(--ds-surface-2)]'
+            className='fixed z-[61] outline-none right-4 top-4 bottom-4 w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)] flex flex-col gap-4 phone:inset-0 phone:w-full phone:rounded-none phone:bg-[var(--ds-ground)] phone:px-4 phone:pb-[calc(env(safe-area-inset-bottom)+16px)] phone:pt-[calc(env(safe-area-inset-top)+16px)] phone:[--ds-sheet-section:var(--ds-surface-2)]'
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 40 }}
             transition={{ duration: DURATION_FAST }}
           >
-            <header className='flex items-start phone:items-center'>
-              <div className='flex-1 text-center pl-11 phone:pl-0 phone:pr-11'>
-                <h2 className='text-[22px] font-bold phone:text-xl'>{title}</h2>
-                {subtitle && <p className='text-[15px] font-semibold text-[var(--ds-ink-muted)] phone:hidden'>{subtitle}</p>}
+            <header className='flex items-start gap-1 phone:items-center'>
+              <div className='flex-1 text-center pl-12 phone:pl-0 phone:pr-12'>
+                <h2 className='text-[1.375rem] font-bold phone:text-xl'>{title}</h2>
+                {subtitle && <p className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)] phone:hidden'>{subtitle}</p>}
               </div>
               <button
                 onClick={onClose}

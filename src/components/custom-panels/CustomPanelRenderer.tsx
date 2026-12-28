@@ -104,7 +104,7 @@ export function CustomPanelRenderer({ panelId }: { panelId: string }) {
   if (!panel) return null;
 
   const headerButtons = panel.headerButtons?.length ? (
-    <div className='flex items-center gap-1.5'>
+    <div className='flex items-center gap-2'>
       {panel.headerButtons.map(button => (
         <InlineButtonRenderer key={button.id} btn={button} compact />
       ))}

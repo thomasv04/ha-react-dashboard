@@ -33,7 +33,7 @@ export function ButtonBlockRenderer({ block, card = false }: { block: ButtonBloc
     <motion.button
       whileTap={{ scale: 0.95 }}
       onClick={call}
-      className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] text-[15px] font-semibold ${
+      className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] text-[0.9375rem] font-semibold ${
         isPrimary ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]' : 'bg-[var(--ds-sheet-section)] text-[var(--ds-ink)]'
       }`}
     >

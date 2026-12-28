@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { isChristmasSeason, useTheme, type ChristmasSettings } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
+import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 
 /**
  * Le décor de Noël : la neige qui tombe sur tout l'écran (`ChristmasSnow`,
@@ -21,8 +22,9 @@ const FLAKES: Record<ChristmasSettings['snowAmount'], number> = { light: 45, nor
 
 export function ChristmasSnow() {
   const c = useChristmas();
-  const { perfSettings, tokens } = useTheme();
-  if (!c?.snow || perfSettings.reduceAnimations) return null;
+  const { tokens } = useTheme();
+  const motionAllowed = useLowPowerMotion();
+  if (!c?.snow || !motionAllowed) return null;
   // Sur un thème clair, des flocons blancs ne se verraient pas.
   return <Snow count={FLAKES[c.snowAmount]} color={tokens.light ? '#9fb3cc' : '#ffffff'} />;
 }

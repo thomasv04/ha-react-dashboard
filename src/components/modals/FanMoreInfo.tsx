@@ -11,6 +11,7 @@ import { MoreInfoLayout } from './MoreInfoLayout';
 import { InfoSidebar, type SidebarModule } from './sidebar';
 import type { FanCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 
 /** `FanEntityFeature` — bits utilisés ici */
 const FEATURE_SET_SPEED = 1;
@@ -32,6 +33,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
   const call = (service: string, data?: Record<string, unknown>) => callHAService(helpers, 'fan', service, { entity_id: entityId }, data);
 
   const isOn = entity.state === 'on';
+  const stateText = isMissingState(entity.state) ? readableState(entity.state, t) : isOn ? t('widgets.fan.on') : t('widgets.fan.off');
   const name = config?.name ?? friendlyName(entity) ?? entityId;
   const features = (entity.attributes.supported_features as number | undefined) ?? 0;
   const supportsSpeed = (features & FEATURE_SET_SPEED) !== 0;
@@ -67,7 +69,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
                 type: 'details',
                 title: t('widgets.fan.info'),
                 entries: [
-                  { label: t('widgets.fan.state'), value: isOn ? t('widgets.fan.on') : t('widgets.fan.off') },
+                  { label: t('widgets.fan.state'), value: stateText },
                   ...(supportsSpeed ? [{ label: t('widgets.fan.speed'), value: `${Math.round(percentage)}%` }] : []),
                   ...(supportsOscillate
                     ? [{ label: t('widgets.fan.oscillate'), value: oscillating ? t('common.on') : t('common.off') }]
@@ -82,12 +84,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
         />
       }
     >
-      <MoreInfoHeader
-        icon={Fan}
-        name={name}
-        state={isOn ? t('widgets.fan.on') : t('widgets.fan.off')}
-        stateColor={isOn ? 'var(--ds-tile-on)' : undefined}
-      />
+      <MoreInfoHeader icon={Fan} name={name} state={stateText} stateColor={isOn ? 'var(--ds-tile-on)' : undefined} />
 
       {/* Interrupteur : l'hélice tourne d'autant plus vite que la vitesse est haute */}
       <div className='flex justify-center mt-8'>
@@ -106,7 +103,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
             transition={
               isOn
                 ? { repeat: Infinity, ease: 'linear', duration: Math.max(0.6, 3 - (supportsSpeed ? percentage : 100) / 45) }
-                : { duration: 0.3 }
+                : { duration: 0.2 }
             }
           >
             <Fan size={64} strokeWidth={1.2} />
@@ -118,7 +115,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
       {supportsSpeed && (
         <div className='mt-8 max-w-sm mx-auto'>
           <div className='flex justify-between mb-3'>
-            <span className='text-[15px] font-bold text-[var(--ds-ink-muted)]'>{t('widgets.fan.speed')}</span>
+            <span className='text-[0.9375rem] font-bold text-[var(--ds-ink-muted)]'>{t('widgets.fan.speed')}</span>
             <span className='text-[var(--ds-ink)] font-semibold tabular-nums'>{Math.round(percentage)}%</span>
           </div>
           <PillSlider
@@ -139,7 +136,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
             <button
               onClick={() => call('oscillate', { oscillating: !oscillating })}
               aria-pressed={oscillating}
-              className={`flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-5 text-[15px] font-semibold ${
+              className={`flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] px-4 text-[0.9375rem] font-semibold ${
                 oscillating ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-sheet-section)]'
               }`}
             >
@@ -150,7 +147,7 @@ export default function FanMoreInfo({ entityId, widgetId }: { entityId: string; 
           {supportsDirection && (
             <button
               onClick={() => call('set_direction', { direction: direction === 'forward' ? 'reverse' : 'forward' })}
-              className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-5 text-[15px] font-semibold'
+              className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
             >
               {direction === 'forward' ? <RotateCw size={15} /> : <RotateCcw size={15} />}
               {direction === 'forward' ? t('widgets.fan.forward') : t('widgets.fan.reverse')}

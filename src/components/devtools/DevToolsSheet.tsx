@@ -41,8 +41,8 @@ type Status = { kind: 'sent' } | { kind: 'error'; message: string } | null;
 function Field({ label, group, children }: { label: string; group?: boolean; children: ReactNode }) {
   const Tag = group ? 'div' : 'label';
   return (
-    <Tag className='flex flex-col gap-1.5'>
-      <span className='text-[15px] font-semibold text-[var(--ds-ink-muted)]'>{label}</span>
+    <Tag className='flex flex-col gap-2'>
+      <span className='text-[0.9375rem] font-semibold text-[var(--ds-ink-muted)]'>{label}</span>
       {children}
     </Tag>
   );
@@ -125,7 +125,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
           }}
           options={(['modal', 'toast', 'notification'] as const).map(k => ({ value: k, label: t(`help.devtools.kinds.${k}`) }))}
         />
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t(`help.events.${kind}Desc`)}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t(`help.events.${kind}Desc`)}</p>
 
         {kind === 'notification' && (
           <PerfToggle
@@ -141,7 +141,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
             <Field label={t('help.devtools.id')}>
               <input className={INPUT} value={form.id} onChange={e => set({ id: e.target.value })} placeholder='update-2.3.0' />
             </Field>
-            <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.dismissHint')}</p>
+            <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.dismissHint')}</p>
           </section>
         ) : (
           <>
@@ -152,9 +152,9 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 </Field>
               )}
               {kind === 'modal' && (
-                <div className='flex flex-col gap-1.5'>
+                <div className='flex flex-col gap-2'>
                   <PanelSelectField label={t('help.devtools.panel')} value={form.panel} onChange={panel => set({ panel })} />
-                  <span className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.panelDesc')}</span>
+                  <span className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.panelDesc')}</span>
                 </div>
               )}
               {!panelMode && (
@@ -181,7 +181,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                     onChange={contentType => set({ contentType })}
                     options={(['plain', 'html', 'markdown'] as const).map(c => ({ value: c, label: t(`help.devtools.contentTypes.${c}`) }))}
                   />
-                  <span className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>
+                  <span className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>
                     {t(`help.devtools.contentTypesDesc.${form.contentType}`)}
                   </span>
                 </Field>
@@ -209,7 +209,9 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                       value={form.modalDurationMs}
                       onChange={e => set({ modalDurationMs: Math.max(0, Number(e.target.value)) })}
                     />
-                    <span className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.modalDurationDesc')}</span>
+                    <span className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>
+                      {t('help.devtools.modalDurationDesc')}
+                    </span>
                   </Field>
                 </>
               )}
@@ -260,7 +262,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 />
                 {/* Bloquante sans bouton : rien ne la ferme, pas même Échap. */}
                 {!form.dismissible && !form.actions.some(a => a.label.trim()) && (
-                  <p role='note' className='text-[15px] leading-relaxed text-[var(--ds-warm-text)]'>
+                  <p role='note' className='text-[0.9375rem] leading-relaxed text-[var(--ds-warm-text)]'>
                     {t('help.devtools.lockedNoAction')}
                   </p>
                 )}
@@ -301,7 +303,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 )}
                 {/* Le son d'un événement suit le réglage de l'appareil : coupé par défaut. */}
                 {!soundSettings.enabled && form.sound !== 'muted' && (
-                  <p role='note' className='text-[15px] leading-relaxed text-[var(--ds-warm-text)]'>
+                  <p role='note' className='text-[0.9375rem] leading-relaxed text-[var(--ds-warm-text)]'>
                     {t('help.devtools.soundOff')}
                   </p>
                 )}
@@ -328,7 +330,7 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
           <p
             role='status'
             className={cn(
-              'text-[15px] font-semibold',
+              'text-[0.9375rem] font-semibold',
               status.kind === 'sent' ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-alert-text)]'
             )}
           >
@@ -355,13 +357,13 @@ export function DevToolsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 </button>
               )}
             </div>
-            <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.drawerHint')}</p>
+            <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('help.devtools.drawerHint')}</p>
             {notifications.map(item => (
               <NotificationCard key={item.id} item={item} onDismiss={() => dismiss(item.id)} />
             ))}
             {notifications.length === 0 && (
               <div className='flex items-center gap-2 py-3 text-[var(--ds-ink-muted)]'>
-                <BellOff size={20} /> <span className='text-[15px]'>{t('layout.wallPanel.gestures.noNotifications')}</span>
+                <BellOff size={20} /> <span className='text-[0.9375rem]'>{t('layout.wallPanel.gestures.noNotifications')}</span>
               </div>
             )}
           </section>

@@ -80,16 +80,16 @@ function FPSMeter() {
 
       <div className='flex items-end gap-3'>
         <span className={`text-5xl font-bold tabular-nums leading-none transition-colors ${color}`}>{fps ?? '··'}</span>
-        <div className='flex flex-col pb-0.5'>
+        <div className='flex flex-col pb-1'>
           <span className='text-[var(--ds-ink-muted)] text-sm leading-tight'>fps</span>
           {measuring && fps !== null && <span className={`text-xs font-medium leading-tight ${color}`}>{label}</span>}
         </div>
         {measuring && fps !== null && (
-          <div className='flex items-end gap-0.5 self-end pb-1 ml-auto'>
+          <div className='flex items-end gap-1 self-end pb-1 ml-auto'>
             {[55, 45, 35, 25, 15].map((threshold, i) => (
               <div
                 key={i}
-                className={`w-1.5 rounded-sm transition-all ${
+                className={`w-1.5 rounded-sm transition-colors ${
                   fps >= threshold
                     ? fps >= 55
                       ? 'bg-[var(--ds-good)] text-[var(--ds-good-ink)]'
@@ -106,7 +106,7 @@ function FPSMeter() {
       </div>
 
       {!measuring && (
-        <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.fpsDescription')}</p>
+        <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.fpsDescription')}</p>
       )}
     </div>
   );
@@ -125,7 +125,7 @@ export function PerformanceSection() {
       <FPSMeter />
 
       <div className='flex flex-col gap-3'>
-        <p className='px-1 text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.intro')}</p>
+        <p className='px-1 text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.performance_section.intro')}</p>
         <PerfToggle
           checked={perfSettings.reduceAnimations}
           onChange={() => toggle('reduceAnimations')}

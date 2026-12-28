@@ -20,12 +20,19 @@ describe('contraste des couleurs de texte (WCAG AA, 4,5:1)', () => {
       ['tile-on-muted', 'tile-on'],
       ['good-ink', 'good'],
       ['good-ink', 'heat'],
-
+      ['cool-ink', 'cool'],
       ['warm-light-ink', 'warm-light'],
     ])(`${theme} : %s sur %s`, (ink, fill) => {
       expect(ratio(token(ink, theme), token(fill, theme))).toBeGreaterThanOrEqual(4.5);
     });
     it(`${theme} : blanc sur alert-fill`, () => expect(ratio('#ffffff', token('alert-fill', theme))).toBeGreaterThanOrEqual(4.5));
+    it.each(['sun', 'cool', 'field-border'].flatMap(color => SURFACES.map(surface => [color, surface])))(
+      `${theme} : icône ou bord %s sur %s (3:1)`,
+      (color, surface) => expect(ratio(token(color, theme), token(surface, theme))).toBeGreaterThanOrEqual(3)
+    );
+    it.each(['music', 'tv', 'photo', 'calendar', 'home', 'help'])(`${theme} : icône blanche sur app-%s (3:1)`, app =>
+      expect(ratio('#ffffff', token(`app-${app}`, theme))).toBeGreaterThanOrEqual(3)
+    );
   }
 
   it.each(['#3b74e8', '#7a5cf0', '#c04fd6', '#e8466b', '#f07b2e', '#e0b03a', '#2f9e5c', '#14a3a3', '#ffffff', '#000000'])(

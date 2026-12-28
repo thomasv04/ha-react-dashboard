@@ -33,13 +33,13 @@ export function GreetingCard() {
     <div className='flex h-full items-center justify-between gap-4 px-1 text-[var(--ds-ink)]'>
       {/* Greeting + date */}
       <div>
-        <div className='text-[40px] font-semibold leading-tight tracking-[-0.5px]'>{greeting}</div>
+        <div className='text-[2.5rem] font-semibold leading-tight tracking-[-0.5px]'>{greeting}</div>
         <div className='text-base capitalize text-[var(--ds-ink-muted)]'>{date}</div>
       </div>
 
       {/* Live clock */}
       <div className='flex items-baseline gap-1 tabular-nums'>
-        <span className='text-[56px] font-light leading-none tracking-tight'>{hm}</span>
+        <span className='text-[3.5rem] font-light leading-none tracking-tight'>{hm}</span>
         <span className='text-xl font-light leading-none text-[var(--ds-ink-muted)]'>{sec}</span>
       </div>
     </div>
@@ -81,7 +81,7 @@ export function ClockWidget() {
         )}
       </div>
       {showDate && (
-        <div data-testid='clock-date' className='mt-0.5 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>
+        <div data-testid='clock-date' className='mt-1 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>
           {date}
         </div>
       )}

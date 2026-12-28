@@ -12,7 +12,7 @@ export function CameraControls({ playback, compact = false }: { playback: Camera
     compact ? 'size-11' : 'size-[52px]'
   );
   return (
-    <div className={cn('flex shrink-0 items-center justify-center', compact ? 'gap-2' : 'mt-3.5 gap-5')}>
+    <div className={cn('flex shrink-0 items-center justify-center', compact ? 'gap-2' : 'mt-4 gap-6')}>
       <button
         onClick={() => older && select(older.id)}
         disabled={!older}
@@ -35,6 +35,7 @@ export function CameraControls({ playback, compact = false }: { playback: Camera
         )}
       >
         {paused ? (
+          // Correction optique : le triangle paraît décalé à gauche.
           <Play size={compact ? 22 : 26} aria-hidden='true' className='ml-0.5 fill-current' />
         ) : (
           <Pause size={compact ? 22 : 26} strokeWidth={3} aria-hidden='true' />

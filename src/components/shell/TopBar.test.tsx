@@ -14,6 +14,7 @@ vi.mock('@/context/ThemeContext', async importOriginal => ({
 }));
 vi.mock('@/context/WallPanelContext', () => ({ useWallPanel: () => ({ config: { gestures: { quickPanelId: quick.id } } }) }));
 vi.mock('@/context/PanelContext', () => ({ usePanel: () => ({ openPanel }) }));
+vi.mock('@/context/DashboardLayoutContext', () => ({ useEditMode: () => ({ isEditMode: false }) }));
 
 import { TopBar } from './TopBar';
 

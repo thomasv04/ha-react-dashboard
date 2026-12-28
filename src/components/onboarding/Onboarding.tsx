@@ -79,7 +79,9 @@ function Screen({
         className={cn('flex flex-1 flex-col justify-center gap-8 py-8', wide && 'lg:flex-row lg:items-center lg:justify-between lg:gap-12')}
       >
         <div className={cn('flex min-w-0 flex-col gap-3', wide && 'lg:flex-1')}>
-          <h1 className='font-[family-name:var(--ds-font-display)] text-[40px] font-extrabold leading-[1.05] sm:text-[56px]'>{title}</h1>
+          <h1 className='font-[family-name:var(--ds-font-display)] text-[2.5rem] font-extrabold leading-[1.05] sm:text-[3.5rem]'>
+            {title}
+          </h1>
           {body && <p className='max-w-2xl text-lg leading-relaxed text-[var(--ds-ink-muted)] sm:text-xl'>{body}</p>}
         </div>
         {children}
@@ -255,13 +257,13 @@ export function Onboarding({ onCreate, onClose }: { onCreate: (starter: StarterR
                         aria-checked={look === value}
                         onClick={() => setLook(value)}
                         className={cn(
-                          'flex flex-col items-start gap-3 rounded-[var(--ds-radius-xl)] p-5 text-left transition-colors',
+                          'flex flex-col items-start gap-3 rounded-[var(--ds-radius-xl)] p-4 text-left transition-colors',
                           look === value ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-sheet-section)]'
                         )}
                       >
                         <Icon size={28} />
                         <span className='text-lg font-semibold'>{t(`help.onboarding.look.${value}`)}</span>
-                        <span className={cn('text-[15px] leading-snug', look !== value && 'text-[var(--ds-ink-muted)]')}>
+                        <span className={cn('text-[0.9375rem] leading-snug', look !== value && 'text-[var(--ds-ink-muted)]')}>
                           {t(`help.onboarding.look.${value}Desc`)}
                         </span>
                       </button>
@@ -303,7 +305,7 @@ export function Onboarding({ onCreate, onClose }: { onCreate: (starter: StarterR
                               return nextSet;
                             })
                           }
-                          className='flex min-h-[72px] items-center gap-4 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-5 text-left'
+                          className='flex min-h-[72px] items-center gap-4 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] px-4 text-left'
                         >
                           <span
                             className={cn(
@@ -315,7 +317,7 @@ export function Onboarding({ onCreate, onClose }: { onCreate: (starter: StarterR
                           </span>
                           <span className='min-w-0'>
                             <span className='block truncate text-lg font-semibold'>{area.name}</span>
-                            <span className='block text-[15px] text-[var(--ds-ink-muted)]'>
+                            <span className='block text-[0.9375rem] text-[var(--ds-ink-muted)]'>
                               {areaDomains(area)
                                 .map(d => t(`widgets.room.domains.${d}`))
                                 .join(' · ') || t('help.onboarding.rooms.nothing')}

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Cloud, Droplets, Wind, Gauge, Thermometer } from 'lucide-react';
 import { useHass } from '@hakit/core';
+import { useWidgetConfig } from '@/context/WidgetConfigContext';
+import type { ChipCardConfig } from '@/types/widget-configs';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useEntityHistory } from '@/hooks/useEntityHistory';
 import { MoreInfoHeader } from './MoreInfoHeader';
@@ -25,9 +27,11 @@ function tempColor(temp: number): string {
   return '#ef4444';
 }
 
-export default function WeatherMoreInfo({ entityId }: { entityId: string; widgetId: string }) {
+export default function WeatherMoreInfo({ entityId, widgetId }: { entityId: string; widgetId: string }) {
   const { t, tArray } = useI18n();
   const entity = useSafeEntity(entityId);
+  // Le nom choisi sur la tuile ou la pastille qui a ouvert la fiche.
+  const customName = useWidgetConfig().getWidgetConfig<ChipCardConfig>(widgetId)?.name;
   const connection = useHass(s => s.connection);
   const [forecastType, setForecastType] = useState<'hourly' | 'daily'>('hourly');
   const [forecasts, setForecasts] = useState<ForecastEntry[]>([]);
@@ -80,7 +84,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
 
   return (
     <div className='p-6'>
-      <MoreInfoHeader icon={Cloud} name={friendlyName(entity) ?? entityId} state={condition} stateColor={color} />
+      <MoreInfoHeader icon={Cloud} name={customName || friendlyName(entity) || entityId} state={condition} stateColor={color} />
 
       {/* Temperature */}
       {temp != null && (
@@ -91,12 +95,12 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
       )}
 
       {/* Toggle hourly/daily */}
-      <div className='flex gap-1 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit mt-4 mb-6'>
+      <div className='flex gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1 w-fit max-w-full flex-wrap mt-4 mb-6'>
         {(['hourly', 'daily'] as const).map(type => (
           <button
             key={type}
             onClick={() => setForecastType(type)}
-            className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+            className={`h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
               forecastType === type ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
             }`}
           >
@@ -125,7 +129,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
                 return (
                   <div
                     key={fc.datetime}
-                    className='flex flex-col items-center gap-1.5 px-3 py-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-sheet-section)] min-w-[60px] shrink-0'
+                    className='flex flex-col items-center gap-2 px-3 py-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-sheet-section)] min-w-[60px] shrink-0'
                   >
                     <span className='text-xs font-semibold capitalize text-[var(--ds-ink-muted)]'>{label}</span>
                     <span className='text-sm text-[var(--ds-ink)] font-semibold'>{fc.temperature}°</span>
@@ -139,7 +143,7 @@ export default function WeatherMoreInfo({ entityId }: { entityId: string; widget
 
         {/* Right: Details (1 col) */}
         <div className='space-y-3'>
-          <h3 className='text-[15px] font-bold text-[var(--ds-ink-muted)] mb-3'>{t('widgets.weather.details')}</h3>
+          <h3 className='text-[0.9375rem] font-bold text-[var(--ds-ink-muted)] mb-3'>{t('widgets.weather.details')}</h3>
           {details.map(d => (
             <div key={d.label} className='flex items-center gap-3 text-sm'>
               <d.icon size={16} className='text-[var(--ds-ink-muted)] shrink-0' />

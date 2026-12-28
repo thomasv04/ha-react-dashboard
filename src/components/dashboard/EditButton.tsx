@@ -18,7 +18,7 @@ import { EDIT_PANEL_EVENT } from '@/lib/panel-grid';
 import { cn } from '@/lib/utils';
 
 /** Barre d'actions, à droite du bouton du lanceur. */
-const EDIT_BAR = 'fixed top-[30px] left-[96px] sm:left-[116px] right-4 z-50 flex flex-wrap items-center gap-2 pointer-events-none';
+const EDIT_BAR = 'fixed top-7.5 left-24 sm:left-27 right-4 z-50 flex flex-wrap items-center gap-2 pointer-events-none';
 
 export function EditButton() {
   const { t } = useI18n();
@@ -97,7 +97,7 @@ export function EditButton() {
       title={guestView ? t('dashboard.guestViewExit') : t('dashboard.guestViewEnter')}
       aria-label={guestView ? t('dashboard.guestViewExit') : t('dashboard.guestViewEnter')}
       className={cn(
-        'pointer-events-auto flex h-[52px] items-center justify-center gap-2 rounded-full text-[17px] font-semibold transition-colors',
+        'pointer-events-auto flex h-[52px] items-center justify-center gap-2 rounded-full text-[1.0625rem] font-semibold transition-colors',
         guestView ? 'bg-[var(--ds-tile-on)] px-6 text-[var(--ds-tile-on-ink)]' : 'w-[52px] bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
       )}
     >
@@ -167,7 +167,7 @@ export function EditButton() {
           title={isEditMode ? t('dashboard.doneTooltip') : t('dashboard.editTooltipEnter')}
           aria-label={isEditMode ? t('dashboard.doneTooltip') : t('dashboard.editTooltipEnter')}
           className={cn(
-            'pointer-events-auto flex h-[52px] items-center justify-center gap-2 rounded-full text-[17px] font-semibold transition-colors disabled:opacity-60',
+            'pointer-events-auto flex h-[52px] items-center justify-center gap-2 rounded-full text-[1.0625rem] font-semibold transition-colors disabled:opacity-60',
             isEditMode
               ? 'bg-[var(--ds-tile-on)] px-6 text-[var(--ds-tile-on-ink)]'
               : 'w-[52px] bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
@@ -193,7 +193,7 @@ export function EditButton() {
               {editPanelId && (
                 <button
                   onClick={() => setEditPanelId(null)}
-                  className='flex h-11 items-center gap-1 rounded-full bg-[var(--ds-surface-3)] pl-3 pr-4 text-[15px] font-semibold text-[var(--ds-ink)]'
+                  className='flex h-11 items-center gap-1 rounded-full bg-[var(--ds-surface-3)] pl-3 pr-4 text-[0.9375rem] font-semibold text-[var(--ds-ink)]'
                 >
                   <ChevronLeft size={18} />
                   {t('dashboard.backToLayout')}
@@ -238,7 +238,7 @@ export function EditButton() {
 
               {/* Actions groupées — n'apparaissent qu'avec une sélection. */}
               {selection.selected.size > 0 && (
-                <div className='flex items-center gap-3 px-2.5 py-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
+                <div className='flex items-center gap-3 px-3 py-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
                   <span className='text-xs font-semibold tabular-nums'>
                     {t('dashboard.selectionCount', { value: selection.selected.size })}
                   </span>
@@ -273,7 +273,7 @@ export function EditButton() {
                   onClick={() => (editPanelId ? setShowAddModal(true) : addPanel())}
                   data-tour='add'
                   title={editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}
-                  className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[15px] font-semibold text-[var(--ds-ink)]'
+                  className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[0.9375rem] font-semibold text-[var(--ds-ink)]'
                 >
                   <Plus size={18} />
                   <span className='hidden sm:inline'>{editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}</span>
@@ -286,7 +286,7 @@ export function EditButton() {
                 title={t('dashboard.discardTooltip')}
                 aria-label={t('dashboard.discardTooltip')}
                 className={cn(
-                  'flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-semibold',
+                  'flex h-11 items-center justify-center gap-2 rounded-full text-[0.9375rem] font-semibold',
                   confirmingDiscard
                     ? 'bg-[var(--ds-alert-fill)] px-4 text-white'
                     : 'w-11 bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
@@ -317,7 +317,7 @@ export function EditButton() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            className='w-[min(90vw,320px)] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] text-[var(--ds-ink)] p-5 shadow-[var(--ds-shadow-sheet)]'
+            className='w-[min(90vw,320px)] rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] text-[var(--ds-ink)] p-4 shadow-[var(--ds-shadow-sheet)]'
           >
             <h3 className='text-[var(--ds-ink)] text-sm font-semibold mb-1'>{t('dashboard.pinTitle')}</h3>
             <p className='text-[var(--ds-ink-muted)] text-xs mb-4'>{t('dashboard.pinDesc')}</p>
@@ -331,7 +331,7 @@ export function EditButton() {
                 setPinWrong(false);
               }}
               onKeyDown={e => e.key === 'Enter' && submitPin()}
-              className='w-full bg-[var(--ds-surface-2)] border border-[var(--ds-surface-3)] rounded-[var(--ds-radius-sm)] px-3 py-2 text-[var(--ds-ink)] text-center text-lg tracking-[0.5em] font-mono focus:outline-none focus:border-[var(--ds-accent)]'
+              className='w-full bg-[var(--ds-surface-2)] rounded-[var(--ds-radius-sm)] px-3 py-2 text-[var(--ds-ink)] text-center text-lg tracking-[0.5em] font-mono focus:outline-none focus:border-[var(--ds-accent)]'
             />
             {pinWrong && <p className='text-[var(--ds-alert-text)] text-xs mt-2'>{t('dashboard.pinWrong')}</p>}
             <div className='flex gap-2 mt-4'>

@@ -111,9 +111,11 @@ export function ClockCard() {
           size.squat ? 'gap-3 px-4' : 'flex-col gap-2 p-[var(--ds-space-4)]'
         )}
       >
-        <span className={cn('tracking-wide', size.squat ? 'text-xl' : size.h === 'short' ? 'text-xl' : 'text-[28px]')}>{head}</span>
+        <span className={cn('tracking-wide', size.squat ? 'text-xl' : size.h === 'short' ? 'text-xl' : 'text-[1.75rem]')}>{head}</span>
         <span
-          className={size.squat ? 'text-3xl' : size.h === 'short' ? 'text-[64px]' : size.h === 'normal' ? 'text-[104px]' : 'text-[140px]'}
+          className={
+            size.squat ? 'text-3xl' : size.h === 'short' ? 'text-[4rem]' : size.h === 'normal' ? 'text-[6.5rem]' : 'text-[8.75rem]'
+          }
         >
           {now.getDate()}
         </span>
@@ -123,16 +125,19 @@ export function ClockCard() {
 
   const digital = (
     <div className={cn('min-w-0', sideBySide ? 'text-left' : 'text-center')}>
-      {!hideTitle && config?.name && <div className='mb-0.5 truncate text-sm font-semibold text-[var(--ds-ink-muted)]'>{config.name}</div>}
+      {!hideTitle && config?.name && <div className='mb-1 truncate text-sm font-semibold text-[var(--ds-ink-muted)]'>{config.name}</div>}
       <div
-        className={cn(
-          'truncate font-light leading-none tracking-tight tabular-nums text-[var(--ds-ink)]',
-          tier === 'sm' ? 'text-3xl' : tier === 'md' ? 'text-5xl' : 'text-[56px]'
-        )}
+        className='whitespace-nowrap font-light leading-none tracking-tight tabular-nums text-[var(--ds-ink)]'
+        // Une heure coupée est fausse : elle rapetisse avec la tuile, selon le nombre de signes à loger.
+        style={{
+          fontSize: `min(${tier === 'sm' ? 1.875 : tier === 'md' ? 3 : 3.5}rem, ${Math.floor((sideBySide ? 90 : 160) / time.length)}cqw)`,
+        }}
       >
         {time}
       </div>
-      {showDate && tier !== 'sm' && <div className='mt-1.5 truncate text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>{date}</div>}
+      {showDate && tier !== 'sm' && (
+        <div className='mt-1 text-balance text-sm font-medium capitalize text-[var(--ds-ink-muted)]'>{date}</div>
+      )}
     </div>
   );
 
@@ -141,9 +146,9 @@ export function ClockCard() {
       ref={cardRef}
       aria-label={`${t('widgets.clock.label')} ${time}`}
       className={cn(
-        'flex h-full select-none items-center justify-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
+        '@container flex h-full select-none items-center justify-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
         tier === 'sm' ? 'gap-3 px-4' : 'p-[var(--ds-space-4)]',
-        sideBySide ? 'flex-row gap-4' : 'flex-col gap-2.5'
+        sideBySide ? 'flex-row gap-4' : 'flex-col gap-2'
       )}
     >
       {analog && <AnalogFace date={now} size={size.h === 'tall' ? 120 : 92} />}

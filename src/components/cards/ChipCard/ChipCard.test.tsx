@@ -78,7 +78,7 @@ describe('ChipCard', () => {
     render(<ChipCard />);
     fireEvent.click(screen.getByRole('button'));
 
-    expect(openMoreInfo).toHaveBeenCalledWith('binary_sensor.front_door', 'sensor', 'binary_sensor.front_door', expect.anything());
+    expect(openMoreInfo).toHaveBeenCalledWith('chip-1', 'sensor', 'binary_sensor.front_door', expect.anything());
     expect(callService).not.toHaveBeenCalled();
   });
 

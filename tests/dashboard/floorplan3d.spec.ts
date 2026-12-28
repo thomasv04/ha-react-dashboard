@@ -7,6 +7,7 @@
  * configuration amorcée, puis retirée.
  */
 import { test, expect, API, type APIRequestContext, type Page } from './fixtures';
+import { audit } from './audit-lisibilite';
 
 // Adresse relative : le serveur de dev sert tout sous sa `base` (`/local/…/`).
 const MODEL = 'tests/dashboard/fixtures/smart-home-floor-plan.glb';
@@ -460,6 +461,19 @@ test('on a device that asks for less motion, the Ambiance tab says why the cable
   await expect(page.getByRole('tabpanel')).toContainText("Cet appareil demande moins d'animations");
 });
 
+for (const theme of ['light', 'dark']) {
+  test(`edit panel stays readable and easy to press in every tab, ${theme}`, async ({ page }) => {
+    await page.addInitScript(themeId => localStorage.setItem('ha-dashboard-theme', JSON.stringify({ themeId })), theme);
+    await openModel(page);
+    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    for (const name of ['Maquette', 'Ambiance', 'Ouvertures', 'Éléments']) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.getByRole('tabpanel', { name })).toBeVisible();
+      await expect.poll(async () => (await audit(page)).map(d => `${d.kind} ${d.value} « ${d.what} » ${d.where}`), name).toEqual([]);
+    }
+  });
+}
+
 test('the Elements tab lists the lamps, and places one that only offers lights', async ({ page }) => {
   await openModel(page);
   await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
@@ -485,6 +499,31 @@ test('the Elements tab lists the lamps, and places one that only offers lights',
   await expect(page.getByText(/pour y poser une pastille/)).toBeVisible();
 });
 
+test('next to the widget column, a chip answers over 44 px and the state chips stay 8 px from the buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.route('**/api/config', async route => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    const config = await response.json();
+    config.pages.find((p: { id: string }) => p.id === 'maison').floorplan.column = ['weather-3d'];
+    await route.fulfill({ response, json: config });
+  });
+  await openModel(page);
+
+  const lamps = (await page.getByRole('button', { name: /lampes? allumée/ }).boundingBox())!;
+  const buttons = (await page.locator('[data-tour="floorplan-buttons"]').boundingBox())!;
+  const sideBySide = lamps.y < buttons.y + buttons.height && buttons.y < lamps.y + lamps.height;
+  if (sideBySide) expect(buttons.x - (lamps.x + lamps.width)).toBeGreaterThanOrEqual(8);
+
+  // La zone d'appui dépasse la pastille dessinée : on vise ses bords haut et bas.
+  const reach = await page.locator('[data-floorplan-item="lamp-living"] button').evaluate(button => {
+    const box = button.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    return [-21, 0, 21].map(dy => button.contains(document.elementFromPoint(box.left + box.width / 2, y + dy)));
+  });
+  expect(reach).toEqual([true, true, true]);
+});
+
 test('in edit mode, a card goes into the widget column, which stays put when the house turns', async ({ page, request }) => {
   await openModel(page);
   await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
@@ -497,6 +536,12 @@ test('in edit mode, a card goes into the widget column, which stays put when the
   const column = page.locator('[data-floorplan-column]');
   await expect(column.locator('[data-column-item="weather-3d"]')).toBeVisible();
   await expect(page.locator('[data-floorplan-item="weather-3d"]')).toHaveCount(0);
+  // La barre d'édition reste utilisable au doigt : 44 px par bouton, sans déborder de la colonne.
+  for (const button of await column.locator('[data-column-item="weather-3d"] button[title]').all()) {
+    const size = (await button.boundingBox())!;
+    expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
+  }
+  expect(await column.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
 
   await expectSaved(page, request, 'column', (id: string) => id, ['weather-3d']);
   // La page se met encore en place (barre d'édition, recadrage) : mesurer une fois immobile.
@@ -565,7 +610,7 @@ test('in edit mode, clicks along a route lay an energy cable, which shows its po
   await page.getByPlaceholder('Rechercher...').fill('panneaux');
   await page.getByRole('button', { name: 'sensor.din_panneaux_solaire_puissance', exact: true }).click();
   // Deviné d'après l'entité : un câble solaire.
-  await expect(dialog.getByRole('button', { name: 'Solaire' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('button', { name: 'Solaire', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
   // La puissance du câble, à mi-longueur.
   await expect(page.locator('[data-floorplan-cable]')).toHaveText('420 W');

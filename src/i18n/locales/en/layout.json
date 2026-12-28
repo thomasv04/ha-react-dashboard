@@ -1,4 +1,9 @@
 {
+  "grid": {
+    "openTile": "Details: {name}",
+    "tapTile": "Tap: {name}",
+    "holdTile": "Long press: {name}"
+  },
   "addWidget": "Add widget",
   "addWidgetSub": "Unlimited · click for preview",
   "searchWidget": "Search widgets...",

@@ -73,12 +73,12 @@ export function ConfigHistorySection() {
   return (
     <section className={cn(SETTINGS_CARD, 'flex flex-col gap-3')}>
       <h3 className={SECTION_HEADING}>{t('settings.system_section.historyTitle')}</h3>
-      <p className='text-[15px] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.system_section.historyDesc')}</p>
+      <p className='text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]'>{t('settings.system_section.historyDesc')}</p>
 
       {entries === null ? (
-        <p className='text-[15px] text-[var(--ds-ink-muted)]'>{t('common.loading')}</p>
+        <p className='text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('common.loading')}</p>
       ) : entries.length === 0 ? (
-        <p className='text-[15px] italic text-[var(--ds-ink-muted)]'>{t('settings.system_section.historyEmpty')}</p>
+        <p className='text-[0.9375rem] italic text-[var(--ds-ink-muted)]'>{t('settings.system_section.historyEmpty')}</p>
       ) : (
         <ul className='flex flex-col gap-2'>
           {entries.map(entry => (

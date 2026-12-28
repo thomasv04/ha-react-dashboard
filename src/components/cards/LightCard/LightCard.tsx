@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { Lightbulb, MoreVertical } from 'lucide-react';
-import { CardPlaceholder } from '@/components/ui/CardPlaceholder';
 import { useHass } from '@hakit/core';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
@@ -20,6 +19,7 @@ import { PillSlider } from '@/components/ds/PillSlider';
 import { COLOR_TEMP_TRACK, HUE_TRACK, TRACK_MARKER } from '@/components/ds/light-tracks';
 import { SheetSection } from '@/components/modals/sidebar';
 import { Sheet } from '@/components/ds/Sheet';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /** Convert HA color_temp (mireds) to a 0-100 slider value (warm=0, cool=100) */
 function miredsToSlider(mireds: number, min: number, max: number): number {
@@ -108,11 +108,7 @@ export function LightCard() {
   const widgetSize = useWidgetSize(cardRef);
 
   if (!entity) {
-    return (
-      <div ref={cardRef} className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] h-full p-4'>
-        <CardPlaceholder icon={Lightbulb} text={t('widgets.light.notFound')} />
-      </div>
-    );
+    return <MissingEntity icon={Lightbulb} text={t('widgets.light.notFound')} />;
   }
 
   const isOn = entity.state === 'on';
@@ -233,9 +229,9 @@ export function LightCard() {
       ref={cardRef}
       className='relative flex h-full select-none flex-col items-center gap-3 overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-[var(--ds-space-4)] text-[var(--ds-ink)]'
     >
-      <div className='flex w-full items-start gap-1'>
-        <button onClick={handleToggle} aria-pressed={isOn} className='min-w-0 flex-1 text-left'>
-          {!hideTitle && <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>}
+      <div className='flex w-full items-start gap-2'>
+        <button onClick={handleToggle} aria-pressed={isOn} className='min-h-11 min-w-0 flex-1 text-left'>
+          {!hideTitle && <span className='block truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>}
           <span className={cn('block truncate text-sm', isOn ? 'text-[var(--ds-accent-text)]' : 'text-[var(--ds-ink-muted)]')}>
             {stateLabel}
           </span>
@@ -271,7 +267,7 @@ export function LightCard() {
           onClick={() => setSheetOpen(true)}
           aria-label={t('widgets.light.color')}
           title={t('widgets.light.color')}
-          className='absolute bottom-3 right-3 size-8 rounded-full'
+          className='absolute bottom-3 right-3 size-8 rounded-full after:absolute after:-inset-1.5'
           style={{ background: COLOR_WHEEL }}
         />
       )}

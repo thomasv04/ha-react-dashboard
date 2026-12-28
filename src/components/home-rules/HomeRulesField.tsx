@@ -34,13 +34,13 @@ export function HomeRulesField() {
     <section className='flex flex-col gap-3' data-testid='home-rules'>
       <div className='mt-3 px-1'>
         <h3 className={SECTION_HEADING}>{t('layout.homeRules.title')}</h3>
-        <p className='mt-1 text-[15px] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.hint')}</p>
+        <p className='mt-1 text-[0.9375rem] leading-snug text-[var(--ds-ink-muted)]'>{t('layout.homeRules.hint')}</p>
       </div>
 
       {active.length > 0 && (
         <p
           role='status'
-          className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-home)] px-4 py-3.5 text-base font-semibold text-[var(--ds-home-ink)]'
+          className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-home)] px-4 py-4 text-base font-semibold text-[var(--ds-home-ink)]'
         >
           {t('layout.homeRules.nowSummary', { names: active.map(r => r.name).join(', ') })}
         </p>
@@ -74,7 +74,7 @@ function RuleRow({ rule, active, onOpen, onToggle }: { rule: HomeRule; active: b
   const summary = useRuleSummary(rule);
   const Icon = TEMPLATE_ICONS[rule.template ?? 'blank'] ?? TEMPLATE_ICONS.blank;
   return (
-    <li className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] py-3 pl-3.5 pr-3'>
+    <li className='flex items-center gap-3 rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] py-3 pl-4 pr-3'>
       <button
         onClick={onOpen}
         aria-label={t('layout.homeRules.edit', { name: rule.name })}
@@ -91,7 +91,7 @@ function RuleRow({ rule, active, onOpen, onToggle }: { rule: HomeRule; active: b
             <span className='truncate'>{rule.name || t('layout.homeRules.untitled')}</span>
             {active && <span className='shrink-0 text-xs font-semibold text-[var(--ds-good-text)]'>{t('layout.homeRules.activeNow')}</span>}
           </span>
-          <span className='line-clamp-2 text-[13px] leading-[18px] text-[var(--ds-ink-muted)]'>{summary}</span>
+          <span className='line-clamp-2 text-[0.8125rem] leading-[1.125rem] text-[var(--ds-ink-muted)]'>{summary}</span>
         </span>
       </button>
       <button

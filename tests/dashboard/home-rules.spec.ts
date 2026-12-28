@@ -75,7 +75,10 @@ for (const viewport of [
 
     // Rangé pour tous les téléphones, et Maison commence par la card choisie.
     await expect
-      .poll(async () => (await (await fetch(`${API}/api/settings/current?device_id=phone`)).json()).data?.behaviourSettings?.phoneHomeRules?.[0]?.pin)
+      .poll(
+        async () =>
+          (await (await fetch(`${API}/api/settings/current?device_id=phone`)).json()).data?.behaviourSettings?.phoneHomeRules?.[0]?.pin
+      )
       .toEqual([ids[2]]);
     await backToHome(page);
     await expect(page.locator('[data-widget-id]').first()).toHaveAttribute('data-widget-id', ids[2]);

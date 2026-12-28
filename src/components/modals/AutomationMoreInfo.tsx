@@ -11,6 +11,7 @@ import { BinaryTimeline } from '@/components/charts/BinaryTimeline';
 import { resolveIcon } from '@/lib/lucide-icon-map';
 import type { AutomationCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { friendlyName } from '@/lib/ha-service';
 
 export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: string; widgetId: string }) {
@@ -26,6 +27,7 @@ export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: s
   if (!entity) return <div className='p-12 text-[var(--ds-ink-muted)] text-center'>{t('common.entityNotFound')}</div>;
 
   const isOn = entity.state === 'on';
+  const stateText = isMissingState(entity.state) ? readableState(entity.state, t) : isOn ? t('common.active') : t('common.inactive');
   const name = config?.name ?? friendlyName(entity) ?? entityId;
   const lastTriggered = entity.attributes.last_triggered as string | undefined;
   const mode = entity.attributes.mode as string | undefined;
@@ -56,7 +58,7 @@ export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: s
                   ...(mode ? [{ label: t('common.moreInfo.mode'), value: mode }] : []),
                   {
                     label: t('common.moreInfo.state'),
-                    value: isOn ? t('common.active') : t('common.inactive'),
+                    value: stateText,
                     color: isOn ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]',
                   },
                 ],
@@ -70,12 +72,7 @@ export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: s
         />
       }
     >
-      <MoreInfoHeader
-        icon={IconComp}
-        name={name}
-        state={isOn ? t('common.active') : t('common.inactive')}
-        stateColor={isOn ? 'var(--ds-good)' : undefined}
-      />
+      <MoreInfoHeader icon={IconComp} name={name} state={stateText} stateColor={isOn ? 'var(--ds-good)' : undefined} />
 
       {/* Toggle */}
       <div className='flex justify-center'>
@@ -95,13 +92,13 @@ export default function AutomationMoreInfo({ entityId, widgetId }: { entityId: s
       {/* Info */}
       <div className='mt-6 space-y-3'>
         {lastTriggered && (
-          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-5 py-4 text-[15px]'>
+          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[0.9375rem]'>
             <span className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.lastTriggered')}</span>
             <span className='font-semibold'>{new Date(lastTriggered).toLocaleString(language)}</span>
           </div>
         )}
         {mode && (
-          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-5 py-4 text-[15px]'>
+          <div className='flex items-center justify-between rounded-[var(--ds-radius-lg)] bg-[var(--ds-sheet-section)] px-4 py-4 text-[0.9375rem]'>
             <span className='text-[var(--ds-ink-muted)]'>{t('common.moreInfo.mode')}</span>
             <span className='font-semibold'>{mode}</span>
           </div>

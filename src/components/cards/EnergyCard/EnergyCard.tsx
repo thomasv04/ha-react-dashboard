@@ -8,8 +8,10 @@ import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { EnergyCardConfig } from '@/types/widget-configs';
+import { isMissingState, readableState } from '@/i18n/translate-or';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /** Puissance lisible : « 320 W », « 2,4 kW ». `null` si le capteur n'a pas de valeur. */
 function sensorPower(raw: string | undefined, locale: string): { value: string; unit: string } | null {
@@ -41,20 +43,24 @@ export function EnergyCard() {
   // Les seuils sont des rangées de grille : une, puis deux.
   const size = useWidgetSize(cardRef);
 
-  if (!batteryLevel) return null;
+  if (!batteryLevel) return <MissingEntity icon={Zap} />;
 
   const state = normalizePackState(packState?.state ?? 'idle');
+  const levelKnown = Number.isFinite(parseFloat(batteryLevel.state));
   const level = Math.min(100, Math.max(0, Number(batteryLevel.state) || 0));
   const solar = sensorPower(solarProd?.state, language);
   const home = sensorPower(homeOutput?.state, language);
   const grid = sensorPower(gridInput?.state, language);
 
-  const stateLabel =
-    state === 'charging'
-      ? t('widgets.energy.charging')
-      : state === 'discharging'
-        ? t('widgets.energy.discharging')
-        : t('widgets.energy.standby');
+  const stateLabel = !packState
+    ? '—'
+    : isMissingState(packState.state)
+      ? readableState(packState.state, t)
+      : state === 'charging'
+        ? t('widgets.energy.charging')
+        : state === 'discharging'
+          ? t('widgets.energy.discharging')
+          : t('widgets.energy.standby');
   const name = config?.name ?? t('widgets.energy.defaultName');
 
   const isRow = size.squat; // 1 rangée : tout sur une ligne
@@ -66,7 +72,7 @@ export function EnergyCard() {
   const batteryInk = level > 25 ? 'var(--ds-good-ink)' : '#ffffff';
 
   const pills = (
-    <div className={cn('grid shrink-0 gap-2.5', isRow ? 'flex-1 grid-cols-3' : 'grid-cols-3')}>
+    <div className={cn('grid shrink-0 gap-2', isRow ? 'flex-1 grid-cols-3' : 'grid-cols-3')}>
       <Pill
         icon={House}
         label={t('widgets.energy.home')}
@@ -78,9 +84,9 @@ export function EnergyCard() {
       <Pill
         icon={BatteryCharging}
         label={t('widgets.energy.battery')}
-        value={`${Math.round(level)} %`}
+        value={levelKnown ? `${Math.round(level)} %` : '—'}
         fill={batteryFill}
-        ink={batteryInk}
+        ink={levelKnown ? batteryInk : 'var(--ds-ink)'}
         ratio={level / 100}
       />
       <Pill icon={Zap} label={t('widgets.energy.grid')} value={asText(grid)} fill='var(--ds-surface-3)' ink='var(--ds-ink)' ratio={1} />
@@ -97,7 +103,7 @@ export function EnergyCard() {
     >
       <div className={cn('flex min-w-0 items-start justify-between gap-3', isRow && 'shrink-0')}>
         <div className='min-w-0'>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div className='truncate text-sm text-[var(--ds-ink-muted)]'>
             {isRow ? `${t('widgets.energy.solar')} ${asText(solar)}` : stateLabel}
           </div>
@@ -119,7 +125,7 @@ export function EnergyCard() {
           <Sun size={34} aria-hidden='true' className='shrink-0 text-[var(--ds-warm-text)]' />
           <div className='min-w-0'>
             <div className='flex items-baseline gap-2'>
-              <span className='text-[64px] font-light leading-none tracking-[-2px]'>{solar?.value ?? '—'}</span>
+              <span className='text-[4rem] font-light leading-none tracking-[-2px]'>{solar?.value ?? '—'}</span>
               {solar && <span className='text-2xl text-[var(--ds-ink-muted)]'>{solar.unit}</span>}
             </div>
             <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{t('widgets.energy.producing')}</div>
@@ -143,6 +149,10 @@ interface PillProps {
   ratio: number;
 }
 
+/** Trop étroite pour l'icône et la valeur côte à côte : l'icône passe au-dessus. */
+const PILL_CONTENT =
+  'flex w-full min-w-0 items-center gap-2 px-3 text-sm font-semibold @max-[6rem]:flex-col @max-[6rem]:justify-center @max-[6rem]:gap-0 @max-[6rem]:px-1 @max-[6rem]:text-xs @max-[6rem]:*:max-w-full';
+
 function Pill({ icon: Icon, label, value, fill, ink, ratio }: PillProps) {
   const content = (
     <>
@@ -154,13 +164,13 @@ function Pill({ icon: Icon, label, value, fill, ink, ratio }: PillProps) {
     <div
       role='img'
       aria-label={`${label} ${value}`}
-      className='relative flex h-14 min-w-0 items-center overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'
+      className='@container relative flex h-14 min-w-0 items-center overflow-hidden rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)]'
     >
-      <span className='flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'>{content}</span>
+      <span className={PILL_CONTENT}>{content}</span>
       {/* Le même texte dans l'encre du remplissage, coupé au niveau : lisible de part et d'autre du bord. */}
       <span
         aria-hidden='true'
-        className='absolute inset-0 flex min-w-0 items-center gap-1.5 px-3 text-sm font-semibold'
+        className={cn('absolute inset-0', PILL_CONTENT)}
         style={{ background: fill, color: ink, clipPath: `inset(0 ${100 - Math.round(ratio * 100)}% 0 0 round 9999px)` }}
       >
         {content}

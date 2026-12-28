@@ -17,7 +17,7 @@ export function HomePill({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-floorplan-home
       title={t('layout.floorplan.homeBack')}
-      className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-4 pr-5 text-[17px] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)] phone:h-9 phone:pl-3 phone:pr-3.5 phone:text-sm'
+      className='flex h-[52px] items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-home)] pl-4 pr-4 text-[1.0625rem] font-semibold text-[var(--ds-home-ink)] shadow-[var(--ds-shadow-pin)] phone:h-11 phone:pl-3 phone:text-sm'
     >
       <Home size={20} />
       {t('layout.floorplan.homePill')}
@@ -44,7 +44,7 @@ export function LevelPicker({
 }) {
   const { t } = useI18n();
   return (
-    <div role='group' aria-label={t('layout.floorplan.levels')} data-floorplan-levels className={cn('flex flex-col gap-1.5 p-1.5', STACK)}>
+    <div role='group' aria-label={t('layout.floorplan.levels')} data-floorplan-levels className={cn('flex flex-col gap-2 p-1', STACK)}>
       {levels
         .map((l, i) => ({
           id: l.id,
@@ -60,7 +60,7 @@ export function LevelPicker({
             aria-label={l.name}
             title={l.name}
             className={cn(
-              'flex size-12 items-center justify-center rounded-full text-[15px] font-semibold tabular-nums transition-colors',
+              'flex size-12 items-center justify-center rounded-full text-[0.9375rem] font-semibold tabular-nums transition-colors',
               level === l.id && ACTIVE
             )}
           >
@@ -115,7 +115,7 @@ export function ChipFilter({
           <ul
             role='group'
             aria-label={t('layout.floorplan.filter')}
-            className='absolute bottom-0 right-full z-20 mr-3 min-w-52 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-1.5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
+            className='absolute bottom-0 right-full z-20 mr-3 min-w-52 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-1 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
           >
             {kinds.map(kind => {
               const shown = !hidden.has(kind);
@@ -125,17 +125,17 @@ export function ChipFilter({
                     role='switch'
                     aria-checked={shown}
                     onClick={() => onToggle(kind)}
-                    className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-2.5 text-left text-[15px]'
+                    className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[0.9375rem]'
                   >
                     <span className='flex-1'>{t(`layout.floorplan.filterKind.${kind}`)}</span>
                     <span
                       aria-hidden
                       className={cn(
-                        'flex h-6 w-11 items-center rounded-full p-0.5 transition-colors',
+                        'flex h-6 w-11 items-center rounded-full p-1 transition-colors',
                         shown ? 'justify-end bg-[var(--ds-tile-on)]' : 'justify-start bg-[var(--ds-surface-3)]'
                       )}
                     >
-                      <span className='size-5 rounded-full bg-white' />
+                      <span className='size-4 rounded-full bg-white' />
                     </span>
                   </button>
                 </li>
@@ -190,7 +190,7 @@ export function LightPopover({
       >
         <div className='flex items-center justify-between gap-3'>
           <div className='min-w-0'>
-            <p className='truncate text-[17px] font-semibold'>{name}</p>
+            <p className='truncate text-[1.0625rem] font-semibold'>{name}</p>
             <p className='text-sm text-[var(--ds-ink-muted)]'>
               {s.isOn ? (s.dimmable ? `${s.brightnessPct} %` : t('widgets.light.on')) : t('widgets.light.off')}
             </p>
@@ -229,8 +229,8 @@ export function LightPopover({
 
         {s.color && (
           <>
-            <div className='flex flex-wrap items-center justify-center gap-2.5'>
-              <LightSwatches hue={s.hue} isOn={s.isOn} onPick={actions.hue} ring='var(--ds-surface-2)' className='gap-2.5 *:size-9' />
+            <div className='flex flex-wrap items-center justify-center gap-2'>
+              <LightSwatches hue={s.hue} isOn={s.isOn} onPick={actions.hue} ring='var(--ds-surface-2)' className='gap-2 *:size-9' />
               <button
                 onClick={() => setWheel(w => !w)}
                 aria-pressed={wheel}

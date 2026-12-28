@@ -59,7 +59,7 @@ export function BinaryTimeline({ data }: BinaryTimelineProps) {
           />
         ))}
       </div>
-      <div className='space-y-1.5'>
+      <div className='space-y-2'>
         {events.map((evt, i) => (
           <div key={i} className='flex items-center gap-2 text-xs'>
             <span className='w-2 h-2 rounded-full shrink-0' style={{ backgroundColor: evt.on ? '#10b981' : '#6b7280' }} />

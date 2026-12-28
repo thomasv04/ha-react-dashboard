@@ -9,6 +9,7 @@ import { MoreInfoLayout } from './MoreInfoLayout';
 import { InfoSidebar, type SidebarModule } from './sidebar';
 import type { CoverCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
+import { useCover } from '@/components/cards/CoverCard/useCover';
 
 const PRESET_KEYS = [
   { labelKey: 'widgets.cover.presetClosed', value: 0 },
@@ -40,6 +41,7 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
   const [dragPosition, setDragPosition] = useState<number | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const entity = useSafeEntity(entityId);
+  const { stateLabel } = useCover(entityId);
   const helpers = useHass(s => s.helpers);
 
   if (!entity) return <div className='p-12 text-[var(--ds-ink-muted)] text-center'>{t('common.entityNotFound')}</div>;
@@ -85,7 +87,7 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
                 type: 'details',
                 title: t('widgets.cover.info'),
                 entries: [
-                  { label: t('widgets.cover.state'), value: state },
+                  { label: t('widgets.cover.state'), value: stateLabel },
                   { label: t('widgets.cover.position'), value: `${position}%` },
                   { label: t('widgets.cover.deviceClass'), value: (entity.attributes.device_class as string) ?? '—' },
                 ],
@@ -98,7 +100,7 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
         />
       }
     >
-      <MoreInfoHeader icon={ArrowUpDown} name={name} state={state.charAt(0).toUpperCase() + state.slice(1)} stateColor={stateColor} />
+      <MoreInfoHeader icon={ArrowUpDown} name={name} state={stateLabel} stateColor={stateColor} />
 
       {/* Cover visual — et curseur : le rectangle se pose au doigt.
             Jusqu'ici il ne servait qu'à *montrer* la position, alors qu'il en a
@@ -139,11 +141,10 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
         >
           {/* Closed portion */}
           <div
-            className={`absolute top-0 left-0 right-0${dragPosition === null ? ' transition-all duration-500' : ''}`}
+            className={`absolute top-0 left-0 right-0${dragPosition === null ? ' transition-[height] duration-200' : ''}`}
             style={{
               height: `${shownClosedPct}%`,
-              background:
-                'linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 15%, transparent), color-mix(in srgb, var(--ds-accent) 5%, transparent))',
+              background: 'color-mix(in srgb, var(--ds-accent) 12%, transparent)',
             }}
           >
             {/* Slats */}
@@ -163,19 +164,19 @@ export default function CoverMoreInfo({ entityId, widgetId }: { entityId: string
       <div className='flex items-center justify-center gap-3 mt-6'>
         <button
           onClick={() => callService('open_cover')}
-          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-5 text-[15px] font-semibold'
+          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
         >
           <ChevronUp size={16} /> {t('widgets.cover.openAction')}
         </button>
         <button
           onClick={() => callService('stop_cover')}
-          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-5 text-[15px] font-semibold'
+          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
         >
           <Square size={14} /> {t('common.stop')}
         </button>
         <button
           onClick={() => callService('close_cover')}
-          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-5 text-[15px] font-semibold'
+          className='flex h-11 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-sheet-section)] px-4 text-[0.9375rem] font-semibold'
         >
           <ChevronDown size={16} /> {t('widgets.cover.closeAction')}
         </button>

@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { resolveIcon, isCustomIcon, getCustomIconUrl } from '@/lib/lucide-icon-map';
 import { FileCode2 } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { readableState } from '@/i18n/translate-or';
 
 // ── Resolve MDI icon name → lucide ────────────────────────────────────────────
 function resolveIconName(raw: string): string {
@@ -74,8 +75,8 @@ export function TemplateCard() {
 
       {/* Text content */}
       <div className='min-w-0 flex-1'>
-        {hasPrimary && <div className='truncate text-[17px] font-semibold leading-tight'>{primaryInfo}</div>}
-        {hasSecondary && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{secondaryInfo}</div>}
+        {hasPrimary && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{readableState(primaryInfo, t)}</div>}
+        {hasSecondary && <div className='truncate text-sm text-[var(--ds-ink-muted)]'>{readableState(secondaryInfo, t)}</div>}
         {!hasPrimary && !hasSecondary && <div className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.template.placeholder')}</div>}
       </div>
     </div>

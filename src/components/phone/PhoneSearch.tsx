@@ -94,12 +94,12 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className={cn('flex flex-col gap-3 px-4 pb-[180px]', PHONE_TOP)}>
-      <div className='flex items-center gap-2.5'>
+    <div className={cn('flex flex-col gap-3 px-4 pb-(--reserve-phone-music)', PHONE_TOP)}>
+      <div className='flex items-center gap-2'>
         <button onClick={onBack} aria-label={t('layout.phone.back')} title={t('layout.phone.back')} className={PHONE_ROUND}>
           <ChevronLeft size={22} aria-hidden='true' />
         </button>
-        <label className='flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-[var(--ds-surface-2)] pl-4 pr-2 focus-within:ring-2 focus-within:ring-[var(--ds-cool)]'>
+        <label className='flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-[var(--ds-surface-2)] pl-4 pr-2 focus-within:ring-2 focus-within:ring-[var(--ds-cool)]'>
           <Search size={18} aria-hidden='true' className='shrink-0 text-[var(--ds-ink-muted)]' />
           <input
             type='search'
@@ -130,7 +130,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
             <button
               key={r}
               onClick={() => setQuery(r)}
-              className='h-11 shrink-0 rounded-full bg-[var(--ds-surface-2)] px-3.5 text-sm font-semibold'
+              className='h-11 shrink-0 rounded-full bg-[var(--ds-surface-2)] px-4 text-sm font-semibold'
             >
               {r}
             </button>
@@ -139,7 +139,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
       )}
 
       {query.trim() && results.length === 0 && (
-        <p className='py-10 text-center text-[15px] text-[var(--ds-ink-muted)]'>
+        <p className='py-12 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>
           {t('layout.phone.search.empty', { query: query.trim() })}
         </p>
       )}
@@ -149,7 +149,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
         if (!rows.length) return null;
         return (
           <section key={domain} className='flex flex-col gap-2'>
-            <h2 className='mt-1 text-[13px] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
+            <h2 className='mt-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-[var(--ds-ink-muted)]'>
               {t(`layout.phone.search.domains.${domain}`)}
             </h2>
             {rows.map(item => (
@@ -159,7 +159,7 @@ export function PhoneSearch({ onBack }: { onBack: () => void }) {
         );
       })}
 
-      {results.length > 0 && <p className='text-center text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.search.hint')}</p>}
+      {results.length > 0 && <p className='text-center text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.search.hint')}</p>}
     </div>
   );
 }
@@ -181,19 +181,19 @@ function ResultRow({ item, onOpen }: { item: SearchItem; onOpen: () => void }) {
 
   return (
     <div className='flex h-16 items-center gap-3 rounded-[18px] bg-[var(--ds-surface-2)] px-3'>
-      <button onClick={onOpen} className='flex min-w-0 flex-1 items-center gap-3 text-left'>
+      <button onClick={onOpen} className='flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left'>
         <span
           aria-hidden='true'
           className={cn(
             'flex size-10 shrink-0 items-center justify-center rounded-full',
-            on ? 'bg-[var(--ds-warm-light)] text-[var(--ds-ground)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
+            on ? 'bg-[var(--ds-warm-light)] text-[var(--ds-warm-light-ink)]' : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
           )}
         >
           <Icon size={20} />
         </span>
         <span className='min-w-0'>
-          <span className='block truncate text-[15px] font-semibold'>{item.name}</span>
-          <span className='block truncate text-[13px] text-[var(--ds-ink-muted)]'>
+          <span className='block truncate text-[0.9375rem] font-semibold'>{item.name}</span>
+          <span className='block truncate text-[0.8125rem] text-[var(--ds-ink-muted)]'>
             {item.area ? `${item.area} · ${stateText}` : stateText}
           </span>
         </span>

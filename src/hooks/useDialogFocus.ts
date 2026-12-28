@@ -6,7 +6,7 @@ const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tab
 const focusedIn = (node: Node) => (node.getRootNode() as Document | ShadowRoot).activeElement as HTMLElement | null;
 
 /** Ce que Tab peut atteindre : ni désactivé, ni masqué. */
-const tabbable = (root: HTMLElement) =>
+export const tabbable = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => !el.matches(':disabled') && el.checkVisibility?.() !== false);
 
 /**

@@ -17,12 +17,22 @@ import { useHAToast } from '@/hooks/useHAToast';
 import { useHAModal } from '@/hooks/useHAModal';
 import { useHANotification } from '@/hooks/useHANotification';
 import { useServiceErrorToast } from '@/hooks/useServiceErrorToast';
+import { useFullTextTitle } from '@/hooks/useFullTextTitle';
 import { useAutoTheme } from '@/hooks/useAutoTheme';
+import { DURATION_FAST, EASE_OUT } from '@/lib/motion-tokens';
 import Dashboard from './Dashboard';
 
 function MotionConfigBridge({ children }: { children: ReactNode }) {
   const { perfSettings } = useTheme();
-  return <MotionConfig reducedMotion={perfSettings.reduceAnimations ? 'always' : 'user'}>{children}</MotionConfig>;
+  // `transition` : sans elle, framer-motion fait rebondir ce qui n'a pas de réglage.
+  return (
+    <MotionConfig
+      reducedMotion={perfSettings.reduceAnimations ? 'always' : 'user'}
+      transition={{ duration: DURATION_FAST, ease: EASE_OUT }}
+    >
+      {children}
+    </MotionConfig>
+  );
 }
 
 /** Les abonnements aux événements de Home Assistant, montés dans les providers. */
@@ -36,6 +46,7 @@ function HABridges() {
   // `Uncaught (in promise)` dans une console que personne ne regarde.
   useServiceErrorToast();
   useAutoTheme();
+  useFullTextTitle();
   return null;
 }
 
@@ -56,15 +67,15 @@ export function DashboardShell({ hassUrl, hassToken, children }: { hassUrl: stri
     <I18nProvider>
       <ThemeContextProvider>
         <BackgroundLayer />
-        {/* `loading` : sans lui, l'écran d'attente par défaut de @hakit — un
-            spinner muet, impossible à distinguer d'un blocage. */}
-        <HassConnect
-          hassUrl={hassUrl}
-          hassToken={hassToken}
-          loading={<LoadingScreen stage='connect' onRetry={() => window.location.reload()} />}
-        >
-          <HAThrottlePatch />
-          <MotionConfigBridge>
+        <MotionConfigBridge>
+          {/* `loading` : sans lui, l'écran d'attente par défaut de @hakit — un
+              spinner muet, impossible à distinguer d'un blocage. */}
+          <HassConnect
+            hassUrl={hassUrl}
+            hassToken={hassToken}
+            loading={<LoadingScreen stage='connect' onRetry={() => window.location.reload()} />}
+          >
+            <HAThrottlePatch />
             <ToastProvider>
               <ModalProvider>
                 <NotificationProvider>
@@ -77,8 +88,8 @@ export function DashboardShell({ hassUrl, hassToken, children }: { hassUrl: stri
                 </NotificationProvider>
               </ModalProvider>
             </ToastProvider>
-          </MotionConfigBridge>
-        </HassConnect>
+          </HassConnect>
+        </MotionConfigBridge>
         <ChristmasStars />
         <ChristmasSnow />
       </ThemeContextProvider>

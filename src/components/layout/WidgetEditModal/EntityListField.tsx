@@ -53,7 +53,7 @@ export function EntityListField({
 
       <button
         onClick={() => onChange([...value, ''])}
-        className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[15px] font-semibold text-[var(--ds-ink)]'
+        className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[0.9375rem] font-semibold text-[var(--ds-ink)]'
       >
         <Plus size={16} /> {t('layout.addEntityBtn')}
       </button>

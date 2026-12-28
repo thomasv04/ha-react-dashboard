@@ -1,10 +1,11 @@
 import { createElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useFormats } from '@/hooks/useFormats';
+import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 import { frigateIcon, frigateLabel, type FrigateEvent } from '@/lib/frigate';
 import { clamp, cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { buildTimeline, timeAtX, timelineX } from '@/components/phone/camera-timeline';
-import { CAMERA_HOURS, HIGHLIGHT } from './camera-window';
+import { CAMERA_HOURS } from './camera-window';
 
 /** L'air à droite de la frise : la tête de lecture du direct ne colle pas à « Direct ». */
 const END_GAP = 40;
@@ -50,6 +51,7 @@ export function CameraTimeline({
 }) {
   const { t } = useI18n();
   const { formatTime } = useFormats();
+  const motionAllowed = useLowPowerMotion();
   const hintId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
@@ -160,7 +162,7 @@ export function CameraTimeline({
     touched.current = false;
     // Au grand écran, l'heure choisie d'un clic est déjà sous les yeux : la frise ne bouge que si elle n'y est pas.
     if (wide && !selected && at !== null && head > el.scrollLeft && head < el.scrollLeft + el.clientWidth) return;
-    el.scrollTo?.({ left: head - el.clientWidth / 2, behavior: 'smooth' });
+    el.scrollTo?.({ left: head - el.clientWidth / 2, behavior: motionAllowed ? 'smooth' : 'auto' });
     // Seulement au changement d'événement : pendant la lecture, la frise reste où le doigt l'a mise.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id, wide && at]);
@@ -214,7 +216,7 @@ export function CameraTimeline({
     <div
       className={cn(
         'flex h-[72px] overflow-hidden rounded-[20px] bg-[var(--ds-surface-2)]',
-        wide ? 'relative min-w-0 flex-1 select-none' : 'mx-4 mt-3.5'
+        wide ? 'relative min-w-0 flex-1 select-none' : 'mx-4 mt-4'
       )}
     >
       <div
@@ -243,7 +245,8 @@ export function CameraTimeline({
           onScrub(timeAt(e.clientX - e.currentTarget.getBoundingClientRect().left + e.currentTarget.scrollLeft));
         }}
       >
-        {/* Au milieu, le repère de ce qu'on lira en lâchant la frise. */}
+        {/* Au milieu, le repère de ce qu'on lira en lâchant la frise.
+            Correction optique : 1 px, la moitié du trait. */}
         {onScrub && !wide && (
           <span
             aria-hidden='true'
@@ -287,7 +290,7 @@ export function CameraTimeline({
             <span
               key={m.at}
               aria-hidden='true'
-              className='absolute bottom-[5px] -translate-x-1/2 text-[11px] text-[var(--ds-ink-muted)]'
+              className='absolute bottom-[5px] -translate-x-1/2 text-xs text-[var(--ds-ink-muted)]'
               style={{ left: m.left }}
             >
               {formatTime(new Date(m.at))}
@@ -303,14 +306,14 @@ export function CameraTimeline({
           hidden
           aria-hidden='true'
           data-testid='timeline-marker'
-          className='pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[var(--ds-accent)] before:absolute before:right-1 before:top-0.5 before:rounded-full before:bg-[var(--ds-accent)] before:px-2 before:text-[12px] before:font-bold before:text-[var(--ds-accent-ink)] before:content-[attr(data-time)] data-[start=true]:before:left-1 data-[start=true]:before:right-auto'
+          className='pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[var(--ds-accent)] before:absolute before:right-1 before:top-0.5 before:rounded-full before:bg-[var(--ds-accent)] before:px-2 before:text-[0.75rem] before:font-bold before:text-[var(--ds-accent-ink)] before:content-[attr(data-time)] data-[start=true]:before:left-1 data-[start=true]:before:right-auto'
         />
       )}
       <button
         onClick={() => onSelect(null)}
         aria-pressed={live}
-        className='flex w-[76px] shrink-0 items-center justify-center border-l border-[var(--ds-surface-3)] text-[15px] font-bold'
-        style={live ? { color: HIGHLIGHT } : undefined}
+        className='flex w-[76px] shrink-0 items-center justify-center border-l border-[var(--ds-surface-3)] text-[0.9375rem] font-bold'
+        style={live ? { color: 'var(--ds-accent-text)' } : undefined}
       >
         {t('layout.phone.cameras.live')}
       </button>

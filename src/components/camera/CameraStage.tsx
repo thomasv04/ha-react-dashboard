@@ -33,11 +33,11 @@ export function FrigateNotice({ state }: { state: 'down' | 'none' }) {
       <Icon
         size={20}
         aria-hidden='true'
-        className={cn('mx-1 shrink-0', down ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-ink-muted)]')}
+        className={cn('mx-1 shrink-0', down ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]')}
       />
       <div className='min-w-0'>
-        <p className='text-[15px] font-bold'>{t(down ? 'layout.phone.cameras.frigateDown' : 'layout.cameras.notFrigate')}</p>
-        <p className='mt-0.5 text-[13px] text-[var(--ds-ink-muted)]'>
+        <p className='text-[0.9375rem] font-bold'>{t(down ? 'layout.phone.cameras.frigateDown' : 'layout.cameras.notFrigate')}</p>
+        <p className='mt-1 text-[0.8125rem] text-[var(--ds-ink-muted)]'>
           {t(down ? 'layout.cameras.downHint' : 'layout.cameras.notFrigateHint')}
         </p>
       </div>
@@ -46,7 +46,7 @@ export function FrigateNotice({ state }: { state: 'down' | 'none' }) {
 }
 
 const Message = ({ children }: { children: ReactNode }) => (
-  <div className='flex size-full flex-col items-center justify-center gap-2 p-6 text-center text-[15px] text-white/75'>
+  <div className='flex size-full flex-col items-center justify-center gap-2 p-6 text-center text-[0.9375rem] text-white/75'>
     <VideoOff size={28} aria-hidden='true' />
     {children}
   </div>
@@ -140,7 +140,7 @@ export function CameraStage({
               <RefreshCw size={18} aria-hidden='true' />
             </button>
           )}
-          <div className='flex gap-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] p-1'>
+          <div className='flex gap-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-2)] p-1'>
             {[false, true].map(isImage => {
               const on = live && image === isImage;
               return (
@@ -149,7 +149,7 @@ export function CameraStage({
                   onClick={() => show(isImage)}
                   aria-pressed={on}
                   className={cn(
-                    'h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors',
+                    'h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors',
                     on ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
                   )}
                 >
@@ -186,7 +186,7 @@ export function CameraStage({
       {frigateState !== 'ok' && <FrigateNotice state={frigateState} />}
       {/* Frigate qui rate une interrogation : les événements déjà là restent, et le clip en cours avec eux. */}
       {(frigateState === 'ok' || (frigateState === 'down' && events.length > 0)) && (
-        <div className='flex shrink-0 flex-col gap-1.5'>
+        <div className='flex shrink-0 flex-col gap-2'>
           <div className='flex items-center gap-4'>
             <CameraControls playback={playback} compact />
             <CameraTimeline
@@ -201,7 +201,7 @@ export function CameraStage({
               onScrub={frigate ? playback.scrub : undefined}
             />
           </div>
-          <p className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>
+          <p className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>
         </div>
       )}
     </section>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
-import { DURATION_HERO, EASE_OUT } from '@/lib/motion-tokens';
+import { DURATION_MEDIUM, EASE_OUT } from '@/lib/motion-tokens';
 import { useScreensaverPlan, useWallPanel } from '@/context/WallPanelContext';
 import { gesturesOf } from '@/types/wallpanel';
 import { BackgroundSlideshow, type SlideshowHandle } from './BackgroundSlideshow';
@@ -125,7 +125,7 @@ export function WallPanelOverlay({ onOpenLauncher }: { onOpenLauncher: () => voi
     <AnimatePresence onExitComplete={() => setSheet(null)}>
       {isActive && (
         <>
-          {/* ── Phase 1 : dim layer — fades in first for a nice page transition ── */}
+          {/* ── Voile sombre, sous le contenu ── */}
           <motion.div
             key='wallpanel-dim'
             data-overlay
@@ -133,10 +133,10 @@ export function WallPanelOverlay({ onOpenLauncher }: { onOpenLauncher: () => voi
             initial={{ opacity: 0 }}
             animate={{ opacity: planBackdrop ? 0 : 0.9 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: DURATION_HERO, ease: 'easeIn' }}
+            transition={{ duration: DURATION_MEDIUM, ease: EASE_OUT }}
           />
 
-          {/* ── Phase 2 : full content (delayed) ── */}
+          {/* ── Contenu ── */}
           <motion.div
             key='wallpanel-overlay'
             className='fixed inset-0 z-[200] overflow-hidden select-none'
@@ -144,7 +144,7 @@ export function WallPanelOverlay({ onOpenLauncher }: { onOpenLauncher: () => voi
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, delay: 0.25 }}
+            transition={{ duration: DURATION_MEDIUM, ease: EASE_OUT }}
             onPointerDownCapture={() => (movedRef.current = false)}
             onClick={isWallPanelEditMode ? undefined : handleDismiss}
             onKeyDown={isWallPanelEditMode ? undefined : e => (e.key === 'Enter' || e.key === ' ') && handleDismiss()}
@@ -159,7 +159,7 @@ export function WallPanelOverlay({ onOpenLauncher }: { onOpenLauncher: () => voi
               className='absolute inset-0'
               style={{ x: backgroundX, y: backgroundY }}
               animate={{ scale: sheet ? 1.04 : 1 }}
-              transition={{ duration: 0.4, ease: EASE_OUT }}
+              transition={{ duration: DURATION_MEDIUM, ease: EASE_OUT }}
             >
               {planBackdrop ? (
                 // Assez sombre en haut pour cacher les onglets et lire l'heure.

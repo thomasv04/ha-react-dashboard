@@ -155,7 +155,7 @@ export function DeviceTile({
         )}
       >
         <span className='min-w-0'>
-          {name && <span className='block truncate text-[17px] font-semibold leading-tight'>{name}</span>}
+          {name && <span className='block truncate text-[1.0625rem] font-semibold leading-tight'>{name}</span>}
           {state && (
             <span className={cn('block truncate text-sm', active ? 'text-[var(--ds-tile-on-muted)]' : 'text-[var(--ds-ink-muted)]')}>
               {state}

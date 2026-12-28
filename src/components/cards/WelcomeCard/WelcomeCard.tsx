@@ -11,7 +11,11 @@ import { dayPart, greetingKey } from '@/lib/greeting';
 import type { WelcomeCardConfig } from '@/types/widget-configs';
 
 /** Teintes des routines, à tour de rôle — celles des suggestions de la maquette. */
-const TINTS = ['bg-[var(--ds-mint)] text-[#06271c]', 'bg-[var(--ds-cool)] text-[#0b1a33]', 'bg-[var(--ds-warm-light)] text-[#2b1a00]'];
+const TINTS = [
+  'bg-[var(--ds-mint)] text-[#06271c]',
+  'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
+  'bg-[var(--ds-warm-light)] text-[#2b1a00]',
+];
 
 /** Une routine : un script ou une scène, lancée d'un geste. */
 function Routine({ entityId, tint }: { entityId: string; tint: string }) {
@@ -21,14 +25,14 @@ function Routine({ entityId, tint }: { entityId: string; tint: string }) {
   const title = useHass(s => s.entities?.[entityId]?.attributes?.friendly_name as string | undefined);
   const domain = entityId.split('.')[0];
   return (
-    <div className={cn('flex min-h-[64px] shrink-0 items-center gap-3 rounded-[var(--ds-radius-xl)] py-2 pl-5 pr-2', tint)}>
+    <div className={cn('flex min-h-[64px] shrink-0 items-center gap-3 rounded-[var(--ds-radius-xl)] py-2 pl-4 pr-2', tint)}>
       <div className='min-w-0 flex-1'>
         <div className='text-xs font-semibold'>{t('widgets.welcome.routine')}</div>
         <div className='truncate text-lg font-bold leading-tight'>{title ?? entityId}</div>
       </div>
       <button
         onClick={() => callHAService(helpers, domain, 'turn_on', { entity_id: entityId })}
-        className='h-11 shrink-0 rounded-[var(--ds-radius-pill)] bg-black/80 px-5 text-sm font-semibold text-white'
+        className='h-11 shrink-0 rounded-[var(--ds-radius-pill)] bg-black/80 px-4 text-sm font-semibold text-white'
       >
         {t('widgets.welcome.start')}
       </button>
@@ -62,13 +66,13 @@ export function WelcomeCard() {
       ref={cardRef}
       className={cn(
         'flex h-full select-none flex-col items-center overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]',
-        size.squat ? 'justify-center px-4' : 'gap-5 p-[var(--ds-space-5)]'
+        size.squat ? 'justify-center px-4' : 'gap-6 p-[var(--ds-space-5)]'
       )}
     >
       <h2
         className={cn(
           'm-0 text-center font-semibold leading-tight tracking-[-0.5px]',
-          size.squat ? 'truncate text-xl' : size.compact ? 'text-2xl' : 'text-[40px]'
+          size.squat ? 'truncate text-xl' : size.compact ? 'text-2xl' : 'text-[2.5rem]'
         )}
       >
         {headline}

@@ -139,6 +139,7 @@
     "languageLabel": "Interface language",
     "overridesTitle": "Custom translations",
     "overridesDescription": "Override specific translation keys with your own text.",
+    "overridesCount": "Active custom translations: {value}",
     "searchPlaceholder": "Search translations...",
     "keyColumn": "Key",
     "defaultColumn": "Default",

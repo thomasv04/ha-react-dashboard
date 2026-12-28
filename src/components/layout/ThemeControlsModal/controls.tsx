@@ -11,7 +11,7 @@ export const INPUT =
   'h-12 w-full rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)] px-4 text-base text-[var(--ds-ink)] outline-none placeholder:text-[var(--ds-ink-muted)] focus:outline-2 focus:outline-[var(--ds-accent)]';
 
 const BUTTON =
-  'flex h-12 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold disabled:opacity-40 disabled:pointer-events-none';
+  'flex h-12 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold disabled:opacity-40 disabled:pointer-events-none';
 export const BUTTON_PRIMARY = cn(BUTTON, 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]');
 export const BUTTON_SECONDARY = cn(BUTTON, 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]');
 
@@ -30,7 +30,11 @@ export function Segmented<T extends string | number>({
   className?: string;
 }) {
   return (
-    <div role='radiogroup' aria-label={label} className={cn('flex gap-1 rounded-full bg-[var(--ds-surface-3)] p-1', className)}>
+    <div
+      role='radiogroup'
+      aria-label={label}
+      className={cn('flex gap-2 rounded-[1.625rem] bg-[var(--ds-surface-3)] p-1 max-[15rem]:flex-wrap', className)}
+    >
       {options.map(o => (
         <button
           key={String(o.value)}
@@ -38,7 +42,7 @@ export function Segmented<T extends string | number>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-11 flex-1 rounded-full px-3 text-[15px] font-semibold transition-colors',
+            'min-h-11 min-w-0 flex-1 rounded-full px-1 py-1 text-[0.9375rem] font-semibold leading-tight max-[15rem]:basis-full sm:px-3 transition-colors',
             value === o.value ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
           )}
         >

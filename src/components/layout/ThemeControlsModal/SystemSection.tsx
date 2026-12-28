@@ -189,7 +189,7 @@ export function SystemSection() {
   };
 
   const block = cn(SETTINGS_CARD, 'flex flex-col gap-3');
-  const note = 'text-[15px] leading-relaxed text-[var(--ds-ink-muted)]';
+  const note = 'text-[0.9375rem] leading-relaxed text-[var(--ds-ink-muted)]';
   const area = cn(INPUT, 'h-auto resize-none py-3 font-mono text-sm');
 
   return (
@@ -316,14 +316,14 @@ export function SystemSection() {
         </label>
 
         {(importStatus === 'error' || importStatus === 'partial') && (
-          <div role='alert' className='flex items-center gap-2 text-[15px] text-[var(--ds-alert-text)]'>
+          <div role='alert' className='flex items-center gap-2 text-[0.9375rem] text-[var(--ds-alert-text)]'>
             <AlertTriangle size={16} className='shrink-0' />
             {importError}
           </div>
         )}
 
         {importStatus === 'success' && (
-          <div className='flex items-center gap-2 text-[15px] text-[var(--ds-good-text)]'>
+          <div className='flex items-center gap-2 text-[0.9375rem] text-[var(--ds-good-text)]'>
             <Check size={16} />
             {t('settings.system_section.configImportSuccess')}
           </div>

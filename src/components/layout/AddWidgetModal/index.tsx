@@ -112,7 +112,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
           {/* ── Catégories ─────────────────────────────────────────── */}
           <nav
             aria-label={t('layout.addWidget')}
-            className='hidden min-h-0 flex-col gap-1 overflow-y-auto rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-3 lg:flex'
+            className='hidden min-h-0 flex-col gap-2 overflow-y-auto rounded-[var(--ds-radius-xl)] bg-[var(--ds-surface-1)] p-3 lg:flex'
           >
             <h2 className='px-3 pb-2 pt-2 text-lg font-semibold text-[var(--ds-ink-muted)]'>{t('layout.addWidget')}</h2>
             {CATEGORIES.map(cat => (
@@ -121,7 +121,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
                 onClick={() => setCategory(cat.id)}
                 aria-current={category === cat.id}
                 className={cn(
-                  'flex h-14 items-center gap-3 rounded-[var(--ds-radius-lg)] px-3 text-left text-[17px]',
+                  'flex h-14 items-center gap-3 rounded-[var(--ds-radius-lg)] px-3 text-left text-[1.0625rem]',
                   category === cat.id ? 'bg-[var(--ds-surface-3)] font-semibold' : 'font-medium text-[var(--ds-ink-muted)]'
                 )}
               >
@@ -137,7 +137,7 @@ export function AddWidgetModal({ onClose, onAdded, panelId }: AddWidgetModalProp
           {/* ── Recherche et cartes ────────────────────────────────── */}
           <section className='flex min-h-0 min-w-0 flex-col gap-3'>
             <div className='flex shrink-0 items-center gap-3'>
-              <label className='flex h-14 flex-1 items-center gap-3 rounded-full bg-[var(--ds-surface-1)] px-5 text-[var(--ds-ink-muted)] focus-within:outline-2 focus-within:outline-[var(--ds-accent)]'>
+              <label className='flex h-14 flex-1 items-center gap-3 rounded-full bg-[var(--ds-surface-1)] px-4 text-[var(--ds-ink-muted)] focus-within:outline-2 focus-within:outline-[var(--ds-accent)]'>
                 <Search size={20} className='shrink-0' />
                 <input
                   ref={searchRef}

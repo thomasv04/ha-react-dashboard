@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ChartLine } from 'lucide-react';
 import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useEntityHistory } from '@/hooks/useEntityHistory';
 import { HistoryGraph } from '@/components/charts/HistoryGraph';
@@ -8,10 +9,12 @@ import { useHideTitle } from '@/hooks/useHideTitle';
 import { useWidgetId } from '@/components/layout/DashboardGrid';
 import { useWidgetSize, type WidgetHeightClass } from '@/hooks/useWidgetSize';
 import { useI18n } from '@/i18n';
+import { isMissingState } from '@/i18n/translate-or';
 import { cn } from '@/lib/utils';
 import { useColor } from '@/hooks/useColor';
 import type { ChartCardConfig } from '@/types/widget-configs';
 import { friendlyName } from '@/lib/ha-service';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 /**
  * Hauteur du tracé selon la place disponible. `useWidgetSize` ne rend qu'une
@@ -36,14 +39,7 @@ export function ChartCard() {
   const { data, loading } = useEntityHistory(entityId, hours);
 
   if (!entity) {
-    return (
-      <div
-        ref={cardRef}
-        className='rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] text-[var(--ds-ink)] flex h-full items-center justify-center p-4'
-      >
-        <span className='text-sm text-[var(--ds-ink-muted)]'>{t('widgets.chart.notFound')}</span>
-      </div>
-    );
+    return <MissingEntity icon={ChartLine} text={t('widgets.chart.notFound')} />;
   }
 
   const name = config?.name ?? friendlyName(entity) ?? entityId;
@@ -61,9 +57,9 @@ export function ChartCard() {
     >
       {/* En-tête : sur une seule rangée, la valeur passe à côté du titre */}
       <div className='flex shrink-0 items-baseline justify-between gap-3'>
-        {!hideTitle && <span className='truncate text-[17px] font-semibold'>{name}</span>}
+        {!hideTitle && <span className='truncate text-[1.0625rem] font-semibold'>{name}</span>}
         <span className={cn('shrink-0 font-light tracking-tight tabular-nums', size.squat ? 'text-xl' : 'text-3xl')}>
-          {entity.state}
+          {isMissingState(entity.state) ? '—' : entity.state}
           {unit && <span className='ml-1 text-sm text-[var(--ds-ink-muted)]'>{unit}</span>}
         </span>
       </div>

@@ -32,15 +32,7 @@
       "windy": "Windy",
       "windy-variant": "Very windy"
     },
-    "days": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ],
+    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     "dispositions": {
       "horizontal": {
         "label": "Horizontal",
@@ -567,7 +559,7 @@
     "streamMode": "Stream mode",
     "mjpeg": "MJPEG (low latency)",
     "hls": "HLS (better compression)",
-    "empty": "No camera configured. Edit this widget to add one.",
+    "empty": "No camera configured",
     "dispositions": {
       "default": {
         "label": "Standard"
@@ -923,6 +915,7 @@
   },
   "room": {
     "label": "Room",
+    "empty": "Edit the tile to choose a room.",
     "description": "Room card with icon, temperature, humidity and controls.",
     "domains": {
       "light": "Lights",
@@ -1178,7 +1171,8 @@
     "home": "Home",
     "battery": "Battery",
     "grid": "Grid",
-    "selfUse": "SELF-USE",
+    "noSensor": "No sensor found",
+    "selfUse": "Self-use",
     "fields": {
       "name": {
         "label": "Title"

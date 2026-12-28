@@ -19,10 +19,12 @@ function ToolButton({ icon: Icon, label, onClick, danger }: { icon: typeof Plus;
       title={label}
       aria-label={label}
       className={
-        danger ? 'p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert)]' : 'p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink)]'
+        danger
+          ? 'flex size-11 items-center justify-center rounded-[var(--ds-radius-sm)] text-[var(--ds-alert-text)]'
+          : 'flex size-11 items-center justify-center rounded-[var(--ds-radius-sm)] text-[var(--ds-ink)]'
       }
     >
-      <Icon size={13} />
+      <Icon size={16} />
     </button>
   );
 }
@@ -53,10 +55,10 @@ export function FloorplanColumn({ ids, width, onChange }: { ids: string[]; width
       <FreeGridScope>
         <div className='flex flex-col' style={{ gap: GRID_GAP }}>
           {widgets.map((w, i) => (
-            <div key={w.id} data-column-item={w.id} className='relative shrink-0' style={{ height: w.h * GRID_ROW + (w.h - 1) * GRID_GAP }}>
-              <ItemContent id={w.id} type={w.type} isEditMode={isEditMode} />
+            <div key={w.id} data-column-item={w.id} className='flex shrink-0 flex-col gap-2'>
+              {/* Au-dessus de la card : à 240 px de large, la barre prend deux lignes et couvrirait une card d'une rangée. */}
               {isEditMode && (
-                <div className='absolute right-2 top-2 flex items-center gap-0.5 p-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]'>
+                <div className='flex flex-wrap items-center justify-center gap-2 p-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-1)]'>
                   {i > 0 && <ToolButton icon={ChevronUp} label={t('layout.floorplan.columnUp')} onClick={() => move(i, -1)} />}
                   {i < widgets.length - 1 && (
                     <ToolButton icon={ChevronDown} label={t('layout.floorplan.columnDown')} onClick={() => move(i, 1)} />
@@ -67,12 +69,15 @@ export function FloorplanColumn({ ids, width, onChange }: { ids: string[]; width
                   <ToolButton icon={Trash2} label={t('layout.removeWidget')} danger onClick={() => removeWidget(w.id)} />
                 </div>
               )}
+              <div className='relative' style={{ height: w.h * GRID_ROW + (w.h - 1) * GRID_GAP }}>
+                <ItemContent id={w.id} type={w.type} isEditMode={isEditMode} />
+              </div>
             </div>
           ))}
           {isEditMode && (
             <button
               onClick={() => setAdding(true)}
-              className='shrink-0 flex items-center justify-center gap-1.5 py-3 rounded-[var(--ds-radius-lg)] border border-dashed border-[var(--ds-surface-3)] text-sm text-[var(--ds-ink)] transition-colors'
+              className='shrink-0 flex items-center justify-center gap-2 py-3 rounded-[var(--ds-radius-lg)] border border-dashed border-[var(--ds-surface-3)] text-sm text-[var(--ds-ink)] transition-colors'
             >
               <Plus size={15} />
               {t('layout.addWidget')}

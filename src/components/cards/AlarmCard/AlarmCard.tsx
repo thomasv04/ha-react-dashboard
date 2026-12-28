@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DURATION_FAST, DURATION_NORMAL, EASE_OUT } from '@/lib/motion-tokens';
 import { ShieldCheck, ShieldAlert, ShieldOff, ShieldQuestion, Delete, X, Home, Plane, Moon, LogOut, Check } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { callHAService, friendlyName } from '@/lib/ha-service';
@@ -11,9 +12,12 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { AlarmCardConfig, ArmMode } from '@/types/widget-types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { readableState } from '@/i18n/translate-or';
 import { useSoundFeedback } from '@/hooks/useSoundFeedback';
+import { TEXT_SCALE } from '@/lib/panel-grid';
 import { useElementBox } from '@/hooks/useWidgetSize';
 import { JUST_NOW, useRelativeTime } from '@/hooks/useRelativeTime';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 type AlarmState =
   | 'disarmed'
@@ -55,7 +59,7 @@ export function getVisual(state: AlarmState, t: (k: string) => string): AlarmVis
     case 'pending':
       return { label: t('widgets.alarm.arming'), Icon: ShieldQuestion, tone: 'pending' };
     default:
-      return { label: state, Icon: ShieldCheck, tone: 'idle' };
+      return { label: readableState(state, t), Icon: ShieldCheck, tone: 'idle' };
   }
 }
 
@@ -165,18 +169,20 @@ function AlarmKeypadModal({
           <motion.div
             initial={{ opacity: 0, y: 40, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.96 }}
-            transition={{ type: 'spring', damping: 28, stiffness: 340 }}
+            exit={{ opacity: 0, y: 40, scale: 0.96, transition: { duration: DURATION_FAST } }}
+            transition={{ duration: DURATION_NORMAL, ease: EASE_OUT }}
             className='fixed inset-0 z-[101] flex items-end sm:items-center justify-center p-3 pointer-events-none'
           >
             <div
               role='dialog'
               aria-modal='true'
               aria-label={name}
-              className='pointer-events-auto flex w-full max-w-sm flex-col gap-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
+              className='pointer-events-auto flex max-h-full w-full max-w-sm flex-col gap-4 overflow-y-auto *:shrink-0 overscroll-contain couche:grid couche:max-w-2xl couche:grid-cols-2 couche:content-start couche:gap-3 couche:p-4 rounded-[var(--ds-radius-2xl)] bg-[var(--ds-sheet)] p-6 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
             >
               <header className='flex items-center gap-3'>
-                <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-full', PEBBLE[visual.tone])}>
+                <span
+                  className={cn('flex size-12 shrink-0 items-center justify-center rounded-full max-[15rem]:hidden', PEBBLE[visual.tone])}
+                >
                   <visual.Icon size={22} />
                 </span>
                 <div className='min-w-0 flex-1'>
@@ -197,14 +203,17 @@ function AlarmKeypadModal({
               {/* ── Mode selector ── */}
               <div>
                 <div className='mb-2 text-sm text-[var(--ds-ink-muted)]'>{t('widgets.alarm.selectMode')}</div>
-                <div className='grid gap-2' style={{ gridTemplateColumns: `repeat(${Math.min(visibleModes.length, 3)}, 1fr)` }}>
+                <div
+                  className='grid gap-2'
+                  style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(max(4.5rem, (100% - 1rem) / 3), 1fr))' }}
+                >
                   {visibleModes.map(m => (
                     <button
                       key={m.mode}
                       onClick={() => setSelected(m.mode)}
                       aria-pressed={selected === m.mode}
                       className={cn(
-                        'flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] text-sm font-semibold transition-colors',
+                        'flex min-h-16 flex-col items-center justify-center gap-1 couche:min-h-12 couche:gap-0 rounded-[var(--ds-radius-lg)] text-sm font-semibold transition-colors',
                         selected === m.mode
                           ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]'
                           : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
@@ -219,7 +228,7 @@ function AlarmKeypadModal({
 
               {/* ── Code display ── */}
               {requireCode && (
-                <div className='flex h-14 items-center justify-between rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-5'>
+                <div className='flex h-14 items-center justify-between rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-2)] px-4 couche:h-12'>
                   <span className='flex min-h-[28px] items-center font-mono text-xl tracking-[0.45em]'>
                     {code ? (
                       '•'.repeat(code.length)
@@ -243,7 +252,8 @@ function AlarmKeypadModal({
 
               {/* ── Numpad ── */}
               {requireCode && (
-                <div className='grid grid-cols-3 gap-2'>
+                // Téléphone couché : le clavier à côté des modes, tout tient sans défiler.
+                <div className='grid grid-cols-3 gap-2 couche:col-start-2 couche:row-span-4 couche:row-start-1'>
                   <Numpad
                     t={t}
                     onCode={setCode}
@@ -255,7 +265,7 @@ function AlarmKeypadModal({
               {/* ── Confirm button ── */}
               <button
                 onClick={callAlarm}
-                className='flex h-14 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] text-base font-bold text-[var(--ds-tile-on-ink)]'
+                className='flex h-14 items-center justify-center gap-2 couche:h-12 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] text-base font-bold text-[var(--ds-tile-on-ink)]'
               >
                 <selectedCfg.Icon size={18} />
                 {t(selectedCfg.labelKey)}
@@ -367,11 +377,11 @@ function TriggeredAlarm({
           <Icon size={20} />
         </span>
         <div className='min-w-0'>
-          <div className='truncate text-[17px] font-semibold leading-tight'>{t('widgets.alarm.intrusion')}</div>
+          <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{t('widgets.alarm.intrusion')}</div>
           <div className='truncate text-sm text-[var(--ds-alert-text)]'>{[causeName, when].filter(Boolean).join(' · ') || name}</div>
         </div>
       </div>
-      <div aria-hidden='true' className='flex justify-center gap-3.5 py-1'>
+      <div aria-hidden='true' className='flex justify-center gap-4 py-1'>
         {Array.from({ length: Math.max(4, code.length) }, (_, i) => (
           <span key={i} className={cn('size-3.5 rounded-full', i < code.length ? 'bg-[var(--ds-ink)]' : 'bg-[var(--ds-surface-3)]')} />
         ))}
@@ -453,11 +463,11 @@ export function AlarmCard() {
   const [cardW, setCardW] = useState(300);
   const [cardH, setCardH] = useState(300);
   useElementBox(containerRef, (width, height) => {
-    setCardW(width);
-    setCardH(height);
+    setCardW(width / TEXT_SCALE);
+    setCardH(height / TEXT_SCALE);
   });
 
-  if (!alarm) return null;
+  if (!alarm) return <MissingEntity icon={ShieldQuestion} />;
 
   const visual = getVisual(alarm.state, t);
   const name = config?.name ?? friendlyName(alarm) ?? t('widgets.alarm.label');
@@ -481,6 +491,8 @@ export function AlarmCard() {
   // Libellés des modes seulement si chaque segment garde ~92 px (icône +
   // « Désarmer ») : en deçà ils se tronquaient ; les icônes restent.
   const showModeLabels = (cardW - 50) / Math.max(visibleModes.length, 1) >= 92;
+  // Sur une demi-largeur, une seule ligne donnait des segments de 32 px : deux lignes de 44 px, au plus juste.
+  const twoLines = isShort && cardH >= 164 && (cardW - 40) / Math.max(visibleModes.length, 1) < 48;
 
   function openModal(mode: ArmMode) {
     setPendingMode(mode);
@@ -505,7 +517,10 @@ export function AlarmCard() {
           isRow
             ? 'items-center gap-3 px-4'
             : isShort
-              ? cn('flex-wrap content-between items-center gap-3', isTight ? 'p-3' : 'p-[var(--ds-space-4)]')
+              ? cn(
+                  'flex-wrap content-between items-center',
+                  twoLines ? 'gap-x-3 gap-y-2 p-2' : isTight ? 'gap-3 p-3' : 'gap-3 p-[var(--ds-space-4)]'
+                )
               : 'flex-col gap-3 p-[var(--ds-space-4)]'
         )}
       >
@@ -513,7 +528,9 @@ export function AlarmCard() {
             de la card : c'est l'action principale. */}
         <motion.button
           animate={visual.tone === 'alert' || visual.tone === 'pending' ? { scale: [1, 1.06, 1] } : {}}
-          transition={visual.tone === 'alert' || visual.tone === 'pending' ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : {}}
+          transition={
+            visual.tone === 'alert' || visual.tone === 'pending' ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : undefined
+          }
           onClick={e => {
             e.stopPropagation();
             openModal(activeModes[0] ?? 'disarm');
@@ -530,7 +547,7 @@ export function AlarmCard() {
         </motion.button>
 
         <div className={cn('min-w-0', isRow || isShort ? 'flex-1' : 'order-1')}>
-          {!hideTitle && <div className='truncate text-[17px] font-semibold leading-tight'>{name}</div>}
+          {!hideTitle && <div className='truncate text-[1.0625rem] font-semibold leading-tight'>{name}</div>}
           <div
             className={cn(
               'truncate text-sm',
@@ -550,12 +567,13 @@ export function AlarmCard() {
         {(isRow || showModes) && visibleModes.length > 0 && (
           <div
             className={cn(
-              'flex shrink-0 rounded-[var(--ds-radius-pill)] p-1',
-              isTight ? 'gap-0.5' : 'gap-1',
+              'shrink-0',
+              twoLines ? 'grid gap-2' : cn('flex rounded-[var(--ds-radius-pill)] p-1', isTight ? 'gap-1' : 'gap-2'),
               isRow ? 'order-last' : 'order-3',
               isShort && 'w-full',
-              armed ? 'bg-black/20' : 'bg-[var(--ds-surface-1)]'
+              !twoLines && (armed ? 'bg-black/20' : 'bg-[var(--ds-surface-1)]')
             )}
+            style={twoLines ? { gridTemplateColumns: `repeat(${Math.ceil(visibleModes.length / 2)}, minmax(0, 1fr))` } : undefined}
           >
             {visibleModes.slice(0, isRow ? (cardW < 300 ? 2 : 4) : undefined).map(m => {
               const current = m.state === alarm.state;
@@ -570,15 +588,15 @@ export function AlarmCard() {
                   aria-label={isRow || !showModeLabels ? t(m.labelKey) : undefined}
                   aria-pressed={current}
                   className={cn(
-                    'flex min-w-0 items-center justify-center gap-1.5 rounded-[var(--ds-radius-pill)] font-semibold transition-colors',
-                    isRow ? 'size-10' : cn('h-11 flex-1', isSmall ? 'text-xs' : 'text-sm'),
+                    'flex min-w-0 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] font-semibold transition-colors',
+                    isRow ? 'size-11' : cn('h-11 flex-1', isSmall ? 'text-xs' : 'text-sm'),
                     current
                       ? armed
                         ? 'bg-white text-[var(--ds-tile-on)]'
                         : 'bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
                       : armed
-                        ? 'text-[var(--ds-tile-on-muted)]'
-                        : 'text-[var(--ds-ink-muted)]'
+                        ? cn('text-[var(--ds-tile-on-muted)]', twoLines && 'bg-black/20')
+                        : cn('text-[var(--ds-ink-muted)]', twoLines && 'bg-[var(--ds-surface-1)]')
                   )}
                 >
                   <m.Icon size={16} className='shrink-0' />

@@ -6,24 +6,9 @@ import { useWidgetId } from '@/components/layout/DashboardGrid';
 import type { PersonStatusConfig, PersonEntry } from '@/types/widget-configs';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 import { friendlyName } from '@/lib/ha-service';
-
-// ── Zone normalization ────────────────────────────────────────────────────────
-function normalizeZone(zone: string | undefined): string {
-  if (!zone) return 'unknown';
-  const lower = zone.toLowerCase().trim();
-  if (lower === 'home' || lower === 'maison' || lower === 'domicile') return 'home';
-  if (lower === 'not_home' || lower === 'away') return 'away';
-  return zone;
-}
-
-function getZoneLabel(zone: string, t: (key: string) => string): string {
-  const normalized = normalizeZone(zone);
-  if (normalized === 'home') return t('widgets.person.home');
-  if (normalized === 'away') return t('widgets.person.away');
-  if (normalized === 'unknown') return '—';
-  return zone;
-}
+import { getZoneLabel, normalizeZone } from './zone';
 
 // ── Single person pill ────────────────────────────────────────────────────────
 function PersonPill({ entry }: { entry: PersonEntry }) {
@@ -31,7 +16,13 @@ function PersonPill({ entry }: { entry: PersonEntry }) {
   const resolve = useHaUrl();
   const entity = useSafeEntity(entry.entityId);
 
-  if (!entity) return null;
+  if (!entity) {
+    return (
+      <p className='shrink-0 text-sm text-[var(--ds-ink-muted)]'>
+        {entry.name ?? entry.entityId} : {t('common.entityNotFound').toLowerCase()}
+      </p>
+    );
+  }
 
   const name = entry.name ?? friendlyName(entity) ?? entry.entityId;
   const zone = entity.state;
@@ -45,7 +36,7 @@ function PersonPill({ entry }: { entry: PersonEntry }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center gap-3 rounded-[var(--ds-radius-pill)] py-2 pl-2 pr-5',
+        'flex shrink-0 items-center gap-3 rounded-[var(--ds-radius-pill)] py-2 pl-2 pr-4',
         isHome ? 'bg-[var(--ds-surface-2)]' : 'bg-[var(--ds-surface-2)] opacity-60'
       )}
     >
@@ -69,7 +60,7 @@ function PersonPill({ entry }: { entry: PersonEntry }) {
       )}
 
       <div className='flex min-w-0 flex-col'>
-        <span className='truncate text-[17px] font-semibold leading-tight text-[var(--ds-ink)]'>{name}</span>
+        <span className='truncate text-[1.0625rem] font-semibold leading-tight text-[var(--ds-ink)]'>{name}</span>
         <span className={cn('truncate text-sm', isHome ? 'text-[var(--ds-good-text)]' : 'text-[var(--ds-ink-muted)]')}>{zoneLabel}</span>
       </div>
     </div>
@@ -85,7 +76,7 @@ export function PersonStatusCard() {
   const persons = config?.persons ?? [];
 
   if (persons.length === 0) {
-    return <div className='flex h-full items-center justify-center text-sm text-[var(--ds-ink-muted)]'>{t('widgets.person.noPeople')}</div>;
+    return <MissingEntity icon={User} text={t('widgets.person.noPeople')} />;
   }
 
   return (

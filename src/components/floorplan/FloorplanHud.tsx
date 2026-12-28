@@ -6,6 +6,7 @@ import { useFormats } from '@/hooks/useFormats';
 import { callHAService, friendlyName, toggleService } from '@/lib/ha-service';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { translateOr } from '@/i18n/translate-or';
 
 /** Lisible sur un ciel clair comme sur un ciel de nuit. */
 const ON_SKY = { textShadow: '0 1px 2px rgb(0 0 0 / 0.45), 0 0 18px rgb(0 0 0 / 0.4)' };
@@ -71,7 +72,7 @@ function StatusChip({
       aria-pressed={pressed}
       className={cn(
         // Téléphone : plus petites, pour ne pas cacher la maquette.
-        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-3.5 pr-4 text-[15px] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-9 phone:pl-2.5 phone:pr-3 phone:text-[13px]',
+        'flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--ds-radius-pill)] pl-4 pr-4 text-[0.9375rem] font-semibold shadow-[var(--ds-shadow-pin)] transition-colors phone:h-11 phone:pl-2 phone:pr-3 phone:text-[0.8125rem]',
         pressed ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'bg-[var(--ds-surface-2)] text-[var(--ds-ink)]'
       )}
     >
@@ -118,12 +119,12 @@ export function StatusChips({
           icon={ALARM_ICON[alarm.state] ?? ShieldCheck}
           tone={
             alarm.state === 'triggered'
-              ? 'text-[var(--ds-alert)]'
+              ? 'text-[var(--ds-alert-text)]'
               : alarm.state === 'disarmed'
                 ? 'text-[var(--ds-ink-muted)]'
-                : 'text-[var(--ds-good)]'
+                : 'text-[var(--ds-good-text)]'
           }
-          label={t(`widgets.alarm.${alarm.state}`).startsWith('widgets.') ? alarm.state : t(`widgets.alarm.${alarm.state}`)}
+          label={translateOr(t, `widgets.alarm.${alarm.state}`, alarm.state)}
           onClick={onAlarm}
         />
       )}
@@ -131,7 +132,7 @@ export function StatusChips({
         <div className='relative'>
           <StatusChip
             icon={Lightbulb}
-            tone={lit.length ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-ink-muted)]'}
+            tone={lit.length ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]'}
             label={
               lit.length
                 ? t(lit.length > 1 ? 'layout.floorplan.lightsOnPlural' : 'layout.floorplan.lightsOn', { count: lit.length })
@@ -144,7 +145,7 @@ export function StatusChips({
             <>
               {/* Un toucher ailleurs referme la liste. */}
               <div className='fixed inset-0 z-10' onClick={() => setListing(false)} />
-              <ul className='absolute left-0 top-full z-20 mt-2 max-h-72 min-w-64 overflow-y-auto rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-1.5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'>
+              <ul className='absolute left-0 top-full z-20 mt-2 max-h-72 min-w-64 overflow-y-auto rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-1 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'>
                 {[...lit, ...lamps.filter(l => !lit.includes(l))].map(({ entityId, entity }) => {
                   const on = entity?.state === 'on';
                   return (
@@ -152,11 +153,11 @@ export function StatusChips({
                       <button
                         onClick={() => callHAService(helpers, ...toggleService('light', on), { entity_id: entityId })}
                         aria-pressed={on}
-                        className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-2.5 text-left text-[15px]'
+                        className='flex w-full items-center gap-3 rounded-[var(--ds-radius-md)] px-3 py-3 text-left text-[0.9375rem]'
                       >
                         <Lightbulb
                           size={18}
-                          className={on ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-ink-muted)]'}
+                          className={on ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-ink-muted)]'}
                           fill={on ? 'currentColor' : 'none'}
                         />
                         <span className='flex-1 truncate'>{friendlyName(entity) ?? entityId}</span>
@@ -173,7 +174,7 @@ export function StatusChips({
       {open && (
         <StatusChip
           icon={open.length ? DoorOpen : DoorClosed}
-          tone={open.length ? 'text-[var(--ds-warm-light)]' : 'text-[var(--ds-good)]'}
+          tone={open.length ? 'text-[var(--ds-warm-text)]' : 'text-[var(--ds-good-text)]'}
           label={
             open.length
               ? t(open.length > 1 ? 'layout.floorplan.openCountPlural' : 'layout.floorplan.openCount', { count: open.length })
@@ -199,7 +200,7 @@ export function LockBadge({ entityId, entity, at }: { entityId: string; entity?:
   const [asking, setAsking] = useState(false);
   const state = entity?.state ?? 'unavailable';
   const locked = state === 'locked';
-  const label = t(`widgets.lock.${state}`).startsWith('widgets.') ? state : t(`widgets.lock.${state}`);
+  const label = translateOr(t, `widgets.lock.${state}`, state);
   const name = friendlyName(entity) ?? entityId;
   return (
     <div data-floorplan-lock={entityId} className='absolute z-10' style={{ left: `${at.x}%`, top: `${at.y}%`, translate: '-50% -50%' }}>
@@ -225,14 +226,14 @@ export function LockBadge({ entityId, entity, at }: { entityId: string; entity?:
         <>
           <div className='fixed inset-0 z-10' onClick={() => setAsking(false)} />
           <div className='absolute left-1/2 top-full z-20 mt-2 flex w-60 -translate-x-1/2 flex-col gap-2 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] p-4 text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'>
-            <p className='truncate text-[17px] font-semibold'>{name}</p>
+            <p className='truncate text-[1.0625rem] font-semibold'>{name}</p>
             <p className='text-sm text-[var(--ds-ink-muted)]'>{label}</p>
             <button
               onClick={() => {
                 callHAService(helpers, 'lock', locked ? 'unlock' : 'lock', { entity_id: entityId });
                 setAsking(false);
               }}
-              className='flex h-11 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-accent)] text-[15px] font-semibold text-[var(--ds-accent-ink)]'
+              className='flex h-11 items-center justify-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-accent)] text-[0.9375rem] font-semibold text-[var(--ds-accent-ink)]'
             >
               {locked ? <LockOpen size={18} /> : <Lock size={18} />}
               {t(locked ? 'layout.floorplan.lockUnlock' : 'layout.floorplan.lockLock')}

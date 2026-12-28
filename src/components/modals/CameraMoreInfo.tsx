@@ -5,7 +5,7 @@ import { useSafeEntity } from '@/hooks/useSafeEntity';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
 import { MoreInfoHeader } from './MoreInfoHeader';
 import { CameraFeed } from '@/components/ui/CameraFeed/components/CameraFeed';
-import type { CameraCardConfig } from '@/types/widget-types';
+import type { CameraCardConfig, ChipCardConfig } from '@/types/widget-types';
 import { friendlyName } from '@/lib/ha-service';
 import { frigateOf } from '@/lib/phone-cameras';
 import { useFrigateCameraIds } from '@/hooks/useFrigateCameras';
@@ -17,6 +17,7 @@ import { CameraStage } from '@/components/camera/CameraStage';
 import { CAMERA_HOURS } from '@/components/camera/camera-window';
 import { useCameraPlayback } from '@/components/camera/useCameraPlayback';
 import { useI18n } from '@/i18n';
+import { useStateLabel } from '@/hooks/useStateLabel';
 
 type CameraMode = 'stream' | 'snapshot';
 
@@ -34,6 +35,8 @@ function useSheetCamera(entityId: string, widgetId: string) {
   // de sélection.
   const cameraEntityId = (entityId.startsWith('camera.') ? entityId : config?.cameras?.[0]?.entityId) || '';
   return {
+    // Le nom choisi sur la pastille qui a ouvert la fiche.
+    customName: getWidgetConfig<ChipCardConfig>(widgetId)?.name,
     cameraEntityId,
     streamMode: config?.streamMode,
     posterEntity: config?.cameras?.find(c => c.entityId === cameraEntityId)?.posterEntity,
@@ -72,7 +75,7 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
       <CameraStage
         entityId={cameraEntityId}
         title={
-          <h2 className='min-w-0 flex-1 truncate text-[22px] font-bold'>
+          <h2 className='min-w-0 flex-1 break-words text-[1.375rem] font-bold'>
             <CameraName entityId={cameraEntityId} />
           </h2>
         }
@@ -84,15 +87,17 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
         streamMode={streamMode}
         posterEntity={posterEntity}
         // Seule, sans liste à sa droite, elle passe sous la croix de la feuille.
-        headerClassName={showList ? 'max-lg:pr-14' : 'pr-14'}
+        headerClassName={showList ? 'max-lg:pr-16' : 'pr-16'}
         className='lg:flex-1'
         frameClassName='lg:max-h-[60vh]'
       />
       {showList && (
         <aside aria-label={t('layout.phone.cameras.cameraEvents')} className='flex flex-col gap-3 lg:w-[340px] lg:shrink-0'>
-          <div className='flex min-h-11 shrink-0 items-center gap-3 lg:pr-14'>
+          <div className='flex min-h-11 shrink-0 items-center gap-3 lg:pr-16'>
             <h3 className='text-lg font-bold'>{t('layout.phone.cameras.events')}</h3>
-            <span className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}</span>
+            <span className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>
+              {t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}
+            </span>
           </div>
           {events.length === 0 ? (
             <NoEvents />
@@ -119,15 +124,17 @@ function WideSheet({ entityId, widgetId }: { entityId: string; widgetId: string 
 
 function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string }) {
   const { t } = useI18n();
-  const { cameraEntityId, streamMode, posterEntity } = useSheetCamera(entityId, widgetId);
+  const { customName, cameraEntityId, streamMode, posterEntity } = useSheetCamera(entityId, widgetId);
   const connection = useHass(s => s.connection);
   const [mode, setMode] = useState<CameraMode>('stream');
   const [refreshKey, setRefreshKey] = useState(0);
 
   const cameraEntity = useSafeEntity(cameraEntityId);
 
+  const stateLabel = useStateLabel(cameraEntityId, cameraEntity?.state, undefined);
+
   const accessToken = cameraEntity?.attributes.access_token as string | undefined;
-  const name = friendlyName(cameraEntity) ?? cameraEntityId;
+  const name = (customName || friendlyName(cameraEntity)) ?? cameraEntityId;
 
   // Build URL based on HA connection
   const baseUrl = connection
@@ -147,18 +154,18 @@ function PhoneSheet({ entityId, widgetId }: { entityId: string; widgetId: string
       <MoreInfoHeader
         icon={Camera}
         name={name}
-        state={cameraEntity?.state ?? 'unknown'}
+        state={stateLabel ?? cameraEntity?.state ?? 'unknown'}
         stateColor={cameraEntity?.state === 'idle' ? 'var(--ds-good)' : 'var(--ds-accent)'}
       />
 
       {/* Mode toggle + refresh */}
-      <div className='flex items-center gap-3 mt-4 mb-6'>
-        <div className='flex gap-1 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1'>
+      <div className='flex flex-wrap items-center gap-3 mt-4 mb-6'>
+        <div className='flex max-w-full flex-wrap gap-2 bg-[var(--ds-sheet-section)] rounded-[var(--ds-radius-md)] p-1'>
           {(['stream', 'snapshot'] as const).map(m => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`touch-target h-10 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
+              className={`h-11 rounded-[var(--ds-radius-sm)] px-4 text-sm font-semibold transition-colors ${
                 mode === m ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]' : 'text-[var(--ds-ink-muted)]'
               }`}
             >

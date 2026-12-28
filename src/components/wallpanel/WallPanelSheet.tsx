@@ -77,7 +77,7 @@ export function WallPanelSheet({ side, title, icon, action, onClose, children }:
         <div className='flex shrink-0 items-center justify-between gap-3 px-6 py-3'>
           {/* Le titre est une zone de préhension, pas la rangée entière : sinon
               le bouton d'action verrait chaque appui démarrer un glissement. */}
-          <div className='flex items-center gap-2.5 min-w-0 flex-1 cursor-grab active:cursor-grabbing' onPointerDown={startDrag}>
+          <div className='flex items-center gap-2 min-w-0 flex-1 cursor-grab active:cursor-grabbing' onPointerDown={startDrag}>
             {icon && <span className='shrink-0 text-[var(--ds-ink-muted)]'>{icon}</span>}
             <h2 className='truncate text-xl font-semibold'>{title}</h2>
           </div>
@@ -88,7 +88,7 @@ export function WallPanelSheet({ side, title, icon, action, onClose, children }:
           variants={staggerContainer}
           initial='hidden'
           animate='visible'
-          className='flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 pb-4 pt-1'
+          className='flex flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4 pt-1'
         >
           {children}
         </motion.div>

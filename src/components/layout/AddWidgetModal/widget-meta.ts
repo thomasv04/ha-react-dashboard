@@ -83,9 +83,9 @@ export interface WidgetMeta {
 export const CATEGORIES: { id: Category; label: string; icon: LucideIcon; color: string }[] = [
   { id: 'all', label: 'layout.widgetCategories.all', icon: LayoutGrid, color: '#2f80ed' },
   { id: 'sensors', label: 'layout.widgetCategories.sensors', icon: Activity, color: '#2b9fb0' },
-  { id: 'lights', label: 'layout.widgetCategories.lights', icon: Lightbulb, color: '#d99a2b' },
-  { id: 'climate', label: 'layout.widgetCategories.climate', icon: Thermometer, color: '#f07b2e' },
-  { id: 'energy', label: 'layout.widgetCategories.energy', icon: Zap, color: '#2fb38a' },
+  { id: 'lights', label: 'layout.widgetCategories.lights', icon: Lightbulb, color: '#a8700f' },
+  { id: 'climate', label: 'layout.widgetCategories.climate', icon: Thermometer, color: '#d9631a' },
+  { id: 'energy', label: 'layout.widgetCategories.energy', icon: Zap, color: '#1f8a68' },
   { id: 'cameras', label: 'layout.widgetCategories.cameras', icon: Video, color: '#8e5cf0' },
   { id: 'home', label: 'layout.widgetCategories.home', icon: Home, color: '#3b8de8' },
   { id: 'system', label: 'layout.widgetCategories.system', icon: Server, color: '#4a5a78' },

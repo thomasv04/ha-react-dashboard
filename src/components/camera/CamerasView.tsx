@@ -52,7 +52,7 @@ export function CamerasView() {
   };
 
   if (!picked || !(shown.includes(picked) || playback.selected))
-    return <p className='py-20 text-center text-[17px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>;
+    return <p className='py-24 text-center text-[1.0625rem] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.empty')}</p>;
 
   const floorEvents = events.filter(e => onFloor(entityOf(e)));
   const eventCameras = [...new Set(floorEvents.map(entityOf))];
@@ -81,7 +81,7 @@ export function CamerasView() {
           <CameraStage
             entityId={picked}
             title={
-              <h1 className='min-w-0 flex-1 truncate text-[26px] font-bold'>
+              <h1 className='min-w-0 flex-1 truncate text-[1.625rem] font-bold'>
                 <CameraName entityId={picked} />
               </h1>
             }
@@ -95,7 +95,7 @@ export function CamerasView() {
           />
           {shown.length > 1 && (
             // La barre de défilement reste visible : une souris ne fait pas glisser.
-            <ul aria-label={t('layout.phone.cameras.allCameras')} className='flex shrink-0 gap-2.5 overflow-x-auto'>
+            <ul aria-label={t('layout.phone.cameras.allCameras')} className='flex shrink-0 gap-2 overflow-x-auto'>
               {shown.map(id => (
                 <li key={id} className='shrink-0'>
                   <CameraTile
@@ -119,7 +119,9 @@ export function CamerasView() {
           >
             <div className='flex shrink-0 items-baseline justify-between gap-3'>
               <h2 className='text-xl font-bold'>{t('layout.phone.cameras.events')}</h2>
-              <span className='text-[13px] text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}</span>
+              <span className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>
+                {t('layout.phone.cameras.lastHours', { count: CAMERA_HOURS })}
+              </span>
             </div>
             {floorEvents.length > 0 && (
               <div className='shrink-0'>
@@ -148,7 +150,7 @@ export function CamerasView() {
                   onOpen={e => openCamera(entityOf(e), e.id)}
                 />
               ) : floorEvents.length > 0 ? (
-                <p className='px-2 py-6 text-center text-[15px] text-[var(--ds-ink-muted)]'>{t('layout.cameras.noMatch')}</p>
+                <p className='px-2 py-6 text-center text-[0.9375rem] text-[var(--ds-ink-muted)]'>{t('layout.cameras.noMatch')}</p>
               ) : frigateDown ? (
                 <p className='flex items-center gap-2 px-2 text-sm text-[var(--ds-ink-muted)]'>
                   <CloudOff size={16} aria-hidden='true' className='shrink-0' />

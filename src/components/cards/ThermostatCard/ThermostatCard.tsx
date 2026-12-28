@@ -11,6 +11,7 @@ import { useSoundFeedback } from '@/hooks/useSoundFeedback';
 import { climateRange, snapTemp } from '@/lib/climate';
 import { friendlyName } from '@/lib/ha-service';
 import { Dial, type DialMode } from '@/components/ds/Dial';
+import { MissingEntity } from '@/components/ui/MissingEntity';
 
 const MIN_T = 10;
 const MAX_T = 30;
@@ -40,7 +41,7 @@ export function ThermostatCard() {
   const [localTarget, setLocalTarget] = useState<number | null>(null);
   useEffect(() => setLocalTarget(null), [haTemp]);
 
-  if (!thermostat) return null;
+  if (!thermostat) return <MissingEntity icon={Flame} />;
 
   // La consigne ne doit jamais sortir de ce que Home Assistant accepte :
   // `climateRange` croise la plage voulue avec celle de l'entité.
@@ -82,7 +83,7 @@ export function ThermostatCard() {
 
   return (
     <div className='flex h-full select-none flex-col overflow-hidden rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-2)] px-[var(--ds-space-4)] pb-2 pt-[var(--ds-space-4)] text-[var(--ds-ink)]'>
-      {!hideTitle && <span className='truncate text-[17px] font-medium'>{name}</span>}
+      {!hideTitle && <span className='truncate text-[1.0625rem] font-medium'>{name}</span>}
       {/* Le cadran est un cercle dans une bande un peu plus large que haute (les flèches sont dans les marges). */}
       <div className='flex min-h-0 flex-1 items-center justify-center' style={{ containerType: 'size' }}>
         <div style={{ width: 'min(100cqw, 125cqh)' }}>

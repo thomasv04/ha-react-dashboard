@@ -280,6 +280,29 @@ test.describe('La fiche d’une caméra', () => {
     await expect(sheet).toBeVisible();
   });
 
+  // Le navigateur met parfois du temps à entrer en plein écran : la sortie demandée entre-temps compte (#155).
+  for (const leave of ['Échap', 'le bouton'])
+    test(`${leave} quitte aussi un plein écran encore en train de s'ouvrir`, async ({ page }) => {
+      await page.addInitScript(() => {
+        const request = Element.prototype.requestFullscreen;
+        Element.prototype.requestFullscreen = async function (options) {
+          await new Promise(done => setTimeout(done, 400));
+          await request.call(this, options);
+          document.documentElement.dataset.fullscreenEntered = 'true';
+        };
+      });
+      await mockFrigate(page);
+      await withFrigateTile(page);
+      const sheet = await openSheet(page);
+      await sheet.getByRole('button', { name: 'Plein écran' }).click();
+      if (leave === 'Échap') await page.keyboard.press('Escape');
+      else await sheet.getByRole('button', { name: 'Quitter le plein écran' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-fullscreen-entered', 'true');
+      await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+      await expect.poll(async () => (await frame(page).boundingBox())!.width).toBeLessThan(1100);
+      await expect(sheet).toBeVisible();
+    });
+
   for (const [width, height] of [
     [1920, 1080],
     [1366, 768],

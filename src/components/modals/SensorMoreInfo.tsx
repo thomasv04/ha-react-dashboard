@@ -12,6 +12,8 @@ import { resolveIcon } from '@/lib/lucide-icon-map';
 import type { SensorCardConfig } from '@/types/widget-types';
 import { useI18n } from '@/i18n';
 import { friendlyName } from '@/lib/ha-service';
+import { useStateLabel } from '@/hooks/useStateLabel';
+import { translateOr } from '@/i18n/translate-or';
 
 const BINARY_DOMAINS = ['binary_sensor', 'switch', 'automation', 'cover', 'light'];
 
@@ -23,6 +25,7 @@ export default function SensorMoreInfo({ entityId, widgetId }: { entityId: strin
   const [historyHours, setHistoryHours] = useState(24);
   const entity = useSafeEntity(entityId);
   const { data } = useEntityHistory(entityId, historyHours);
+  const stateLabel = useStateLabel(entityId, entity?.state, entity?.attributes.device_class as string | undefined);
 
   if (!entity) return <div className='p-12 text-[var(--ds-ink-muted)] text-center'>{t('common.entityNotFound')}</div>;
 
@@ -44,7 +47,7 @@ export default function SensorMoreInfo({ entityId, widgetId }: { entityId: strin
       <MoreInfoHeader
         icon={IconComp}
         name={name}
-        state={entity.state}
+        state={stateLabel ?? (isNumeric ? entity.state : translateOr(t, `common.${entity.state}`, entity.state))}
         unit={unit}
         stateColor={isNumeric ? '#60a5fa' : entity.state === 'on' ? '#10b981' : '#6b7280'}
       />

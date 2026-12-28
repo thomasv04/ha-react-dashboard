@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, useRef, type RefObject } from 'react';
+import { TEXT_SCALE } from '@/lib/panel-grid';
 
 export type WidgetSizeClass = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -103,8 +104,14 @@ export function useElementBox(ref: RefObject<HTMLElement | null>, onChange: (wid
     cbRef.current = onChange;
   });
 
+  // Sans dépendances : une card vide au premier rendu (appareil manquant, encore en
+  // chargement) n'a sa racine que plus tard, et restait à la taille par défaut.
+  const observed = useRef<{ el: HTMLElement; obs: ResizeObserver } | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
+    if (el === (observed.current?.el ?? null)) return;
+    observed.current?.obs.disconnect();
+    observed.current = null;
     if (!el) return;
     const measure = () => {
       const node = ref.current;
@@ -116,8 +123,15 @@ export function useElementBox(ref: RefObject<HTMLElement | null>, onChange: (wid
     measure();
     const obs = new ResizeObserver(measure);
     obs.observe(el);
-    return () => obs.disconnect();
-  }, [ref]);
+    observed.current = { el, obs };
+  });
+  useLayoutEffect(
+    () => () => {
+      observed.current?.obs.disconnect();
+      observed.current = null;
+    },
+    []
+  );
 }
 
 /**
@@ -132,7 +146,10 @@ export function useWidgetSize(ref: RefObject<HTMLElement | null>): WidgetSize {
   const [size, setSize] = useState<WidgetSize>(DEFAULT);
   const sizeRef = useRef<WidgetSize>(DEFAULT);
 
-  useElementBox(ref, (width, height) => {
+  useElementBox(ref, (boxWidth, boxHeight) => {
+    // Rapportée au texte : une tuile deux fois plus grande, au texte deux fois plus gros, se range pareil.
+    const width = boxWidth / TEXT_SCALE;
+    const height = boxHeight / TEXT_SCALE;
     const w = withHysteresis(classifyWidth(width), sizeRef.current.w, width, ORDER, UPPER, LOWER);
     const h = withHysteresis(classifyHeight(height), sizeRef.current.h, height, H_ORDER, H_UPPER, H_LOWER);
     if (w !== sizeRef.current.w || h !== sizeRef.current.h) {

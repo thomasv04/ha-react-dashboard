@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { SwitchTrack } from '@/components/ds/Switch';
 import type { WidgetFieldDef } from '@/types/widget-configs';
 import { IconPicker, GradientPicker } from '@/components/layout/WidgetPickers';
 import { EntityPicker } from './EntityPicker';
@@ -57,7 +58,7 @@ export function ListEditor({
           <Plus size={11} /> {t('common.add')}
         </button>
       </div>
-      <div className='space-y-1'>
+      <div className='space-y-2'>
         {items.map((item, idx) => {
           const itemLabel = (item.label ||
             item.name ||
@@ -177,7 +178,7 @@ export function ListEditor({
                           <select
                             value={(item[field.key] as string) || field.options[0].value}
                             onChange={e => updateItem(idx, field.key, e.target.value)}
-                            className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] text-sm text-[var(--ds-ink)] outline-none focus:outline-2 focus:outline-[var(--ds-accent)] cursor-pointer'
+                            className='h-11 w-full px-3 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] text-sm text-[var(--ds-ink)] outline-none focus:outline-2 focus:outline-[var(--ds-accent)] cursor-pointer'
                           >
                             {field.options.map(opt => (
                               <option key={opt.value} value={opt.value}>
@@ -194,7 +195,7 @@ export function ListEditor({
                           <select
                             value={(item[field.key] as string) ?? ''}
                             onChange={e => updateItem(idx, field.key, e.target.value)}
-                            className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] text-sm text-[var(--ds-ink)] outline-none focus:outline-2 focus:outline-[var(--ds-accent)] cursor-pointer'
+                            className='h-11 w-full px-3 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] text-sm text-[var(--ds-ink)] outline-none focus:outline-2 focus:outline-[var(--ds-accent)] cursor-pointer'
                           >
                             <option value=''>{t('layout.areaControls.none')}</option>
                             {areas.map(a => (
@@ -207,19 +208,16 @@ export function ListEditor({
                       );
                     } else if (field.fieldType === 'boolean') {
                       content = (
-                        <label className='flex items-center gap-3 cursor-pointer select-none py-1'>
-                          <div className='relative'>
-                            <input
-                              type='checkbox'
-                              checked={Boolean(item[field.key])}
-                              onChange={e => updateItem(idx, field.key, e.target.checked)}
-                              className='sr-only peer'
-                            />
-                            <div className='w-9 h-5 rounded-full bg-[var(--ds-surface-3)] peer-checked:bg-[var(--ds-tile-on)] transition-colors' />
-                            <div className='absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-[var(--ds-surface-3)] shadow-md transition-transform peer-checked:translate-x-4' />
-                          </div>
-                          <span className='text-xs text-[var(--ds-ink-muted)]'>{t(field.label)}</span>
-                        </label>
+                        <button
+                          type='button'
+                          role='switch'
+                          aria-checked={Boolean(item[field.key])}
+                          onClick={() => updateItem(idx, field.key, !item[field.key])}
+                          className='flex min-h-11 w-full items-center justify-between gap-4 text-left text-sm text-[var(--ds-ink-muted)]'
+                        >
+                          {t(field.label)}
+                          <SwitchTrack on={Boolean(item[field.key])} />
+                        </button>
                       );
                     } else if (field.fieldType === 'panel-select') {
                       content = (

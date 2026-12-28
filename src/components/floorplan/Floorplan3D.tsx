@@ -606,7 +606,8 @@ function fly(s: Stage, to: FloorplanView3D) {
   s.animate(now => {
     if (s.flight !== flight) return false;
     start ||= now;
-    const t = Math.min(1, (now - start) / FLY_MS);
+    // Animations réduites : la vue change d'un coup.
+    const t = s.flowAllowed ? Math.min(1, (now - start) / FLY_MS) : 1;
     const k = easeInOut(t);
     s.controls.target.lerpVectors(target.from, target.to, k);
     at.set(from.radius + (goal.radius - from.radius) * k, from.phi + (goal.phi - from.phi) * k, from.theta + turn * k);
@@ -1164,7 +1165,7 @@ function swing(
     // Remplacé par un mouvement plus récent, ou retiré de la scène.
     if (entry.target !== to || !alive()) return false;
     start ||= now;
-    const t = Math.min(1, (now - start) / SWING_MS);
+    const t = s.flowAllowed ? Math.min(1, (now - start) / SWING_MS) : 1;
     entry.value = from + (to - from) * easeInOut(t);
     apply(entry.value);
     s.render('shadows');

@@ -128,7 +128,7 @@ export function ButtonCard() {
           {(!hideTitle || feedback === 'success' || feedback === 'error') && (
             <span
               className={cn(
-                'max-w-full truncate text-center text-[17px] font-semibold leading-tight',
+                'max-w-full truncate text-center text-[1.0625rem] font-semibold leading-tight',
                 feedback === 'success' && 'text-[var(--ds-good-text)]',
                 feedback === 'error' && 'text-[var(--ds-alert-text)]'
               )}
@@ -147,18 +147,18 @@ export function ButtonCard() {
           aria-label={confirmText}
           className='absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--ds-surface-1)] px-4'
         >
-          <AlertTriangle size={24} aria-hidden='true' className='text-[var(--ds-heat)]' />
-          <p className='text-center text-[15px] font-semibold leading-snug'>{confirmText}</p>
+          <AlertTriangle size={24} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
+          <p className='text-center text-[0.9375rem] font-semibold leading-snug'>{confirmText}</p>
           <div className='flex gap-2'>
             <button
               onClick={cancelConfirm}
-              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-5 text-sm font-semibold'
+              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
             >
               {t('widgets.button.cancel')}
             </button>
             <button
               onClick={handlePress}
-              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] px-5 text-sm font-bold text-[var(--ds-tile-on-ink)]'
+              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-tile-on)] px-4 text-sm font-bold text-[var(--ds-tile-on-ink)]'
             >
               {t('widgets.button.confirm')}
             </button>

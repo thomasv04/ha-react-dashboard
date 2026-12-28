@@ -49,10 +49,10 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
   return (
     <div className='flex flex-col gap-3'>
       {/* Mode toggle : URL vs Fichier */}
-      <div className='flex gap-1.5 p-0.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] w-fit'>
+      <div className='flex gap-2 p-1 rounded-[var(--ds-radius-sm)] bg-[var(--ds-surface-3)] w-fit'>
         <button
           onClick={() => setMode('url')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
             mode === 'url'
               ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] border border-[var(--ds-accent)]'
               : 'text-[var(--ds-ink-muted)]'
@@ -62,7 +62,7 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
         </button>
         <button
           onClick={() => setMode('file')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
             mode === 'file'
               ? 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)] border border-[var(--ds-accent)]'
               : 'text-[var(--ds-ink-muted)]'
@@ -79,7 +79,7 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
           aria-label={t('settings.appearance_section.imageUrlPlaceholder')}
           value={imageUrl.startsWith('/uploads/') ? '' : imageUrl}
           onChange={e => onChange(e.target.value)}
-          className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-3)] border border-[var(--ds-surface-3)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none focus:outline-2 focus:outline-[var(--ds-accent)]'
+          className='w-full px-3 py-2 rounded-[var(--ds-radius-sm)] text-xs bg-[var(--ds-surface-3)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:outline-none focus:outline-2 focus:outline-[var(--ds-accent)]'
         />
       )}
 
@@ -102,7 +102,7 @@ export function ImageBackgroundPicker({ imageUrl, onChange }: { imageUrl: string
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className='flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-all disabled:opacity-40'
+              className='flex items-center justify-center gap-2 w-full px-3 py-3 rounded-[var(--ds-radius-sm)] text-xs font-medium bg-[var(--ds-surface-2)] border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] transition-colors disabled:opacity-40'
             >
               <Upload size={13} />
               {uploading ? t('settings.appearance_section.imageUploading') : t('settings.appearance_section.imageChoose')}

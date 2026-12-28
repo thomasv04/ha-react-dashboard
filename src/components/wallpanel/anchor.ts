@@ -3,10 +3,10 @@ import { widgetExtentOf, type WallPanelConfig, type WidgetAnchor } from '@/types
 
 /** Où la grille se pose sur l'overlay. La largeur vient de `widgetExtentOf`. */
 const ANCHOR_CLASS: Record<WidgetAnchor, string> = {
-  top: 'absolute top-0 left-1/2 -translate-x-1/2 px-5 pt-8',
-  bottom: 'absolute bottom-0 left-1/2 -translate-x-1/2 px-5 pb-8',
-  left: 'absolute inset-y-0 left-0 px-5 py-8 overflow-y-auto',
-  right: 'absolute inset-y-0 right-0 px-5 py-8 overflow-y-auto',
+  top: 'absolute top-0 left-1/2 -translate-x-1/2 px-4 pt-8',
+  bottom: 'absolute bottom-0 left-1/2 -translate-x-1/2 px-4 pb-8',
+  left: 'absolute inset-y-0 left-0 px-4 py-8 overflow-y-auto',
+  right: 'absolute inset-y-0 right-0 px-4 py-8 overflow-y-auto',
 };
 
 /** Classe et largeur de la zone des widgets, pour une configuration donnée. */

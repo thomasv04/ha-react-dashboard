@@ -78,7 +78,7 @@ export function CardLayoutTab({ widgetId }: CardLayoutTabProps) {
                       </div>
                     </div>
                   ) : (
-                    <div className='flex flex-col items-center gap-1.5 px-4 py-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)]'>
+                    <div className='flex flex-col items-center gap-2 px-4 py-2 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-3)]'>
                       <div className='w-6 h-6 rounded-full bg-[var(--ds-surface-3)]' />
                       <div className='w-10 h-1.5 rounded bg-[var(--ds-surface-3)]' />
                     </div>

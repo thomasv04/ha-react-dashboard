@@ -140,7 +140,7 @@ export function FloorplanItem({
       // élément les reprend. Le clic s'arrête ici : sinon, sur le plan, il
       // poserait une pastille en plus.
       className={cn(
-        'absolute pointer-events-auto transition-opacity duration-500',
+        'absolute pointer-events-auto transition-opacity duration-200',
         faded && 'opacity-20',
         hidden && 'opacity-0',
         alert && 'rounded-full ring-2 ring-red-400 shadow-[0_0_14px_rgba(248,113,113,0.55)]'
@@ -174,32 +174,32 @@ export function FloorplanItem({
           />
 
           {selected && (
-            <div className='absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 flex items-center gap-1 p-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]'>
+            <div className='absolute left-1/2 -translate-x-1/2 bottom-full mb-2 flex items-center gap-2 p-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-surface-1)] shadow-[var(--ds-shadow-sheet)]'>
               <button
                 onClick={() => setEditingWidgetId(widget.id)}
                 title={t('layout.configureWidget')}
                 aria-label={t('layout.configureWidget')}
-                className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-accent)] transition-colors'
+                className='flex size-11 items-center justify-center rounded-[var(--ds-radius-sm)] text-[var(--ds-accent-text)] transition-colors'
               >
-                <Settings size={13} />
+                <Settings size={16} />
               </button>
               {onDock && (
                 <button
                   onClick={onDock}
                   title={t('layout.floorplan.columnDock')}
                   aria-label={t('layout.floorplan.columnDock')}
-                  className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-ink)] transition-colors'
+                  className='flex size-11 items-center justify-center rounded-[var(--ds-radius-sm)] text-[var(--ds-ink)] transition-colors'
                 >
-                  <PanelLeft size={13} />
+                  <PanelLeft size={16} />
                 </button>
               )}
               <button
                 onClick={() => removeWidget(widget.id)}
                 title={t('layout.removeWidget')}
                 aria-label={t('layout.removeWidget')}
-                className='p-1.5 rounded-[var(--ds-radius-sm)] text-[var(--ds-alert)] transition-colors'
+                className='flex size-11 items-center justify-center rounded-[var(--ds-radius-sm)] text-[var(--ds-alert-text)] transition-colors'
               >
-                <Trash2 size={13} />
+                <Trash2 size={16} />
               </button>
             </div>
           )}
