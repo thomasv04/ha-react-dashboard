@@ -182,6 +182,9 @@ test.describe('téléphone', () => {
   });
 });
 
+// Sans Figtree, la police de secours dépend de l'appareil : on mesure avec une police large, comme celle de Linux.
+const WIDE_FONT = `@layer base { :root * { font-family: Verdana, 'DejaVu Sans', sans-serif !important; } }`;
+
 test.describe('fiche du calendrier, petit téléphone et texte à 200 %', () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
 
@@ -190,6 +193,7 @@ test.describe('fiche du calendrier, petit téléphone et texte à 200 %', () => 
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
     await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
     await page.goto('/');
+    await page.addStyleTag({ content: WIDE_FONT });
     await page.locator('[data-widget-id="calendar-seed"]').click({ position: { x: 20, y: 16 } });
     const sheet = page.getByRole('dialog');
     const day = sheet.locator('[data-day$="-15"]');
@@ -223,6 +227,7 @@ for (const [width, height] of [
       await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
       await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
       await page.goto('/');
+      await page.addStyleTag({ content: WIDE_FONT });
       await page.locator('[data-widget-id="calendar-seed"]').click({ position: { x: 20, y: 16 } });
       const sheet = page.getByRole('dialog');
       await sheet.getByRole('button', { name: 'Changer de vue' }).tap();

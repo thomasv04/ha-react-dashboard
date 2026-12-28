@@ -201,7 +201,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
                 >
                   <span
                     className={cn(
-                      'flex aspect-square w-full max-w-9 items-center justify-center rounded-full text-[0.9375rem] font-semibold',
+                      'flex aspect-square w-full max-w-9 items-center justify-center rounded-full text-[min(0.9375rem,9cqw)] font-semibold',
                       !day.inMonth && 'font-normal text-[var(--ds-ink-muted)]',
                       isSelected && 'bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
                       !isSelected && isToday && 'ring-2 ring-[var(--ds-accent)]'
@@ -278,7 +278,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
   return (
     <div className='flex min-h-full flex-col gap-4 p-6 max-[15rem]:px-2 md:h-full'>
       <header className='flex flex-wrap items-center justify-between gap-3 pr-16 max-[15rem]:pr-0 max-[15rem]:pt-12'>
-        <h2 className='flex items-center gap-3 text-[1.375rem] font-bold'>
+        <h2 className='flex items-center gap-3 text-[1.375rem] font-bold wrap-anywhere'>
           <CalendarDays size={26} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
           {config?.name ?? t('widgets.calendar.moreInfo.title')}
         </h2>
