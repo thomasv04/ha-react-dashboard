@@ -215,6 +215,35 @@ for (const [width, height] of [
   [320, 640],
   [390, 844],
 ] as const)
+  test.describe(`calendrier, vue jour à 200 %, ${width} px`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test('la date se lit en entier, jour après jour', async ({ page }) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+      await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
+      await page.goto('/');
+      await page.locator('[data-widget-id="calendar-seed"]').click({ position: { x: 20, y: 16 } });
+      const sheet = page.getByRole('dialog');
+      await sheet.getByRole('button', { name: 'Changer de vue' }).tap();
+      const date = sheet.getByTestId('calendar-day').getByRole('heading');
+      const next = sheet.getByRole('button', { name: 'Jour suivant' });
+      // Une semaine : tous les noms de jour y passent, « mercredi » compris.
+      for (let i = 0; i < 7; i++) {
+        const before = await date.textContent();
+        await next.tap();
+        await expect(date).not.toHaveText(before!);
+        expect(await date.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+        await expect(next).toBeInViewport({ ratio: 1 });
+      }
+      await expect.poll(() => defects(page)).toEqual([]);
+    });
+  });
+
+for (const [width, height] of [
+  [320, 640],
+  [390, 844],
+] as const)
   test.describe(`pastille au nom de 60 caractères, ${width} px`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 

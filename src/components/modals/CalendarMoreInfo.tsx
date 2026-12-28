@@ -225,8 +225,8 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
 
   const dayPane = (
     <section data-testid='calendar-day' className='flex flex-1 flex-col gap-3 md:min-h-0'>
-      <header className='flex items-center justify-between gap-2'>
-        <h3 className='truncate text-lg font-bold first-letter:uppercase'>{dayLabel}</h3>
+      <header className='flex items-center justify-between gap-2 max-[15rem]:flex-wrap'>
+        <h3 className='min-w-0 text-lg leading-tight font-bold wrap-anywhere max-[15rem]:w-full first-letter:uppercase'>{dayLabel}</h3>
         {view === 'day' && (
           <div className='flex gap-2'>
             <button type='button' className={navBtn} onClick={() => shiftSelected(-1)} aria-label={t('widgets.calendar.moreInfo.prevDay')}>
@@ -263,7 +263,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
                 </span>
                 <span className='wrap-anywhere text-[1.0625rem] leading-tight'>{e.summary || t('widgets.calendar.moreInfo.untitled')}</span>
                 {entityIds.length > 1 && (
-                  <span className='truncate text-xs text-[var(--ds-ink-muted)]'>
+                  <span className='wrap-anywhere text-xs text-[var(--ds-ink-muted)]'>
                     {friendlyName(entities?.[e.calendarId]) ?? e.calendarId}
                   </span>
                 )}
