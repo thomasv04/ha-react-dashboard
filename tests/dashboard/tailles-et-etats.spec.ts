@@ -182,6 +182,35 @@ test.describe('téléphone', () => {
   });
 });
 
+test.describe('fiche du calendrier, petit téléphone et texte à 200 %', () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+  test('toute la fiche défile : une semaine se lit en entier', async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+    await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
+    await page.goto('/');
+    await page.locator('[data-widget-id="calendar-seed"]').click({ position: { x: 20, y: 16 } });
+    const sheet = page.getByRole('dialog');
+    const day = sheet.locator('[data-day$="-15"]');
+    await day.scrollIntoViewIfNeeded();
+    await expect(day).toBeInViewport({ ratio: 1 });
+    // Deux dates voisines ne se touchent pas : chaque nombre tient dans sa case.
+    const spare = await day.evaluate(e => {
+      const text = document.createRange();
+      text.selectNodeContents(e.firstElementChild!);
+      return e.getBoundingClientRect().width - text.getBoundingClientRect().width;
+    });
+    expect(spare).toBeGreaterThanOrEqual(4);
+    await day.tap();
+    const events = sheet.getByTestId('calendar-day');
+    await events.getByRole('heading').first().scrollIntoViewIfNeeded();
+    await expect(events.getByRole('heading').first()).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByRole('button', { name: 'Fermer' })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => defects(page)).toEqual([]);
+  });
+});
+
 for (const [width, height] of [
   [320, 640],
   [390, 844],

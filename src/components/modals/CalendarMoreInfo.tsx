@@ -152,7 +152,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
   const monthPane = (
     <section
       data-testid='calendar-month'
-      className='@container flex flex-col gap-3 self-start md:min-h-0 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-[var(--ds-space-4)]'
+      className='@container flex flex-col gap-3 self-start md:min-h-0 rounded-[var(--ds-radius-xl)] bg-[var(--ds-sheet-section)] p-[var(--ds-space-4)] max-[15rem]:px-1'
     >
       <header className='flex items-center justify-between gap-2 max-[15rem]:flex-wrap'>
         <button type='button' className={navBtn} onClick={() => shiftMonth(-1)} aria-label={t('widgets.calendar.moreInfo.prevMonth')}>
@@ -261,7 +261,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
                   {isAllDayValue(e.start) ? t('widgets.calendar.moreInfo.allDay') : formats.formatTime(parseEventDate(e.start))}
                   {e.location && <span className='font-normal text-[var(--ds-ink-muted)]'> · {e.location}</span>}
                 </span>
-                <span className='truncate text-[1.0625rem] leading-tight'>{e.summary || t('widgets.calendar.moreInfo.untitled')}</span>
+                <span className='wrap-anywhere text-[1.0625rem] leading-tight'>{e.summary || t('widgets.calendar.moreInfo.untitled')}</span>
                 {entityIds.length > 1 && (
                   <span className='truncate text-xs text-[var(--ds-ink-muted)]'>
                     {friendlyName(entities?.[e.calendarId]) ?? e.calendarId}
@@ -276,7 +276,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
   );
 
   return (
-    <div className='flex h-full flex-col gap-4 p-6'>
+    <div className='flex min-h-full flex-col gap-4 p-6 max-[15rem]:px-2 md:h-full'>
       <header className='flex flex-wrap items-center justify-between gap-3 pr-16 max-[15rem]:pr-0 max-[15rem]:pt-12'>
         <h2 className='flex items-center gap-3 text-[1.375rem] font-bold'>
           <CalendarDays size={26} aria-hidden='true' className='text-[var(--ds-heat-ink)]' />
@@ -303,7 +303,7 @@ export default function CalendarMoreInfo({ entityId, widgetId }: { entityId: str
       </header>
 
       {view === 'month' ? (
-        <div className='grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-[minmax(320px,420px)_1fr] md:overflow-visible'>
+        <div className='grid flex-1 grid-cols-1 gap-4 md:min-h-0 md:grid-cols-[minmax(320px,420px)_1fr]'>
           {monthPane}
           {dayPane}
         </div>
