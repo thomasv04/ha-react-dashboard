@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
+const setCurrentPage = vi.hoisted(() => vi.fn());
+
 // Home Assistant : les entités, le registre et Frigate, sur deux étages.
 const hass = vi.hoisted(() => ({
   /** L'intégration Frigate est installée. */
@@ -47,6 +49,11 @@ vi.mock('@/components/ui/RecordingVideo', () => ({
 vi.mock('@/hooks/useHaUrl', () => ({ useHaUrl: () => (url: string) => url }));
 vi.mock('@/hooks/useIsMobile', async importOriginal => ({ ...(await importOriginal<object>()), useIsPhone: () => hass.phone }));
 
+vi.mock('@/context/PageContext', () => ({
+  usePages: () => ({ pages: [{ id: 'home', label: 'Accueil', icon: 'Home', type: 'grid', order: 0 }], setCurrentPage }),
+}));
+vi.mock('@/context/DashboardLayoutContext', () => ({ useEditMode: () => ({ isEditMode: false }) }));
+
 import CameraMoreInfo from '@/components/modals/CameraMoreInfo';
 import { CamerasView } from './CamerasView';
 
@@ -81,10 +88,24 @@ beforeEach(() => {
   ];
 });
 
-const list = () => screen.getByRole('complementary', { name: 'layout.phone.cameras.cameraEvents' });
+/** Ouvre la grille des caméras ou la liste des événements, si elle ne l'est pas. */
+// La fiche d'une caméra n'a pas ces boutons : ses événements y sont déjà.
+const openPanel = (name: string) => {
+  const button = screen.queryByRole('button', { name });
+  if (button && button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button);
+};
+const GRID = 'layout.cameras.grid';
+const EVENTS = 'layout.phone.cameras.events';
+const list = () => {
+  openPanel(EVENTS);
+  return screen.getByRole('complementary', { name: 'layout.phone.cameras.cameraEvents' });
+};
 const rows = () => within(list()).queryAllByRole('listitem');
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
-const tiles = () => within(screen.getByRole('list', { name: 'layout.phone.cameras.allCameras' })).getAllByRole('button');
+const tiles = () => {
+  openPanel(GRID);
+  return within(screen.getByRole('list', { name: 'layout.phone.cameras.allCameras' })).getAllByRole('button');
+};
 
 afterEach(() => void vi.useRealTimers());
 
@@ -94,6 +115,12 @@ async function open() {
 }
 
 describe('page Caméras du grand écran', () => {
+  it('« Retour » ramène à la page d’accueil', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'layout.phone.back' }));
+    expect(setCurrentPage).toHaveBeenCalledWith('home');
+  });
+
   it('la première caméra en direct, les autres en vignettes, tous les événements à côté', async () => {
     await open();
     expect(title()).toBe('palier');
@@ -130,6 +157,7 @@ describe('page Caméras du grand écran', () => {
 
   it('l’étage, la catégorie et la caméra filtrent', async () => {
     await open();
+    openPanel(GRID);
     fireEvent.click(screen.getByRole('button', { name: 'rdc' }));
     expect(title()).toBe('salon');
     expect(tiles()).toHaveLength(2);
@@ -184,6 +212,7 @@ describe('page Caméras du grand écran', () => {
     hass.areas = [...hass.areas, area('rtsp', 'grenier', 2)];
     const { rerender } = render(<CamerasView />);
     await act(async () => {});
+    openPanel(GRID);
     expect(screen.queryByRole('button', { name: 'grenier' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'étage' }));
     expect(title()).toBe('palier');
@@ -222,6 +251,7 @@ describe('page Caméras du grand écran', () => {
     expect(screen.getByRole('status')).toHaveTextContent('layout.phone.cameras.frigateDown');
     expect(screen.getByTestId('feed')).toHaveTextContent('camera.palier');
     expect(screen.queryByRole('group', { name: 'layout.phone.cameras.timeline' })).toBeNull();
+    openPanel(EVENTS);
     expect(screen.getByText('layout.phone.cameras.eventsDown')).toBeInTheDocument();
   });
 

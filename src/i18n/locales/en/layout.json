@@ -2,27 +2,41 @@
   "grid": {
     "openTile": "Details: {name}",
     "tapTile": "Tap: {name}",
-    "holdTile": "Long press: {name}"
+    "holdTile": "Long press: {name}",
+    "pages": "Home pages",
+    "page": "Page {value} of {count}"
   },
   "addWidget": "Add widget",
   "addWidgetSub": "Unlimited · click for preview",
   "searchWidget": "Search widgets...",
   "noResults": "No results",
-  "selectWidget": "Select a widget",
-  "selectWidgetSub": "to see live preview",
   "live": "Live",
   "preview": "Preview",
-  "noPreview": "No preview",
   "previewUnavailable": "Preview unavailable",
-  "addToDashboard": "Add to dashboard",
   "configureWidget": "Configure widget",
   "removeWidget": "Remove from dashboard",
-  "removeWidgetConfirm": "Remove this widget?",
-  "removeWidgetCancel": "Cancel",
-  "removeWidgetConfirmBtn": "Remove",
+  "tileRemoved": "Widget “{name}” removed",
   "layout": "Layout",
-  "changeSize": "Change size (Compact > Normal > Large)",
-  "sizeNormal": "Normal",
+  "changeSize": "Change size",
+  "sizeCells": "{w} × {h} cells",
+  "sizeTooWide": "{name} takes {w} columns: this panel has {cols}.",
+  "sizePrompt": "Select a new size for this widget",
+  "menu": {
+    "label": "Actions: {name}",
+    "details": "Details",
+    "remove": "Remove widget",
+    "configure": "Configure",
+    "resize": "Resize",
+    "duplicate": "Duplicate",
+    "add": "Add widget",
+    "edit": "Edit page"
+  },
+  "sizes": {
+    "compact": "Compact",
+    "normal": "Normal",
+    "large": "Large",
+    "custom": "Custom"
+  },
   "contentLayout": "Content layout",
   "gridSize": "Grid size",
   "desktop": "Desktop",
@@ -80,7 +94,6 @@
   "chooseEntity": "Choose an entity",
   "noEntityFound": "No {domain} entity found",
   "searchInDomain": "Search a {domain} entity…",
-  "chooseEntityArrow": "Choose an entity →",
   "dock": "Dock",
   "newPage": "New page",
   "noIconFound": "No icon found",
@@ -116,7 +129,8 @@
     "energy": "Energy",
     "cameras": "Cameras",
     "home": "Home",
-    "system": "System"
+    "system": "System",
+    "label": "Categories"
   },
   "customPanel": {
     "title": "Modals",
@@ -342,7 +356,6 @@
     "showTopBarDesc": "The apps button top left and, in photo frame, the user next to the time, as on the home screen."
   },
   "panelNoneCreated": "No panel yet — create one from the edit mode.",
-  "duplicateWidget": "Duplicate widget",
   "actions": {
     "intro": "Choose what a tap or a long press does on this card. “Default” keeps the widget's usual behaviour.",
     "tap": "Tap",
@@ -410,7 +423,10 @@
     "notFrigate": "No history for this camera",
     "notFrigateHint": "It is not managed by Frigate: no events or recordings to replay. Live view and snapshot are still available.",
     "downHint": "Events will come back as soon as it restarts. Live view and snapshot stay available as long as the camera responds.",
-    "noMatch": "No event matches these filters."
+    "noMatch": "No event matches these filters.",
+    "fit": "Show the whole picture",
+    "fill": "Fill the screen",
+    "grid": "Camera grid"
   },
   "floorplan": {
     "newPage": "Floorplan",
@@ -629,7 +645,10 @@
     "railModals": "Menu modals",
     "manageModals": "Manage modals",
     "devTools": "Developer tools",
-    "music": "Music"
+    "music": "Music",
+    "quickSettings": "Quick settings",
+    "brightness": "Brightness",
+    "volume": "Sound volume"
   },
   "panel": {
     "untitled": "Untitled panel",
@@ -642,9 +661,7 @@
     "addTile": "Add a tile",
     "addPanel": "Add a panel",
     "moveTile": "Move tile",
-    "resize": "Resize",
     "settings": "Panel settings",
-    "edit": "Edit this panel",
     "below": "Below the previous panel",
     "belowDesc": "The panel stacks in the same column, underneath.",
     "width_label": "Width",
@@ -653,7 +670,8 @@
     "heightSuffix": "% of the column",
     "heightInput": "Panel height as a percentage of the column",
     "shorter": "Shorter",
-    "taller": "Taller"
+    "taller": "Taller",
+    "dropNew": "Drop a widget here to create a panel"
   },
   "assist": {
     "title": "Assist",
@@ -1017,5 +1035,7 @@
       "page": "shows the page",
       "actions": "offers"
     }
-  }
+  },
+  "galleryAdd": "Add: {name}",
+  "galleryAddMore": "Add another: {name}, {count} already on the page"
 }

@@ -13,19 +13,19 @@
     },
     "edit": {
       "title": "Mode édition",
-      "body": "Le crayon du haut ouvre la carte des panneaux : on les crée, les déplace, les règle. Le crayon d'un panneau range ses tuiles. Rien ne bouge tant qu'ils sont éteints."
+      "body": "Appuyez une seconde sur un endroit vide de l'écran, ou choisissez « Modifier le dashboard » dans le lanceur. Un appui long sur un widget ouvre son menu."
     },
     "add": {
       "title": "Ajouter un widget",
-      "body": "Ouvrez le catalogue et choisissez une card : lumière, caméra, capteur, thermostat… puis l'entité qu'elle pilote."
+      "body": "La galerie s'ouvre en plein écran : un appui ajoute le widget. S'il pilote un appareil, elle demande lequel."
     },
     "addPage": {
       "title": "Une nouvelle page",
       "body": "Ajoutez une page pour séparer votre dashboard par pièce ou par étage. Chaque page a ses propres panneaux."
     },
     "save": {
-      "title": "Terminer",
-      "body": "« Terminer » enregistre et quitte l'édition. La croix abandonne les modifications ; Ctrl+Z annule geste par geste."
+      "title": "Terminé",
+      "body": "« Terminé » enregistre et quitte l'édition. « … » annule, rétablit, range pages et panneaux, ou abandonne les modifications."
     },
     "settings": {
       "title": "Le lanceur",
@@ -33,11 +33,11 @@
     },
     "widgetsAdd": {
       "title": "Le catalogue",
-      "body": "Les widgets sont classés par catégorie. Choisissez-en un, puis l'entité Home Assistant qu'il doit piloter. Le « + » d'un panneau l'y range directement."
+      "body": "Les widgets sont classés par catégorie. Un appui en ajoute un à la page affichée, un second en ajoute un autre."
     },
     "widgetsResize": {
       "title": "Ranger les tuiles",
-      "body": "En édition, une tuile se glisse d'un panneau à l'autre, au doigt comme à la souris, et se redimensionne par son coin. Une seule disposition pour tous les écrans : sur un téléphone, les panneaux s'empilent."
+      "body": "En édition, tenez un widget pour le déplacer ; au bord de l'écran, il change de page. Le bouton en bas à gauche choisit sa taille, la croix le retire."
     },
     "widgetsSave": {
       "title": "Conserver votre travail",
@@ -85,7 +85,7 @@
     },
     "panelButtons": {
       "title": "Les panneaux",
-      "body": "Chaque page range ses tuiles dans des panneaux. Dans la carte, ⚙ règle un panneau — titre, largeur, place sous le précédent — et la poignée le déplace ; ✎ ne modifie que ses tuiles."
+      "body": "Chaque écran range ses widgets dans des panneaux ; un balayage passe au suivant. « Organiser pages et panneaux », dans le menu « … » de l'édition, les crée, les règle et les déplace."
     }
   }
 }

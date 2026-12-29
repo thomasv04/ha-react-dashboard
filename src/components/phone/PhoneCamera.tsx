@@ -46,7 +46,7 @@ export function PhoneCamera({
   const name = useHass(s => friendlyName(s.entities[entityId]) ?? entityId);
   const now = useNow().getTime();
   const playback = useCameraPlayback(events, now, initialEventId);
-  const { selected, selectedId, at, position, noVideo, select } = playback;
+  const { selected, selectedId, at, position, noVideo, select, aim } = playback;
   // Le filtre des événements sous la frise (Personne, Voiture…) ; `null` : tous.
   const [label, setLabel] = useState<string | null>(null);
   const { full, boxRef, enterFull, exitFull } = useFullscreen<HTMLDivElement>({ landscape: true });
@@ -112,6 +112,7 @@ export function PhoneCamera({
         position={position}
         onSelect={select}
         onScrub={frigate ? playback.scrub : undefined}
+        onAim={aim}
       />
 
       <CameraControls playback={playback} />

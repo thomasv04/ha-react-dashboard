@@ -5,7 +5,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, moveIntoShadowRoot, type Page } from './fixtures';
+import { test, expect, moveIntoShadowRoot, type Page, openOrganizer } from './fixtures';
 import { mockFrigate } from './frigate';
 
 /** La configuration servie porte une page Caméras. */
@@ -38,7 +38,11 @@ async function openPage(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: /\S/ })).toBeVisible({ timeout: 20_000 });
 }
 
+const openGrid = (page: Page) => page.getByRole('button', { name: 'Grille des caméras' }).click();
+const openEvents = (page: Page) => page.getByRole('button', { name: 'Événements', exact: true }).click();
+
 async function pickCamera(page: Page, name: string) {
+  await openGrid(page);
   await page.getByRole('list', { name: 'Toutes les caméras' }).getByRole('button', { name }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
@@ -64,7 +68,7 @@ test.describe('La page Caméras', () => {
     await page.route('**/api/config', route => (route.request().method() === 'PUT' ? route.fulfill({ json: {} }) : route.fallback()));
     await mockFrigate(page);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    await openOrganizer(page);
     const add = page.getByRole('button', { name: 'Ajouter la page Caméras' });
     await add.click();
     await expect(page.getByRole('navigation').getByRole('button', { name: 'Caméras' })).toBeVisible();
@@ -75,6 +79,7 @@ test.describe('La page Caméras', () => {
     const asked = vodRequests(page);
     await mockFrigate(page);
     await openPage(page);
+    await openEvents(page);
     const list = page.getByRole('complementary', { name: 'Événements caméra' });
     await list.getByRole('button', { name: /Colis/ }).last().click();
     await expect(page.getByRole('heading', { level: 1, name: 'Sonnette' })).toBeVisible();
@@ -88,11 +93,14 @@ test.describe('La page Caméras', () => {
   test('l’étage et la catégorie filtrent les caméras et les événements', async ({ page }) => {
     await mockFrigate(page);
     await openPage(page);
+    await openEvents(page);
     const list = page.getByRole('complementary', { name: 'Événements caméra' });
     await expect(list.getByRole('listitem')).toHaveCount(6);
     await list.getByRole('button', { name: /^3\s*Personne/ }).click();
     await expect(list.getByRole('listitem')).toHaveCount(3);
+    await openGrid(page);
     await page.getByRole('button', { name: 'Étage', exact: true }).click();
+    await openEvents(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Couloir' })).toBeVisible();
     await expect(list.getByRole('listitem')).toHaveCount(0);
   });
@@ -119,9 +127,39 @@ test.describe('La page Caméras', () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 250, y, { steps: 5 });
     await expect(page.getByTestId('timeline-marker')).toBeVisible();
+    const clock = page.getByTestId('scrub-clock');
+    await expect(clock).toBeVisible();
+    await expect(clock).toHaveAttribute('data-time', /^\d\d:\d\d$/);
     await page.mouse.up();
     await expect(page.getByTestId('timeline-marker')).toBeHidden();
+    await expect(clock).toBeHidden();
     await expect.poll(() => asked.filter(p => p.includes('/vod/sonnette/start/')).length).toBeGreaterThan(0);
+    await expect(frame(page).getByText(/^Enregistrement/)).toBeVisible();
+  });
+
+  test('vignettes de la frise : seules celles en vue se chargent, et on la fait glisser en les prenant', async ({ page }) => {
+    const thumbs: string[] = [];
+    page.on('request', r => r.url().includes('/thumbnail.jpg') && thumbs.push(r.url()));
+    vodRequests(page);
+    await mockFrigate(page);
+    await openPage(page);
+    await pickCamera(page, 'Sonnette');
+    const blocks = timeline(page).getByRole('button');
+    const loaded = (i: number) =>
+      blocks.nth(i).evaluate(b => {
+        const img = b.querySelector('img');
+        return !!img && img.complete && img.naturalWidth > 0;
+      });
+    await expect.poll(() => loaded(0)).toBe(true);
+    expect(await loaded(3)).toBe(false);
+
+    const box = (await blocks.first().boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 220, box.y + 20, { steps: 5 });
+    await expect(page.getByTestId('scrub-clock')).toBeVisible();
+    await page.mouse.up();
     await expect(frame(page).getByText(/^Enregistrement/)).toBeVisible();
   });
 
@@ -207,6 +245,7 @@ test.describe('La page Caméras', () => {
       // Au grand écran, l'image, la frise et la liste se voient ensemble, sans défiler.
       if (width >= 1024 && height >= 700) {
         await expect(timeline(page)).toBeInViewport({ ratio: 1 });
+        await openEvents(page);
         await expect(page.getByRole('complementary', { name: 'Événements caméra' })).toBeInViewport({ ratio: 1 });
       }
     });
@@ -346,5 +385,6 @@ test('dans la carte Lovelace (shadow root), la page répond à la souris et le p
   await page.getByRole('button', { name: 'Plein écran' }).click();
   await expect.poll(async () => (await frame(page).boundingBox())!.width).toBe(1440);
   await page.getByRole('button', { name: 'Quitter le plein écran' }).click();
-  await expect.poll(async () => (await frame(page).boundingBox())!.width).toBeLessThan(1100);
+  // La page va d'un bord à l'autre elle aussi : c'est le bouton qui dit qu'on est sorti.
+  await expect(page.getByRole('button', { name: 'Plein écran' })).toBeVisible();
 });

@@ -48,17 +48,18 @@
   "selectionDelete": "Supprimer la sélection",
   "selectionClear": "Désélectionner",
   "selectionHint": "Maj+clic pour sélectionner plusieurs cartes",
-  "done": "Terminer",
+  "done": "Terminé",
   "doneTooltip": "Enregistrer et terminer",
   "guestView": "Vue invité",
-  "guestViewEnter": "Voir comme un invité (sans les outils d'édition)",
   "guestViewExit": "Quitter la vue invité",
   "discardTooltip": "Abandonner les modifications",
   "discardConfirm": "Abandonner ?",
-  "backToLayout": "Disposition",
   "connection": {
     "lost": "Connexion à Home Assistant perdue — reconnexion…",
     "failed": "Home Assistant refuse la reconnexion",
     "reload": "Recharger"
-  }
+  },
+  "more": "Plus d'actions",
+  "organize": "Organiser pages et panneaux",
+  "organizeExit": "Revenir aux widgets"
 }

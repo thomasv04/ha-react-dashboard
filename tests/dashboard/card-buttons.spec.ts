@@ -40,7 +40,9 @@ test('la fiche du volet s’ouvre au maintien, pas à l’appui', async ({ page 
 
   await title.hover();
   await page.mouse.down();
-  await page.waitForTimeout(700);
+  // Pour un administrateur, le maintien ouvre le menu du widget ; la fiche y est.
+  await expect(page.getByRole('menu')).toBeVisible();
   await page.mouse.up();
+  await page.getByRole('menuitem', { name: 'Détails' }).click();
   await expect(page.getByTestId('more-info-modal')).toBeVisible({ timeout: 5000 });
 });

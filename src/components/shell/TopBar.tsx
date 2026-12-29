@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { useUser } from '@hakit/core';
 import { Grip, X } from 'lucide-react';
 import { useNow } from '@/hooks/useNow';
@@ -10,6 +11,9 @@ import { usePanel, type PanelId } from '@/context/PanelContext';
 import { gesturesOf } from '@/types/wallpanel';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { cn } from '@/lib/utils';
+import { pullDown } from '@/lib/pull-down';
+import { NotificationCenter } from './NotificationCenter';
+import { QuickSettings } from './QuickSettings';
 
 /** Glissé vers le bas, en px, qui vaut un appui sur la poignée. */
 const PULL = 24;
@@ -29,20 +33,7 @@ function QuickHandle() {
   return (
     <button
       onClick={open}
-      onPointerDown={e => {
-        const startY = e.clientY;
-        const onMove = (m: PointerEvent) => {
-          if (m.clientY - startY < PULL) return;
-          stop();
-          open();
-        };
-        const stop = () => {
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', stop);
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', stop);
-      }}
+      onPointerDown={e => pullDown(e, PULL, open)}
       title={t('layout.wallPanel.gestures.quickMenu')}
       aria-label={t('layout.wallPanel.gestures.quickMenu')}
       className='pointer-events-auto absolute left-1/2 top-1 flex h-9 w-36 -translate-x-1/2 touch-none items-start justify-center pt-2'
@@ -105,33 +96,52 @@ export function UserBadge({ className }: { className?: string }) {
  * Lisible de loin — c'est ce qu'on regarde en passant devant la tablette.
  */
 export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boolean; onToggleLauncher: () => void }) {
+  const { t } = useI18n();
   const { formatTime } = useFormats();
   const now = useNow();
   const { isEditMode } = useEditMode();
   const { temperature, Icon: WeatherIcon } = useWeatherNow();
-  // En modification, la barre d'outils passe par-dessus : sous 1024 px, la météo et l'heure lui laissent la place.
-  const behindEditBar = isEditMode && 'max-lg:hidden';
+  // En modification, la barre d'outils passe par-dessus : sous 1280 px, l'heure lui laisse la place ;
+  // sous 1536 px, la météo.
+  const behindEditBar = isEditMode && 'max-xl:hidden';
+
+  const [quick, setQuick] = useState(false);
+  const closeQuick = useCallback(() => setQuick(false), []);
 
   return (
-    // Au-dessus du voile du lanceur : le bouton devient son X, comme sur l'Echo Show.
-    <header
-      className={`fixed inset-x-0 top-0 ${launcherOpen ? 'z-[62]' : 'z-40'} flex items-center justify-between px-6 sm:px-8 pt-6 pointer-events-none`}
-    >
-      <QuickHandle />
-      <LauncherButton open={launcherOpen} onClick={onToggleLauncher} tour='settings' />
+    <>
+      {/* Au-dessus du voile du lanceur : le bouton devient son X, comme sur l'Echo Show. */}
+      <header
+        className={`fixed inset-x-0 top-0 ${launcherOpen ? 'z-[62]' : 'z-40'} flex items-center justify-between px-6 sm:px-8 pt-6 pointer-events-none`}
+      >
+        <QuickHandle />
+        <LauncherButton open={launcherOpen} onClick={onToggleLauncher} tour='settings' />
 
-      <div className='flex items-center gap-6 text-[var(--ds-ink)]'>
-        {temperature != null && (
-          <span className={cn('flex items-center gap-2 text-[2.75rem] leading-none font-medium', behindEditBar)}>
-            <WeatherIcon size={34} aria-hidden='true' />
-            {Math.round(temperature)}°
-          </span>
-        )}
-        <time className={cn('text-[3.5rem] leading-none font-semibold tracking-[-1px] tabular-nums', behindEditBar)}>
-          {formatTime(now)}
-        </time>
-        <UserBadge />
-      </div>
-    </header>
+        <div className='flex items-center gap-6 text-[var(--ds-ink)]'>
+          <div className={cn(isEditMode && 'max-md:hidden')}>
+            <NotificationCenter />
+          </div>
+          {/* Le coin : un appui, ou un glissé vers le bas, ouvre les réglages rapides. */}
+          <button
+            type='button'
+            onClick={() => setQuick(true)}
+            onPointerDown={e => pullDown(e, PULL, () => setQuick(true))}
+            title={t('layout.shell.quickSettings')}
+            className={cn('pointer-events-auto flex min-h-14 touch-none items-center gap-6', behindEditBar)}
+          >
+            {temperature != null && (
+              <span className={cn('flex items-center gap-2 text-[2.75rem] leading-none font-medium', isEditMode && 'max-2xl:hidden')}>
+                <WeatherIcon size={34} aria-hidden='true' />
+                {Math.round(temperature)}°
+              </span>
+            )}
+            <time className='text-[3.5rem] leading-none font-semibold tracking-[-1px] tabular-nums'>{formatTime(now)}</time>
+            <span className='sr-only'>{t('layout.shell.quickSettings')}</span>
+          </button>
+          <UserBadge />
+        </div>
+      </header>
+      <QuickSettings open={quick} onClose={closeQuick} />
+    </>
   );
 }

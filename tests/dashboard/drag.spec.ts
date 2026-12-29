@@ -4,15 +4,15 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, moveIntoShadowRoot, type Page } from './fixtures';
+import { test, expect, moveIntoShadowRoot, type Page, enterEdit } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
 });
 
 async function openPanelEditor(page: Page) {
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
-  await expect(page.getByRole('button', { name: 'Abandonner les modifications' })).toBeVisible();
+  await enterEdit(page);
+  await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
 }
 
 const tiles = (page: Page) => page.locator('[data-panel-id="seed-panel"] [data-panel-grid] > [data-widget-id]');
@@ -22,8 +22,8 @@ const order = (page: Page) => tiles(page).evaluateAll(els => els.map(el => (el a
 async function dragFirstOverSecond(page: Page) {
   const a = (await tiles(page).nth(0).boundingBox())!;
   const b = (await tiles(page).nth(1).boundingBox())!;
-  // Par le nom, à gauche : sur une tuile d'une rangée, le centre est un bouton.
-  await page.mouse.move(a.x + a.width * 0.1, a.y + a.height / 2);
+  // Au centre : sur une tuile d'une rangée, les bords portent les boutons.
+  await page.mouse.move(a.x + a.width * 0.5, a.y + a.height / 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width * 0.75, b.y + b.height / 2, { steps: 10 });
   // La cible se relit à chaque image : en laisser passer quelques-unes.
@@ -58,5 +58,5 @@ test('Échap annule le déplacement en cours', async ({ page }) => {
   await page.waitForTimeout(200);
   expect(await order(page)).toEqual(before);
   // Le mode édition reste ouvert : Échap n'annule que le geste.
-  await expect(page.getByRole('button', { name: 'Abandonner les modifications' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
 });

@@ -2,16 +2,16 @@ import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const editMock = vi.hoisted(() => ({ isEditMode: true }));
+const editMock = vi.hoisted(() => ({ isEditMode: true, layouts: {} as object }));
 const setEditMode = vi.fn();
 const saveConfig = vi.fn();
 
 vi.mock('@hakit/core', () => ({ useUser: () => ({ is_admin: true }) }));
 vi.mock('@/context/DashboardLayoutContext', () => ({
-  useEditMode: () => ({ isEditMode: editMock.isEditMode, setEditMode, editPanelId: null, setEditPanelId: vi.fn() }),
+  useEditMode: () => ({ isEditMode: editMock.isEditMode, setEditMode, organizing: false, setOrganizing: vi.fn() }),
   useDashboardLayout: () => ({
     saveLayout: vi.fn(),
-    allLayouts: {},
+    allLayouts: editMock.layouts,
     packLayout: vi.fn(),
     undo: vi.fn(),
     redo: vi.fn(),
@@ -32,6 +32,7 @@ vi.mock('@/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/hooks/useDashboardConfig', () => ({ useDashboardConfig: () => ({ saveConfig, isSaving: false }) }));
 
 import { EditButton } from './EditButton';
+import { requestEdit } from '@/lib/panel-grid';
 import { setGuestPreview } from '@/hooks/useIsAdmin';
 
 beforeEach(() => vi.clearAllMocks());
@@ -66,26 +67,27 @@ describe('EditButton — vue invité', () => {
     editMock.isEditMode = true;
   });
 
-  it('propose le crayon et l’œil à un administrateur', () => {
+  it('hors édition, rien à l’écran : le lanceur et l’appui long y mènent', () => {
     render(<EditButton />);
-    expect(screen.getByTitle('dashboard.editTooltipEnter')).toBeDefined();
-    expect(screen.getByTestId('guest-view-toggle').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('en vue invité, le crayon disparaît et l’œil reste pour en sortir', async () => {
+  it('en vue invité, une seule pastille, pour en sortir', async () => {
     render(<EditButton />);
-    await userEvent.click(screen.getByTestId('guest-view-toggle'));
-
-    expect(screen.queryByTitle('dashboard.editTooltipEnter')).toBeNull();
-    expect(screen.getByTestId('guest-view-toggle').getAttribute('aria-pressed')).toBe('true');
-
-    await userEvent.click(screen.getByTestId('guest-view-toggle'));
-    expect(screen.getByTitle('dashboard.editTooltipEnter')).toBeDefined();
+    act(() => setGuestPreview(true));
+    await userEvent.click(screen.getByTestId('guest-view-exit'));
+    expect(screen.queryByTestId('guest-view-exit')).toBeNull();
   });
 
-  it('n’offre pas la vue invité pendant l’édition', () => {
-    editMock.isEditMode = true;
-    render(<EditButton />);
-    expect(screen.queryByTestId('guest-view-toggle')).toBeNull();
+  it('un geste demandé hors édition s’exécute et s’enregistre seul', async () => {
+    saveConfig.mockResolvedValue(true);
+    const gesture = vi.fn(() => {
+      editMock.layouts = { home: { panels: [] } };
+    });
+    const { rerender } = render(<EditButton />);
+    act(() => requestEdit(gesture));
+    rerender(<EditButton />);
+    expect(gesture).toHaveBeenCalled();
+    await vi.waitFor(() => expect(saveConfig).toHaveBeenCalled());
   });
 });

@@ -4,12 +4,12 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect } from './fixtures';
+import { test, expect, enterEdit } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
+  await enterEdit(page);
   await page.locator('[data-widget-id="thermostat-seed"]').hover();
   await page
     .locator('[data-widget-id="thermostat-seed"]')

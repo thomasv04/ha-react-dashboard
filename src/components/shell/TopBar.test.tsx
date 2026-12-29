@@ -15,6 +15,8 @@ vi.mock('@/context/ThemeContext', async importOriginal => ({
 vi.mock('@/context/WallPanelContext', () => ({ useWallPanel: () => ({ config: { gestures: { quickPanelId: quick.id } } }) }));
 vi.mock('@/context/PanelContext', () => ({ usePanel: () => ({ openPanel }) }));
 vi.mock('@/context/DashboardLayoutContext', () => ({ useEditMode: () => ({ isEditMode: false }) }));
+vi.mock('./NotificationCenter', () => ({ NotificationCenter: () => null }));
+vi.mock('./QuickSettings', () => ({ QuickSettings: ({ open }: { open: boolean }) => (open ? <div role='dialog' /> : null) }));
 
 import { TopBar } from './TopBar';
 
@@ -55,5 +57,21 @@ describe('TopBar', () => {
     fireEvent.pointerDown(handle, { clientY: 10 });
     fireEvent.pointerMove(window, { clientY: 50 });
     expect(openPanel).toHaveBeenCalledWith('custom:rapide');
+  });
+
+  it('le coin en haut à droite ouvre les réglages rapides, à l’appui comme au glissé vers le bas', () => {
+    for (const open of [
+      (corner: HTMLElement) => fireEvent.click(corner),
+      (corner: HTMLElement) => {
+        fireEvent.pointerDown(corner, { clientY: 10 });
+        fireEvent.pointerMove(window, { clientY: 50 });
+      },
+    ]) {
+      const { unmount } = renderBar();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      open(screen.getByTitle('layout.shell.quickSettings'));
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      unmount();
+    }
   });
 });

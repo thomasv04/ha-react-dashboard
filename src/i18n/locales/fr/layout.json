@@ -2,27 +2,41 @@
   "grid": {
     "openTile": "Détails : {name}",
     "tapTile": "Appui simple : {name}",
-    "holdTile": "Appui long : {name}"
+    "holdTile": "Appui long : {name}",
+    "pages": "Pages de l'accueil",
+    "page": "Page {value} sur {count}"
   },
   "addWidget": "Ajouter un widget",
   "addWidgetSub": "Illimité · cliquez pour aperçu",
   "searchWidget": "Rechercher un widget...",
   "noResults": "Aucun résultat",
-  "selectWidget": "Sélectionne un widget",
-  "selectWidgetSub": "pour voir l'aperçu en direct",
   "live": "En direct",
   "preview": "Aperçu",
-  "noPreview": "Aucun aperçu",
   "previewUnavailable": "Aperçu indisponible",
-  "addToDashboard": "Ajouter au dashboard",
   "configureWidget": "Configurer le widget",
   "removeWidget": "Retirer du dashboard",
-  "removeWidgetConfirm": "Supprimer ce widget ?",
-  "removeWidgetCancel": "Annuler",
-  "removeWidgetConfirmBtn": "Supprimer",
+  "tileRemoved": "Widget « {name} » retiré",
   "layout": "Mise en page",
-  "changeSize": "Changer la taille (Compact > Normal > Large)",
-  "sizeNormal": "Normal",
+  "changeSize": "Changer la taille",
+  "sizeCells": "{w} × {h} cases",
+  "sizeTooWide": "{name} prend {w} colonnes : ce panneau en a {cols}.",
+  "sizePrompt": "Choisissez une nouvelle taille pour ce widget",
+  "menu": {
+    "label": "Actions : {name}",
+    "details": "Détails",
+    "remove": "Retirer le widget",
+    "configure": "Configurer",
+    "resize": "Redimensionner",
+    "duplicate": "Dupliquer",
+    "add": "Ajouter un widget",
+    "edit": "Modifier la page"
+  },
+  "sizes": {
+    "compact": "Compacte",
+    "normal": "Normale",
+    "large": "Grande",
+    "custom": "Sur mesure"
+  },
   "contentLayout": "Disposition du contenu",
   "gridSize": "Taille sur la grille",
   "desktop": "Desktop",
@@ -80,7 +94,6 @@
   "chooseEntity": "Choisir une entité",
   "noEntityFound": "Aucune entité {domain} trouvée",
   "searchInDomain": "Rechercher une entité {domain}…",
-  "chooseEntityArrow": "Choisir une entité →",
   "dock": "Dock",
   "newPage": "Nouvelle page",
   "noIconFound": "Aucune icône trouvée",
@@ -116,7 +129,8 @@
     "energy": "Énergie",
     "cameras": "Caméras",
     "home": "Maison",
-    "system": "Système"
+    "system": "Système",
+    "label": "Catégories"
   },
   "customPanel": {
     "title": "Modales",
@@ -342,7 +356,6 @@
     "showTopBarDesc": "Le bouton des apps en haut à gauche, et en cadre photo l’utilisateur à côté de l’heure, comme sur l’accueil."
   },
   "panelNoneCreated": "Aucun panneau pour l'instant — créez-en un depuis le mode édition.",
-  "duplicateWidget": "Dupliquer le widget",
   "actions": {
     "intro": "Choisissez ce que fait un appui simple ou un appui long sur cette carte. « Défaut » conserve le comportement habituel du widget.",
     "tap": "Appui simple",
@@ -410,7 +423,10 @@
     "notFrigate": "Pas d’historique pour cette caméra",
     "notFrigateHint": "Elle n’est pas gérée par Frigate : pas d’événements ni d’enregistrement à revoir. Le direct et la capture restent disponibles.",
     "downHint": "Les événements reviendront dès qu’il sera relancé. Le direct et la capture restent disponibles tant que la caméra répond.",
-    "noMatch": "Aucun événement avec ces filtres."
+    "noMatch": "Aucun événement avec ces filtres.",
+    "fit": "Voir l'image entière",
+    "fill": "Remplir l'écran",
+    "grid": "Grille des caméras"
   },
   "floorplan": {
     "newPage": "Plan",
@@ -629,7 +645,10 @@
     "railModals": "Modales du menu",
     "manageModals": "Gérer les modales",
     "devTools": "Outils de développement",
-    "music": "Musique"
+    "music": "Musique",
+    "quickSettings": "Réglages rapides",
+    "brightness": "Luminosité",
+    "volume": "Volume des sons"
   },
   "panel": {
     "untitled": "Panneau sans titre",
@@ -642,9 +661,7 @@
     "addTile": "Ajouter une tuile",
     "addPanel": "Ajouter un panneau",
     "moveTile": "Déplacer la tuile",
-    "resize": "Redimensionner",
     "settings": "Réglages du panneau",
-    "edit": "Modifier ce panneau",
     "below": "Sous le panneau précédent",
     "belowDesc": "Le panneau se range dans la même colonne, en dessous.",
     "width_label": "Largeur",
@@ -653,7 +670,8 @@
     "heightSuffix": "% de la colonne",
     "heightInput": "Hauteur du panneau, en pourcentage de la colonne",
     "shorter": "Moins haut",
-    "taller": "Plus haut"
+    "taller": "Plus haut",
+    "dropNew": "Déposez un widget ici pour créer un panneau"
   },
   "assist": {
     "title": "Assist",
@@ -1017,5 +1035,7 @@
       "page": "montre la page",
       "actions": "propose"
     }
-  }
+  },
+  "galleryAdd": "Ajouter : {name}",
+  "galleryAddMore": "Ajouter encore : {name}, déjà {count} sur la page"
 }

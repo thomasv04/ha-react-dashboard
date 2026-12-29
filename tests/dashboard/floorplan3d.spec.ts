@@ -6,7 +6,7 @@
  * Même principe que `floorplan.spec.ts` : la page est ajoutée à la
  * configuration amorcée, puis retirée.
  */
-import { test, expect, API, type APIRequestContext, type Page } from './fixtures';
+import { test, expect, API, type APIRequestContext, type Page, enterEdit, editMenu } from './fixtures';
 import { audit } from './audit-lisibilite';
 
 // Adresse relative : le serveur de dev sert tout sous sa `base` (`/local/…/`).
@@ -168,7 +168,7 @@ async function orbit(page: Page, dx: number) {
  */
 async function drawWith(page: Page, tool: string, hint: RegExp) {
   await openModel(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('button', { name: tool, exact: true }).click();
   await expect(page.getByText(hint)).toBeVisible();
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -185,7 +185,7 @@ const DINING_FLOOR = [
 
 /** Sauvegarde, puis attend que le serveur ait gardé `expected` : la liste `key` du plan, chaque élément résumé par `describe`. */
 async function expectSaved<T>(page: Page, request: APIRequestContext, key: string, describe: (item: T) => string, expected: string[]) {
-  await page.getByRole('button', { name: 'Enregistrer et terminer' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
   await expect
     .poll(async () => {
       const config = await (await request.get(`${API}/api/config`)).json();
@@ -375,8 +375,8 @@ test('as the background of the screensaver, the house turns alone, and the page 
 
 test('the Plan tour opens a plan page, then points at its chips and its views', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-  await page.getByTestId('help-button').click();
+  await enterEdit(page);
+  await editMenu(page, 'Aide');
   await page.getByTestId('help-launch-floorplan').click();
   // Lancée depuis l'accueil : la visite ouvre la maison, hors édition.
   await expect(page.getByTestId('tour-progress')).toHaveText('1/6', { timeout: 10_000 });
@@ -456,7 +456,7 @@ test('on a device that asks for less motion, the Ambiance tab says why the cable
   // Comme une tablette aux animations Android coupées : WebView en fait `prefers-reduced-motion`.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openModel(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Ambiance' }).click();
   await expect(page.getByRole('tabpanel')).toContainText("Cet appareil demande moins d'animations");
 });
@@ -465,7 +465,7 @@ for (const theme of ['light', 'dark']) {
   test(`edit panel stays readable and easy to press in every tab, ${theme}`, async ({ page }) => {
     await page.addInitScript(themeId => localStorage.setItem('ha-dashboard-theme', JSON.stringify({ themeId })), theme);
     await openModel(page);
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    await enterEdit(page);
     for (const name of ['Maquette', 'Ambiance', 'Ouvertures', 'Éléments']) {
       await page.getByRole('tab', { name }).click();
       await expect(page.getByRole('tabpanel', { name })).toBeVisible();
@@ -476,7 +476,7 @@ for (const theme of ['light', 'dark']) {
 
 test('the Elements tab lists the lamps, and places one that only offers lights', async ({ page }) => {
   await openModel(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Éléments' }).click();
   const remove = page.getByRole('tabpanel').getByRole('button', { name: 'Retirer la lampe' });
   // Les trois pastilles d'une lumière : ni le capteur de mouvement, ni le thermomètre.
@@ -526,7 +526,7 @@ test('next to the widget column, a chip answers over 44 px and the state chips s
 
 test('in edit mode, a card goes into the widget column, which stays put when the house turns', async ({ page, request }) => {
   await openModel(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Maquette' }).click();
   await page.getByRole('checkbox', { name: 'Colonne de widgets' }).check();
   await page.getByRole('tab', { name: 'Maquette' }).click();
@@ -626,7 +626,7 @@ test('in edit mode, clicks along a route lay an energy cable, which shows its po
 
 test('in edit mode, two corners lay a field of solar panels, lit by what it produces', async ({ page, request }) => {
   await openModel(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Éléments' }).click();
   await page.getByRole('button', { name: 'Poser des panneaux' }).click();
   await expect(page.getByText(/Cliquez un coin du champ de panneaux/)).toBeVisible();
@@ -649,7 +649,7 @@ test('in edit mode, two corners lay a field of solar panels, lit by what it prod
 
 test('in edit mode, a .glb file is uploaded as the model, and its bin deletes it', async ({ page, request }) => {
   await page.goto('/#vierge');
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
 
   const picker = page.getByRole('group', { name: 'Maquette 3D' });
   await picker.getByRole('button', { name: 'Fichier' }).click();
@@ -710,7 +710,7 @@ test('the furniture of the model fades above the cut of the walls, rather than b
 
 test('in edit mode, the Openings tab lists the doors of the model, and links one', async ({ page, request }) => {
   await openOpenings(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Ouvertures' }).click();
   for (const name of ['Porte_Cuisine', 'Fenetre_Salon', 'Baie_Salon']) {
     await expect(page.getByRole('button', { name: new RegExp(`^${name}.*Lier une entité`) })).toBeVisible();
@@ -731,7 +731,7 @@ test('in edit mode, the Openings tab lists the doors of the model, and links one
   // Liée à une entité fermée : elle l'est.
   await expect(openings(page)).toHaveAttribute('data-floorplan-openings', /Porte_Cuisine_1=0/);
 
-  await page.getByRole('button', { name: 'Enregistrer et terminer' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
   await expect
     .poll(() => savedLinks(request))
     .toEqual(['Porte_Chambre_1 binary_sensor.porte_cellier', 'Porte_Cuisine_1 binary_sensor.porte_entree']);
@@ -739,7 +739,7 @@ test('in edit mode, the Openings tab lists the doors of the model, and links one
 
 test('a window linked to its shutter stays put: the shutter is set in front of it', async ({ page }) => {
   await openOpenings(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Ouvertures' }).click();
   await page.getByRole('button', { name: /^Fenetre_Salon/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Fenetre_Salon' });
@@ -755,7 +755,7 @@ test('a window linked to its shutter stays put: the shutter is set in front of i
 test('a window moves with its contact under a shutter of its own, and a lock sits on a door', async ({ page, request }) => {
   const before = await (await request.get(`${API}/api/config`)).json();
   await openOpenings(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Ouvertures' }).click();
 
   await page.getByRole('button', { name: /^Fenetre_Salon/ }).click();
@@ -777,7 +777,7 @@ test('a window moves with its contact under a shutter of its own, and a lock sit
   await page.getByPlaceholder('Rechercher...').fill('lock.garage');
   await page.getByRole('button', { name: 'lock.garage', exact: true }).click();
   await door.getByRole('button', { name: 'Lier', exact: true }).click();
-  await page.getByRole('button', { name: 'Enregistrer et terminer' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
 
   // Déverrouillée : son cadenas, sur la porte, propose de la verrouiller.
   const lock = page.locator('[data-floorplan-lock="lock.garage"]');
@@ -789,14 +789,14 @@ test('a window moves with its contact under a shutter of its own, and a lock sit
 
 test('in edit mode, the Openings tab proposes the entity named like an opening, linked in one click', async ({ page, request }) => {
   await openOpenings(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('tab', { name: 'Ouvertures' }).click();
   // `cover.volet_chambre`, pas `cover.volet_chambre_invites` : celui qui a le moins de mots en plus.
   await expect(page.getByRole('button', { name: /^Volet_Chambre.*Proposée : Chambre$/ })).toBeVisible();
   await page.getByRole('button', { name: "Lier l'entité proposée" }).click();
   await expect(page.getByRole('button', { name: /^Volet_Chambre.*Proposée/ })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Enregistrer et terminer' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
   await expect.poll(() => savedLinks(request)).toContain('Volet_Chambre_1 cover.volet_chambre');
 });
 
@@ -822,7 +822,7 @@ test('the shield asks for the mode of the alarm, then circles in red what is lef
 
 test('in edit mode, a click on a real window of the model opens its link window', async ({ page }) => {
   await openOpenings(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.getByRole('button', { name: 'Porte · volet', exact: true }).click();
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   const box = (await page.locator('[data-floorplan-3d] canvas').boundingBox())!;

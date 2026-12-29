@@ -169,7 +169,8 @@ le masquer depuis l'éditeur.
 ### Où vit une tuile
 
 Une page est une suite de panneaux, chacun avec ses tuiles dans l'ordre (pas de
-coordonnées) — voir `docs/GRID_SYSTEM_GUIDE.md`. Trame fixe : colonnes de 96 px,
+coordonnées) — voir `docs/GRID_SYSTEM_GUIDE.md`. Trame : colonnes de 96 px,
+élargies (du double au plus) pour remplir une page occupée à moitié (`fillCol`),
 rangées de 80 px (`src/lib/panel-grid.ts`). Une seule disposition pour tous les
 écrans.
 
@@ -312,11 +313,13 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
 - Le lecteur, la frise, les listes et l'état d'une caméra vivent dans
   `src/components/camera/`, partagés par le téléphone (`PhoneCameras`,
   `PhoneCamera`) et le grand écran : la page `cameras` (`CamerasView`, une par
-  dashboard, ajoutée du menu de gauche en édition ; au téléphone elle ouvre
+  dashboard, ajoutée du menu de gauche quand on organise les pages ; au téléphone elle ouvre
   l'onglet Caméras) et la fiche d'une caméra (`CameraMoreInfo`, la même
   `CameraStage`). `CameraTimeline` en `wide` : glisser ou cliquer hors d'un bloc
   lit l'enregistrement, la molette parcourt sans rien lancer, le clavier va
-  d'un bloc à l'autre. Sans Frigate (`FrigateState`), le direct et la capture
+  d'un bloc à l'autre. Pendant le geste, la date et l'heure visées s'affichent au
+  centre de l'image (`onAim`, `playback.aim`). Un événement y montre sa photo, ou un
+  bloc bleu quand le suivant est à moins de 48 px. Sans Frigate (`FrigateState`), le direct et la capture
   restent, sous un message. Une page qui n'est pas à tuiles s'écarte par
   `isTilePage`. `tests/dashboard/cameras.spec.ts`, avec le faux Frigate de
   `tests/dashboard/frigate.ts`.
@@ -356,6 +359,23 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   refermait l'onglet qu'on venait d'ouvrir (Plan, onglets de page).
 - Vérifier en 390 × 844 **et** en 844 × 390 ; `tests/dashboard/phone.spec.ts`.
 
+## Grand écran — l'interface de l'Echo Show 16
+
+La tablette reprend la disposition et les gestes de l'Echo Show 16, sans logo
+ni image d'Amazon. Édition et pages : `docs/GRID_SYSTEM_GUIDE.md`.
+
+- Ce que l'Echo n'a pas (dupliquer, annuler, organiser les panneaux, aide)
+  reste accessible par un menu, jamais par un bouton de plus à l'écran.
+- Un écran plein s'ouvre avec `ScreenHeader` (`ds/ScreenHeader.tsx`) : poignée
+  à appuyer ou à tirer vers le bas, titre centré, pas de croix.
+- Le coin haut droit (heure et météo) ouvre `QuickSettings` : ne pas déranger,
+  luminosité, volume. La luminosité est un voile noir (`BrightnessVeil`) : une
+  page web ne règle pas le rétroéclairage.
+- La page Caméras est bord à bord et toujours sombre : la classe `ds-dark`
+  (`design/tokens.css`) pose le thème sombre sur un seul sous-arbre.
+- Un réglage de plus dans les Paramètres s'ajoute à `SEARCHABLE`
+  (`ThemeControlsModal/settings-search.ts`), sinon la recherche l'ignore.
+
 ## Événements Home Assistant — toast, notification, modale (depuis une automatisation)
 
 Le dashboard écoute trois événements sur le WebSocket de HA. N'importe quelle
@@ -384,7 +404,7 @@ HA lui refuse `subscribe_events` sur un événement personnalisé. Un nouvel
 | Événement                   | Affiche                                                        |
 | --------------------------- | -------------------------------------------------------------- |
 | `ha_dashboard_toast`        | une alerte discrète dans le coin, qui s'efface seule           |
-| `ha_dashboard_notification` | une entrée dans le tiroir de l'écran de veille (balayage bas) et sous la cloche du téléphone |
+| `ha_dashboard_notification` | une entrée dans le tiroir de l'écran de veille (balayage bas) et sous la cloche, tablette et téléphone |
 | `ha_dashboard_modal`        | une fenêtre centrée, avec boutons                              |
 | `ha_dashboard_doorbell`     | l'écran d'appel de la sonnette (`camera:` obligatoire), voir « Téléphone » |
 

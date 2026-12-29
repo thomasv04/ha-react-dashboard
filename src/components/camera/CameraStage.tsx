@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, VideoOff } from 'lucide-react';
+import { AlertTriangle, Expand, RefreshCw, Shrink, VideoOff } from 'lucide-react';
 import { useHass } from '@hakit/core';
 import { useFullscreen } from '@/hooks/useFullscreen';
 import { useHaUrl } from '@/hooks/useHaUrl';
@@ -71,6 +71,7 @@ export function CameraStage({
   className,
   headerClassName,
   frameClassName,
+  tools,
 }: {
   entityId: string;
   title?: ReactNode;
@@ -86,6 +87,12 @@ export function CameraStage({
   headerClassName?: string;
   /** La taille de l'image dans la page ; ignorée en plein écran. */
   frameClassName?: string;
+  /**
+   * D'un bord à l'autre (page Caméras, comme sur l'Echo Show) : l'image remplit
+   * la page, le titre et la frise se posent dessus. Ces boutons-là ouvrent la
+   * barre du bas.
+   */
+  tools?: ReactNode;
 }) {
   const { t } = useI18n();
   const resolve = useHaUrl();
@@ -96,7 +103,11 @@ export function CameraStage({
   const shotKey = `${entityId}-${shot}`;
   const [failed, setFailed] = useState<string | null>(null);
   const { full, boxRef, enterFull, exitFull } = useFullscreen<HTMLDivElement>();
-  const { live, selected, at, position, noVideo, image, select, showImage } = playback;
+  const { live, selected, at, position, noVideo, image, select, showImage, aim } = playback;
+
+  const immersive = !!tools;
+  // Ajustée, l'image est entière ; remplie, elle est rognée aux bords de l'écran.
+  const [fill, setFill] = useState(false);
 
   const show = (next: boolean) => {
     if (!next) return select(null);
@@ -126,8 +137,14 @@ export function CameraStage({
       : undefined;
 
   return (
-    <section className={cn('flex min-w-0 flex-col gap-3', className)}>
-      <div className={cn('flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-2', headerClassName)}>
+    <section className={cn(immersive ? 'relative size-full' : 'flex min-w-0 flex-col gap-3', className)}>
+      <div
+        className={cn(
+          'flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-2',
+          immersive && 'absolute inset-x-0 top-0 z-10 bg-[linear-gradient(rgba(0,0,0,0.7),transparent)] p-6',
+          headerClassName
+        )}
+      >
         {title}
         <div className='flex items-center gap-2'>
           {image && live && !offline && (
@@ -166,7 +183,12 @@ export function CameraStage({
         data-testid='camera-stage-frame'
         className={cn(
           'overflow-hidden bg-black text-white',
-          full ? 'fixed inset-0 z-[95]' : cn('relative aspect-video w-full rounded-[var(--ds-radius-lg)]', frameClassName)
+          full
+            ? 'fixed inset-0 z-[95]'
+            : immersive
+              ? 'absolute inset-0'
+              : cn('relative aspect-video w-full rounded-[var(--ds-radius-lg)]', frameClassName),
+          fill && '[&_img]:object-cover! [&_video]:object-cover!'
         )}
       >
         <CameraPlayer
@@ -176,34 +198,67 @@ export function CameraStage({
           full={full}
           onToggleFull={full ? exitFull : enterFull}
           still={still}
-          onLive={toLive}
+          onLive={immersive && !full ? undefined : toLive}
+          overlayClassName={immersive && !full ? 'inset-x-3 bottom-[148px] top-[96px]' : undefined}
           streamMode={streamMode}
           posterEntity={posterEntity}
         />
       </div>
 
-      {noVideo && <p className='shrink-0 text-sm text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.noClip')}</p>}
-      {frigateState !== 'ok' && <FrigateNotice state={frigateState} />}
-      {/* Frigate qui rate une interrogation : les événements déjà là restent, et le clip en cours avec eux. */}
-      {(frigateState === 'ok' || (frigateState === 'down' && events.length > 0)) && (
-        <div className='flex shrink-0 flex-col gap-2'>
-          <div className='flex items-center gap-4'>
-            <CameraControls playback={playback} compact />
-            <CameraTimeline
-              wide
-              events={events}
-              now={now}
-              selected={selected}
-              at={at}
-              live={live && !image}
-              position={position}
-              onSelect={id => (id === null ? toLive() : select(id))}
-              onScrub={frigate ? playback.scrub : undefined}
-            />
-          </div>
-          <p className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>
+      <div
+        className={
+          immersive
+            ? 'absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 bg-[linear-gradient(transparent,rgba(0,0,0,0.8)_40%)] p-6 pt-16'
+            : 'contents'
+        }
+      >
+        {noVideo && <p className='shrink-0 text-sm text-[var(--ds-ink-muted)]'>{t('layout.phone.cameras.noClip')}</p>}
+        {frigateState !== 'ok' && <FrigateNotice state={frigateState} />}
+        <div className={immersive ? 'flex items-center gap-4' : 'contents'}>
+          {tools}
+          {/* Frigate qui rate une interrogation : les événements déjà là restent, et le clip en cours avec eux. */}
+          {(frigateState === 'ok' || (frigateState === 'down' && events.length > 0)) && (
+            <div className={cn('flex flex-col gap-2', immersive ? 'min-w-0 flex-1' : 'shrink-0')}>
+              <div className='flex items-center gap-4'>
+                <CameraControls playback={playback} compact />
+                <CameraTimeline
+                  wide
+                  events={events}
+                  now={now}
+                  selected={selected}
+                  at={at}
+                  live={live && !image}
+                  position={position}
+                  onSelect={id => (id === null ? toLive() : select(id))}
+                  onScrub={frigate ? playback.scrub : undefined}
+                  onAim={aim}
+                />
+              </div>
+              {!immersive && <p className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>}
+            </div>
+          )}
+          {immersive && (
+            <div className='ml-auto flex shrink-0 items-center gap-2'>
+              {!live && (
+                <button
+                  onClick={toLive}
+                  className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-alert-fill)] px-4 text-sm font-bold text-white'
+                >
+                  {t('layout.cameras.backToLive')}
+                </button>
+              )}
+              <button
+                onClick={() => setFill(f => !f)}
+                aria-label={t(fill ? 'layout.cameras.fit' : 'layout.cameras.fill')}
+                title={t(fill ? 'layout.cameras.fit' : 'layout.cameras.fill')}
+                className='flex size-11 items-center justify-center rounded-full bg-[var(--ds-surface-2)]'
+              >
+                {fill ? <Shrink size={20} aria-hidden='true' /> : <Expand size={20} aria-hidden='true' />}
+              </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

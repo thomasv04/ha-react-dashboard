@@ -10,9 +10,9 @@ export const TEXT_SCALE =
   typeof document === 'undefined' ? 1 : clamp((parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16, 1, 4);
 
 /**
- * Trame des panneaux : colonnes et rangées de taille fixe, comme sur l'Echo
- * Show. Ce n'est plus un réglage — une tuile a la même taille partout, et les
- * cards règlent leurs seuils (`useWidgetSize`) sur cette trame.
+ * Trame des panneaux : colonnes et rangées de taille fixe. Ce n'est plus un
+ * réglage, et les cards règlent leurs seuils (`useWidgetSize`) sur cette trame.
+ * Les colonnes s'élargissent quand la page est presque pleine (`fillCol`).
  */
 export const GRID_COL = 96 * TEXT_SCALE;
 export const GRID_ROW = 80 * TEXT_SCALE;
@@ -50,14 +50,63 @@ export function weightForShare(share: number, others: number): number {
 /** Largeur en px de `cols` colonnes de la trame. */
 export const colsWidth = (cols: number) => cols * GRID_COL + (cols - 1) * GRID_GAP;
 
+/** Au plus le double de sa largeur : au-delà, une page presque vide aurait des tuiles démesurées. */
+const FILL_MAX = 2;
+
+/**
+ * Largeur d'une colonne pour que `cols` colonnes remplissent `width` px, comme
+ * sur l'Echo Show : pas de bande vide à droite. Une page occupée à moins de
+ * la moitié garde la trame.
+ */
+export function fillCol(cols: number, width: number): number {
+  const col = Math.floor(((width - (cols - 1) * GRID_GAP) / cols) * 100) / 100;
+  return col > GRID_COL && col <= GRID_COL * FILL_MAX ? col : GRID_COL;
+}
+
+/**
+ * Colonnes vraiment occupées par ces tuiles, rangées comme le fait la grille
+ * (`row dense`). Retirer celles de droite, vides, ne déplace aucune tuile.
+ */
+export function usedCols(widgets: Pick<GridWidget, 'w' | 'h'>[], cols: number): number {
+  const rows: boolean[][] = [];
+  const free = (x: number, y: number, w: number, h: number) => {
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) if (rows[r]?.[c]) return false;
+    return true;
+  };
+  let used = 0;
+  for (const widget of widgets) {
+    const w = Math.min(widget.w, cols);
+    let x = 0;
+    let y = 0;
+    while (!free(x, y, w, widget.h)) {
+      if (x + w < cols) x++;
+      else {
+        x = 0;
+        y++;
+      }
+    }
+    for (let r = y; r < y + widget.h; r++) for (let c = x; c < x + w; c++) (rows[r] ??= [])[c] = true;
+    used = Math.max(used, x + w);
+  }
+  return used || cols;
+}
+
 /** Combien de colonnes tiennent dans `width` px — au moins une. */
 export const colsThatFit = (width: number) => Math.max(1, Math.floor((width + GRID_GAP) / (GRID_COL + GRID_GAP)));
 
 /**
- * Demande d'édition d'un seul panneau (`detail` : son id). La barre d'édition
- * l'écoute : c'est elle qui garde le code d'accès et l'enregistrement.
+ * Demande faite à la barre d'édition, qui garde le code d'accès et l'enregistrement :
+ * ouvrir l'édition, ajouter un widget (`'add'`), ou un geste isolé hors édition
+ * (retirer, redimensionner, configurer), enregistré dès qu'il est fini.
  */
-export const EDIT_PANEL_EVENT = 'ha-dashboard:edit-panel';
+export const EDIT_EVENT = 'ha-dashboard:edit';
+export interface EditRequest {
+  what: 'edit' | 'add' | (() => void);
+  /** La suite d'un geste déjà permis : pas de code une seconde fois. */
+  allowed: boolean;
+}
+export const requestEdit = (what: EditRequest['what'] = 'edit', allowed = false) =>
+  window.dispatchEvent(new CustomEvent<EditRequest>(EDIT_EVENT, { detail: { what, allowed } }));
 
 export const newPanelId = () => `panel-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 

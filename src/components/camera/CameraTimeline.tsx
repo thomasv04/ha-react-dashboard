@@ -1,7 +1,8 @@
 import { createElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useFormats } from '@/hooks/useFormats';
+import { useHaUrl } from '@/hooks/useHaUrl';
 import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
-import { frigateIcon, frigateLabel, type FrigateEvent } from '@/lib/frigate';
+import { frigateIcon, frigateLabel, frigateMedia, type FrigateEvent } from '@/lib/frigate';
 import { clamp, cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { buildTimeline, timeAtX, timelineX } from '@/components/phone/camera-timeline';
@@ -13,10 +14,12 @@ const END_GAP = 40;
 const DRAG_PX = 4;
 /** Page préc. / Page suiv. : un saut dans l'enregistrement, en secondes. */
 const JUMP_S = 300;
+/** Côté d'une vignette : carrée, comme celles de Frigate, et assez grande pour le doigt. */
+const THUMB = 44;
 
 /**
- * La frise : un trait par minute, les événements en blocs bleus à leur heure,
- * la tête de lecture, et « Direct » à droite. Elle défile au doigt ; elle se
+ * La frise : un trait par minute, les événements à leur heure (leur photo, ou un
+ * bloc bleu quand le suivant est trop près), la tête de lecture, et « Direct » à droite. Elle défile au doigt ; elle se
  * recale sur la tête de lecture quand on change d'événement.
  *
  * `wide`, au grand écran : la souris la fait glisser (lâchée, elle lit
@@ -34,6 +37,7 @@ export function CameraTimeline({
   live = !selected && at === null,
   onSelect,
   onScrub,
+  onAim,
   wide = false,
 }: {
   events: FrigateEvent[];
@@ -47,10 +51,13 @@ export function CameraTimeline({
   onSelect: (id: string | null) => void;
   /** Frise lâchée au doigt : l'instant (secondes) passé sous sa tête de lecture. Absent sans Frigate. */
   onScrub?: (time: number) => void;
+  /** Pendant le geste, l'instant (secondes) visé, à chaque pixel ; `null` à la fin. */
+  onAim?: (time: number | null) => void;
   wide?: boolean;
 }) {
   const { t } = useI18n();
   const { formatTime } = useFormats();
+  const resolve = useHaUrl();
   const motionAllowed = useLowPowerMotion();
   const hintId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -71,22 +78,30 @@ export function CameraTimeline({
   // Un défilement qu'un doigt a commencé, et non le recentrage ci-dessous : lui seul déplace la lecture.
   const touched = useRef(false);
   const settle = useRef<number | undefined>(undefined);
-  useEffect(() => () => clearTimeout(settle.current), []);
-  /** Le repère du grand écran et son heure : seulement pendant le geste. Hors de React, à chaque pixel. */
+  const aimRef = useRef(onAim);
+  useEffect(() => {
+    aimRef.current = onAim;
+  });
+  useEffect(
+    () => () => {
+      clearTimeout(settle.current);
+      aimRef.current?.(null);
+    },
+    []
+  );
+  /** L'instant visé et le repère du grand écran : seulement pendant le geste. Hors de React, à chaque pixel. */
   const showMarker = (shown: boolean) => {
     const el = scrollRef.current;
     const marker = markerRef.current;
-    if (!el || !marker) return;
-    marker.hidden = !shown;
-    if (!shown) return;
+    if (marker) marker.hidden = !shown;
+    if (!el || !shown) return onAim?.(null);
     const x = markerX(el);
-    marker.style.left = `${x - el.scrollLeft}px`;
-    marker.dataset.start = String(x - el.scrollLeft < 80);
-    marker.dataset.time = formatTime(new Date(timeAt(x) * 1000));
+    if (marker) marker.style.left = `${x - el.scrollLeft}px`;
+    onAim?.(timeAt(x));
   };
   const onScroll = () => {
     if (!touched.current || !onScrub) return;
-    if (wide) showMarker(true);
+    showMarker(true);
     clearTimeout(settle.current);
     // La frise est lâchée quand elle ne bouge plus depuis 400 ms (l'élan compris).
     settle.current = window.setTimeout(() => {
@@ -258,9 +273,11 @@ export function CameraTimeline({
             aria-hidden='true'
             className='absolute inset-x-0 top-6 h-5 bg-[repeating-linear-gradient(90deg,#4a5566_0_2px,transparent_2px_20px)]'
           />
-          {blocks.map(b => {
+          {blocks.map((b, i) => {
             const current = b.id === selected?.id;
             const name = frigateLabel(t, b.label);
+            // Du plus récent au plus ancien : le voisin de droite est le précédent de la liste.
+            const photo = i === 0 || blocks[i - 1].left - b.left >= THUMB + 4;
             const label = wide ? `${name}, ${formatTime(new Date(timeAtX(b.left, now, CAMERA_HOURS)))}` : name;
             return (
               <button
@@ -275,14 +292,31 @@ export function CameraTimeline({
                 title={wide ? label : undefined}
                 aria-pressed={current}
                 className={cn(
-                  'absolute top-5 flex h-7 items-center justify-center rounded-[8px] bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
-                  !current && 'opacity-70',
+                  'absolute flex items-center rounded-[8px] bg-[var(--ds-tile-on)] text-[var(--ds-tile-on-ink)]',
+                  photo ? 'top-1 h-11 overflow-hidden' : 'top-5 h-7 justify-center',
+                  photo ? current && 'ring-2 ring-[var(--ds-ink)]' : !current && 'opacity-70',
                   wide &&
                     'hover:z-10 hover:opacity-100 focus-visible:z-10 focus-visible:opacity-100 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-accent)]'
                 )}
-                style={{ left: b.left, width: b.width }}
+                style={{ left: b.left, width: photo ? Math.max(THUMB, b.width) : b.width }}
               >
-                {createElement(frigateIcon(b.label), { size: 14, 'aria-hidden': true })}
+                {photo ? (
+                  <span className='relative flex size-11 shrink-0 items-center justify-center'>
+                    {createElement(frigateIcon(b.label), { size: 20, 'aria-hidden': true })}
+                    {/* Chargée une fois en vue ; introuvable, elle laisse voir l'icône. Sans pointeur : la
+                        souris attraperait l'image au lieu de faire glisser la frise. */}
+                    <img
+                      src={resolve(frigateMedia(b.id, 'thumbnail.jpg'))}
+                      alt=''
+                      loading='lazy'
+                      draggable={false}
+                      onError={e => (e.currentTarget.style.visibility = 'hidden')}
+                      className='pointer-events-none absolute inset-0 size-full object-cover'
+                    />
+                  </span>
+                ) : (
+                  createElement(frigateIcon(b.label), { size: 14, 'aria-hidden': true })
+                )}
               </button>
             );
           })}
@@ -300,13 +334,13 @@ export function CameraTimeline({
         </div>
       </div>
       {wide && onScrub && (
-        // Hors de ce qui défile. L'heure est à gauche du trait, sauf tout au début.
+        // Hors de ce qui défile. L'heure qu'il vise s'écrit en grand sur l'image.
         <span
           ref={markerRef}
           hidden
           aria-hidden='true'
           data-testid='timeline-marker'
-          className='pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[var(--ds-accent)] before:absolute before:right-1 before:top-0.5 before:rounded-full before:bg-[var(--ds-accent)] before:px-2 before:text-[0.75rem] before:font-bold before:text-[var(--ds-accent-ink)] before:content-[attr(data-time)] data-[start=true]:before:left-1 data-[start=true]:before:right-auto'
+          className='pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[var(--ds-accent)]'
         />
       )}
       <button

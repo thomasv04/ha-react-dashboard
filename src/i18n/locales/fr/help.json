@@ -228,7 +228,7 @@
     },
     "ready": {
       "title": "C'est prêt",
-      "body": "Votre page est en place. Tout se réarrange ensuite : le crayon en haut ouvre l'édition, le lanceur donne accès aux Paramètres et à l'Aide.",
+      "body": "Votre page est en place. Tout se réarrange ensuite : un appui long sur un endroit vide ouvre l'édition, le lanceur donne accès aux Paramètres et à l'Aide.",
       "tour": "Faire la visite",
       "explore": "Découvrir seul"
     }

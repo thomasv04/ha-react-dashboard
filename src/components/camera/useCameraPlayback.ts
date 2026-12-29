@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useFormats } from '@/hooks/useFormats';
 import type { FrigateEvent } from '@/lib/frigate';
 
 /**
@@ -14,7 +15,9 @@ export function useCameraPlayback(events: FrigateEvent[], now: number, initialEv
   const index = events.findIndex(e => e.id === selectedId);
   const selected = index >= 0 ? events[index] : undefined;
 
+  const { formatTime, formatDate } = useFormats();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const clockRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   const [position, setPosition] = useState(0);
   // La durée du clip, pour sa barre de progression.
@@ -61,6 +64,17 @@ export function useCameraPlayback(events: FrigateEvent[], now: number, initialEv
     else v.pause();
   };
 
+  /** La date et l'heure en grand sur l'image pendant qu'on fait défiler la frise. Hors de React, à chaque pixel. */
+  const aim = (time: number | null) => {
+    const clock = clockRef.current;
+    if (!clock) return;
+    clock.hidden = time === null;
+    if (time === null) return;
+    const date = new Date(time * 1000);
+    clock.dataset.date = formatDate(date);
+    clock.dataset.time = formatTime(date);
+  };
+
   return {
     selected,
     selectedId,
@@ -75,6 +89,8 @@ export function useCameraPlayback(events: FrigateEvent[], now: number, initialEv
     showImage,
     scrub,
     videoRef,
+    clockRef,
+    aim,
     paused,
     setPaused,
     position,

@@ -3,6 +3,7 @@ import { THEMES, HA_THEME_ID, themeTokens, normalizeThemeId, type ThemeId, type 
 import { useSettingsSync } from '@/hooks/useSettingsSync';
 import { pickSharedPhone, sharedPhoneChanges, SHARED_PHONE_DEVICE, type SharedPhoneSettings } from '@/lib/phone-shared';
 import type { HomeRule } from '@/lib/home-rules';
+import { setSoundVolume } from '@/lib/sounds';
 import { accentVars, ACCENT_VAR_NAMES } from '@/lib/accent';
 
 export interface AutoThemeConfig {
@@ -49,6 +50,8 @@ export interface ImportedTheme {
 export interface SoundSettings {
   /** Enable sound feedback on user actions */
   enabled: boolean;
+  /** De 0 à 1. */
+  volume: number;
 }
 
 /**
@@ -82,6 +85,8 @@ export interface BehaviourSettings {
   returnHomeAfter: number;
   /** Supprime les notifications passagères. Écran de salon. */
   doNotDisturb: boolean;
+  /** Luminosité de l'écran, de 20 à 100 : un voile noir, une page web ne commande pas le rétroéclairage. */
+  brightness: number;
   /**
    * Code à 4 chiffres demandé avant d'entrer en mode édition. Vide = aucun.
    *
@@ -117,6 +122,7 @@ export interface BehaviourSettings {
 const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   returnHomeAfter: 0,
   doNotDisturb: false,
+  brightness: 100,
   editPin: '',
   showUser: true,
   phoneCameras: [],
@@ -160,6 +166,7 @@ export function isChristmasSeason(d: Date): boolean {
 
 const DEFAULT_SOUND_SETTINGS: SoundSettings = {
   enabled: false,
+  volume: 1,
 };
 
 interface ThemeContextValue {
@@ -319,6 +326,7 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
   const [perfSettings, setPerfSettingsState] = useState<PerfSettings>(saved.perfSettings);
   const [autoTheme, setAutoThemeState] = useState<AutoThemeConfig>(saved.autoTheme);
   const [soundSettings, setSoundSettingsState] = useState<SoundSettings>(saved.soundSettings);
+  useEffect(() => setSoundVolume(soundSettings.volume), [soundSettings.volume]);
   const [regionalSettings, setRegionalSettingsState] = useState<RegionalSettings>(saved.regionalSettings);
   // Les réglages de cet appareil ; les réglages communs aux téléphones passent par-dessus.
   const [deviceBehaviour, setDeviceBehaviour] = useState<BehaviourSettings>(saved.behaviourSettings);

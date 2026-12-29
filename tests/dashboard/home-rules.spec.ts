@@ -77,7 +77,9 @@ for (const viewport of [
     await expect
       .poll(
         async () =>
-          (await (await fetch(`${API}/api/settings/current?device_id=phone`)).json()).data?.behaviourSettings?.phoneHomeRules?.[0]?.pin
+          (await (await fetch(`${API}/api/settings/current?device_id=phone`)).json()).data?.behaviourSettings?.phoneHomeRules?.[0]?.pin,
+        // L'enregistrement attend 3,5 s sans changement (`useSettingsSync`) : 5 s ne laissent pas assez de marge.
+        { timeout: 10_000 }
       )
       .toEqual([ids[2]]);
     await backToHome(page);

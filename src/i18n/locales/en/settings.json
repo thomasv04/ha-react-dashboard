@@ -220,5 +220,7 @@
       "outdated": "The dashboard server does not know this setting yet: update the HA React Dashboard add-on."
     },
     "integrationHint": "Nothing to enter: the dashboard goes through the Home Assistant Music Assistant integration, already connected. The full queue is available."
-  }
+  },
+  "search": "Search settings",
+  "searchEmpty": "No setting with that name"
 }

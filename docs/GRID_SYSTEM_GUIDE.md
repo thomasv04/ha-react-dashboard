@@ -35,8 +35,10 @@ largeur disponible.
 
 ## La trame
 
-Fixe, dans `src/lib/panel-grid.ts` : colonnes de 96 px, rangées de 80 px,
-gouttière de 16 px. Ce n'est plus un réglage. Les tailles des manifestes
+Dans `src/lib/panel-grid.ts` : colonnes de 96 px, rangées de 80 px, gouttière de
+16 px. Ce n'est plus un réglage. Quand une page est occupée au moins à moitié, ses
+colonnes s'élargissent (du double au plus) pour remplir l'écran (`fillCol`) ; les
+colonnes de droite que rien n'occupe ne comptent pas (`usedCols`). Les tailles des manifestes
 (`defaultSize.lg`, `minSize.lg`, `sizePresets.lg`) s'expriment dans cette trame.
 
 ## Les dispositions d'avant la 4.0
@@ -46,9 +48,28 @@ la grille `lg` devient un panneau de 12 colonnes, dans l'ordre de lecture.
 
 ## Édition
 
-- crayon de la barre : toute la page ;
-- ✎ d'un panneau : ce panneau seul (`editPanelId`) ;
-- ⚙ d'un panneau : titre, largeur, « sous le précédent », ordre, suppression.
+Sur le modèle de l'Echo Show 16. On y entre par un appui long sur un endroit
+vide, par le menu d'un widget (appui long dessus) ou par le lanceur
+(« Modifier le dashboard »). Tous passent par `requestEdit()`
+(`src/lib/panel-grid.ts`) : une action faite hors édition, comme « Retirer »,
+s'enregistre aussitôt.
+
+Les widgets restent en place, avec quatre commandes (`GridItemOverlay`) :
+régler, retirer (sans confirmation, « Annuler » dans le message), changer de
+taille, et le calque lui-même pour déplacer. Les tailles ont un nom et se
+calculent dans `src/lib/tile-sizes.ts` ; il n'y a plus de coin à tirer.
+
+« … » → « Organiser pages et panneaux » (`organizing`) ramène le rail et la
+carte des panneaux : ⚙ y règle titre, largeur, « sous le précédent », ordre et
+suppression.
+
+## Les pages d'un écran
+
+Quand tout ne tient pas en largeur, le plateau avance d'un écran à la fois
+(`paged` dans `DashboardGrid`) : balayage, molette, souris ou points du bas. En
+édition, une page vide s'ajoute à la fin ; un widget tenu une demi-seconde au
+bord passe à la page voisine. La carte des panneaux et les écrans empilés n'ont
+pas de pages.
 
 Le déplacement des tuiles passe par les événements pointeur, pour marcher au
 doigt sur une tablette murale.

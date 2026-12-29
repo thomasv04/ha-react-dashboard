@@ -8,7 +8,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page, enterEdit } from './fixtures';
 
 test.use({ viewport: { width: 800, height: 600 }, hasTouch: true });
 
@@ -80,8 +80,8 @@ test('en édition, tirer une tuile de côté la déplace au lieu de faire glisse
   await withSecondPanel(page);
   await page.goto('/');
   await page.waitForSelector('[data-widget-id]', { timeout: 15_000 });
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
-  await expect(page.getByRole('button', { name: 'Abandonner les modifications' })).toBeVisible();
+  await enterEdit(page);
+  await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
 
   const tiles = page.locator('[data-panel-id="seed-panel"] [data-panel-grid] > [data-widget-id]');
   const order = () => tiles.evaluateAll(els => els.map(el => (el as HTMLElement).dataset.widgetId));
@@ -91,8 +91,7 @@ test('en édition, tirer une tuile de côté la déplace au lieu de faire glisse
 
   // Le doigt se pose au centre de la première tuile et la tire aussitôt de côté, sans la tenir,
   // puis rejoint la moitié droite de la deuxième.
-  // Par le nom, à gauche : sur une tuile d'une rangée, le centre est un bouton.
-  const from = { x: Math.round(a.x + a.width * 0.1), y: Math.round(a.y + a.height / 2) };
+  const from = { x: Math.round(a.x + a.width * 0.5), y: Math.round(a.y + a.height / 2) };
   await touchDrag(page, [from, { x: from.x + 60, y: from.y }, { x: Math.round(b.x + b.width * 0.75), y: Math.round(b.y + b.height / 2) }]);
 
   await expect.poll(order).toEqual([second, first, ...rest]);
@@ -109,8 +108,8 @@ test.describe('en édition, au doigt', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector('[data-widget-id]', { timeout: 15_000 });
-    await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
-    await expect(page.getByRole('button', { name: 'Abandonner les modifications' })).toBeVisible();
+    await enterEdit(page);
+    await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
   });
 
   test('une tuile tenue un instant se déplace', async ({ page }) => {
@@ -118,15 +117,15 @@ test.describe('en édition, au doigt', () => {
     const a = (await tiles(page).nth(0).boundingBox())!;
     const b = (await tiles(page).nth(1).boundingBox())!;
 
-    // Saisie par le nom, à gauche : sur une tuile d'une rangée, le centre est un bouton.
-    await touchDrag(page, [center(a, 0.1), center(b, 0.75)], 400);
+    // Saisie au centre : sur une tuile d'une rangée, les bords portent les boutons.
+    await touchDrag(page, [center(a), center(b, 0.75)], 400);
 
     await expect.poll(() => order(page)).toEqual([second, first, ...rest]);
   });
 
   test('un balayage vertical sans tenir ne déplace pas la tuile', async ({ page }) => {
     const before = await order(page);
-    const a = center((await tiles(page).nth(0).boundingBox())!, 0.1);
+    const a = center((await tiles(page).nth(0).boundingBox())!);
 
     await touchDrag(page, [a, { x: a.x, y: a.y + 200 }]);
 

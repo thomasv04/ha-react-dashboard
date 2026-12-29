@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { colsThatFit, colsWidth, panelsFromLegacy, panelStep, placePanel, toPanelLayout, weightForShare } from './panel-grid';
+import {
+  colsThatFit,
+  colsWidth,
+  fillCol,
+  usedCols,
+  panelsFromLegacy,
+  panelStep,
+  placePanel,
+  toPanelLayout,
+  weightForShare,
+} from './panel-grid';
 
 describe('trame', () => {
   it('largeur de n colonnes, et combien tiennent', () => {
@@ -9,6 +19,27 @@ describe('trame', () => {
     expect(colsThatFit(colsWidth(6) - 1)).toBe(5);
     // Jamais zéro : une tuile s'affiche toujours.
     expect(colsThatFit(10)).toBe(1);
+  });
+
+  it('une page presque pleine remplit la largeur, une page peu remplie garde la trame', () => {
+    const width = 1132;
+    const col = fillCol(9, width);
+    expect(9 * col + 8 * 16).toBeCloseTo(width, 0);
+    expect(9 * col + 8 * 16).toBeLessThanOrEqual(width);
+    expect(fillCol(3, width)).toBe(96);
+    // Trop large pour l'écran, ou pas encore mesuré : la trame.
+    expect(fillCol(12, width)).toBe(96);
+    expect(fillCol(6, 0)).toBe(96);
+  });
+
+  it('ne compte que les colonnes occupées, tuiles rangées comme la grille', () => {
+    const tile = (w: number, h: number) => ({ w, h });
+    expect(usedCols([tile(3, 1), tile(3, 3), tile(3, 2), tile(6, 3)], 8)).toBe(6);
+    expect(usedCols([tile(3, 1), tile(3, 3), tile(2, 2)], 8)).toBe(8);
+    // Une petite tuile comble le trou d'une grande ; une tuile trop large est ramenée au panneau.
+    expect(usedCols([tile(2, 2), tile(3, 1), tile(1, 1)], 4)).toBe(3);
+    expect(usedCols([tile(12, 2)], 5)).toBe(5);
+    expect(usedCols([], 6)).toBe(6);
   });
 });
 

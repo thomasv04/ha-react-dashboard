@@ -4,7 +4,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page, openOrganizer } from './fixtures';
 
 const MODAL = {
   id: 'modal-volets',
@@ -72,7 +72,7 @@ test('en mode édition, « Modales du menu » ajoute une modale au menu de gauch
   const rail = page.getByRole('navigation');
   await expect(rail.getByRole('button', { name: MODAL.name })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await openOrganizer(page);
   await rail.getByRole('button', { name: 'Modales du menu' }).click();
   await page.getByRole('menuitemcheckbox', { name: MODAL.name }).click();
 
@@ -82,7 +82,8 @@ test('en mode édition, « Modales du menu » ajoute une modale au menu de gauch
 
 test('en vue invité, le lanceur ne propose pas de créer de modale', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: "Voir comme un invité (sans les outils d'édition)" }).click();
+  await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
+  await page.getByRole('button', { name: 'Vue invité' }).click();
   await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
   await expect(page.getByRole('button', { name: 'Paramètres' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Modales' })).toHaveCount(0);

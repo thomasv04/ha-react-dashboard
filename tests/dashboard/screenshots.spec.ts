@@ -10,7 +10,7 @@
  * Ignoré par défaut : ce n'est pas un test, il ne vérifie rien. On le lance
  * quand l'interface a changé.
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page, enterEdit } from './fixtures';
 import path from 'path';
 
 const OUT = path.join('docs', 'images');
@@ -41,7 +41,7 @@ test.describe('Captures du README', () => {
   test('mode édition', async ({ page }) => {
     await page.goto('/');
     await settle(page);
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    await enterEdit(page);
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT, 'edit-mode.png') });
   });
@@ -49,7 +49,7 @@ test.describe('Captures du README', () => {
   test('catalogue de widgets', async ({ page }) => {
     await page.goto('/');
     await settle(page);
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    await enterEdit(page);
     await page
       .getByRole('button', { name: /Ajouter/ })
       .first()

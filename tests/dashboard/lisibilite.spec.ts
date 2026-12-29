@@ -2,7 +2,7 @@
  * Lisibilité et accès : textes d'au moins 12 px, contrastes et cibles mesurés sur le rendu, dans les
  * deux thèmes et sur les deux formats. Et ce qui s'ouvre au doigt s'ouvre aussi au clavier.
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page, enterEdit, openOrganizer } from './fixtures';
 import { audit } from './audit-lisibilite';
 
 async function open(page: Page, theme: string) {
@@ -75,8 +75,7 @@ test('la fiche d’une tuile s’ouvre au clavier, et le focus revient à la tui
 
 test('Échap ferme la configuration d’une tuile', async ({ page }) => {
   await open(page, 'dark');
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
+  await enterEdit(page);
   const opener = page.getByRole('button', { name: 'Configurer le widget' }).first();
   await opener.focus();
   await page.keyboard.press('Enter');
@@ -109,8 +108,7 @@ async function openSeeded(page: Page) {
 }
 
 async function editPanel(page: Page) {
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
+  await enterEdit(page);
 }
 
 test('« Détails » ouvre la fiche même si l’appui simple lance un service', async ({ page }) => {
@@ -135,7 +133,7 @@ test('en édition, les flèches déplacent et redimensionnent une tuile sans per
 
   const width = async () => (await tile.boundingBox())!.width;
   const before = await width();
-  const resize = tile.getByRole('button', { name: 'Redimensionner', exact: true });
+  const resize = tile.getByRole('button', { name: /^Changer la taille/ });
   await resize.focus();
   await page.keyboard.press('ArrowRight');
   await expect.poll(width).toBeGreaterThan(before + 40);
@@ -176,7 +174,7 @@ test('le choix d’icône se fait au clavier, et Échap ne ferme que lui', async
 
 test('la largeur d’un panneau se règle avec les flèches du clavier', async ({ page }) => {
   await openSeeded(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await openOrganizer(page);
   await page.getByRole('button', { name: 'Réglages du panneau' }).first().click();
   const wider = page.getByRole('button', { name: 'Plus large' });
   const columns = page.getByRole('dialog').getByText(/^\d+ col/);
@@ -199,7 +197,7 @@ test('aux limites de largeur et de hauteur, le focus reste et la flèche inverse
     await route.fulfill({ response: res, json: body });
   });
   await open(page, 'dark');
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await openOrganizer(page);
   await page.getByRole('button', { name: 'Réglages du panneau' }).first().click();
   const dialog = page.getByRole('dialog');
   const columns = dialog.getByText(/^\d+ col/);

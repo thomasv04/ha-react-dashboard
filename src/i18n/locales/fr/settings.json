@@ -220,5 +220,7 @@
       "outdated": "Le serveur du dashboard ne connaît pas encore ce réglage : mettez à jour l'add-on HA React Dashboard."
     },
     "integrationHint": "Rien à saisir : le dashboard passe par l'intégration Music Assistant de Home Assistant, déjà connectée. La file d'attente complète est disponible."
-  }
+  },
+  "search": "Rechercher un réglage",
+  "searchEmpty": "Aucun réglage à ce nom"
 }

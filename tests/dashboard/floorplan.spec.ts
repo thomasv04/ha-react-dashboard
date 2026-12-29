@@ -9,7 +9,7 @@
  * `data/uploads`, partagé avec le serveur de développement. Le téléversement
  * lui-même est couvert par les tests du serveur.
  */
-import { test, expect, API, type Page } from './fixtures';
+import { test, expect, API, type Page, enterEdit } from './fixtures';
 
 /** Un plan d'appartement : six pièces, quelques meubles, la droite laissée libre pour les cards. */
 const PLAN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
@@ -124,7 +124,7 @@ test('renders the plan with its chips and cards', async ({ page }, testInfo) => 
   await page.screenshot({ path: testInfo.outputPath('floorplan-view.png'), animations: 'disabled' });
 
   // « Réorganiser » range une grille : il n'a rien à faire sur un plan.
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await expect(page.getByRole('button', { name: /Réorganiser/ })).toHaveCount(0);
 });
 
@@ -136,7 +136,7 @@ test('tapping a sensor chip opens its details', async ({ page }) => {
 
 test('in edit mode, a click on the plan places a chip, and dragging moves it', async ({ page }, testInfo) => {
   await openPlan(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
 
   // Un point libre du salon.
   const box = (await page.locator('[data-floorplan-plan]').boundingBox())!;
@@ -179,7 +179,7 @@ test('the rail lists the plan after the home page, and edit mode offers to delet
 
   // En édition, la page ouverte porte ses actions. Seconde du rail, elle ne se
   // déplace ni vers le haut (l'accueil reste en tête) ni vers le bas.
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await expect(rail.getByRole('button', { name: 'Supprimer la page' })).toBeVisible();
   await expect(rail.getByRole('button', { name: 'Monter' })).toHaveCount(0);
   await expect(rail.getByRole('button', { name: 'Descendre' })).toHaveCount(0);
