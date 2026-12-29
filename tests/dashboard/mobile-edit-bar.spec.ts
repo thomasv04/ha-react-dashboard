@@ -34,10 +34,12 @@ async function enterEditMode(page: Page) {
   await enterEdit(page);
 }
 
-for (const width of [768, 1024, 1280, 1440]) {
+for (const width of [768, 1024, 1280, 1440, 1536]) {
   test(`${width} px : la barre laisse la cloche et l’heure libres`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await enterEditMode(page);
+    // Une police de secours large, comme sur une machine sans celle du thème.
+    await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
     const last = (await page.getByRole('button', { name: "Plus d'actions" }).boundingBox())!;
     const bell = (await page.getByRole('button', { name: /^Notifications/ }).boundingBox())!;
     expect(last.x + last.width).toBeLessThanOrEqual(bell.x - 8);
