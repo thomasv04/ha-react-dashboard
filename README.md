@@ -4,12 +4,12 @@
 
 # HA React Dashboard
 
-**Un tableau de bord React pour Home Assistant** — grille réorganisable à la souris,
-widgets configurables, panneaux sur mesure, mise à jour en temps réel.
+**Un tableau de bord Home Assistant pour tablette murale et téléphone** — de grandes
+tuiles dans l'esprit de l'Echo Show, qui se règlent directement à l'écran, sans YAML.
 
 </div>
 
-<img src="docs/images/dashboard.png" alt="Le dashboard" />
+<img src="docs/images/dashboard.png" alt="L'accueil sur une tablette : lampe, météo, thermostat, musique, volet et agenda" />
 
 > Toutes les captures de ce README sont produites depuis l'environnement de test
 > à entités simulées (`SCREENSHOTS=1 npx playwright test --config playwright.dashboard.config.ts screenshots`).
@@ -17,28 +17,45 @@ widgets configurables, panneaux sur mesure, mise à jour en temps réel.
 
 ## Aperçu
 
-| Mode édition | Catalogue de widgets |
+| Édition | Choix de la taille |
 |---|---|
-| <img src="docs/images/edit-mode.png" alt="Mode édition" /> | <img src="docs/images/widget-catalog.png" alt="Catalogue" /> |
-| Déplacez et redimensionnez chaque card. Chaque taille d'écran garde sa disposition. | Lumières, caméras, capteurs, thermostats… reliés à l'entité de votre choix. |
+| <img src="docs/images/edit-mode.png" alt="L'accueil en mode édition, chaque tuile avec ses boutons" /> | <img src="docs/images/sizes.png" alt="La feuille « Choisissez une nouvelle taille pour ce widget »" /> |
+| Un appui long sur le fond ouvre l'édition. Les tuiles se déplacent au doigt ou à la souris. | Chaque widget propose les tailles qui lui vont. |
 
-| Visite guidée | Fiche détaillée |
+| Galerie de widgets | Caméras |
 |---|---|
-| <img src="docs/images/tour.png" alt="Visite guidée" /> | <img src="docs/images/more-info.png" alt="Fiche plus d'infos" /> |
-| Au premier lancement, puis à la demande depuis le bouton d'aide. | Historique, attributs et commandes, au clic sur une card. |
+| <img src="docs/images/widget-catalog.png" alt="La galerie de widgets, avec un aperçu de chacun" /> | <img src="docs/images/cameras.png" alt="Une caméra en direct, avec la frise de ses événements" /> |
+| 35 types de widgets, classés, avec leur aperçu et une recherche. | Le direct et, avec Frigate, une frise pour revoir les événements et l'enregistrement. |
 
-<img src="docs/images/settings.png" alt="Réglages" width="640" />
+| Téléphone : Maison | Téléphone : Caméras |
+|---|---|
+| <img src="docs/images/phone-home.png" alt="L'onglet Maison sur un téléphone" width="300" /> | <img src="docs/images/phone-cameras.png" alt="L'onglet Caméras sur un téléphone" width="300" /> |
 
-## ✨ Features
+<img src="docs/images/settings.png" alt="Les paramètres, avec leur recherche" width="640" />
 
-- ✅ **Panneaux de tuiles** — façon Echo Show : panneaux titrés côte à côte, une seule disposition qui s'empile sur téléphone
-- ✅ **Glisser-déposer** — les tuiles passent d'un panneau à l'autre, au doigt comme à la souris
-- ✅ **Add/Remove Widgets** — Customize your dashboard
-- ✅ **Real-time Updates** — WebSocket integration with Home Assistant
-- ✅ **Cloud Storage** — Save layout to Home Assistant (per-user)
-- ✅ **No Authentication (Add-on mode)** — Automatic HA session management
-- ✅ **Thèmes** — Sombre ou Clair, bascule jour/nuit automatique, ou un thème repris de Home Assistant
-- ✅ **Storybook Stories** — All components documented
+## ✨ Fonctionnalités
+
+**Tablette**
+
+- Des panneaux de tuiles côte à côte, qui se resserrent ou s'élargissent pour remplir l'écran.
+- Quand tout ne tient pas, l'écran défile en continu ou page par page, au choix de chaque appareil.
+- Écran de veille, plein écran, réglages rapides (ne pas déranger, luminosité, volume).
+- Plan de la maison, en 3D si vous avez un modèle, page Caméras et page Musique.
+
+**Téléphone**
+
+- Une appli à onglets : Maison, Pièces, Plan, Caméras, Musique, et vos propres pages.
+- Une page Maison qui change selon l'heure, le soleil, la présence ou l'état d'une entité.
+- Recherche d'appareils, centre de notifications, écran d'appel quand on sonne.
+
+**Partout**
+
+- États en temps réel ; disposition enregistrée dans Home Assistant et commune à tous les écrans.
+- Thème sombre ou clair, bascule automatique, couleur d'accent, ou un thème repris de Home Assistant.
+- Toasts, notifications et fenêtres envoyés depuis vos automatisations
+  (événements `ha_dashboard_toast`, `ha_dashboard_notification`, `ha_dashboard_modal`,
+  `ha_dashboard_doorbell`). Les champs et des exemples à copier sont dans l'aide du dashboard.
+- Interface en français et en anglais.
 
 ---
 
@@ -76,7 +93,7 @@ sans en-tête ni barre latérale.
 
 | | |
 |---|---|
-| Bundle | Servi sous `/ha_react_dashboard_static/`, injecté dans le frontend. L'entrée fait 1,5 ko : le dashboard lui-même (≈ 250 ko gz) n'est téléchargé qu'à l'ouverture de la carte. |
+| Bundle | Servi sous `/ha_react_dashboard_static/`, injecté dans le frontend. L'entrée fait environ 2 ko : le dashboard lui-même (≈ 700 ko compressés) n'est téléchargé qu'à l'ouverture de la carte. |
 | Tableau de bord | `config/ha_react_dashboard/dashboard.yaml`, une vue en mode panneau contenant `type: custom:ha-react-dashboard-panel`. Modifiable à la main, jamais réécrit. |
 | Plein écran | La carte masque l'en-tête et la barre latérale de HA. Réglable **par appareil** depuis le dashboard : Paramètres → Disposition → Plein écran. `kiosk: false` sur la carte ne change que le défaut. |
 | Persistance | `/api/ha_react_dashboard/*` (config, profils, réglages par appareil, traductions, téléversements) → `.storage/ha_react_dashboard`, avec l'authentification HA. |
@@ -91,7 +108,7 @@ sans en-tête ni barre latérale.
 The dashboard runs **directly inside Home Assistant** with no token required, automatic session management, and persistent storage.
 
 #### Prerequisites
-- Home Assistant OS or Home Assistant Container
+- Home Assistant OS or Supervised (add-ons do not exist on Home Assistant Container)
 - Admin access to add custom repositories
 
 #### Steps
@@ -109,9 +126,12 @@ The dashboard runs **directly inside Home Assistant** with no token required, au
    - Search for **"HA React Dashboard"**
    - Click **Install**
 
-3. **Start & Configure**
-   - Open dashboard on the **Info** tab
-   - Or navigate to: `http://homeassistant.local:8123/local/ha-react-dashboard/`
+3. **Start & Open**
+   - **Info** tab → **Start**, then **Open Web UI**
+   - Turn on **Show in sidebar** to keep it at hand
+
+> The add-on panel is only available to Home Assistant **administrators**. For a
+> dashboard every member of the household can open, use option 1.
 
 **No configuration needed!** The add-on automatically connects to your local HA instance.
 
@@ -122,8 +142,7 @@ The dashboard runs **directly inside Home Assistant** with no token required, au
 Build locally, upload via SSH to your Home Assistant instance.
 
 #### Prerequisites
-- Node.js ≥18.0
-- npm ≥7.0
+- Node.js 22 (the version used by the CI)
 - SSH access to Home Assistant
 
 #### Setup
@@ -178,8 +197,7 @@ npm run build
 ## 🛠️ Local Development
 
 ### Prerequisites
-- Node.js ≥18.0
-- npm ≥7.0
+- Node.js 22 (the version used by the CI)
 
 ### Setup
 
@@ -204,6 +222,11 @@ cp .env.example .env
 | `npm run lint` | ESLint validation |
 | `npm run test` | Run Vitest (watch mode) |
 | `npm run test:run` | Run tests once |
+| `npm run test:e2e:dashboard` | Playwright tests of the dashboard, against a simulated Home Assistant |
+| `npm run test:visual` | Visual regression tests (Docker) |
+| `npm run test:ha` | End-to-end tests inside a real Home Assistant container (Docker) |
+| `npm run new:widget` | Scaffold a widget: component, manifest, types and translations |
+| `npm run check:widgets` | Check that every widget manifest is registered |
 | `npm run storybook` | Open Storybook (localhost:6006) |
 | `npm run sync` | Sync HA entity/service types for TypeScript |
 | `npm run build:panel` | Build the Lovelace card bundle into `custom_components/ha_react_dashboard/www` |
@@ -212,7 +235,7 @@ cp .env.example .env
 
 #### Tests de l'intégration Python
 
-Le harnais embarque **Home Assistant 2026.8.1** et exige **Python 3.14**.
+Le harnais installe la version de Home Assistant fixée dans `requirements-test.txt` et exige **Python 3.14**.
 
 ```bash
 npm run build:panel        # une vue sert ce bundle
@@ -261,6 +284,7 @@ npm run storybook
 - **@hakit/core** — Home Assistant WebSocket integration
 - **Framer Motion** — Smooth animations
 - **Vitest** — Unit tests
+- **Playwright** — End-to-end and visual tests
 - **Storybook 10** — Component documentation
 - **ESLint + Prettier** — Code quality
 
@@ -272,27 +296,28 @@ npm run storybook
 ha-dashboard/
 ├── src/
 │   ├── components/
-│   │   ├── cards/          # Widget card components
-│   │   ├── layout/         # Grid, panels, dashboard layout
-│   │   ├── panels/         # Panel views (Lights, Climate, etc)
-│   │   └── ui/             # Reusable UI components
-│   ├── context/            # React context (Layout, Toast)
-│   ├── hooks/              # Custom hooks
-│   ├── lib/                # Utilities and helpers
-│   ├── App.tsx             # Root component
-│   ├── Dashboard.tsx       # Main dashboard
-│   └── main.tsx            # Entry point
-├── .storybook/             # Storybook configuration
-├── scripts/
-│   ├── deploy.ts           # SSH deploy script
-│   └── sync-types.ts       # HA type sync script
-├── hacs.json               # HACS add-on metadata
-├── addon.json              # Home Assistant add-on manifest
-├── Dockerfile              # Multi-arch add-on image
-├── vite.config.ts
-├── tsconfig.json
-└── package.json
+│   │   ├── cards/          # One folder per widget: component + widget.ts manifest
+│   │   ├── layout/         # Tile grid, editing, widget gallery, settings
+│   │   ├── shell/          # Top bar, page rail, launcher (tablet)
+│   │   ├── phone/          # Tabbed phone app
+│   │   ├── camera/         # Player, timeline and events, shared by phone and tablet
+│   │   ├── wallpanel/      # Screensaver and quick settings
+│   │   └── ds/             # Design system components
+│   ├── widgets/            # Registry derived from the manifests
+│   ├── context/            # Layout, theme, settings
+│   ├── i18n/               # French and English strings
+│   ├── ha-card.ts          # Lovelace card entry point
+│   └── main.tsx            # Standalone entry point
+├── custom_components/ha_react_dashboard/   # Home Assistant integration (HACS)
+├── server/                 # Express server used by the add-on and in development
+├── ha-react-dashboard/     # Add-on manifest
+├── tests/                  # Playwright (dashboard/) and pytest (python/)
+├── docs/                   # Guides and screenshots
+└── scripts/                # Release, deploy, widget generator, test runners
 ```
+
+See [`docs/GRID_SYSTEM_GUIDE.md`](docs/GRID_SYSTEM_GUIDE.md) for the tile grid and
+[`CLAUDE.md`](CLAUDE.md) for the conventions: widgets, translations, themes, events.
 
 ---
 
@@ -300,25 +325,23 @@ ha-dashboard/
 
 ### Environment Variables
 
+For development and manual deployment only: the HACS integration and the add-on need none.
+
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `VITE_HA_URL` | Yes | Home Assistant instance URL |
-| `VITE_HA_TOKEN` | No* | Long-lived access token (*not needed in add-on mode) |
-| `VITE_FOLDER_NAME` | Yes | Deployment folder name |
-| `VITE_NO_AUTH` | Optional | Set to `true` for add-on mode (auto-managed) |
+| `VITE_HA_TOKEN` | Yes | Long-lived access token |
+| `VITE_FOLDER_NAME` | Yes | Deployment folder name (options 3 and 4) |
 
 ### Supported Entity Types
 
-Widgets are available for:
-- **Lights** — Toggle, brightness, color
-- **Climate** — Temperature, mode, fan speed
-- **Thermostats** — Current/target temperature
-- **Covers** — Shutters, blinds, garage doors
-- **Cameras** — Live stream, snapshots
-- **Sensors** — Temperature, humidity, energy
-- **Weather** — Current conditions, forecast
-- **Media Players** — Play/pause, volume
-- And many more via custom widget creation
+- **Lights, covers, locks, fans, vacuums, alarm panels** — State and controls
+- **Climate** — Thermostats and pellet stoves
+- **Cameras** — Live stream and snapshots; events and recordings with Frigate
+- **Media players** — Playback and volume; library and queue with Music Assistant
+- **Weather, sensors, batteries, energy, electricity tariff (Tempo)** — Values and charts
+- **People, calendars, to-do lists, automations** — Presence, agenda, on/off
+- Anything else through the template and button widgets
 
 ---
 
@@ -345,7 +368,8 @@ npm run prettier:check    # Check formatting
 ```
 
 ### CI/CD
-- **GitHub Actions** runs tests, lint, type-check on every commit
+- **GitHub Actions** runs unit tests, lint and type-check on every pull request
+- The same workflow also runs the Playwright, visual, integration (pytest) and real Home Assistant tests
 - Add-on release builds multi-arch Docker images (amd64, aarch64)
 
 ---
@@ -380,7 +404,7 @@ npm run prettier:check    # Check formatting
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make changes + test: `npm run test`
+3. Make changes + test: `npm run test:run && npm run test:e2e:dashboard`
 4. Check quality: `npm run lint && npm run type-check`
 5. Commit: `git commit -m "feat: add my feature"`
 6. Push: `git push origin feature/my-feature`
@@ -391,16 +415,17 @@ npm run prettier:check    # Check formatting
 Semantic versioning (SemVer) with automated Docker builds:
 
 ```bash
-# Create a new release
-git tag v1.0.0
-git push origin v1.0.0
-
-# GitHub Actions automatically:
-# 1. Runs tests & lint
-# 2. Builds multi-arch Docker images
-# 3. Publishes to ghcr.io
-# 4. Creates GitHub Release
+npm run create-tag              # patch: 4.4.0 → 4.4.1
+npm run create-tag -- --minor   # 4.4.0 → 4.5.0
+npm run create-tag -- --major   # 4.4.0 → 5.0.0
 ```
+
+The script updates the version, commits, tags and pushes from an up-to-date `main`.
+GitHub Actions then runs the checks, builds the Docker images for ghcr.io, zips the
+integration for HACS and publishes the GitHub release. The **Create Release Tag**
+workflow does the same from the Actions tab, without a local clone.
+
+Never create the tag by hand: the version in the manifests would not follow.
 
 ---
 
@@ -413,7 +438,6 @@ MIT License — See [LICENSE](LICENSE) for details
 ## 🙋 Support
 
 - **GitHub Issues**: [Report bugs & request features](https://github.com/thomasv04/ha-react-dashboard/issues)
-- **GitHub Discussions**: [Ask questions & share ideas](https://github.com/thomasv04/ha-react-dashboard/discussions)
 
 ---
 
