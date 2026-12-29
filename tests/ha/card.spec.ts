@@ -4,8 +4,8 @@
  *
  * Run with: npm run test:ha
  */
-import { test, expect, type Page } from '@playwright/test';
-import { accessToken, ALARM, CONFIG_API, DASHBOARD, LIGHT, SEED } from './seed';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { accessToken, ALARM, CONFIG_API, DASHBOARD, enterEdit, LIGHT, SEED } from './seed';
 
 const headers = () => ({ Authorization: `Bearer ${accessToken()}` });
 
@@ -85,12 +85,11 @@ test('une alarme déclenchée se désarme au pavé de la card', async ({ page, r
 });
 
 test('une tuile déplacée en édition est enregistrée dans l’intégration', async ({ page, request }) => {
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
-  await expect(page.getByRole('button', { name: 'Abandonner les modifications' })).toBeVisible();
+  await enterEdit(page);
 
   const a = (await tiles(page).nth(0).boundingBox())!;
   const b = (await tiles(page).nth(1).boundingBox())!;
-  await page.mouse.move(a.x + a.width * 0.1, a.y + a.height / 2);
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width * 0.75, b.y + b.height / 2, { steps: 10 });
   await page.waitForTimeout(100);
@@ -98,7 +97,7 @@ test('une tuile déplacée en édition est enregistrée dans l’intégration', 
 
   const [first, second, ...rest] = seedOrder;
   await expect.poll(() => order(page)).toEqual([second, first, ...rest]);
-  await page.getByRole('button', { name: 'Enregistrer et terminer' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
 
   const saved = async () => {
     const config = await (await request.get(CONFIG_API, { headers: headers() })).json();
@@ -108,6 +107,64 @@ test('une tuile déplacée en édition est enregistrée dans l’intégration', 
 
   await page.reload();
   await expect.poll(() => order(page), { timeout: 30_000 }).toEqual([second, first, ...rest]);
+});
+
+test('les écrans ouverts par-dessus couvrent la page, avec leurs styles', async ({ page, request }) => {
+  const config = structuredClone(SEED) as { pages: object[]; layouts: Record<string, object> };
+  config.pages.push({ id: 'cams', label: 'Caméras', icon: 'Cctv', type: 'cameras', order: 1 });
+  config.layouts.cams = { panels: [] };
+  expect((await request.put(CONFIG_API, { headers: headers(), data: config })).ok()).toBeTruthy();
+  await page.reload();
+  await expect(tiles(page)).toHaveCount(seedOrder.length, { timeout: 30_000 });
+  const { width, height } = page.viewportSize()!;
+  const covers = async (screen: Locator) => {
+    await expect(screen).toBeVisible();
+    await expect.poll(() => screen.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+  };
+
+  // Le menu d'un widget, puis ses tailles.
+  const box = (await tiles(page).nth(0).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 24);
+  await page.mouse.down();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.mouse.up();
+  await page.getByRole('menuitem', { name: 'Redimensionner' }).click();
+  const sizes = page.getByRole('dialog', { name: 'Choisissez une nouvelle taille pour ce widget' });
+  await expect(sizes).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/ha-tailles.png' });
+  await page.keyboard.press('Escape');
+  await expect(sizes).toHaveCount(0);
+
+  await enterEdit(page);
+  await page.getByRole('button', { name: 'Ajouter un widget' }).click();
+  const gallery = page.getByRole('dialog', { name: 'Galerie de widgets' });
+  await covers(gallery);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/ha-galerie.png' });
+  await gallery.getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await expect(page.getByRole('button', { name: 'Terminé' })).toHaveCount(0);
+
+  await page.getByTitle('Réglages rapides').click();
+  await expect(page.getByRole('dialog', { name: 'Réglages rapides' }).getByRole('slider', { name: 'Luminosité' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/ha-reglages-rapides.png' });
+  await page.keyboard.press('Escape');
+
+  await page
+    .getByRole('button', { name: /^Notifications/ })
+    .last()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/ha-notifications.png' });
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('navigation', { name: 'Pages', exact: true }).getByRole('button', { name: 'Caméras' }).click();
+  await covers(page.locator('ha-react-dashboard-panel .ds-dark'));
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/ha-cameras.png' });
 });
 
 test('une configuration changée ailleurs s’affiche au rechargement', async ({ page, request }) => {

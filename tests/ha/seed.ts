@@ -1,6 +1,6 @@
 /** Données partagées par l'amorçage et les tests dans HA. */
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export const AUTH_FILE = 'test-results/ha-auth.json';
 export const DASHBOARD = '/react-dashboard';
@@ -68,4 +68,12 @@ export async function freshInstall(page: Page) {
     const response = await route.fetch();
     await route.fulfill({ response, json: { message: 'No config yet', layout: [] } });
   });
+}
+
+/** Ouvre l'édition par le lanceur, et attend que celui-ci soit refermé. */
+export async function enterEdit(page: Page) {
+  await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
+  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Toutes les apps' })).toHaveCount(0);
 }

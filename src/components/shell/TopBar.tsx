@@ -101,8 +101,8 @@ export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boole
   const now = useNow();
   const { isEditMode } = useEditMode();
   const { temperature, Icon: WeatherIcon } = useWeatherNow();
-  // En modification, la barre d'outils passe par-dessus : sous 1024 px, la météo et l'heure lui laissent la place.
-  const behindEditBar = isEditMode && 'max-lg:hidden';
+  // En modification, la barre d'outils passe par-dessus : sous 1280 px, la météo et l'heure lui laissent la place.
+  const behindEditBar = isEditMode && 'max-xl:hidden';
 
   const [quick, setQuick] = useState(false);
   const closeQuick = useCallback(() => setQuick(false), []);

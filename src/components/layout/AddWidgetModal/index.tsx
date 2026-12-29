@@ -31,7 +31,9 @@ function useSampleEntities(): ReadonlySet<string> {
     return new Set(Object.keys(MOCK_ENTITIES).filter(id => !(id in real)));
   });
   useEffect(() => {
-    const samples = Object.fromEntries([...added].map(id => [id, (MOCK_ENTITIES as Entities)[id]]));
+    // Une vraie entité est toujours datée : sans date, @hakit écrit une erreur par vignette.
+    const now = new Date().toISOString();
+    const samples = Object.fromEntries([...added].map(id => [id, { last_changed: now, last_updated: now, ...MOCK_ENTITIES[id] }]));
     useHass.setState(s => ({ entities: { ...samples, ...(s.entities as Entities) } as never }));
     return () =>
       useHass.setState(s => ({

@@ -6,7 +6,7 @@
  * Entités de l'intégration `demo` : aucune donnée d'une vraie maison.
  */
 import { test, expect } from '@playwright/test';
-import { accessToken, CONFIG_API, DASHBOARD, freshInstall, SEED } from './seed';
+import { accessToken, CONFIG_API, DASHBOARD, enterEdit, freshInstall, SEED } from './seed';
 
 const OUT = 'test-results/ha-screenshots';
 
@@ -22,10 +22,12 @@ for (const theme of ['dark', 'light'] as const) {
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/1-accueil-${theme}.png` });
 
-    await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
+    await enterEdit(page);
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/2-edition-${theme}.png` });
-    await page.getByRole('button', { name: 'Abandonner les modifications' }).click();
+    await page.getByRole('button', { name: 'Terminé' }).click();
+    // L'enregistrement fini, le calque de chaque tuile s'efface : jusque-là, il prend le clic.
+    await expect(page.locator('[data-tile-overlay]')).toHaveCount(0);
 
     await page.locator('ha-react-dashboard-panel [data-widget-id="thermostat-hvac"]').click();
     await expect(page.getByTestId('more-info-modal')).toBeVisible();
