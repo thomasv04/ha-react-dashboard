@@ -191,6 +191,12 @@ export const PRESETS: Record<Exclude<SoundPreset, 'none'>, Note[]> = {
 
 let ctx: AudioContext | null = null;
 
+/** Volume de tous les sons, de 0 à 1 (réglages rapides). */
+let volume = 1;
+export const setSoundVolume = (v: number) => {
+  volume = v;
+};
+
 function getContext(): AudioContext {
   if (!ctx || ctx.state === 'closed') {
     ctx = new AudioContext();
@@ -204,7 +210,7 @@ export function playSound(sound: SoundPreset | string): void {
     if (typeof sound === 'string' && !isPreset(sound)) {
       // External URL — use HTMLAudioElement
       const audio = new Audio(sound);
-      audio.volume = 0.5;
+      audio.volume = 0.5 * volume;
       audio.play().catch(() => {
         /* ignore autoplay policy */
       });
@@ -246,7 +252,7 @@ function scheduleNotes(ac: AudioContext, notes: Note[]): void {
     osc.frequency.setValueAtTime(freq, now + start);
 
     gainNode.gain.setValueAtTime(0, now + start);
-    gainNode.gain.linearRampToValueAtTime(gain, now + start + 0.01);
+    gainNode.gain.linearRampToValueAtTime(gain * volume, now + start + 0.01);
     gainNode.gain.exponentialRampToValueAtTime(0.001, now + start + duration);
 
     osc.connect(gainNode);

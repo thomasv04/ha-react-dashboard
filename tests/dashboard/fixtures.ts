@@ -123,3 +123,24 @@ export async function moveIntoShadowRoot(page: Page) {
   });
 }
 export type { APIRequestContext, Page } from '@playwright/test';
+
+/** Ouvre l'édition par le lanceur : les widgets, là où ils sont. */
+export async function enterEdit(page: Page) {
+  await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
+  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
+  // Le lanceur se referme en 0,35 s et couvre l'écran jusque-là.
+  await expect(page.getByRole('dialog', { name: 'Toutes les apps' })).toHaveCount(0);
+}
+
+/** Une action du menu « … » de la barre d'édition. */
+export async function editMenu(page: Page, name: string) {
+  await page.getByRole('button', { name: "Plus d'actions" }).click();
+  await page.getByRole('menuitem', { name }).click();
+}
+
+/** L'édition des pages et des panneaux : le rail et la carte. */
+export async function openOrganizer(page: Page) {
+  await enterEdit(page);
+  await editMenu(page, 'Organiser pages et panneaux');
+}

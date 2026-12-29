@@ -1,10 +1,7 @@
-import { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import { Plus, Rocket } from 'lucide-react';
-import { useEditMode } from '@/context/DashboardLayoutContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useIsPhone } from '@/hooks/useIsMobile';
-import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
+import { requestEdit } from '@/lib/panel-grid';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '@/components/layout/ThemeControlsModal/controls';
 import { START_ONBOARDING_EVENT } from '@/components/onboarding/Onboarding';
 import { useI18n } from '@/i18n';
@@ -26,13 +23,6 @@ export function DashboardEmptyState() {
   // Pas d'édition sur un téléphone : on y dit où remplir la page, sans bouton qui ouvrirait l'éditeur.
   const phone = useIsPhone();
   const isAdmin = useIsAdmin() && !phone;
-  const { setEditMode } = useEditMode();
-  const [showAddModal, setShowAddModal] = useState(false);
-
-  const addWidget = () => {
-    setEditMode(true);
-    setShowAddModal(true);
-  };
 
   return (
     <>
@@ -61,7 +51,7 @@ export function DashboardEmptyState() {
 
         {isAdmin && (
           <div className='flex flex-wrap justify-center gap-3'>
-            <button onClick={addWidget} className={BUTTON_PRIMARY}>
+            <button onClick={() => requestEdit('add')} className={BUTTON_PRIMARY}>
               <Plus size={20} /> {t('dashboard.addWidget')}
             </button>
             <button onClick={() => window.dispatchEvent(new Event(START_ONBOARDING_EVENT))} className={BUTTON_SECONDARY}>
@@ -70,8 +60,6 @@ export function DashboardEmptyState() {
           </div>
         )}
       </div>
-
-      <AnimatePresence>{showAddModal && <AddWidgetModal onClose={() => setShowAddModal(false)} />}</AnimatePresence>
     </>
   );
 }

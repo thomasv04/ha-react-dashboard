@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { useDrag } from '@use-gesture/react';
-import { Copy, Lock, MoveDiagonal, Settings, Trash2 } from 'lucide-react';
-import { useDashboardLayout, useSizePresets, type GridWidget } from '@/context/DashboardLayoutContext';
-import { useWidgetConfig } from '@/context/WidgetConfigContext';
-import { WIDGET_DISPOSITIONS } from '@/widgets';
+import { Lock, MoveDiagonal, Settings, X } from 'lucide-react';
+import type { GridWidget } from '@/context/DashboardLayoutContext';
 import { useI18n } from '@/i18n';
+import { tileSizes } from '@/lib/tile-sizes';
 import { cn } from '@/lib/utils';
 
 interface GridItemOverlayProps {
@@ -12,9 +10,11 @@ interface GridItemOverlayProps {
   widget: GridWidget;
   /** Appui sur le fond du calque : la tuile se déplace. */
   onDragStart: (widgetId: string, start: { clientX: number; clientY: number }) => void;
-  onResizeStart: (widgetId: string, clientX: number, clientY: number) => void;
   onMoveKey: (widgetId: string, step: -1 | 1) => void;
   onResizeKey: (widgetId: string, dw: number, dh: number) => void;
+  onConfigure: () => void;
+  onSize: () => void;
+  onRemove: () => void;
 }
 
 /** Les touches qui agissent sur l'élément qui a le focus clavier. Son bouton porte `group`. */
@@ -40,7 +40,7 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-const ROUND = 'touch-target flex size-10 items-center justify-center rounded-full';
+const ROUND = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)]';
 
 /** Appui prolongé, en ms, avant qu'une tuile se laisse saisir au doigt. */
 const TOUCH_HOLD = 220;
@@ -48,18 +48,23 @@ const TOUCH_HOLD = 220;
 const TOUCH_SLOP = 8;
 
 /**
- * Calque d'édition d'une tuile. Son fond se saisit pour la déplacer ; ses
- * boutons — qui gardent leur geste pour eux — la configurent, la dupliquent, la
- * suppriment, et son coin la redimensionne.
+ * Calque d'édition d'une tuile, comme sur l'Echo Show : la card assombrie reste en
+ * place sous un contour plein, ⚙ en haut à gauche, ✕ en haut à droite, la taille en
+ * bas à gauche, et la poignée au centre. Le fond se saisit pour la déplacer ; les
+ * boutons gardent leur geste pour eux.
  */
-export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onMoveKey, onResizeKey }: GridItemOverlayProps) {
+export function GridItemOverlay({
+  label,
+  widget,
+  onDragStart,
+  onMoveKey,
+  onResizeKey,
+  onConfigure,
+  onSize,
+  onRemove,
+}: GridItemOverlayProps) {
   const id = widget.id;
   const { t } = useI18n();
-  const { removeWidget, duplicateWidget } = useDashboardLayout();
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const { cycleSize, getCurrentPresetName } = useSizePresets();
-  const { setEditingWidgetId } = useWidgetConfig();
-  const hasDispositions = !!WIDGET_DISPOSITIONS[widget.type]?.length;
   const keep = (e: React.PointerEvent) => e.stopPropagation();
 
   /**
@@ -77,34 +82,32 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onM
     pointer: { keys: false },
   });
 
+  // Une seule rangée (80 px) : deux lignes de boutons de 40 px n'y tiennent pas. Tout passe alors sur une ligne.
+  const squat = widget.h === 1;
+
+  const configure = (
+    <button
+      type='button'
+      onPointerDown={keep}
+      onClick={onConfigure}
+      className={cn(ROUND, !squat && 'absolute left-2 top-2')}
+      title={t('layout.configureWidget')}
+      aria-label={t('layout.configureWidget')}
+    >
+      <Settings size={18} />
+    </button>
+  );
+
   if (widget.static) {
     return (
-      <div className='absolute right-2 top-2 z-10 flex items-center gap-3'>
-        <button
-          onClick={() => setEditingWidgetId(id)}
-          className={cn(ROUND, 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]')}
-          title={t('layout.configureWidget')}
-          aria-label={t('layout.configureWidget')}
-        >
-          <Settings size={16} />
-        </button>
-        <span className={cn(ROUND, 'bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]')} title={label}>
-          <Lock size={14} />
+      <div className='absolute inset-0 z-10 flex items-center p-2'>
+        {configure}
+        <span className={cn(ROUND, 'absolute right-2 top-2')} title={label}>
+          <Lock size={16} />
         </span>
       </div>
     );
   }
-
-  // `touch-pan-y` : le navigateur tranche entre défilement et glisser-déposer au
-  // premier mouvement du doigt, avant que notre appui prolongé n'ait pu parler.
-  // Un geste horizontal sur une tuile ne doit donc pas faire glisser le plateau
-  // (il le fait en lecture) : il appartient au déplacement de la tuile.
-  // Une seule rangée (80 px) : deux lignes de boutons de 40 px n'y tiennent pas,
-  // celle du bas débordait de la case. Tout passe alors sur une ligne — les deux
-  // rangées du calque se fondent dans la sienne (`contents`).
-  const squat = widget.h === 1;
-  // Deux colonnes : les boutons prennent toute la ligne, le nom passe dessous.
-  const narrow = widget.w < 3;
 
   /** Une flèche agit d'un pas, sans faire défiler le panneau. */
   const onArrow = (act: (dw: number, dh: number) => void) => (e: React.KeyboardEvent) => {
@@ -114,13 +117,32 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onM
     act(...step);
   };
 
+  const size = tileSizes(widget).find(s => s.w === widget.w && s.h === widget.h)!;
+  const sizeText = size.name === 'custom' ? `${size.w}×${size.h}` : t(`layout.sizes.${size.name}`);
+  const bars = (
+    <svg
+      width='32'
+      height='14'
+      viewBox='0 0 32 14'
+      aria-hidden='true'
+      className={cn('pointer-events-none', squat ? 'mx-auto min-w-0' : 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2')}
+    >
+      <path d='M0 2h32M0 12h32' stroke='currentColor' strokeWidth='4' />
+    </svg>
+  );
+
+  // `touch-pan-y` : le navigateur tranche entre défilement et glisser-déposer au
+  // premier mouvement du doigt, avant que notre appui prolongé n'ait pu parler.
+  // Un geste horizontal sur une tuile ne doit donc pas faire glisser le plateau
+  // (il le fait en lecture) : il appartient au déplacement de la tuile.
   return (
     <div
       {...bind()}
-      title={t('layout.panel.moveTile')}
+      data-tile-overlay
+      title={`${t('layout.panel.moveTile')} : ${label}`}
       className={cn(
-        'absolute inset-0 z-10 flex cursor-grab touch-pan-y select-none rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-surface-3)_94%,transparent)] text-[var(--ds-ink)] outline-2 outline-dashed outline-[var(--ds-ink-muted)] active:cursor-grabbing',
-        squat ? 'flex-row items-center gap-3 p-2' : 'flex-col'
+        'absolute inset-0 z-10 flex cursor-grab touch-pan-y select-none rounded-[var(--ds-radius-lg)] bg-[color-mix(in_srgb,var(--ds-ground)_50%,transparent)] text-[var(--ds-ink)] outline-3 outline-solid outline-[var(--ds-ink)] active:cursor-grabbing',
+        squat && 'items-center gap-2 p-2'
       )}
     >
       {/* Le fond du calque se saisit à la souris ; au clavier, c'est ce bouton, sous les autres. */}
@@ -131,113 +153,40 @@ export function GridItemOverlay({ label, widget, onDragStart, onResizeStart, onM
         aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
         onKeyDown={onArrow((dw, dh) => onMoveKey(id, dw + dh < 0 ? -1 : 1))}
         className='group pointer-events-none absolute inset-0'
-        style={{ borderRadius: 'var(--ds-radius-lg)', outlineOffset: -2 }}
+        style={{ borderRadius: 'var(--ds-radius-lg)', outlineOffset: -6 }}
       >
-        <KeyHint keys='← →' className={squat ? 'left-2 top-1/2 -translate-y-1/2' : 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2'} />
+        <KeyHint
+          keys='← →'
+          className={squat ? 'left-2 top-1/2 -translate-y-1/2' : 'left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2'}
+        />
       </button>
-      <div className={squat ? 'contents' : cn('flex justify-between gap-2 p-2', narrow ? 'flex-col-reverse items-end' : 'items-start')}>
-        <span
-          className={cn(
-            'line-clamp-2 min-w-0 pl-1 font-semibold',
-            squat ? 'flex-1 text-xs' : 'text-sm',
-            !squat && (narrow ? 'w-full' : 'pt-2')
-          )}
-        >
-          {label}
-        </span>
-        <div className='flex shrink-0 items-center gap-3' onPointerDown={keep}>
-          <button
-            onClick={() => setEditingWidgetId(id)}
-            className={cn(ROUND, 'bg-[var(--ds-accent)] text-[var(--ds-accent-ink)]')}
-            title={t('layout.configureWidget')}
-            aria-label={t('layout.configureWidget')}
-          >
-            <Settings size={16} />
-          </button>
-          {/* Dupliquer — reprend aussi la configuration. Refaire à la main un
-              thermostat ou un graphe finement réglé était le geste le plus
-              fastidieux du mode édition. */}
-          <button
-            onClick={() => duplicateWidget(id)}
-            // Sur une ligne étroite, chaque bouton mange la place où l'on saisit la tuile.
-            className={cn(ROUND, 'bg-[var(--ds-surface-1)]', squat && narrow && 'hidden')}
-            title={t('layout.duplicateWidget')}
-            aria-label={t('layout.duplicateWidget')}
-          >
-            <Copy size={16} />
-          </button>
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className={cn(ROUND, 'bg-[var(--ds-alert-fill)] text-white')}
-            title={t('layout.removeWidget')}
-            aria-label={t('layout.removeWidget')}
-          >
-            <Trash2 size={16} />
-          </button>
-        </div>
-      </div>
-
-      {confirmingDelete && (
-        // Recouvre toute la tuile : sur une tuile d'une rangée, une boîte posée dans
-        // le flux débordait sous le calque des voisines, qui interceptaient les appuis.
-        <div
-          className='absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-[var(--ds-radius-lg)] bg-[var(--ds-surface-1)] p-2 text-[var(--ds-ink)]'
-          onPointerDown={keep}
-        >
-          <span className='text-center text-sm font-semibold'>{t('layout.removeWidgetConfirm')}</span>
-          <div className='flex gap-2'>
-            <button
-              onClick={() => setConfirmingDelete(false)}
-              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] px-4 text-sm font-semibold'
-            >
-              {t('layout.removeWidgetCancel')}
-            </button>
-            <button
-              onClick={() => removeWidget(id)}
-              className='h-11 rounded-[var(--ds-radius-pill)] bg-[var(--ds-alert-fill)] px-4 text-sm font-semibold text-white'
-            >
-              {t('layout.removeWidgetConfirmBtn')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className={squat ? 'contents' : 'mt-auto flex items-end justify-between gap-2 p-2'}>
-        {/* Une disposition se choisit dans la fiche ; sinon, les trois tailles prédéfinies tournent.
-            Sur une ligne, sous quatre colonnes, la place manque : reste la poignée. */}
-        <button
-          onPointerDown={keep}
-          onClick={() => (hasDispositions ? setEditingWidgetId(id) : cycleSize(id))}
-          className={cn(
-            'touch-target flex h-9 shrink-0 items-center gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] px-3 text-sm font-semibold',
-            squat && widget.w < 4 && 'hidden'
-          )}
-          title={hasDispositions ? t('layout.layout') : t('layout.changeSize')}
-        >
-          <MoveDiagonal size={14} />
-          {hasDispositions ? `${widget.w}×${widget.h}` : (getCurrentPresetName(id) ?? t('layout.sizeNormal'))}
-        </button>
-        <button
-          type='button'
-          aria-label={t('layout.panel.resize')}
-          aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
-          title={t('layout.panel.resize')}
-          className={cn(ROUND, 'group cursor-se-resize touch-none bg-[var(--ds-surface-1)]')}
-          onPointerDown={e => {
-            e.stopPropagation();
-            e.preventDefault();
-            onResizeStart(id, e.clientX, e.clientY);
-          }}
-          onKeyDown={onArrow((dw, dh) => onResizeKey(id, dw, dh))}
-        >
-          <svg width='12' height='12' viewBox='0 0 10 10' aria-hidden='true'>
-            <line x1='9' y1='1' x2='1' y2='9' stroke='currentColor' strokeWidth='1.5' />
-            <line x1='9' y1='4' x2='4' y2='9' stroke='currentColor' strokeWidth='1.5' />
-            <line x1='9' y1='7' x2='7' y2='9' stroke='currentColor' strokeWidth='1.5' />
-          </svg>
-          <KeyHint keys='← → ↑ ↓' className='bottom-0 right-full mr-2' />
-        </button>
-      </div>
+      {configure}
+      <button
+        type='button'
+        onPointerDown={keep}
+        onClick={onSize}
+        onKeyDown={onArrow((dw, dh) => onResizeKey(id, dw, dh))}
+        aria-haspopup='dialog'
+        aria-keyshortcuts='ArrowLeft ArrowRight ArrowUp ArrowDown'
+        aria-label={`${t('layout.changeSize')} : ${sizeText}`}
+        title={t('layout.changeSize')}
+        // Une seule case : la place de deux boutons, régler et retirer. La taille reste dans les réglages.
+        className={cn(ROUND, 'group', squat ? widget.w === 1 && 'hidden' : 'absolute bottom-2 left-2')}
+      >
+        <MoveDiagonal size={18} />
+        <KeyHint keys='← → ↑ ↓' className='bottom-0 left-full z-10 ml-2' />
+      </button>
+      {bars}
+      <button
+        type='button'
+        onPointerDown={keep}
+        onClick={onRemove}
+        className={cn(ROUND, !squat && 'absolute right-2 top-2')}
+        title={t('layout.removeWidget')}
+        aria-label={t('layout.removeWidget')}
+      >
+        <X size={20} strokeWidth={2.5} />
+      </button>
     </div>
   );
 }

@@ -83,6 +83,19 @@ describe('DashboardLayoutProvider', () => {
     step(result, c => c.removeWidget(a));
     expect(ids(result)).toEqual([b]);
   });
+
+  it('removeWidget rend de quoi remettre la tuile à sa place, une seule fois, sans toucher au reste', () => {
+    const result = setup();
+    const a = step(result, c => c.addWidgetByType('sensor'));
+    const b = step(result, c => c.addWidgetByType('light'));
+    let restore = () => {};
+    step(result, c => (restore = c.removeWidget(a)));
+    const d = step(result, c => c.addWidgetByType('cover'));
+    step(result, () => restore());
+    expect(ids(result)).toEqual([a, b, d]);
+    step(result, () => restore());
+    expect(ids(result)).toEqual([a, b, d]);
+  });
 });
 
 describe('duplicateWidget', () => {

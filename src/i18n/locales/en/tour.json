@@ -13,11 +13,11 @@
     },
     "edit": {
       "title": "Edit mode",
-      "body": "The top pencil opens the map of panels: create, move and set them up. A panel's pencil arranges its tiles. Nothing moves while they are off."
+      "body": "Press an empty spot for one second, or choose “Edit dashboard” in the launcher. A long press on a widget opens its menu."
     },
     "add": {
       "title": "Add a widget",
-      "body": "Open the catalog and pick a card — light, camera, sensor, thermostat… — then the entity it controls."
+      "body": "The gallery opens full screen: one tap adds the widget. If it controls a device, it asks which one."
     },
     "addPage": {
       "title": "A new page",
@@ -25,7 +25,7 @@
     },
     "save": {
       "title": "Done",
-      "body": "“Done” saves and leaves edit mode. The cross discards your changes; Ctrl+Z undoes one step at a time."
+      "body": "“Done” saves and leaves edit mode. “…” undoes, redoes, arranges pages and panels, or discards your changes."
     },
     "settings": {
       "title": "The launcher",
@@ -33,11 +33,11 @@
     },
     "widgetsAdd": {
       "title": "The catalog",
-      "body": "Widgets are grouped by category. Pick one, then the Home Assistant entity it should control. A panel's “+” drops it right there."
+      "body": "Widgets are grouped by category. One tap adds one to the page on screen, a second tap adds another."
     },
     "widgetsResize": {
       "title": "Arranging tiles",
-      "body": "In edit mode, drag a tile from one panel to another — finger or mouse — and resize it from its corner. One layout for every screen: on a phone, panels stack."
+      "body": "In edit mode, hold a widget to move it; at the edge of the screen it goes to the next page. The bottom-left button picks its size, the cross removes it."
     },
     "widgetsSave": {
       "title": "Keep your work",
@@ -85,7 +85,7 @@
     },
     "panelButtons": {
       "title": "Panels",
-      "body": "Each page arranges its tiles in panels. On the map, ⚙ sets up a panel — title, width, place below the previous one — and the handle moves it; ✎ edits only its tiles."
+      "body": "Each screen arranges its widgets in panels; a swipe goes to the next one. “Organize pages and panels”, in the “…” menu of edit mode, creates, sets up and moves them."
     }
   }
 }

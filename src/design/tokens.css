@@ -1,6 +1,8 @@
 /* Généré par scripts/build-tokens.ts depuis src/design/tokens.json — ne pas modifier à la main. */
 
-:root {
+/* `.ds-dark` : un écran toujours sombre, l'image d'une caméra, quel que soit le thème. */
+:root,
+.ds-dark {
   --ds-ground: #07090c;
   --ds-surface-1: #151a21;
   --ds-surface-2: #222833;

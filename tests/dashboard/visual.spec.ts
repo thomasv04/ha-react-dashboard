@@ -10,7 +10,7 @@
  *   npm run test:visual           compare aux références
  *   npm run test:visual:update    régénère les références, à relire avant commit
  */
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page, enterEdit } from './fixtures';
 
 test.skip(!process.env.VISUAL, 'Dans le conteneur Playwright seulement : `npm run test:visual`');
 
@@ -99,7 +99,7 @@ test('lanceur', async ({ page }) => {
 
 test('mode édition', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+  await enterEdit(page);
   await page.waitForTimeout(600);
   await expect(page).toHaveScreenshot('mode-edition.png', { mask: cameraFeed(page) });
 });

@@ -13,6 +13,7 @@ const TOUR_DONE_KEY = 'ha-dashboard-tour-done';
 /** Ce qu'une étape peut demander à l'application avant de pointer son ancre. */
 interface TourContext {
   setEditMode: (v: boolean) => void;
+  setOrganizing: (v: boolean) => void;
   /** Ouvre une page Plan — celle qui a une maquette d'abord —, si l'on n'y est pas. */
   openPlan: () => void;
 }
@@ -33,6 +34,11 @@ interface TourStep {
 }
 
 const enterEdit = (ctx: TourContext) => ctx.setEditMode(true);
+/** Le rail, et son bouton d'ajout de page, ne reviennent qu'en rangeant pages et panneaux. */
+const organize = (ctx: TourContext) => {
+  ctx.setEditMode(true);
+  ctx.setOrganizing(true);
+};
 const leaveEdit = (ctx: TourContext) => ctx.setEditMode(false);
 const viewPlan = (ctx: TourContext) => {
   ctx.openPlan();
@@ -43,10 +49,10 @@ export const TOURS: Record<string, TourStep[]> = {
   basics: [
     { anchor: '[data-tour="pages"]', key: 'pages' },
     { anchor: '[data-tour="settings"]', key: 'settings' },
-    { anchor: '[data-tour="edit"]', key: 'edit', adminOnly: true },
+    { anchor: '[data-tour="settings"]', key: 'edit', adminOnly: true },
     { anchor: '[data-panel-id]', key: 'panelButtons', adminOnly: true },
     { anchor: '[data-tour="add"]', key: 'add', setup: enterEdit, adminOnly: true },
-    { anchor: '[data-tour="add-page"]', key: 'addPage', adminOnly: true },
+    { anchor: '[data-tour="add-page"]', key: 'addPage', setup: organize, adminOnly: true },
     { anchor: '[data-tour="save"]', key: 'save', adminOnly: true },
   ],
   widgets: [
@@ -129,7 +135,7 @@ function cardPosition(box: Box): { top: number; left: number } {
 /** `root` : la racine où vit le dashboard — le document, ou la shadow root en mode carte. */
 export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: ParentNode; onClose: () => void }) {
   const { t } = useI18n();
-  const { isEditMode, setEditMode } = useEditMode();
+  const { isEditMode, setEditMode, setOrganizing } = useEditMode();
   const { pages, currentPage, setCurrentPage } = usePages();
   const [index, setIndex] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
@@ -171,7 +177,7 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
 
   useLayoutEffect(() => {
     if (!step) return;
-    step.setup?.({ setEditMode, openPlan });
+    step.setup?.({ setEditMode, setOrganizing, openPlan });
 
     let raf = 0;
     let frames = 0;
@@ -199,7 +205,7 @@ export function TourOverlay({ tourId, root, onClose }: { tourId: TourId; root: P
       window.removeEventListener('resize', sync);
       window.removeEventListener('scroll', sync, true);
     };
-  }, [root, step, next, setEditMode, openPlan]);
+  }, [root, step, next, setEditMode, setOrganizing, openPlan]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

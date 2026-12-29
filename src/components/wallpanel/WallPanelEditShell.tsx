@@ -30,7 +30,7 @@ function WallPanelEditActions({ onSave }: { onSave?: WallPanelSave }) {
   const { t } = useI18n();
   const { allLayouts, layout, addPanel } = useDashboardLayout();
   const { allWidgetConfigsByPage } = useWidgetConfig();
-  const { setEditMode, editPanelId, setEditPanelId } = useEditMode();
+  const { setEditMode } = useEditMode();
   const { exitWallPanelEditMode, setWallPanelLayout, setWallPanelWidgetConfigs } = useWallPanel();
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -40,10 +40,9 @@ function WallPanelEditActions({ onSave }: { onSave?: WallPanelSave }) {
     return () => setEditMode(false);
   }, [setEditMode]);
 
-  // La veille n'a qu'un panneau : on l'édite d'emblée, tuiles à la main. Sans
-  // lui, la grille s'ouvrait sur la carte des panneaux — où l'on ne range rien.
+  // Une veille encore vide : il lui faut un panneau où poser la première tuile.
   useEffect(() => {
-    setEditPanelId(layout.panels[0]?.id ?? addPanel());
+    if (!layout.panels.length) addPanel();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
   }, []);
 
@@ -95,9 +94,7 @@ function WallPanelEditActions({ onSave }: { onSave?: WallPanelSave }) {
       <WidgetEditModal />
 
       {/* Add widget modal */}
-      <AnimatePresence>
-        {showAddModal && <AddWidgetModal panelId={editPanelId ?? undefined} onClose={() => setShowAddModal(false)} />}
-      </AnimatePresence>
+      <AnimatePresence>{showAddModal && <AddWidgetModal onClose={() => setShowAddModal(false)} />}</AnimatePresence>
     </div>
   );
 }

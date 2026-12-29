@@ -73,14 +73,14 @@ export function PageBadges() {
   useIconCatalog();
   const { t } = useI18n();
   const { currentPage, updatePage } = usePages();
-  const { isEditMode } = useEditMode();
+  const { organizing } = useEditMode();
   const [adding, setAdding] = useState(false);
 
   const badges = currentPage?.badges ?? [];
   const entities = useEntities(badges);
 
   // Hors édition, une page sans badge n'occupe aucune place.
-  if (!currentPage || (badges.length === 0 && !isEditMode)) return null;
+  if (!currentPage || (badges.length === 0 && !organizing)) return null;
 
   const set = (next: string[]) => updatePage(currentPage.id, { badges: next.length ? next : undefined });
 
@@ -89,7 +89,7 @@ export function PageBadges() {
       {badges.map(entityId => (
         <div key={entityId} className='relative'>
           <Badge entityId={entityId} state={entities[entityId]?.state} attributes={entities[entityId]?.attributes} />
-          {isEditMode && (
+          {organizing && (
             <button
               onClick={() => set(badges.filter(b => b !== entityId))}
               aria-label={`${t('common.delete')} : ${friendlyName(entities[entityId]) ?? entityId}`}
@@ -102,7 +102,7 @@ export function PageBadges() {
         </div>
       ))}
 
-      {isEditMode && !adding && (
+      {organizing && !adding && (
         <button
           onClick={() => setAdding(true)}
           className='touch-target flex items-center gap-1 px-3 py-1 rounded-full border border-dashed border-[var(--ds-surface-3)] text-[var(--ds-ink-muted)] text-xs transition-colors cursor-pointer'
@@ -111,7 +111,7 @@ export function PageBadges() {
         </button>
       )}
 
-      {isEditMode && adding && (
+      {organizing && adding && (
         <div className='w-64'>
           <EntityPicker
             label={t('layout.badges.add')}

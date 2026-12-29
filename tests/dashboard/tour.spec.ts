@@ -6,7 +6,7 @@
  *
  * Run with: npm run test:e2e:dashboard
  */
-import { test, expect, moveIntoShadowRoot, type Page } from './fixtures';
+import { test, expect, moveIntoShadowRoot, type Page, enterEdit, editMenu, openOrganizer } from './fixtures';
 
 async function waitForDashboard(page: Page) {
   await page.waitForSelector('[data-widget-id]', { timeout: 15_000 });
@@ -55,7 +55,7 @@ test.describe('Visite guidée', () => {
     for (let i = 0; i < 4; i++) await page.getByTestId('tour-next').click();
 
     await expect(page.getByTestId('tour-progress')).toHaveText('5/7');
-    await expect(page.locator('.dashboard-editing')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
     await spotlightCovers(page, '[data-tour="add"]');
   });
 
@@ -65,10 +65,10 @@ test.describe('Visite guidée', () => {
     await expect(page.getByTestId('tour-card')).toBeVisible({ timeout: 10_000 });
 
     for (let i = 0; i < 4; i++) await page.getByTestId('tour-next').click();
-    await expect(page.locator('.dashboard-editing')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Passer' }).click();
-    await expect(page.locator('.dashboard-editing')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Terminé' })).toHaveCount(0);
   });
 
   // En carte Lovelace, le dashboard vit dans une shadow root : la visite n'y trouvait aucune ancre et ne s'affichait pas.
@@ -100,9 +100,9 @@ test.describe("Modale d'aide", () => {
     await waitForDashboard(page);
   });
 
-  test('le bouton « ? » du mode édition ouvre les cinq visites', async ({ page }) => {
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-    await page.getByTestId('help-button').click();
+  test('« Aide », dans le menu de l’édition, ouvre les cinq visites', async ({ page }) => {
+    await enterEdit(page);
+    await editMenu(page, 'Aide');
 
     await expect(page.getByTestId('help-modal')).toBeVisible();
     for (const id of ['basics', 'widgets', 'panels', 'appearance', 'floorplan']) {
@@ -111,8 +111,8 @@ test.describe("Modale d'aide", () => {
   });
 
   test("lancer une visite depuis l'aide ferme la modale et cible le bon élément", async ({ page }) => {
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-    await page.getByTestId('help-button').click();
+    await enterEdit(page);
+    await editMenu(page, 'Aide');
     await page.getByTestId('help-launch-panels').click();
 
     await expect(page.getByTestId('help-modal')).toHaveCount(0);
@@ -125,9 +125,9 @@ test.describe("Modale d'aide", () => {
     // Régression : sous 1024 px la barre d'actions passait par-dessus le bouton
     // « Panneaux », que la visite guidée pointe.
     await page.setViewportSize({ width: 900, height: 900 });
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
+    await openOrganizer(page);
 
-    const bar = await page.getByTestId('help-button').boundingBox();
+    const bar = await page.getByRole('button', { name: 'Terminé' }).boundingBox();
     const tabs = await page.locator('[data-tour="pages"]').boundingBox();
     expect(bar).not.toBeNull();
     expect(tabs).not.toBeNull();
@@ -186,8 +186,8 @@ test.describe('Documentation des événements HA', () => {
     });
     await page.goto('/');
     await waitForDashboard(page);
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-    await page.getByTestId('help-button').click();
+    await enterEdit(page);
+    await editMenu(page, 'Aide');
   });
 
   test('déplie les trois événements avec leur YAML', async ({ page }) => {

@@ -3,15 +3,16 @@ import { useState, useEffect, useLayoutEffect, useRef, createContext, useContext
 import type { ReactNode } from 'react';
 import { useHass } from '@hakit/core';
 import { motion } from 'framer-motion';
-import { GripVertical, Minus, Pencil, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Copy, GripVertical, Info, MoveDiagonal, Minus, PencilLine, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { useToast } from '@/context/ToastContext';
+import { PopMenu } from '@/components/ds/PopMenu';
 import { Sheet } from '@/components/ds/Sheet';
 import { SwitchTrack } from '@/components/ds/Switch';
 import { staggerGridContainer, staggerGridItem } from '@/lib/motion-variants';
 import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 import { useIsMobile, useIsPhone } from '@/hooks/useIsMobile';
 import {
-  EDIT_PANEL_EVENT,
   GRID_COL,
   GRID_GAP,
   GRID_ROW,
@@ -27,11 +28,12 @@ import {
   colsWidth,
   findWidget,
   panelStep,
+  requestEdit,
   type PanelZone,
 } from '@/lib/panel-grid';
 import { getMinSize, WIDGET_COMPONENTS, WIDGET_META } from '@/widgets';
 import { GridItemOverlay, KeyHint } from './GridItemOverlay';
-import { AddWidgetModal } from './AddWidgetModal';
+import { TileSizeSheet } from './TileSizeSheet';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
 import { useMoreInfo } from '@/context/MoreInfoContext';
 import { useWidgetConfig, WidgetConfigOverride } from '@/context/WidgetConfigContext';
@@ -46,7 +48,6 @@ import { matchStateStyle, stateStyleEntityIds } from '@/types/card-state-styles'
 import { useEntities } from '@/hooks/useEntities';
 import { useI18n } from '@/i18n';
 import { clamp, cn } from '@/lib/utils';
-import { AnimatePresence } from 'framer-motion';
 import { PanelGarland } from './ChristmasDecor';
 
 export type Breakpoint = 'lg' | 'md' | 'sm';
@@ -117,6 +118,9 @@ function elementAt(from: Node | null, x: number, y: number) {
   return ((from?.getRootNode() ?? document) as Document | ShadowRoot).elementFromPoint(x, y);
 }
 
+/** Appui, en ms, sur une zone vide avant que l'édition ne s'ouvre. */
+const EMPTY_HOLD = 1000;
+
 /** Marge, en px, où le pointeur fait défiler ce qu'il survole pendant un glisser. */
 const EDGE = 72;
 const EDGE_STEP = 18;
@@ -133,10 +137,14 @@ function scrollNearEdges(point: { x: number; y: number }, board: HTMLElement | n
     if (vertical) el.scrollTop += delta;
     else el.scrollLeft += delta;
   };
-  if (board) nudge(board, false);
+  // Un plateau à pages ne se pousse pas de quelques pixels : il change de page (`flipAtEdge`).
+  if (board && !('paged' in board.dataset)) nudge(board, false);
   const scroller = elementAt(board, point.x, point.y)?.closest<HTMLElement>('[data-panel-scroll]');
   if (scroller) nudge(scroller, true);
 }
+
+/** Attente au bord, en ms, avant de changer de page avec une tuile en main ; puis entre deux pages. */
+const FLIP_HOLD = 500;
 
 type PointerStart = { clientX: number; clientY: number };
 
@@ -184,6 +192,33 @@ function dragSession(
   return () => end(true);
 }
 
+/** Une tuile lâchée ici se fait un panneau neuf, en fin de page. */
+const NEW_PANEL = 'new';
+
+/**
+ * La tuile qui suit le pointeur : une copie, posée au-dessus du plateau — les
+ * panneaux rogneraient l'original dès qu'il en sort. Ses boutons s'effacent.
+ */
+function ghostOf(tile: HTMLElement, board: HTMLElement) {
+  const r = tile.getBoundingClientRect();
+  const ghost = tile.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute('data-widget-id');
+  ghost.querySelector('[data-tile-overlay]')?.remove();
+  ghost.inert = true;
+  Object.assign(ghost.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    zIndex: '55',
+    pointerEvents: 'none',
+    boxShadow: 'var(--ds-shadow-sheet)',
+  });
+  board.parentElement?.append(ghost);
+  return ghost;
+}
+
 /** Méta des widgets, par type — calculée une fois. */
 const META = new Map(WIDGET_META.map(m => [m.type, m]));
 
@@ -195,11 +230,12 @@ interface GridCtxValue {
   startDrag: (widgetId: string, start: PointerStart) => void;
   panelDrag: PanelDrag | null;
   startPanelDrag: (panelId: string, start: PointerStart) => void;
-  startResize: (widgetId: string, clientX: number, clientY: number) => void;
   /** Les mêmes gestes au clavier : la tuile d'un rang, sa taille d'une case, le panneau d'une place. */
   moveByKey: (widgetId: string, step: -1 | 1) => void;
   resizeByKey: (widgetId: string, dw: number, dh: number) => void;
   movePanelByKey: (panelId: string, key: string) => void;
+  /** Retire la tuile aussitôt, avec un message pour la remettre. */
+  removeTile: (widgetId: string, label: string) => void;
   motionAllowed: boolean;
 }
 
@@ -213,9 +249,6 @@ function useGridCtx() {
 
 /** Colonnes réellement disponibles dans le panneau : sa largeur, ou ce que l'écran laisse. */
 const PanelColsCtx = createContext(Infinity);
-
-/** Le panneau de la tuile est-il en édition ? Hors panneau (plan) : comme la page. */
-const PanelEditCtx = createContext(true);
 
 /**
  * Permet de rendre des `GridItem` **hors de la grille**, là où l'appelant les
@@ -234,10 +267,10 @@ export function FreeGridScope({ children }: { children: ReactNode }) {
       startDrag: () => {},
       panelDrag: null,
       startPanelDrag: () => {},
-      startResize: () => {},
       moveByKey: () => {},
       resizeByKey: () => {},
       movePanelByKey: () => {},
+      removeTile: () => {},
       motionAllowed,
     }),
     [motionAllowed]
@@ -303,14 +336,16 @@ export function useFitHeight<T extends HTMLElement>() {
 
 /** Sous cette largeur d'écran (`md`), les panneaux s'empilent et la page défile. */
 const STACK_BELOW = 768;
-/** Marge intérieure d'un panneau, de chaque côté. */
+/** Marge intérieure d'un panneau sur la carte, de chaque côté. Ailleurs, ses tuiles sont posées sur le fond. */
 const PANEL_PADDING = 24;
 /**
- * Marge du plateau, de chaque côté : le contour en pointillés d'un panneau en
- * édition et le trait de dépôt d'un panneau glissé dépassent de sa boîte, et le
+ * Marge du plateau, de chaque côté : le contour en pointillés d'un panneau sur
+ * la carte et le trait de dépôt d'un panneau glissé dépassent de sa boîte, et le
  * défilement les rognerait.
  */
 const BOARD_PAD = 16;
+/** Écart entre deux pages, le même qu'entre deux panneaux (`gap-4`). */
+const PAGE_GAP = 16;
 /** Échelle la plus petite de la carte des panneaux. */
 const MAP_MIN_SCALE = 0.6;
 
@@ -321,13 +356,14 @@ const MAP_MIN_SCALE = 0.6;
  * coordonnées, rien à tasser.
  */
 export function DashboardGrid({ readonly, className }: { readonly?: boolean; className?: string }) {
-  const { layout: stored, moveWidget, movePanelTo, updateWidget, addPanel } = useDashboardLayout();
+  const { layout: stored, moveWidget, movePanelTo, updateWidget, addPanel, removeWidget } = useDashboardLayout();
+  const { addToast, removeToast } = useToast();
   const viewOf = useContext(LayoutViewCtx);
   const layout = useMemo(() => (viewOf ? viewOf(stored) : stored), [viewOf, stored]);
-  const { isEditMode: ctxEditMode, editPanelId } = useEditMode();
+  const { isEditMode: ctxEditMode, organizing } = useEditMode();
   const isEditMode = ctxEditMode && !readonly;
-  // Le crayon du haut ouvre la carte des panneaux ; celui d'un panneau, ses tuiles seulement.
-  const map = isEditMode && !editPanelId;
+  // L'édition se fait sur place ; « Organiser » ouvre la carte des panneaux.
+  const map = isEditMode && organizing;
   const { t } = useI18n();
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -366,14 +402,30 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
     return () => obs.disconnect();
   }, [map, stacked, layout.panels]);
   // Colonnes qu'un panneau peut afficher sans déborder de l'écran.
-  const fit = width > 0 ? colsThatFit(width - 2 * PANEL_PADDING - (stacked ? 0 : 2 * BOARD_PAD)) : PANEL_COLS_MAX;
+  const fit = width > 0 ? colsThatFit(map ? width - 2 * PANEL_PADDING - (stacked ? 0 : 2 * BOARD_PAD) : width) : PANEL_COLS_MAX;
 
   // ── Déplacement d'une tuile ──────────────────────────────────
   //
   // Événements pointeur et non glisser-déposer HTML5 : celui-ci ne marche pas
   // au doigt, et c'est au doigt qu'on range une tablette murale. La cible se lit
-  // sous le pointeur ; la tuile ne suit pas le doigt, la cible s'éclaire.
+  // sous le pointeur, que la tuile suit ; la place visée s'éclaire.
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  // ── Pages ────────────────────────────────────────────────────
+  //
+  // Comme sur l'Echo Show : l'écran avance d'une page à la fois, faite des
+  // colonnes qui tiennent dans sa largeur. Ni sur la carte ni empilé.
+  const paged = !map && !stacked;
+  const pitch = width + PAGE_GAP;
+  const [pageAt, setPageAt] = useState(0);
+  const goToPage = useCallback(
+    (step: -1 | 1 | { page: number }) => {
+      const board = outerRef.current;
+      if (!board) return;
+      const page = typeof step === 'number' ? Math.round(board.scrollLeft / pitch) + step : step.page;
+      board.scrollTo({ left: Math.max(0, page) * pitch, behavior: motionAllowed ? 'smooth' : 'auto' });
+    },
+    [pitch, motionAllowed]
+  );
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const dropRef = useRef<DropTarget | null>(null);
   // Le geste en cours, quel qu'il soit : un démontage en plein glisser le décroche.
@@ -382,12 +434,32 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
 
   const startDrag = useCallback(
     (widgetId: string, start: PointerStart) => {
+      const board = outerRef.current;
+      const tile = board?.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(widgetId)}"]`);
+      const ghost = board && tile ? ghostOf(tile, board) : null;
       setDraggingId(widgetId);
+      let atEdge = 0;
+      let since = 0;
+      /** Tenue au bord, la tuile passe à la page voisine. */
+      const flipAtEdge = (x: number) => {
+        if (!board || !('paged' in board.dataset)) return;
+        const r = board.getBoundingClientRect();
+        const edge = x > r.right - EDGE ? 1 : x < r.left + EDGE ? -1 : 0;
+        const now = performance.now();
+        if (edge !== atEdge) {
+          atEdge = edge;
+          since = now;
+        } else if (edge && now - since > FLIP_HOLD) {
+          goToPage(edge as -1 | 1);
+          // Le temps du défilement en plus.
+          since = now + 300;
+        }
+      };
 
       const targetAt = (x: number, y: number): DropTarget | null => {
         const el = elementAt(outerRef.current, x, y);
         const panel = el?.closest<HTMLElement>('[data-panel-id]');
-        if (!panel?.dataset.panelId) return null;
+        if (!panel?.dataset.panelId) return el?.closest('[data-new-panel]') ? { panelId: NEW_PANEL, index: 0 } : null;
         const tiles = [...panel.querySelectorAll<HTMLElement>('[data-panel-grid] > [data-widget-id]')];
         const tile = el?.closest<HTMLElement>('[data-widget-id]');
         const at = tile ? tiles.indexOf(tile) : -1;
@@ -400,8 +472,10 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
 
       stopGesture.current = dragSession(
         start,
-        outerRef.current,
+        board,
         (x, y) => {
+          flipAtEdge(x);
+          if (ghost) ghost.style.transform = `translate(${x - start.clientX}px, ${y - start.clientY}px)`;
           const next = targetAt(x, y);
           const prev = dropRef.current;
           // Même cible qu'à l'image précédente : rien à redessiner.
@@ -410,14 +484,16 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
           setDropTarget(next);
         },
         cancelled => {
-          if (!cancelled && dropRef.current) moveWidget(widgetId, dropRef.current.panelId, dropRef.current.index);
+          ghost?.remove();
+          const target = dropRef.current;
+          if (!cancelled && target) moveWidget(widgetId, target.panelId === NEW_PANEL ? addPanel() : target.panelId, target.index);
           dropRef.current = null;
           setDraggingId(null);
           setDropTarget(null);
         }
       );
     },
-    [moveWidget]
+    [moveWidget, addPanel, goToPage]
   );
 
   // ── Déplacement d'un panneau entier ──────────────────────────
@@ -482,31 +558,6 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
     [fit]
   );
 
-  const startResize = useCallback(
-    (widgetId: string, startX: number, startY: number) => {
-      const found = findWidget(layout, widgetId);
-      if (!found) return;
-      const { panel, widget } = found;
-      let last = { w: widget.w, h: widget.h };
-
-      stopGesture.current = trackPointer(
-        ev => {
-          const next = resizeTo(
-            panel,
-            widget,
-            widget.w + Math.round((ev.clientX - startX) / (GRID_COL + GRID_GAP)),
-            widget.h + Math.round((ev.clientY - startY) / (GRID_ROW + GRID_GAP))
-          );
-          if (next.w === last.w && next.h === last.h) return;
-          last = next;
-          updateWidget(widgetId, next);
-        },
-        () => {}
-      );
-    },
-    [layout, resizeTo, updateWidget]
-  );
-
   // ── Au clavier ───────────────────────────────────────────────
   //
   // Changer de place recrée ou déplace l'élément : le focus lui est rendu, pour
@@ -523,11 +574,10 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
         // Rang compté avant que la tuile ne quitte le sien.
         moveWidget(widgetId, panel.id, step < 0 ? index - 1 : index + 2);
       } else {
-        // Au bout du panneau : le voisin, dont l'édition s'ouvre à la suite.
+        // Au bout du panneau : le voisin.
         const next = layout.panels[from + step];
         if (!next) return;
         moveWidget(widgetId, next.id, step < 0 ? next.widgets.length : 0);
-        window.dispatchEvent(new CustomEvent(EDIT_PANEL_EVENT, { detail: next.id }));
       }
       refocus(`[data-widget-id="${CSS.escape(widgetId)}"] [data-move-tile]`);
     },
@@ -552,6 +602,24 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
     [layout, stacked, movePanelTo]
   );
 
+  // Un seul message à la fois. Il ne survit ni à l'édition ni à la page : « Annuler » y changerait
+  // une disposition déjà enregistrée ou abandonnée.
+  const removedToast = useRef('');
+  const removeTile = useCallback(
+    (widgetId: string, label: string) => {
+      const restore = removeWidget(widgetId);
+      removeToast(removedToast.current);
+      removedToast.current = addToast({
+        title: t('layout.tileRemoved', { name: label }),
+        sound: false,
+        durationMs: 8000,
+        actions: [{ label: t('common.cancel'), variant: 'primary', onClick: () => (isEditMode ? restore() : requestEdit(restore, true)) }],
+      });
+    },
+    [removeWidget, addToast, removeToast, t, isEditMode]
+  );
+  useEffect(() => () => removeToast(removedToast.current), [isEditMode, map, removeToast]);
+
   // Le palier et non la largeur : un pixel de plus ou de moins ne doit pas
   // re-rendre toutes les tuiles.
   const breakpoint = resolveBreakpoint(width || 1200);
@@ -563,10 +631,10 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
       startDrag,
       panelDrag,
       startPanelDrag,
-      startResize,
       moveByKey,
       resizeByKey,
       movePanelByKey,
+      removeTile,
       motionAllowed,
     }),
     [
@@ -576,10 +644,10 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
       startDrag,
       panelDrag,
       startPanelDrag,
-      startResize,
       moveByKey,
       resizeByKey,
       movePanelByKey,
+      removeTile,
       motionAllowed,
     ]
   );
@@ -614,21 +682,43 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
     else columns.push([{ panel, index }]);
   });
 
+  // Chaque page prend les colonnes qui tiennent dans l'écran. Hors pages : une seule suite.
+  const pagesOfColumns: (typeof columns)[] = [];
+  let used = Infinity;
+  for (const column of columns) {
+    const w = colsWidth(Math.min(column[0].panel.cols, fit)) + PAGE_GAP;
+    if (used + w > pitch && (paged || !pagesOfColumns.length)) {
+      pagesOfColumns.push([]);
+      used = 0;
+    }
+    pagesOfColumns[pagesOfColumns.length - 1].push(column);
+    used += w;
+  }
+  const pageCount = pagesOfColumns.length + (isEditMode ? 1 : 0);
+
   // ── Molette : de haut en bas dans un panneau qui défile, sinon de gauche à droite.
   useEffect(() => {
     const board = outerRef.current;
     if (!board || stacked) return;
+    let last = 0;
     const onWheel = (e: WheelEvent) => {
       // Un geste déjà horizontal (pavé tactile) ou un zoom : le navigateur s'en charge.
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || board.scrollWidth <= board.clientWidth) return;
       const scroller = (e.target as Element).closest<HTMLElement>('[data-panel-scroll]');
       if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) return;
       e.preventDefault();
-      board.scrollLeft += e.deltaY;
+      if (!paged) {
+        board.scrollLeft += e.deltaY;
+        return;
+      }
+      // Une page par coup de molette, pas une par cran.
+      if (e.timeStamp - last < 400) return;
+      last = e.timeStamp;
+      goToPage(e.deltaY > 0 ? 1 : -1);
     };
     board.addEventListener('wheel', onWheel, { passive: false });
     return () => board.removeEventListener('wheel', onWheel);
-  }, [stacked]);
+  }, [stacked, paged, goToPage]);
 
   // ── Faire glisser le plateau à la souris ─────────────────────
   //
@@ -641,20 +731,33 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
     if ((e.target as Element).closest('button, a, input, select, textarea, [role="slider"], [role="switch"], [data-no-pan]')) return;
     const startX = e.clientX;
     const from = board.scrollLeft;
-    let moved = false;
+    let moved = 0;
     stopGesture.current = trackPointer(
       ev => {
         if (!moved && Math.abs(ev.clientX - startX) < 6) return;
-        moved = true;
-        board.scrollLeft = from - (ev.clientX - startX);
+        // Le geste suit la souris au pixel : l'aimantation des pages attend le relâché.
+        board.style.scrollSnapType = 'none';
+        moved = ev.clientX - startX || 1;
+        board.scrollLeft = from - moved;
       },
       () => {
         if (!moved) return;
+        // Un huitième d'écran suffit à tourner la page.
+        const page = Math.round(from / pitch) - (Math.abs(moved) > pitch / 8 ? Math.sign(moved) : 0);
+        goToPage({ page });
+        setTimeout(() => (board.style.scrollSnapType = ''), 500);
         const swallow = (ev: Event) => ev.stopPropagation();
         window.addEventListener('click', swallow, { capture: true, once: true });
         setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
       }
     );
+  };
+
+  // ── Appui long sur le vide : l'édition s'ouvre, comme sur l'Echo Show.
+  const canEdit = useIsAdmin() && !readonly && !phone;
+  const { handlers: emptyHold } = useLongPress(() => requestEdit(), EMPTY_HOLD);
+  const onEmptyDown = (e: React.PointerEvent) => {
+    if (canEdit && !isEditMode && !(e.target as Element).closest('[data-widget-id], button, a')) emptyHold.onPointerDown(e);
   };
 
   return (
@@ -665,51 +768,79 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
           variants={motionAllowed ? staggerGridContainer : undefined}
           initial={motionAllowed ? 'hidden' : false}
           animate='visible'
-          onPointerDown={onBoardPointerDown}
+          data-paged={paged || undefined}
+          onScroll={e => paged && setPageAt(Math.round(e.currentTarget.scrollLeft / pitch))}
+          {...emptyHold}
+          onPointerDown={e => {
+            onBoardPointerDown(e);
+            onEmptyDown(e);
+          }}
           // Le plateau tient dans l'écran : chaque colonne en prend toute la
           // hauteur, et ce sont les panneaux — pas la page — qui défilent.
           className={cn(
-            stacked ? 'w-full' : 'absolute -inset-x-4 -inset-y-1 overscroll-x-contain px-4 py-1',
+            stacked ? 'w-full' : 'absolute -inset-x-4 -inset-y-3 overscroll-x-contain px-4 py-3',
             // Une carte réduite tient en largeur : rien à faire défiler.
             // Pas de barre de défilement : on sait que le plateau se fait glisser.
+            // Une page à la fois, et la suivante aimantée au relâché.
+            paged && 'snap-x snap-mandatory scroll-px-4',
             !stacked && (map && scale > MAP_MIN_SCALE ? 'overflow-x-hidden' : 'overflow-x-auto scrollbar-none'),
-            isEditMode && 'dashboard-editing',
+            canEdit && 'select-none',
             panelDrag && 'cursor-grabbing select-none',
             className
           )}
         >
           <div
             ref={innerRef}
-            className={cn('flex gap-6', stacked ? 'flex-col' : 'h-full w-max min-w-full')}
+            className={cn('flex', map ? 'gap-6' : 'gap-4', stacked ? 'flex-col' : 'h-full w-max min-w-full')}
             style={scale === 1 ? undefined : { transform: `scale(${scale})`, transformOrigin: '0 0', height: `calc(100% / ${scale})` }}
           >
-            {columns.map(column => {
-              const head = column[0].panel;
-              const total = column.reduce((sum, { panel }) => sum + (panel.weight ?? 1), 0);
-              return (
-                <div key={head.id} className={cn('flex shrink-0 flex-col gap-6', stacked && 'w-full')}>
-                  {column.map(({ panel, index }) => (
-                    <PanelSection
-                      key={panel.id}
-                      panel={panel}
-                      // Empilés, les panneaux d'une colonne ont la largeur de sa tête.
-                      cols={phone ? PHONE_COLS : Math.min(head.cols, fit)}
-                      // Part de la hauteur de la colonne, hors panneau seul.
-                      share={column.length > 1 ? Math.round(((panel.weight ?? 1) / total) * 100) : undefined}
-                      // Poids des autres panneaux de la colonne : la part saisie à la main s'en déduit.
-                      others={column.length > 1 ? total - (panel.weight ?? 1) : undefined}
-                      stacked={stacked}
-                      phone={phone}
-                      readonly={!!readonly}
-                      mode={map ? 'map' : isEditMode && editPanelId === panel.id ? 'edit' : 'view'}
-                      // En édition d'un panneau, les autres s'effacent : on voit où l'on travaille.
-                      dimmed={isEditMode && !map && editPanelId !== panel.id}
-                      first={index === 0}
-                    />
-                  ))}
-                </div>
-              );
-            })}
+            {pagesOfColumns.map(page => (
+              <div
+                key={page[0][0].panel.id}
+                className={cn(paged ? 'flex shrink-0 snap-start snap-always gap-4' : 'contents')}
+                style={paged ? { width } : undefined}
+              >
+                {page.map(column => {
+                  const head = column[0].panel;
+                  const total = column.reduce((sum, { panel }) => sum + (panel.weight ?? 1), 0);
+                  return (
+                    <div key={head.id} className={cn('flex shrink-0 flex-col', map ? 'gap-6' : 'gap-4', stacked && 'w-full')}>
+                      {column.map(({ panel, index }) => (
+                        <PanelSection
+                          key={panel.id}
+                          panel={panel}
+                          // Empilés, les panneaux d'une colonne ont la largeur de sa tête.
+                          cols={phone ? PHONE_COLS : Math.min(head.cols, fit)}
+                          // Part de la hauteur de la colonne, hors panneau seul.
+                          share={column.length > 1 ? Math.round(((panel.weight ?? 1) / total) * 100) : undefined}
+                          // Poids des autres panneaux de la colonne : la part saisie à la main s'en déduit.
+                          others={column.length > 1 ? total - (panel.weight ?? 1) : undefined}
+                          stacked={stacked}
+                          phone={phone}
+                          readonly={!!readonly}
+                          mode={map ? 'map' : isEditMode ? 'edit' : 'view'}
+                          first={index === 0}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+            {isEditMode && !map && (
+              // La page vide de plus : y déposer un widget crée un panneau.
+              <div
+                data-new-panel
+                style={stacked ? undefined : { width }}
+                className={cn(
+                  'flex shrink-0 snap-start items-center justify-center rounded-[30px] p-6 text-center text-base text-[var(--ds-ink-muted)]',
+                  stacked && 'min-h-40 w-full',
+                  dropTarget?.panelId === NEW_PANEL && 'outline-2 outline-dashed outline-[var(--ds-ink)]'
+                )}
+              >
+                {t('layout.panel.dropNew')}
+              </div>
+            )}
             {map && (
               <button
                 data-add-panel
@@ -725,6 +856,27 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
             )}
           </div>
         </motion.div>
+        {paged && pageCount > 1 && (
+          <nav aria-label={t('layout.grid.pages')} className='absolute -bottom-6 left-1/2 z-10 flex -translate-x-1/2'>
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type='button'
+                aria-label={t('layout.grid.page', { value: i + 1, count: pageCount })}
+                aria-current={i === pageAt ? 'page' : undefined}
+                onClick={() => goToPage({ page: i })}
+                className='flex h-7 min-w-7 items-center justify-center'
+              >
+                <span
+                  className={cn(
+                    'h-2 rounded-full transition-[width] duration-200',
+                    i === pageAt ? 'w-5 bg-[var(--ds-ink)]' : 'w-2 bg-[var(--ds-ink-muted)]'
+                  )}
+                />
+              </button>
+            ))}
+          </nav>
+        )}
       </SelectionCtx.Provider>
     </GridCtx.Provider>
   );
@@ -760,14 +912,11 @@ function MiniTile({ widget, cols }: { widget: GridWidget; cols: number }) {
 }
 
 /**
- * Un panneau : son titre et ses boutons — poignée, réglages, modification —,
- * puis ses tuiles rangées sur la trame.
+ * Un panneau : son titre — et, sur la carte, sa poignée et ses réglages —, puis
+ * ses tuiles rangées sur la trame, posées sur le fond de la page.
  *
  * Il prend la hauteur de sa colonne (ou sa part, s'ils sont plusieurs) et ses
  * tuiles défilent à l'intérieur : la page, elle, ne défile jamais.
- *
- * Réglages et modification passent par la barre d'édition (`EDIT_PANEL_EVENT`) :
- * elle garde le code d'accès et l'enregistrement, et n'ouvre que ce panneau-là.
  */
 function PanelSection({
   panel,
@@ -778,7 +927,6 @@ function PanelSection({
   phone = false,
   readonly,
   mode,
-  dimmed,
   first,
 }: {
   panel: LayoutPanel;
@@ -792,14 +940,11 @@ function PanelSection({
   readonly: boolean;
   /** `map` : la carte des panneaux, tuiles en vignettes ; `edit` : ses tuiles en édition. */
   mode: 'view' | 'map' | 'edit';
-  /** Un autre panneau est en édition : celui-ci s'efface et ne répond plus. */
-  dimmed: boolean;
   first: boolean;
 }) {
   const { t } = useI18n();
   const isAdmin = useIsAdmin();
   const { dropTarget, draggingId, panelDrag, startPanelDrag, movePanelByKey } = useGridCtx();
-  const [adding, setAdding] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const map = mode === 'map';
   const editing = mode === 'edit';
@@ -825,25 +970,19 @@ function PanelSection({
     };
   }, [stacked]);
 
-  const requestEdit = () => window.dispatchEvent(new CustomEvent(EDIT_PANEL_EVENT, { detail: panel.id }));
-
   return (
     <PanelColsCtx.Provider value={cols}>
-      <PanelEditCtx.Provider value={editing}>
+      <>
         <section
           data-panel-id={panel.id}
           style={stacked ? undefined : { flex: `${panel.weight ?? 1} 1 0%` }}
           className={cn(
             'relative flex min-h-0 w-full flex-col text-[var(--ds-ink)] transition-opacity',
-            !phone && 'rounded-[30px] bg-[var(--ds-surface-1)]',
-            (map || editing) && 'outline-2 outline-dashed outline-[var(--ds-accent)]',
-            dimmed && 'opacity-50',
+            map && 'rounded-[30px] bg-[var(--ds-surface-1)] outline-2 outline-dashed outline-[var(--ds-accent)]',
             panelDrag?.id === panel.id && 'opacity-40'
           )}
         >
           <PanelGarland />
-          {/* Rien ne se touche dans un panneau effacé — mais on peut y déposer une tuile. */}
-          {dimmed && <span aria-hidden='true' className='absolute inset-0 z-10 rounded-[30px]' />}
           {dropZone && (
             <span
               aria-hidden='true'
@@ -852,8 +991,8 @@ function PanelSection({
           )}
 
           {/* La marge est ici et non sur le panneau : sa part de hauteur reste exacte. */}
-          <div inert={dimmed} className={cn('flex min-h-0 flex-1 flex-col', phone ? 'gap-2' : 'gap-4 p-6')}>
-            {(panel.title || (controls && !editing)) && (
+          <div className={cn('flex min-h-0 flex-1 flex-col', phone ? 'gap-2' : 'gap-4', map && 'p-6')}>
+            {(panel.title || map) && (
               <div className={cn('flex shrink-0 items-center gap-2', !phone && 'min-h-11', map && 'gap-3')}>
                 {map && controls && (
                   <button
@@ -886,25 +1025,14 @@ function PanelSection({
                 >
                   {panel.title || (map ? t('layout.panel.untitled') : '')}
                 </h2>
-                {/* ⚙ règle le panneau — dans la carte ; ✎ en range les tuiles. */}
                 {map && controls && (
                   <button
                     onClick={() => setSettingsOpen(true)}
                     aria-label={t('layout.panel.settings')}
                     title={t('layout.panel.settings')}
-                    className={cn(ROUND, map && 'size-14.5')}
+                    className={cn(ROUND, 'size-14.5')}
                   >
                     <SlidersHorizontal size={18} />
-                  </button>
-                )}
-                {controls && !editing && (
-                  <button
-                    onClick={requestEdit}
-                    aria-label={t('layout.panel.edit')}
-                    title={t('layout.panel.edit')}
-                    className={cn(ROUND, map && 'size-14.5')}
-                  >
-                    <Pencil size={18} />
                   </button>
                 )}
               </div>
@@ -914,7 +1042,8 @@ function PanelSection({
               ref={scrollRef}
               data-panel-scroll
               className={cn(
-                !stacked && '-mx-1 -mb-1 min-h-0 flex-1 px-1 pb-1',
+                // 4 px autour : le contour des tuiles en édition dépasse, et le défilement le rognerait.
+                !stacked && '-m-1 min-h-0 flex-1 p-1',
                 !stacked && (map ? 'overflow-hidden' : 'overflow-y-auto overscroll-y-contain scrollbar-none'),
                 more && '[mask-image:linear-gradient(to_bottom,#000_calc(100%-44px),transparent)]'
               )}
@@ -923,6 +1052,8 @@ function PanelSection({
                 data-panel-grid
                 className={cn(
                   'rounded-[var(--ds-radius-lg)]',
+                  // Un panneau sans tuile ni cadre ne se verrait pas.
+                  editing && !panel.widgets.length && 'min-h-44 outline-dashed outline-2 outline-[var(--ds-ink-muted)]',
                   dropAtEnd && draggingId && 'outline-dashed outline-2 outline-[var(--ds-accent)]'
                 )}
                 style={{
@@ -944,28 +1075,15 @@ function PanelSection({
                   if (!Component) return null;
                   if (map) return <MiniTile key={widget.id} widget={widget} cols={cols} />;
                   return (
-                    <GridItem key={widget.id} id={widget.id} widget={widget}>
+                    <GridItem key={widget.id} id={widget.id} widget={widget} menu={controls}>
                       <Component />
                     </GridItem>
                   );
                 })}
-                {editing && (
-                  <button
-                    onClick={() => setAdding(true)}
-                    aria-label={t('layout.panel.addTile')}
-                    title={t('layout.panel.addTile')}
-                    className='flex flex-col items-center justify-center gap-1 rounded-[var(--ds-radius-lg)] border-2 border-dashed border-[var(--ds-surface-3)] text-sm font-semibold text-[var(--ds-ink-muted)]'
-                    style={{ gridColumn: `span ${Math.min(2, cols)}`, gridRow: 'span 2' }}
-                  >
-                    <Plus size={28} />
-                    {t('layout.panel.addTile')}
-                  </button>
-                )}
               </div>
             </div>
           </div>
         </section>
-        <AnimatePresence>{adding && <AddWidgetModal panelId={panel.id} onClose={() => setAdding(false)} />}</AnimatePresence>
         <PanelSettings
           panel={panel}
           open={settingsOpen}
@@ -974,7 +1092,7 @@ function PanelSection({
           share={share}
           others={others}
         />
-      </PanelEditCtx.Provider>
+      </>
     </PanelColsCtx.Provider>
   );
 }
@@ -1293,16 +1411,19 @@ export function GridItem({
   widget: given,
   children,
   readonly,
+  menu,
 }: {
   id: string;
   /** Fourni par le panneau ; sinon cherché dans la page (plan). */
   widget?: GridWidget;
   children: ReactNode;
   readonly?: boolean;
+  /** L'appui long ouvre le menu de la tuile (retirer, régler…) au lieu de la fiche. */
+  menu?: boolean;
 }) {
-  const { layout } = useDashboardLayout();
+  const { layout, updateWidget, duplicateWidget } = useDashboardLayout();
   const { isEditMode: ctxEditMode } = useEditMode();
-  const { breakpoint, draggingId, dropTarget, startDrag, startResize, moveByKey, resizeByKey, motionAllowed } = useGridCtx();
+  const { breakpoint, draggingId, dropTarget, startDrag, moveByKey, resizeByKey, removeTile, motionAllowed } = useGridCtx();
   const panelCols = useContext(PanelColsCtx);
   const phone = useIsPhone();
   // Hauteur du contenu d'une card qui le suit au téléphone (`useFitHeight`), 0 sinon.
@@ -1310,12 +1431,13 @@ export function GridItem({
   const fitHeight = useMemo(() => ({ id, report: setFitPx }), [id]);
   // Relevé du démarrage : la première card affichée (Outils de développement).
   useEffect(() => markStartup('widget'), []);
-  const panelEditing = useContext(PanelEditCtx);
+  const [menuAt, setMenuAt] = useState<DOMRect | null>(null);
+  const [sizing, setSizing] = useState(false);
   const { openMoreInfo, state: moreInfoState } = useMoreInfo();
-  const { getWidgetConfig } = useWidgetConfig();
+  const { getWidgetConfig, setEditingWidgetId } = useWidgetConfig();
   const selection = useGridSelection();
   const { t } = useI18n();
-  const isEditMode = ctxEditMode && panelEditing && !readonly;
+  const isEditMode = ctxEditMode && !readonly;
 
   const widget = given ?? findWidget(layout, id)?.widget;
   const hasMoreInfo = widget ? MORE_INFO_WIDGET_TYPES.includes(widget.type) : false;
@@ -1402,6 +1524,11 @@ export function GridItem({
     else if (hasMoreInfo && !keyActions.some(a => a.name === 'openTile')) keyActions.push({ name: 'openTile', run });
   }
 
+  // Un appui long choisi par l'utilisateur passe avant le menu, qui propose la fiche s'il la remplace.
+  const ownHold = !!config?.holdAction && config.holdAction.action !== 'default';
+  const closeMenu = useCallback(() => setMenuAt(null), []);
+  const closeSizes = useCallback(() => setSizing(false), []);
+
   if (!widget) return null;
 
   // Masquée par ses conditions — mais **jamais en mode édition** : une card
@@ -1423,9 +1550,9 @@ export function GridItem({
     // peut pas grandir, la tuile en prend donc davantage.
     gridColumn: `span ${phone && widget.w * TEXT_SCALE >= 3 ? panelCols : Math.min(phone ? Math.ceil(widget.w * TEXT_SCALE) : widget.w, panelCols)}`,
     gridRow: `span ${phone && fitPx ? Math.ceil((fitPx + PHONE_GAP) / (GRID_ROW + PHONE_GAP)) : widget.h}`,
-    opacity: isDragging ? 0.4 : visible ? 1 : 0.35,
-    transition: 'opacity 0.2s ease, box-shadow 0.2s ease',
-    boxShadow: isDropTarget ? '-6px 0 0 0 var(--ds-accent)' : isSelected ? '0 0 0 3px var(--ds-accent)' : 'none',
+    opacity: isDragging ? 0.25 : visible ? 1 : 0.35,
+    transition: 'opacity 0.2s ease, box-shadow 0.2s ease, scale 0.15s ease-out',
+    boxShadow: isDropTarget ? '-6px 0 0 0 var(--ds-ink)' : isSelected ? '0 0 0 3px var(--ds-accent)' : 'none',
     // Sans fond : le gris que les cards se partagent devient transparent sous cette tuile.
     ...(conditionalConfig?.noBackground ? ({ '--ds-surface-2': 'transparent' } as React.CSSProperties) : {}),
   };
@@ -1436,7 +1563,7 @@ export function GridItem({
       // `pointer-events-auto` : l'écran de veille rend la grille dans un
       // conteneur `pointer-events-none` pour laisser passer les balayages entre
       // les cards — chaque card doit y rester cliquable.
-      className='relative h-full pointer-events-auto rounded-[var(--ds-radius-lg)]'
+      className={cn('relative h-full pointer-events-auto rounded-[var(--ds-radius-lg)]', (menuAt || sizing) && 'scale-96')}
       style={gridStyle}
       data-widget-id={id}
       onClickCapture={e => {
@@ -1456,7 +1583,12 @@ export function GridItem({
             canal, et laisse les trente composants inchangés. */}
           <StateStyled id={id} override={styleOverride} config={conditionalConfig}>
             <WidgetErrorBoundary label={label}>
-              <MemoChildren isEditMode={isEditMode} dimmed={isWidgetModalOpen} onClick={memoOnClick} onLongPress={memoOnLongPress}>
+              <MemoChildren
+                isEditMode={isEditMode}
+                dimmed={isWidgetModalOpen}
+                onClick={memoOnClick}
+                onLongPress={menu && !ownHold ? setMenuAt : memoOnLongPress}
+              >
                 {children}
               </MemoChildren>
             </WidgetErrorBoundary>
@@ -1489,9 +1621,44 @@ export function GridItem({
           label={label}
           widget={widget}
           onDragStart={startDrag}
-          onResizeStart={startResize}
           onMoveKey={moveByKey}
           onResizeKey={resizeByKey}
+          onConfigure={() => setEditingWidgetId(id)}
+          onSize={() => setSizing(true)}
+          onRemove={() => removeTile(id, label)}
+        />
+      )}
+      {menu && !isEditMode && (
+        <PopMenu
+          anchor={menuAt}
+          label={t('layout.menu.label', { name: label })}
+          onClose={closeMenu}
+          groups={[
+            [
+              ...(hasMoreInfo && !(hasTap && (!config?.tapAction || config.tapAction.action === 'default'))
+                ? [{ label: t('layout.menu.details'), Icon: Info, onSelect: () => menuAt && handleMoreInfoClick(menuAt) }]
+                : []),
+              { label: t('layout.menu.remove'), Icon: Minus, onSelect: () => requestEdit(() => removeTile(id, label)) },
+              { label: t('layout.menu.duplicate'), Icon: Copy, onSelect: () => requestEdit(() => void duplicateWidget(id)) },
+              { label: t('layout.menu.configure'), Icon: Settings, onSelect: () => requestEdit(() => setEditingWidgetId(id)) },
+              ...(widget.static
+                ? []
+                : [{ label: t('layout.menu.resize'), Icon: MoveDiagonal, onSelect: () => requestEdit(() => setSizing(true)) }]),
+            ],
+            [
+              { label: t('layout.menu.add'), Icon: Plus, onSelect: () => requestEdit('add') },
+              { label: t('layout.menu.edit'), Icon: PencilLine, onSelect: () => requestEdit() },
+            ],
+          ]}
+        />
+      )}
+      {menu && (
+        <TileSizeSheet
+          open={sizing}
+          onClose={closeSizes}
+          widget={widget}
+          cols={panelCols}
+          onPick={({ w, h }) => (isEditMode ? updateWidget(id, { w, h }) : requestEdit(() => updateWidget(id, { w, h }), true))}
         />
       )}
     </motion.div>

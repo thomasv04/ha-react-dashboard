@@ -8,6 +8,7 @@ import { PanelOverlay } from '@/components/layout/Panel';
 import { DashboardGrid } from '@/components/layout/DashboardGrid';
 import { WidgetEditModal } from '@/components/layout/WidgetEditModal';
 import { PageBadges } from '@/components/layout/PageBadges';
+import { BrightnessVeil } from '@/components/shell/QuickSettings';
 import { TopBar } from '@/components/shell/TopBar';
 import { NavRail } from '@/components/shell/NavRail';
 import { Launcher } from '@/components/shell/Launcher';
@@ -135,8 +136,6 @@ function DashboardContent() {
             <div
               className={cn(
                 'pt-(--reserve-topbar) pl-3 pr-3 sm:pl-(--reserve-rail) sm:pr-6',
-                // Sur une tablette debout, les outils d'édition passent sur une seconde ligne.
-                isEditMode && 'max-[52rem]:pt-[calc(var(--reserve-topbar)+2rem)]',
                 isFloorplan
                   ? 'h-dvh flex flex-col pb-24 sm:pb-6'
                   : isCameras
@@ -204,6 +203,7 @@ function DashboardContent() {
             <ScreensaverEntityWatcher />
             <ScreensaverPlanWatcher />
             <WallPanelOverlay onOpenLauncher={() => setLauncherOpen(true)} />
+            <BrightnessVeil />
           </>
         )}
 

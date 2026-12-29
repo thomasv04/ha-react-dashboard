@@ -1,7 +1,7 @@
 /**
  * Clavier et cibles tactiles : ce qu'une passe d'accessibilité a corrigé, et qui se reperd sans bruit.
  */
-import { test, expect } from './fixtures';
+import { test, expect, enterEdit } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ha-dashboard-tour-done', 'true'));
@@ -31,14 +31,13 @@ test('Paramètres au clavier : le focus entre dans la fenêtre et y reste', asyn
   await expect(page.getByRole('button', { name: 'Ouvrir les apps' })).toBeFocused();
 });
 
-test('galerie de widgets : la recherche est prête, et le focus revient au bouton à la fermeture', async ({ page }) => {
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
-  const opener = page.getByRole('button', { name: 'Ajouter une tuile' }).first();
+test('galerie de widgets : le focus y entre, et revient au bouton à la fermeture', async ({ page }) => {
+  await enterEdit(page);
+  const opener = page.getByRole('button', { name: 'Ajouter un widget' });
   await opener.focus();
   await page.keyboard.press('Enter');
-  const gallery = page.getByRole('dialog', { name: 'Ajouter un widget' });
-  await expect(gallery.getByPlaceholder('Rechercher un widget...')).toBeFocused();
+  const gallery = page.getByRole('dialog', { name: 'Galerie de widgets' });
+  await expect.poll(() => gallery.evaluate(d => d.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(gallery).toHaveCount(0);
   await expect(opener).toBeFocused();
@@ -62,12 +61,11 @@ test('un curseur au clavier montre son contour', async ({ page }) => {
 });
 
 test('mode édition : les commandes d’une tuile font au moins 44 px au doigt', async ({ page }) => {
-  await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-  await page.getByRole('button', { name: 'Modifier ce panneau' }).first().click();
+  await enterEdit(page);
   for (const name of ['Configurer le widget', 'Retirer du dashboard']) {
     const button = page.getByRole('button', { name }).first();
     await expect(button).toBeVisible();
-    const size = await button.evaluate(el => parseFloat(getComputedStyle(el, '::after').width));
+    const size = await button.evaluate(el => (el as HTMLElement).offsetWidth);
     expect(size, name).toBeGreaterThanOrEqual(44);
   }
 });

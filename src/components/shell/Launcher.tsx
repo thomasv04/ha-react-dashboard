@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { setGuestPreview, useIsAdmin } from '@/hooks/useIsAdmin';
+import { requestEdit } from '@/lib/panel-grid';
+import { useEditMode } from '@/context/DashboardLayoutContext';
+import { OPEN_SETTINGS_EVENT } from '@/lib/open-settings';
 import {
   Bell,
   ChevronRight,
@@ -15,6 +18,8 @@ import {
   Wrench,
   X,
   type LucideIcon,
+  Eye,
+  PencilLine,
 } from 'lucide-react';
 import { useHass, useUser } from '@hakit/core';
 import { useIsPhone } from '@/hooks/useIsMobile';
@@ -31,14 +36,13 @@ import { CustomPanelEditorModal } from '@/components/custom-panels';
 import { HelpModal } from '@/components/onboarding/HelpModal';
 import { AssistSheet } from '@/components/assist/AssistSheet';
 import { DevToolsSheet } from '@/components/devtools/DevToolsSheet';
-import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
 import { ThemeControlsModal } from '@/components/layout/ThemeControlsModal';
 import { cn } from '@/lib/utils';
 import { pageColor, pageIcon, sortPages, tabletPages } from './page-icon';
 import { useI18n } from '@/i18n';
 import { useBackClose } from '@/hooks/useBackClose';
 
-type Dialog = 'settings' | 'panels' | 'gallery' | 'assist' | 'devtools' | 'help' | null;
+type Dialog = 'settings' | 'panels' | 'assist' | 'devtools' | 'help' | null;
 
 /**
  * Lanceur d'apps : une feuille qui recouvre l'écran, les pages en favoris à
@@ -79,6 +83,20 @@ export function Launcher({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+
+  useEffect(() => {
+    const openSettings = () => setDialog('settings');
+    window.addEventListener(OPEN_SETTINGS_EVENT, openSettings);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, openSettings);
+  }, []);
+
+  const { setEditMode, setOrganizing } = useEditMode();
+  /** Le crayon des favoris : ranger les pages, une fois le code d'accès passé. */
+  const organizePages = () =>
+    requestEdit(() => {
+      setEditMode(true);
+      setOrganizing(true);
+    });
 
   const sorted = tabletPages(pages, false);
   // La couleur par défaut d'une page suit sa place parmi toutes : masquer une page ne la change pas.
@@ -197,13 +215,27 @@ export function Launcher({
                 aria-modal='true'
                 aria-label={t('layout.shell.apps')}
                 className='fixed z-[61] left-4 right-4 top-[104px] sm:left-[60px] sm:right-auto sm:w-[min(1240px,calc(100vw-120px))] max-h-[calc(100dvh-140px)] flex flex-col sm:flex-row overflow-hidden rounded-[36px] bg-[var(--ds-sheet)] text-[var(--ds-ink)] shadow-[var(--ds-shadow-sheet)]'
-                initial={{ opacity: 0, y: -12, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -12, scale: 0.98 }}
-                transition={{ duration: DURATION_FAST }}
+                // Il grandit depuis son bouton, au-dessus à gauche, et y rentre.
+                style={{ transformOrigin: '0 -48px' }}
+                initial={{ opacity: 0, scale: 0.2 }}
+                animate={{ opacity: 1, scale: 1, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
+                exit={{ opacity: 0, scale: 0.2, transition: { duration: DURATION_FAST } }}
               >
                 <section className='sm:w-56 lg:w-[340px] shrink-0 overflow-y-auto bg-black/15 p-6 flex flex-col gap-1'>
-                  <h2 className='mb-3 text-2xl font-semibold'>{t('layout.shell.favorites')}</h2>
+                  <div className='mb-3 flex min-h-11 items-center justify-between'>
+                    <h2 className='text-2xl font-semibold'>{t('layout.shell.favorites')}</h2>
+                    {isAdmin && (
+                      <button
+                        type='button'
+                        onClick={run(organizePages)}
+                        aria-label={t('dashboard.organize')}
+                        title={t('dashboard.organize')}
+                        className='flex size-11 items-center justify-center rounded-full bg-black/15'
+                      >
+                        <PencilLine size={20} aria-hidden='true' />
+                      </button>
+                    )}
+                  </div>
                   {sorted.map(page => {
                     const Icon = pageIcon(page);
                     return (
@@ -247,8 +279,18 @@ export function Launcher({
                       {t('layout.shell.assist')}
                     </LauncherItem>
                     {isAdmin && (
-                      <LauncherItem Icon={LayoutGrid} color='var(--ds-app-home)' onClick={run(() => setDialog('gallery'))}>
+                      <LauncherItem Icon={LayoutGrid} color='var(--ds-app-home)' onClick={run(() => requestEdit('add'))}>
                         {t('layout.shell.widgetGallery')}
+                      </LauncherItem>
+                    )}
+                    {isAdmin && (
+                      <LauncherItem Icon={PencilLine} color='var(--ds-app-home)' onClick={run(() => requestEdit())} tour='edit'>
+                        {t('dashboard.editTooltipEnter')}
+                      </LauncherItem>
+                    )}
+                    {isAdmin && (
+                      <LauncherItem Icon={Eye} color='var(--ds-app-photo)' onClick={run(() => setGuestPreview(true))}>
+                        {t('dashboard.guestView')}
                       </LauncherItem>
                     )}
                     <LauncherItem Icon={Settings} color='var(--ds-control)' onClick={run(() => setDialog('settings'))}>
@@ -290,7 +332,6 @@ export function Launcher({
       <AnimatePresence>{dialog === 'help' && <HelpModal onClose={() => setDialog(null)} />}</AnimatePresence>
       {isAdmin && <DevToolsSheet open={dialog === 'devtools'} onClose={() => setDialog(null)} />}
       <ThemeControlsModal open={dialog === 'settings'} onClose={() => setDialog(null)} />
-      <AnimatePresence>{dialog === 'gallery' && <AddWidgetModal onClose={() => setDialog(null)} />}</AnimatePresence>
       <AnimatePresence>{dialog === 'panels' && <CustomPanelEditorModal onClose={() => setDialog(null)} />}</AnimatePresence>
     </>
   );
@@ -354,8 +395,8 @@ function LauncherItem({
       onClick={onClick}
       data-tour={tour}
       className={cn(
-        'flex flex-1 items-center gap-4 text-left font-semibold',
-        phone ? 'min-h-[58px] text-lg' : 'min-h-[62px] rounded-2xl px-2 text-xl hover:bg-black/10'
+        'flex items-center gap-4 text-left font-semibold',
+        phone ? 'min-h-[58px] flex-1 text-lg' : 'min-h-[62px] shrink-0 rounded-2xl px-2 text-xl hover:bg-black/10'
       )}
     >
       <span

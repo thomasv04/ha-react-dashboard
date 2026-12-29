@@ -54,10 +54,18 @@ export const colsWidth = (cols: number) => cols * GRID_COL + (cols - 1) * GRID_G
 export const colsThatFit = (width: number) => Math.max(1, Math.floor((width + GRID_GAP) / (GRID_COL + GRID_GAP)));
 
 /**
- * Demande d'édition d'un seul panneau (`detail` : son id). La barre d'édition
- * l'écoute : c'est elle qui garde le code d'accès et l'enregistrement.
+ * Demande faite à la barre d'édition, qui garde le code d'accès et l'enregistrement :
+ * ouvrir l'édition, ajouter un widget (`'add'`), ou un geste isolé hors édition
+ * (retirer, redimensionner, configurer), enregistré dès qu'il est fini.
  */
-export const EDIT_PANEL_EVENT = 'ha-dashboard:edit-panel';
+export const EDIT_EVENT = 'ha-dashboard:edit';
+export interface EditRequest {
+  what: 'edit' | 'add' | (() => void);
+  /** La suite d'un geste déjà permis : pas de code une seconde fois. */
+  allowed: boolean;
+}
+export const requestEdit = (what: EditRequest['what'] = 'edit', allowed = false) =>
+  window.dispatchEvent(new CustomEvent<EditRequest>(EDIT_EVENT, { detail: { what, allowed } }));
 
 export const newPanelId = () => `panel-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 

@@ -47,15 +47,15 @@ export function NavRail() {
   useIconCatalog();
   const { t } = useI18n();
   const { pages, currentPageId, setCurrentPage, addPage, deletePage, reorderPages, updatePage } = usePages();
-  const { isEditMode } = useEditMode();
+  const { isEditMode, organizing } = useEditMode();
   const { panels, dock, setDock } = useCustomPanels();
   const { activePanel, openPanel, closePanel } = usePanel();
   const [modalsMenu, setModalsMenu] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
-  const menuOpen = modalsMenu && isEditMode;
+  const menuOpen = modalsMenu && organizing;
   // L'onglet dont on choisit la couleur et l'icône ; seulement la page ouverte, en mode édition.
   const [stylingId, setStylingId] = useState<string | null>(null);
-  const styling = isEditMode && stylingId === currentPageId ? pages.find(p => p.id === stylingId) : undefined;
+  const styling = organizing && stylingId === currentPageId ? pages.find(p => p.id === stylingId) : undefined;
 
   // Hauteur du milieu de l'entrée ouverte, mesurée dans le `<nav>` : suit le
   // défilement de la pilule, l'ajout de pages et leur déplacement.
@@ -78,7 +78,7 @@ export function NavRail() {
       pill?.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
     };
-  }, [currentPageId, pages, isEditMode]);
+  }, [currentPageId, pages, organizing]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -90,7 +90,7 @@ export function NavRail() {
   const togglePin = (id: string) =>
     setDock({ ...dock, panels: dock.panels.includes(id) ? dock.panels.filter(p => p !== id) : [...dock.panels, id] });
 
-  const sorted = tabletPages(pages, isEditMode);
+  const sorted = tabletPages(pages, organizing);
   // La couleur par défaut d'une page suit sa place parmi toutes : masquer une page ne la change pas.
   const order = sortPages(pages);
   const [home, ...others] = sorted;
@@ -107,7 +107,8 @@ export function NavRail() {
     reorderPages(ids);
   };
 
-  if (!home) return null;
+  // Comme sur l'Echo Show, le rail s'efface pendant qu'on range les widgets ; « Organiser » le ramène.
+  if (!home || (isEditMode && !organizing)) return null;
 
   return (
     <>
@@ -172,7 +173,7 @@ export function NavRail() {
                 {/* Actions de la page active : sur toutes, elles hérisseraient le rail. Dans la pilule,
                     sous la page : à côté, la pilule qui défile les rognait (#123), et hors d'elle
                     elles couvraient l'éditeur du plan, collé au rail. */}
-                {isEditMode && isActive && (
+                {organizing && isActive && (
                   <div className='flex flex-col gap-2 rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-3)] p-1 max-sm:flex-row'>
                     {index > 0 && (
                       <RailAction label={t('layout.shell.movePageUp')} onClick={() => movePage(page.id, -1)} Icon={ChevronUp} />
@@ -207,7 +208,7 @@ export function NavRail() {
             );
           })}
 
-          {isEditMode && (
+          {organizing && (
             <>
               <button
                 onClick={() => addPage({ label: t('layout.newPage'), type: 'grid' })}

@@ -7,6 +7,7 @@ import type { Page } from '@/context/PageContext';
 const base: BehaviourSettings = {
   returnHomeAfter: 0,
   doNotDisturb: false,
+  brightness: 100,
   editPin: '',
   showUser: true,
   phoneCameras: [],

@@ -51,14 +51,15 @@
   "done": "Done",
   "doneTooltip": "Save and finish",
   "guestView": "Guest view",
-  "guestViewEnter": "View as a guest (without the editing tools)",
   "guestViewExit": "Leave guest view",
   "discardTooltip": "Discard changes",
   "discardConfirm": "Discard?",
-  "backToLayout": "Layout",
   "connection": {
     "lost": "Connection to Home Assistant lost — reconnecting…",
     "failed": "Home Assistant refused to reconnect",
     "reload": "Reload"
-  }
+  },
+  "more": "More actions",
+  "organize": "Organize pages and panels",
+  "organizeExit": "Back to widgets"
 }

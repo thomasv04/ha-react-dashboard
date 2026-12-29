@@ -1,7 +1,7 @@
 /**
  * Import d'une configuration quand le serveur enregistre le tableau mais refuse les réglages.
  */
-import { test, expect, API } from './fixtures';
+import { test, expect, API, enterEdit } from './fixtures';
 import { encodeConfig, type ConfigSnapshot } from '../../src/lib/config-string';
 
 test('import partiel : rien ne repart seul, et « Terminer » n’efface pas le tableau importé', async ({ page, request }) => {
@@ -39,8 +39,8 @@ test('import partiel : rien ne repart seul, et « Terminer » n’efface pas le 
     expect(sent).toBe(1);
 
     await settings.getByRole('button', { name: 'Fermer' }).first().click();
-    await page.getByRole('button', { name: 'Modifier le dashboard' }).click();
-    await page.getByRole('button', { name: 'Terminer' }).click();
+    await enterEdit(page);
+    await page.getByRole('button', { name: 'Terminé' }).click();
     await expect(page.getByText('Modifié ailleurs').first()).toBeVisible();
     expect((await readConfig()).pages[0].label).toBe('Importée');
   } finally {

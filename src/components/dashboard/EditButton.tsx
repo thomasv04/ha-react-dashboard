@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { DURATION_FAST } from '@/lib/motion-tokens';
-import { PencilLine, Check, X, Plus, Loader2, HelpCircle, Undo2, Redo2, Trash2, ChevronLeft, Eye } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { Check, Ellipsis, Eye, HelpCircle, LayoutGrid, Loader2, Map as MapIcon, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react';
+import { PopMenu } from '@/components/ds/PopMenu';
 import { useRealAdmin, useIsAdmin, useGuestPreview, setGuestPreview } from '@/hooks/useIsAdmin';
 import { useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
 import { useWidgetConfig } from '@/context/WidgetConfigContext';
@@ -13,18 +13,22 @@ import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
 import { HelpModal } from '@/components/onboarding/HelpModal';
 import { useI18n } from '@/i18n';
 import { useGridSelection } from '@/components/layout/DashboardGrid';
+import { isTilePage } from '@/components/shell/page-icon';
 import { useTheme } from '@/context/ThemeContext';
-import { EDIT_PANEL_EVENT } from '@/lib/panel-grid';
-import { cn } from '@/lib/utils';
+import { EDIT_EVENT, type EditRequest } from '@/lib/panel-grid';
 
-/** Barre d'actions, à droite du bouton du lanceur. */
-const EDIT_BAR = 'fixed top-7.5 left-24 sm:left-27 right-4 z-50 flex flex-wrap items-center gap-2 pointer-events-none';
+/** Les boutons de l'édition, en haut au centre comme sur l'Echo Show. Le conteneur laisse passer les clics. */
+// Centrée comme sur l'Echo dès qu'il y a la place ; sinon à côté du lanceur, pour laisser la cloche et l'heure à droite.
+const EDIT_BAR =
+  'fixed left-28 right-6 top-6 z-50 flex flex-wrap items-center gap-4 min-[1400px]:inset-x-24 min-[1400px]:justify-center pointer-events-none *:pointer-events-auto';
+const PILL =
+  'flex h-13 items-center justify-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-6 text-[1.0625rem] font-semibold text-[var(--ds-ink)] active:brightness-125 disabled:opacity-60';
 
 export function EditButton() {
   const { t } = useI18n();
-  const { isEditMode, setEditMode, editPanelId, setEditPanelId } = useEditMode();
+  const { isEditMode, setEditMode, organizing, setOrganizing } = useEditMode();
   const { saveLayout, allLayouts, undo, redo, canUndo, canRedo, removeWidgets, addPanel } = useDashboardLayout();
-  const { allWidgetConfigsByPage } = useWidgetConfig();
+  const { allWidgetConfigsByPage, editingWidgetId } = useWidgetConfig();
   const { pages, currentPage } = usePages();
   const { config: wpConfig, wallPanelLayout, wallPanelWidgetConfigs } = useWallPanel();
   const { panels: customPanels, dock } = useCustomPanels();
@@ -40,6 +44,8 @@ export function EditButton() {
   const [pinWrong, setPinWrong] = useState(false);
   // ✕ : un premier appui demande confirmation, un second abandonne.
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const [menuAt, setMenuAt] = useState<DOMRect | null>(null);
+  const closeMenu = useCallback(() => setMenuAt(null), []);
 
   // Les configurations de widgets ne passent pas par la pile « annuler » : on
   // repère leurs changements en comparant à ce qu'elles étaient en entrant.
@@ -60,62 +66,49 @@ export function EditButton() {
   const isAdmin = useIsAdmin();
   const guestView = useGuestPreview();
 
+  const pinThen = useRef<() => void>(() => {});
   /**
-   * Entrée en édition, éventuellement derrière un code.
+   * Ce qui modifie le dashboard, éventuellement derrière un code.
    *
    * Le code est un **garde-fou**, pas une sécurité : il vit côté client, qui
    * peut le lire. Il empêche le geste involontaire sur une tablette murale —
    * la vraie protection des écritures est côté serveur (`adminWrites`).
    */
-  const enterEditMode = useCallback(() => {
-    if (!behaviourSettings.editPin) return setEditMode(true);
-    setPinEntry('');
-    setPinWrong(false);
-    setPinPrompt(true);
-  }, [behaviourSettings.editPin, setEditMode]);
-
-  // ✎ ou ⚙ sur un panneau : on n'édite que lui, derrière le même code d'accès.
-  useEffect(() => {
-    const onEditPanel = (e: Event) => {
-      if (!isAdmin) return;
-      setEditPanelId((e as CustomEvent<string>).detail);
-      if (!isEditMode) enterEditMode();
-    };
-    window.addEventListener(EDIT_PANEL_EVENT, onEditPanel);
-    return () => window.removeEventListener(EDIT_PANEL_EVENT, onEditPanel);
-  }, [isAdmin, isEditMode, enterEditMode, setEditPanelId]);
-
-  if (!realAdmin) return null;
-
-  // Aperçu de ce que voit un non-administrateur. Le bouton reste le seul outil
-  // affiché, pour en sortir ; il n'existe pas en édition, où la vue ne changerait rien.
-  const guestToggle = (
-    <button
-      onClick={() => setGuestPreview(!guestView)}
-      data-testid='guest-view-toggle'
-      aria-pressed={guestView}
-      title={guestView ? t('dashboard.guestViewExit') : t('dashboard.guestViewEnter')}
-      aria-label={guestView ? t('dashboard.guestViewExit') : t('dashboard.guestViewEnter')}
-      className={cn(
-        'pointer-events-auto flex h-[52px] items-center justify-center gap-2 rounded-full text-[1.0625rem] font-semibold transition-colors',
-        guestView ? 'bg-[var(--ds-tile-on)] px-6 text-[var(--ds-tile-on-ink)]' : 'w-[52px] bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
-      )}
-    >
-      <Eye size={20} />
-      {guestView && <span className='hidden sm:inline'>{t('dashboard.guestView')}</span>}
-    </button>
+  const gate = useCallback(
+    (then: () => void) => {
+      if (!behaviourSettings.editPin) return then();
+      pinThen.current = then;
+      setPinEntry('');
+      setPinWrong(false);
+      setPinPrompt(true);
+    },
+    [behaviourSettings.editPin]
   );
-  if (guestView) return <div className={EDIT_BAR}>{guestToggle}</div>;
 
-  const submitPin = () => {
-    if (pinEntry !== behaviourSettings.editPin) return setPinWrong(true);
-    setPinPrompt(false);
-    setEditMode(true);
-  };
+  // Hors édition, un geste isolé (menu d'une tuile) s'enregistre seul : aussitôt,
+  // ou quand la fenêtre qu'il a ouverte se referme. Retenu ici : l'état d'avant.
+  const [before, setBefore] = useState<{ layouts: unknown; configs: unknown } | null>(null);
 
-  const handleSave = async () => {
+  useEffect(() => {
+    const onRequest = (e: Event) => {
+      if (!isAdmin) return;
+      const { what, allowed } = (e as CustomEvent<EditRequest>).detail;
+      const run = () => {
+        if (what === 'edit') return setEditMode(true);
+        setBefore({ layouts: allLayouts, configs: allWidgetConfigsByPage });
+        if (what === 'add') setShowAddModal(true);
+        else what();
+      };
+      if (allowed) run();
+      else gate(run);
+    };
+    window.addEventListener(EDIT_EVENT, onRequest);
+    return () => window.removeEventListener(EDIT_EVENT, onRequest);
+  }, [isAdmin, gate, setEditMode, allLayouts, allWidgetConfigsByPage]);
+
+  const save = () => {
     saveLayout();
-    const saved = await saveConfig({
+    return saveConfig({
       version: 2,
       pages,
       layouts: allLayouts,
@@ -128,8 +121,43 @@ export function EditButton() {
       customPanels,
       dock,
     });
-    // Sur un refus, on reste en édition : le toast prévient, rien n'est perdu.
-    if (saved) setEditMode(false);
+  };
+
+  useEffect(() => {
+    if (!before || showAddModal || editingWidgetId) return;
+    setBefore(null);
+    if (!isEditMode && (before.layouts !== allLayouts || before.configs !== allWidgetConfigsByPage)) void save();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `save` lit l'état de ce rendu
+  }, [before, showAddModal, editingWidgetId, isEditMode, allLayouts, allWidgetConfigsByPage]);
+
+  if (!realAdmin) return null;
+
+  // Aperçu de ce que voit un non-administrateur : reste le seul bouton qui en sort.
+  if (guestView)
+    return (
+      <div className={EDIT_BAR}>
+        <button
+          onClick={() => setGuestPreview(false)}
+          data-testid='guest-view-exit'
+          title={t('dashboard.guestViewExit')}
+          aria-label={t('dashboard.guestViewExit')}
+          className={PILL}
+        >
+          <Eye size={20} />
+          {t('dashboard.guestView')}
+        </button>
+      </div>
+    );
+
+  const submitPin = () => {
+    if (pinEntry !== behaviourSettings.editPin) return setPinWrong(true);
+    setPinPrompt(false);
+    pinThen.current();
+  };
+
+  // Sur un refus, on reste en édition : le toast prévient, rien n'est perdu.
+  const handleSave = async () => {
+    if (await save()) setEditMode(false);
   };
 
   /**
@@ -144,166 +172,105 @@ export function EditButton() {
     window.location.reload();
   };
 
+  const onTiles = !!currentPage && isTilePage(currentPage);
+
   return (
     <>
-      {/* À droite du bouton du lanceur, dans la barre du haut. `flex-wrap` :
-          sur une fenêtre étroite les actions d'édition repassent à la ligne au
-          lieu de recouvrir l'heure. Le conteneur laisse passer les clics, seuls
-          les boutons les captent. */}
-      <div className={EDIT_BAR}>
-        {/* Bouton toggle édition */}
-        {/* Hors édition, le crayon ; en édition, « Terminer » : il enregistre et
-            quitte, comme le « Terminé » d'Amazon — un seul geste évident. */}
-        <motion.button
-          onClick={() => {
-            if (isEditMode) return void handleSave();
-            // Le crayon de la barre ouvre toute la page.
-            setEditPanelId(null);
-            enterEditMode();
-          }}
-          disabled={isSaving}
-          whileTap={{ scale: 0.95 }}
-          data-tour={isEditMode ? 'save' : 'edit'}
-          title={isEditMode ? t('dashboard.doneTooltip') : t('dashboard.editTooltipEnter')}
-          aria-label={isEditMode ? t('dashboard.doneTooltip') : t('dashboard.editTooltipEnter')}
-          className={cn(
-            'pointer-events-auto flex h-[52px] items-center justify-center gap-2 rounded-full text-[1.0625rem] font-semibold transition-colors disabled:opacity-60',
-            isEditMode
-              ? 'bg-[var(--ds-tile-on)] px-6 text-[var(--ds-tile-on-ink)]'
-              : 'w-[52px] bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
+      {isEditMode && (
+        <div className={EDIT_BAR}>
+          {/* Le plan a ses propres outils ; la page Caméras n'a pas de panneaux. */}
+          {onTiles && (
+            <button onClick={() => (organizing ? addPanel() : setShowAddModal(true))} data-tour='add' className={PILL}>
+              <Plus size={20} />
+              {organizing ? t('layout.panel.addPanel') : t('dashboard.addWidget')}
+            </button>
           )}
-        >
-          {isEditMode ? isSaving ? <Loader2 size={20} className='animate-spin' /> : <Check size={20} /> : <PencilLine size={20} />}
-          {isEditMode && <span className='hidden sm:inline'>{isSaving ? t('dashboard.saving') : t('dashboard.done')}</span>}
-        </motion.button>
+          {/* Enregistre et quitte. */}
+          <button
+            onClick={() => void handleSave()}
+            disabled={isSaving}
+            data-tour='save'
+            title={t('dashboard.doneTooltip')}
+            className={PILL}
+          >
+            {isSaving ? <Loader2 size={20} className='animate-spin' /> : <Check size={20} strokeWidth={3} />}
+            {isSaving ? t('dashboard.saving') : t('dashboard.done')}
+          </button>
+          <button
+            onClick={e => setMenuAt(e.currentTarget.getBoundingClientRect())}
+            aria-haspopup='menu'
+            title={t('dashboard.more')}
+            aria-label={t('dashboard.more')}
+            className='flex size-13 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)] active:brightness-125'
+          >
+            <Ellipsis size={22} />
+          </button>
 
-        {!isEditMode && guestToggle}
-
-        <AnimatePresence>
-          {isEditMode && (
-            <motion.div
-              key='edit-actions'
-              initial={{ opacity: 0, x: -20, scale: 0.9 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -20, scale: 0.9 }}
-              transition={{ duration: DURATION_FAST }}
-              className='flex items-center gap-2 pointer-events-auto'
-            >
-              {/* Dans un panneau : retour à la carte des panneaux. */}
-              {editPanelId && (
-                <button
-                  onClick={() => setEditPanelId(null)}
-                  className='flex h-11 items-center gap-1 rounded-full bg-[var(--ds-surface-3)] pl-3 pr-4 text-[0.9375rem] font-semibold text-[var(--ds-ink)]'
-                >
-                  <ChevronLeft size={18} />
-                  {t('dashboard.backToLayout')}
-                </button>
-              )}
-
-              {/* Aide — visite guidée et documentation */}
+          {/* Actions groupées — n'apparaissent qu'avec une sélection. */}
+          {selection.selected.size > 0 && (
+            <div className='flex h-13 items-center gap-3 rounded-full bg-[var(--ds-tile-on)] px-4 text-[var(--ds-tile-on-ink)]'>
+              <span className='text-sm font-semibold tabular-nums'>
+                {t('dashboard.selectionCount', { value: selection.selected.size })}
+              </span>
               <button
-                onClick={() => setShowHelp(true)}
-                data-tour='help'
-                data-testid='help-button'
-                title={t('help.title')}
-                aria-label={t('help.title')}
-                className='flex size-11 items-center justify-center rounded-full bg-[var(--ds-surface-3)] text-[var(--ds-ink)]'
+                onClick={() => {
+                  removeWidgets([...selection.selected]);
+                  selection.clear();
+                }}
+                title={t('dashboard.selectionDelete')}
+                aria-label={t('dashboard.selectionDelete')}
+                className='touch-target flex size-8 items-center justify-center rounded-full'
               >
-                <HelpCircle size={18} />
+                <Trash2 size={16} />
               </button>
-
-              {/* Annuler / rétablir — Ctrl+Z et Ctrl+Maj+Z font la même chose.
-                  Les boutons existent parce que le raccourci n'existe pas sur
-                  une tablette murale, là où le glisser-déposer rate le plus. */}
-              <div className='flex h-11 items-center overflow-hidden rounded-full bg-[var(--ds-surface-3)]'>
-                <button
-                  onClick={undo}
-                  disabled={!canUndo}
-                  title={t('dashboard.undo')}
-                  aria-label={t('dashboard.undo')}
-                  className='flex h-full w-11 items-center justify-center text-[var(--ds-ink)] disabled:opacity-25'
-                >
-                  <Undo2 size={18} />
-                </button>
-                <button
-                  onClick={redo}
-                  disabled={!canRedo}
-                  title={t('dashboard.redo')}
-                  aria-label={t('dashboard.redo')}
-                  className='flex h-full w-11 items-center justify-center text-[var(--ds-ink)] disabled:opacity-25'
-                >
-                  <Redo2 size={18} />
-                </button>
-              </div>
-
-              {/* Actions groupées — n'apparaissent qu'avec une sélection. */}
-              {selection.selected.size > 0 && (
-                <div className='flex items-center gap-3 px-3 py-1 rounded-[var(--ds-radius-md)] bg-[var(--ds-tile-on)] border border-[var(--ds-accent)] text-[var(--ds-tile-on-ink)]'>
-                  <span className='text-xs font-semibold tabular-nums'>
-                    {t('dashboard.selectionCount', { value: selection.selected.size })}
-                  </span>
-                  <button
-                    onClick={() => {
-                      removeWidgets([...selection.selected]);
-                      selection.clear();
-                    }}
-                    title={t('dashboard.selectionDelete')}
-                    aria-label={t('dashboard.selectionDelete')}
-                    className='touch-target flex size-8 items-center justify-center rounded-full'
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                  <button
-                    onClick={selection.clear}
-                    title={t('dashboard.selectionClear')}
-                    aria-label={t('dashboard.selectionClear')}
-                    className='touch-target flex size-8 items-center justify-center rounded-full'
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              )}
-
-              {/* Ajouter : un panneau sur la carte, une tuile dans un panneau.
-                  `title` : sous 640 px le libellé disparaît, le bouton se
-                  retrouverait sans nom accessible. */}
-              {/* La page Caméras n'a pas de panneaux. */}
-              {currentPage?.type !== 'cameras' && (
-                <button
-                  onClick={() => (editPanelId ? setShowAddModal(true) : addPanel())}
-                  data-tour='add'
-                  title={editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}
-                  className='flex h-11 items-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-4 text-[0.9375rem] font-semibold text-[var(--ds-ink)]'
-                >
-                  <Plus size={18} />
-                  <span className='hidden sm:inline'>{editPanelId ? t('layout.panel.addTile') : t('layout.panel.addPanel')}</span>
-                </button>
-              )}
-
-              {/* Abandonner les modifications — confirmé par un second appui. */}
               <button
-                onClick={handleDiscard}
-                title={t('dashboard.discardTooltip')}
-                aria-label={t('dashboard.discardTooltip')}
-                className={cn(
-                  'flex h-11 items-center justify-center gap-2 rounded-full text-[0.9375rem] font-semibold',
-                  confirmingDiscard
-                    ? 'bg-[var(--ds-alert-fill)] px-4 text-white'
-                    : 'w-11 bg-[var(--ds-surface-3)] text-[var(--ds-ink-muted)]'
-                )}
+                onClick={selection.clear}
+                title={t('dashboard.selectionClear')}
+                aria-label={t('dashboard.selectionClear')}
+                className='touch-target flex size-8 items-center justify-center rounded-full'
               >
-                <X size={18} />
-                {confirmingDiscard && <span>{t('dashboard.discardConfirm')}</span>}
+                <X size={16} />
               </button>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
-      </div>
+        </div>
+      )}
+
+      {/* Ce que l'Echo n'a pas : à portée, hors de l'écran. */}
+      <PopMenu
+        anchor={isEditMode ? menuAt : null}
+        place='below'
+        label={t('dashboard.more')}
+        onClose={closeMenu}
+        groups={[
+          [
+            { label: t('dashboard.undo'), Icon: Undo2, onSelect: undo, disabled: !canUndo, keepOpen: true },
+            { label: t('dashboard.redo'), Icon: Redo2, onSelect: redo, disabled: !canRedo, keepOpen: true },
+          ],
+          [
+            ...(onTiles
+              ? [
+                  organizing
+                    ? { label: t('dashboard.organizeExit'), Icon: LayoutGrid, onSelect: () => setOrganizing(false) }
+                    : { label: t('dashboard.organize'), Icon: MapIcon, onSelect: () => setOrganizing(true) },
+                ]
+              : []),
+            { label: t('help.title'), Icon: HelpCircle, onSelect: () => setShowHelp(true) },
+          ],
+          [
+            // Confirmé par un second appui.
+            {
+              label: confirmingDiscard ? t('dashboard.discardConfirm') : t('dashboard.discardTooltip'),
+              Icon: X,
+              onSelect: handleDiscard,
+              keepOpen: true,
+            },
+          ],
+        ]}
+      />
 
       {/* Modal ajout de widget */}
-      <AnimatePresence>
-        {showAddModal && <AddWidgetModal panelId={editPanelId ?? undefined} onClose={() => setShowAddModal(false)} />}
-      </AnimatePresence>
+      <AnimatePresence>{showAddModal && <AddWidgetModal onClose={() => setShowAddModal(false)} />}</AnimatePresence>
 
       {/* Aide / documentation */}
       <AnimatePresence>{showHelp && <HelpModal onClose={() => setShowHelp(false)} />}</AnimatePresence>

@@ -1,3 +1,4 @@
+import { isTilePage } from '@/components/shell/page-icon';
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import type { WidgetConfigs } from '@/types/widget-configs';
 import { isTypingTarget } from '@/lib/utils';
@@ -116,7 +117,8 @@ export interface DashboardConfigV2 {
 interface LayoutContextValue {
   layout: DashboardLayout;
   setLayout: (layout: DashboardLayout) => void;
-  removeWidget: (id: string) => void;
+  /** Retire une tuile. La fonction rendue la remet à sa place, quoi qu'il se soit passé entre-temps. */
+  removeWidget: (id: string) => () => void;
   updateWidget: (id: string, updates: Partial<GridWidget>) => void;
   saveLayout: () => void;
   /** Ajoute un widget à la fin d'un panneau — le dernier par défaut, créé s'il n'y en a aucun. */
@@ -145,22 +147,16 @@ interface LayoutContextValue {
 interface EditModeContextValue {
   isEditMode: boolean;
   setEditMode: (v: boolean) => void;
-  /** Panneau seul en édition — `null` : toute la page. */
-  editPanelId: string | null;
-  setEditPanelId: (id: string | null) => void;
-}
-
-interface SizePresetsContextValue {
-  cycleSize: (id: string) => void;
-  getCurrentPresetName: (id: string) => SizePresetName | null;
+  /** « Organiser » : la carte des panneaux et le rail des pages, au lieu des tuiles sur place. Toujours vrai en édition hors page à tuiles. */
+  organizing: boolean;
+  setOrganizing: (v: boolean) => void;
 }
 
 /** Combined type for the facade hook — backwards compatible */
-type DashboardLayoutContextValue = LayoutContextValue & EditModeContextValue & SizePresetsContextValue;
+type DashboardLayoutContextValue = LayoutContextValue & EditModeContextValue;
 
 const LayoutContext = createContext<LayoutContextValue | null>(null);
 const EditModeContext = createContext<EditModeContextValue | null>(null);
-const SizePresetsContext = createContext<SizePresetsContextValue | null>(null);
 
 /** Profondeur de la pile « annuler ». */
 const HISTORY_LIMIT = 20;
@@ -187,11 +183,13 @@ export function DashboardLayoutProvider({ children, initialLayouts, initialAllWi
     initialLayouts && Object.keys(initialLayouts).length > 0 ? initialLayouts : { home: EMPTY_LAYOUT }
   );
   const [isEditMode, setEditModeState] = useState(false);
-  const [editPanelId, setEditPanelId] = useState<string | null>(null);
-  // Quitter l'édition oublie le panneau visé : la fois suivante, on part de toute la page.
+  const [organizingTiles, setOrganizing] = useState(false);
+  const currentPage = pages.find(p => p.id === currentPageId);
+  const organizing = isEditMode && (organizingTiles || (!!currentPage && !isTilePage(currentPage)));
+  // La fois suivante, l'édition repart des tuiles.
   const setEditMode = useCallback((v: boolean) => {
     setEditModeState(v);
-    if (!v) setEditPanelId(null);
+    if (!v) setOrganizing(false);
   }, []);
 
   // Sync when server data loads (runs once after initial fetch completes)
@@ -330,7 +328,23 @@ export function DashboardLayoutProvider({ children, initialLayouts, initialAllWi
     [mutate]
   );
 
-  const removeWidget = useCallback((id: string) => removeWidgets([id]), [removeWidgets]);
+  const removeWidget = useCallback(
+    (id: string) => {
+      const found = findWidget(layoutsRef.current[currentPageId] ?? EMPTY_LAYOUT, id);
+      removeWidgets([id]);
+      return () => {
+        // Déjà revenue par « Annuler » de la barre : rien à faire, pas même un point de retour.
+        if (!found || findWidget(layoutsRef.current[currentPageId] ?? EMPTY_LAYOUT, id)) return;
+        const at = found.panel.widgets.indexOf(found.widget);
+        mutate(l =>
+          mapPanels(l, p =>
+            p.id === found.panel.id ? { ...p, widgets: [...p.widgets.slice(0, at), found.widget, ...p.widgets.slice(at)] } : p
+          )
+        );
+      };
+    },
+    [currentPageId, mutate, removeWidgets]
+  );
 
   const updateWidget = useCallback(
     (id: string, updates: Partial<GridWidget>) =>
@@ -440,37 +454,10 @@ export function DashboardLayoutProvider({ children, initialLayouts, initialAllWi
     [mutate]
   );
 
-  const cycleSize = useCallback(
-    (id: string) => {
-      const widget = findWidget(layoutsRef.current[currentPageId] ?? EMPTY_LAYOUT, id)?.widget;
-      if (!widget || widget.static) return;
-      const presets = SIZE_PRESETS[widget.type]?.lg;
-      if (!presets || presets.length === 0) return;
-      // Trouver le preset actuel par correspondance exacte w+h
-      const currentIdx = presets.findIndex(p => p.w === widget.w && p.h === widget.h);
-      const next = presets[(currentIdx + 1) % presets.length];
-      updateWidget(id, { w: next.w, h: next.h });
-    },
-    [currentPageId, updateWidget]
-  );
-
-  const getCurrentPresetName = useCallback(
-    (id: string): SizePresetName | null => {
-      const widget = findWidget(layouts[currentPageId] ?? EMPTY_LAYOUT, id)?.widget;
-      if (!widget) return null;
-      const presets = SIZE_PRESETS[widget.type]?.lg;
-      if (!presets) return null;
-      return presets.find(p => p.w === widget.w && p.h === widget.h)?.name ?? 'Normal';
-    },
-    [layouts, currentPageId]
-  );
-
   const editModeValue = useMemo<EditModeContextValue>(
-    () => ({ isEditMode, setEditMode, editPanelId, setEditPanelId }),
-    [isEditMode, setEditMode, editPanelId]
+    () => ({ isEditMode, setEditMode, organizing, setOrganizing }),
+    [isEditMode, setEditMode, organizing]
   );
-
-  const sizePresetsValue = useMemo<SizePresetsContextValue>(() => ({ cycleSize, getCurrentPresetName }), [cycleSize, getCurrentPresetName]);
 
   const layoutValue = useMemo<LayoutContextValue>(
     () => ({
@@ -517,9 +504,7 @@ export function DashboardLayoutProvider({ children, initialLayouts, initialAllWi
 
   return (
     <EditModeContext.Provider value={editModeValue}>
-      <SizePresetsContext.Provider value={sizePresetsValue}>
-        <LayoutContext.Provider value={layoutValue}>{children}</LayoutContext.Provider>
-      </SizePresetsContext.Provider>
+      <LayoutContext.Provider value={layoutValue}>{children}</LayoutContext.Provider>
     </EditModeContext.Provider>
   );
 }
@@ -532,20 +517,13 @@ export function useEditMode() {
   return ctx;
 }
 
-export function useSizePresets() {
-  const ctx = useContext(SizePresetsContext);
-  if (!ctx) throw new Error('useSizePresets must be used within DashboardLayoutProvider');
-  return ctx;
-}
-
 // ── Facade hook (backwards compatible) ─────────────────────────────────────────
 
 export function useDashboardLayout(): DashboardLayoutContextValue {
   const layout = useContext(LayoutContext);
   const editMode = useContext(EditModeContext);
-  const sizePresets = useContext(SizePresetsContext);
-  if (!layout || !editMode || !sizePresets) {
+  if (!layout || !editMode) {
     throw new Error('useDashboardLayout must be used within DashboardLayoutProvider');
   }
-  return { ...layout, ...editMode, ...sizePresets };
+  return { ...layout, ...editMode };
 }
