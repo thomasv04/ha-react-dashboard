@@ -37,8 +37,8 @@ import { railStatus } from './rail-status';
 const RAIL_BUTTON = 'flex size-12 shrink-0 items-center justify-center rounded-[var(--ds-radius-md)] transition-colors';
 
 /**
- * Rail de navigation à gauche : la première page (l'accueil) en tête, les
- * autres pages dans la pilule, puis les panneaux épinglés. En mode édition,
+ * Rail de navigation à gauche, une seule pilule : la première page (l'accueil)
+ * en tête, les autres pages, puis les panneaux épinglés. En mode édition,
  * les pages s'ajoutent, se déplacent et se suppriment depuis le rail.
  */
 export function NavRail() {
@@ -133,21 +133,21 @@ export function NavRail() {
             style={{ top: `calc(${barTop}px - 1.5rem)` }}
           />
         )}
-        <button
-          onClick={() => setCurrentPage(home.id)}
-          title={home.label || t('layout.shell.home')}
-          aria-label={home.label || t('layout.shell.home')}
-          aria-current={home.id === currentPageId ? 'page' : undefined}
-          className={cn(RAIL_BUTTON, 'size-15 bg-[var(--ds-home)] text-[var(--ds-home-ink)]')}
-        >
-          <Home size={26} />
-        </button>
-
-        {/* Correction optique : 64 px de large, centrés sous le bouton d'accueil de 60 px. */}
+        {/* Une seule capsule, l'accueil en tête, comme sur l'Echo Show.
+            Correction optique : 64 px de large, centrés sous le bouton des apps de 60 px. */}
         <div
           data-tour='pages'
-          className='flex max-h-[calc(100dvh-13.75rem)] gap-2 overflow-auto scrollbar-none rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] p-2 sm:-mx-0.5 sm:flex-col max-sm:max-w-[calc(100vw-110px)]'
+          className='flex max-h-[calc(100dvh-9.25rem)] gap-2 overflow-auto scrollbar-none rounded-[var(--ds-radius-pill)] bg-[var(--ds-surface-1)] p-2 sm:-mx-0.5 sm:flex-col max-sm:max-w-[calc(100vw-32px)]'
         >
+          <button
+            onClick={() => setCurrentPage(home.id)}
+            title={home.label || t('layout.shell.home')}
+            aria-label={home.label || t('layout.shell.home')}
+            aria-current={home.id === currentPageId ? 'page' : undefined}
+            className={cn(RAIL_BUTTON, 'bg-[var(--ds-home)] text-[var(--ds-home-ink)]')}
+          >
+            <Home size={22} />
+          </button>
           {others.map((page, index) => {
             const isActive = page.id === currentPageId;
             const Icon = pageIcon(page);

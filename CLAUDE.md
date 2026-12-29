@@ -169,7 +169,8 @@ le masquer depuis l'éditeur.
 ### Où vit une tuile
 
 Une page est une suite de panneaux, chacun avec ses tuiles dans l'ordre (pas de
-coordonnées) — voir `docs/GRID_SYSTEM_GUIDE.md`. Trame fixe : colonnes de 96 px,
+coordonnées) — voir `docs/GRID_SYSTEM_GUIDE.md`. Trame : colonnes de 96 px,
+élargies (du double au plus) pour remplir une page occupée à moitié (`fillCol`),
 rangées de 80 px (`src/lib/panel-grid.ts`). Une seule disposition pour tous les
 écrans.
 

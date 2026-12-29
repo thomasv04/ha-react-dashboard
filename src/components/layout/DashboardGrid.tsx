@@ -26,6 +26,8 @@ import {
   weightForShare,
   colsThatFit,
   colsWidth,
+  fillCol,
+  usedCols,
   findWidget,
   panelStep,
   requestEdit,
@@ -802,6 +804,13 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
               >
                 {page.map(column => {
                   const head = column[0].panel;
+                  // La carte garde la trame. Empilé, chaque panneau remplit l'écran ; sinon, la page entière.
+                  const tracks = (c: typeof column) => {
+                    const cols = Math.min(c[0].panel.cols, fit);
+                    return map ? cols : Math.max(...c.map(({ panel }) => usedCols(panel.widgets, cols)));
+                  };
+                  const span = (stacked ? [column] : page).reduce((sum, c) => sum + tracks(c), 0);
+                  const col = map ? GRID_COL : fillCol(span, width);
                   const total = column.reduce((sum, { panel }) => sum + (panel.weight ?? 1), 0);
                   return (
                     <div key={head.id} className={cn('flex shrink-0 flex-col', map ? 'gap-6' : 'gap-4', stacked && 'w-full')}>
@@ -811,6 +820,8 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
                           panel={panel}
                           // Empilés, les panneaux d'une colonne ont la largeur de sa tête.
                           cols={phone ? PHONE_COLS : Math.min(head.cols, fit)}
+                          tracks={phone ? PHONE_COLS : tracks(column)}
+                          col={col}
                           // Part de la hauteur de la colonne, hors panneau seul.
                           share={column.length > 1 ? Math.round(((panel.weight ?? 1) / total) * 100) : undefined}
                           // Poids des autres panneaux de la colonne : la part saisie à la main s'en déduit.
@@ -921,6 +932,8 @@ function MiniTile({ widget, cols }: { widget: GridWidget; cols: number }) {
 function PanelSection({
   panel,
   cols,
+  tracks,
+  col,
   share,
   others,
   stacked,
@@ -931,6 +944,10 @@ function PanelSection({
 }: {
   panel: LayoutPanel;
   cols: number;
+  /** Colonnes affichées : sans celles de droite que rien n'occupe (`usedCols`). */
+  tracks: number;
+  /** Largeur d'une colonne, en px (`fillCol`) ; le téléphone a la sienne. */
+  col: number;
   /** Part de la hauteur de sa colonne, en % — absente d'un panneau seul. */
   share?: number;
   others?: number;
@@ -1058,13 +1075,13 @@ function PanelSection({
                 )}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: phone ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(${cols}, ${GRID_COL}px)`,
+                  gridTemplateColumns: phone ? `repeat(${tracks}, minmax(0, 1fr))` : `repeat(${tracks}, ${col}px)`,
                   gridAutoRows: `${GRID_ROW}px`,
                   // `dense` : une petite tuile comble le trou laissé par une grande.
                   gridAutoFlow: 'row dense',
                   gap: phone ? PHONE_GAP : GRID_GAP,
                   // Un panneau vide garde sa largeur : on voit où déposer.
-                  minWidth: phone ? undefined : colsWidth(cols),
+                  minWidth: phone ? undefined : tracks * col + (tracks - 1) * GRID_GAP,
                 }}
               >
                 {panel.widgets.map(widget => {

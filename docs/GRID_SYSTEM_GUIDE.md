@@ -35,8 +35,10 @@ largeur disponible.
 
 ## La trame
 
-Fixe, dans `src/lib/panel-grid.ts` : colonnes de 96 px, rangées de 80 px,
-gouttière de 16 px. Ce n'est plus un réglage. Les tailles des manifestes
+Dans `src/lib/panel-grid.ts` : colonnes de 96 px, rangées de 80 px, gouttière de
+16 px. Ce n'est plus un réglage. Quand une page est occupée au moins à moitié, ses
+colonnes s'élargissent (du double au plus) pour remplir l'écran (`fillCol`) ; les
+colonnes de droite que rien n'occupe ne comptent pas (`usedCols`). Les tailles des manifestes
 (`defaultSize.lg`, `minSize.lg`, `sizePresets.lg`) s'expriment dans cette trame.
 
 ## Les dispositions d'avant la 4.0

@@ -18,9 +18,9 @@ import { useTheme } from '@/context/ThemeContext';
 import { EDIT_EVENT, type EditRequest } from '@/lib/panel-grid';
 
 /** Les boutons de l'édition, en haut au centre comme sur l'Echo Show. Le conteneur laisse passer les clics. */
-// Centrée comme sur l'Echo dès qu'il y a la place ; sinon à côté du lanceur, pour laisser la cloche et l'heure à droite.
+// Centrée comme sur l'Echo à partir de 1024 px, `TopBar` lui faisant la place ; plus étroit, à côté du lanceur.
 const EDIT_BAR =
-  'fixed left-28 right-6 top-6 z-50 flex flex-wrap items-center gap-4 min-[1400px]:inset-x-24 min-[1400px]:justify-center pointer-events-none *:pointer-events-auto';
+  'fixed left-28 right-6 top-6 z-50 flex flex-wrap items-center gap-4 lg:inset-x-24 lg:justify-center pointer-events-none *:pointer-events-auto';
 const PILL =
   'flex h-13 items-center justify-center gap-2 rounded-full bg-[var(--ds-surface-3)] px-6 text-[1.0625rem] font-semibold text-[var(--ds-ink)] active:brightness-125 disabled:opacity-60';
 

@@ -41,6 +41,9 @@ for (const width of [768, 1024, 1280, 1440]) {
     const last = (await page.getByRole('button', { name: "Plus d'actions" }).boundingBox())!;
     const bell = (await page.getByRole('button', { name: /^Notifications/ }).boundingBox())!;
     expect(last.x + last.width).toBeLessThanOrEqual(bell.x - 8);
+    if (width < 1024) return;
+    const first = (await page.getByRole('button', { name: 'Ajouter un widget' }).boundingBox())!;
+    expect(Math.abs((first.x + last.x + last.width) / 2 - width / 2)).toBeLessThanOrEqual(1);
   });
 }
 

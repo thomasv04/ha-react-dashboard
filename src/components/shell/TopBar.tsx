@@ -101,7 +101,8 @@ export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boole
   const now = useNow();
   const { isEditMode } = useEditMode();
   const { temperature, Icon: WeatherIcon } = useWeatherNow();
-  // En modification, la barre d'outils passe par-dessus : sous 1280 px, la météo et l'heure lui laissent la place.
+  // En modification, la barre d'outils passe par-dessus : sous 1280 px, l'heure lui laisse la place ;
+  // sous 1440 px, la météo.
   const behindEditBar = isEditMode && 'max-xl:hidden';
 
   const [quick, setQuick] = useState(false);
@@ -129,7 +130,7 @@ export function TopBar({ launcherOpen, onToggleLauncher }: { launcherOpen: boole
             className={cn('pointer-events-auto flex min-h-14 touch-none items-center gap-6', behindEditBar)}
           >
             {temperature != null && (
-              <span className='flex items-center gap-2 text-[2.75rem] leading-none font-medium'>
+              <span className={cn('flex items-center gap-2 text-[2.75rem] leading-none font-medium', isEditMode && 'max-[1440px]:hidden')}>
                 <WeatherIcon size={34} aria-hidden='true' />
                 {Math.round(temperature)}°
               </span>
