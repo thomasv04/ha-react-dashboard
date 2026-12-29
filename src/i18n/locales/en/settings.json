@@ -57,7 +57,7 @@
   },
   "christmas": "Christmas",
   "christmas_section": {
-    "intro": "Dress the dashboard up for the holidays: falling snow, light garlands around panels, snow resting on top. Each effect can be turned off on its own.",
+    "intro": "Dress the dashboard up for the holidays: falling snow, light garlands around widgets, snow resting on top. Each effect can be turned off on its own.",
     "mode": "Christmas decor",
     "modeOff": "Off",
     "modeSeason": "During the holidays",
@@ -71,11 +71,11 @@
     "snowNormal": "Normal",
     "snowHeavy": "Blizzard",
     "garlands": "Garlands",
-    "garlandsDesc": "A string of light bulbs runs around each panel.",
+    "garlandsDesc": "A string of light bulbs runs around each widget.",
     "twinkle": "Twinkling bulbs",
     "twinkleDesc": "Bulbs fade in and out gently, one colour at a time.",
-    "snowCaps": "Snow on panels",
-    "snowCapsDesc": "A rim of snow resting on top of each panel.",
+    "snowCaps": "Snow on widgets",
+    "snowCapsDesc": "A rim of snow resting on top of each widget.",
     "stars": "Hanging stars",
     "starsDesc": "Stars on strings sway gently at the top of the screen."
   },
@@ -157,7 +157,13 @@
     "kiosk": "Fullscreen",
     "kioskDesc": "Hides the Home Assistant header and sidebar. Applies to this device only.",
     "showUser": "Show the user",
-    "showUserDesc": "The signed-in person’s badge, top right. Specific to this device."
+    "showUserDesc": "The signed-in person’s badge, top right. Specific to this device.",
+    "pageScroll": "Screen scrolling",
+    "pageScrollDesc": "When everything doesn’t fit across the screen. Specific to this device.",
+    "pageScrolls": {
+      "continuous": "Continuous: everything in a row, free scrolling",
+      "pages": "By page: one full screen at a time"
+    }
   },
   "regional": "Regional",
   "regional_section": {

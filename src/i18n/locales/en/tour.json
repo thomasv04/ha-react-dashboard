@@ -37,7 +37,7 @@
     },
     "widgetsResize": {
       "title": "Arranging tiles",
-      "body": "In edit mode, hold a widget to move it; at the edge of the screen it goes to the next page. The bottom-left button picks its size, the cross removes it."
+      "body": "In edit mode, hold a widget to move it; at the edge of the screen, the board scrolls along. The bottom-left button picks its size, the cross removes it."
     },
     "widgetsSave": {
       "title": "Keep your work",

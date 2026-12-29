@@ -6,7 +6,7 @@ import { useLowPowerMotion } from '@/hooks/useLowPowerMotion';
 /**
  * Le décor de Noël : la neige qui tombe sur tout l'écran (`ChristmasSnow`,
  * monté une fois dans le shell) et la guirlande lumineuse qui fait le tour de
- * chaque panneau (`PanelGarland`, montée dans chaque panneau), et les étoiles
+ * chaque card (`TileGarland`, montée dans chaque tuile), et les étoiles
  * pendues en haut de l'écran (`ChristmasStars`, dans le shell).
  */
 
@@ -150,8 +150,8 @@ const BULBS = ['#ff4d4d', '#ffc94a', '#4cd07d', '#4aa8ff'];
 /** Écart entre deux ampoules, en px le long du contour. */
 const STEP = 32;
 
-/** La guirlande autour d'un panneau, et la neige posée dessus. Le panneau doit être `relative`. */
-export function PanelGarland() {
+/** La guirlande autour d'une tuile, et la neige posée dessus. La tuile doit être `relative`. */
+export function TileGarland() {
   const c = useChristmas();
   if (!c) return null;
   return (

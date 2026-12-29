@@ -27,8 +27,10 @@ describe('trame', () => {
     expect(9 * col + 8 * 16).toBeCloseTo(width, 0);
     expect(9 * col + 8 * 16).toBeLessThanOrEqual(width);
     expect(fillCol(3, width)).toBe(96);
+    // Une colonne de trop : elles se resserrent, 80 px au moins, pour tenir ensemble.
+    expect(fillCol(11, width)).toBeCloseTo(88.36);
     // Trop large pour l'écran, ou pas encore mesuré : la trame.
-    expect(fillCol(12, width)).toBe(96);
+    expect(fillCol(13, width)).toBe(96);
     expect(fillCol(6, 0)).toBe(96);
   });
 
