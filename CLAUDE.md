@@ -170,7 +170,7 @@ le masquer depuis l'éditeur.
 
 Une page est une suite de panneaux, chacun avec ses tuiles dans l'ordre (pas de
 coordonnées) — voir `docs/GRID_SYSTEM_GUIDE.md`. Trame : colonnes de 96 px,
-élargies (du double au plus) pour remplir une page occupée à moitié (`fillCol`),
+étirées (80 à 192 px) pour que l'écran soit rempli sans déborder (`fillCol`),
 rangées de 80 px (`src/lib/panel-grid.ts`). Une seule disposition pour tous les
 écrans.
 
@@ -363,6 +363,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
 
 La tablette reprend la disposition et les gestes de l'Echo Show 16, sans logo
 ni image d'Amazon. Édition et pages : `docs/GRID_SYSTEM_GUIDE.md`.
+
+- Seule exception voulue : un écran trop large défile **en continu** par défaut ; les
+  pages de l'Echo sont un choix (Paramètres → Disposition, `pageScroll`, par appareil).
 
 - Ce que l'Echo n'a pas (dupliquer, annuler, organiser les panneaux, aide)
   reste accessible par un menu, jamais par un bouton de plus à l'écran.

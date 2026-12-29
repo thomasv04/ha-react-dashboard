@@ -97,6 +97,8 @@ export interface BehaviourSettings {
   editPin: string;
   /** Pastille de l'utilisateur connecté, en haut à droite. Une tablette partagée s'en passe. */
   showUser: boolean;
+  /** Quand un écran ne tient pas en largeur : tout défile à la suite (`continuous`), ou une page à la fois (`pages`). */
+  pageScroll: 'continuous' | 'pages';
   /**
    * Caméras de l'onglet Caméras du téléphone, dans l'ordre. Vide = automatique : les caméras
    * Frigate, sinon toutes (`shownCameras`).
@@ -125,6 +127,7 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   brightness: 100,
   editPin: '',
   showUser: true,
+  pageScroll: 'continuous',
   phoneCameras: [],
   phoneHomePage: '',
   phoneTabs: [],
@@ -134,7 +137,7 @@ const DEFAULT_BEHAVIOUR_SETTINGS: BehaviourSettings = {
   doorbellAlert: 'ring',
 };
 
-/** Décor de Noël : neige qui tombe, guirlandes lumineuses autour des panneaux. */
+/** Décor de Noël : neige qui tombe, guirlandes lumineuses autour des cards. */
 export interface ChristmasSettings {
   /** `season` : du 1er novembre au 6 janvier, sans y penser. */
   mode: 'off' | 'on' | 'season';
@@ -143,7 +146,7 @@ export interface ChristmasSettings {
   garlands: boolean;
   /** Les ampoules des guirlandes clignotent. */
   twinkle: boolean;
-  /** Un liseré de neige posé sur le haut de chaque panneau. */
+  /** Un liseré de neige posé sur le haut de chaque card. */
   snowCaps: boolean;
   /** Des étoiles pendues à des fils en haut de l'écran. */
   stars: boolean;

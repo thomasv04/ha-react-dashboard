@@ -50,7 +50,17 @@ export function PhoneDoorbellField() {
   );
 }
 
-function Radios({ label, rows, value, onChange }: { label: string; rows: string[][]; value: string; onChange: (id: string) => void }) {
+export function Radios({
+  label,
+  rows,
+  value,
+  onChange,
+}: {
+  label: string;
+  rows: string[][];
+  value: string;
+  onChange: (id: string) => void;
+}) {
   return (
     <ul role='radiogroup' aria-label={label} className='flex flex-col'>
       {rows.map(([id, text]) => (

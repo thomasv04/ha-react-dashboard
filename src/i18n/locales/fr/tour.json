@@ -37,7 +37,7 @@
     },
     "widgetsResize": {
       "title": "Ranger les tuiles",
-      "body": "En édition, tenez un widget pour le déplacer ; au bord de l'écran, il change de page. Le bouton en bas à gauche choisit sa taille, la croix le retire."
+      "body": "En édition, tenez un widget pour le déplacer ; au bord de l'écran, le plateau défile avec lui. Le bouton en bas à gauche choisit sa taille, la croix le retire."
     },
     "widgetsSave": {
       "title": "Conserver votre travail",

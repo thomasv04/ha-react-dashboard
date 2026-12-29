@@ -36,8 +36,9 @@ largeur disponible.
 ## La trame
 
 Dans `src/lib/panel-grid.ts` : colonnes de 96 px, rangées de 80 px, gouttière de
-16 px. Ce n'est plus un réglage. Quand une page est occupée au moins à moitié, ses
-colonnes s'élargissent (du double au plus) pour remplir l'écran (`fillCol`) ; les
+16 px. Ce n'est plus un réglage. Quand l'écran est occupé au moins à moitié, ses
+colonnes s'élargissent (du double au plus) pour le remplir ; quand il manque un peu
+de place, elles se resserrent (80 px au moins) pour que tout tienne (`fillCol`). Les
 colonnes de droite que rien n'occupe ne comptent pas (`usedCols`). Les tailles des manifestes
 (`defaultSize.lg`, `minSize.lg`, `sizePresets.lg`) s'expriment dans cette trame.
 
@@ -65,10 +66,12 @@ suppression.
 
 ## Les pages d'un écran
 
-Quand tout ne tient pas en largeur, le plateau avance d'un écran à la fois
-(`paged` dans `DashboardGrid`) : balayage, molette, souris ou points du bas. En
-édition, une page vide s'ajoute à la fin ; un widget tenu une demi-seconde au
-bord passe à la page voisine. La carte des panneaux et les écrans empilés n'ont
+Quand tout ne tient pas en largeur, le plateau défile en continu, tous les panneaux
+à la suite. Paramètres → Disposition → « Défilement des écrans » (`pageScroll`, propre
+à chaque appareil) le fait avancer d'un écran à la fois, comme l'Echo Show (`paged`
+dans `DashboardGrid`) : balayage, molette, souris ou points du bas ; un widget tenu
+une demi-seconde au bord passe alors à la page voisine. En édition, une place vide
+s'ajoute à la fin. La carte des panneaux et les écrans empilés n'ont
 pas de pages.
 
 Le déplacement des tuiles passe par les événements pointeur, pour marcher au

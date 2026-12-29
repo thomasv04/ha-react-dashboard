@@ -133,7 +133,7 @@ test.describe('Edit mode', () => {
   });
 
   test('un appui long sur le vide ouvre l’édition', async ({ page }) => {
-    const board = (await page.locator('[data-paged]').boundingBox())!;
+    const board = (await page.locator('[data-board]').boundingBox())!;
     await page.mouse.move(board.x + board.width / 2, board.y + board.height - 16);
     await page.mouse.down();
     await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
@@ -180,6 +180,10 @@ test.describe('Pages d’un écran', () => {
       ];
       await route.fulfill({ response: res, json: body });
     });
+    // Par défaut tout défile en continu : les pages sont un réglage de l'appareil.
+    await page.addInitScript(() =>
+      localStorage.setItem('ha-dashboard-theme', JSON.stringify({ behaviourSettings: { pageScroll: 'pages' } }))
+    );
     await page.goto('/');
     await waitForDashboard(page);
   });
@@ -220,6 +224,70 @@ test.describe('Pages d’un écran', () => {
     await page.waitForTimeout(100);
     await page.mouse.up();
     await expect(page.locator('[data-panel-id="deux"] [data-widget-id="sensor-seed"]')).toBeVisible();
+  });
+});
+
+// ── Défilement continu ───────────────────────────────────
+
+test.describe('Écran en continu', () => {
+  /** L'accueil d'une vraie tablette murale : deux panneaux, de 4 et de `cols` colonnes. */
+  async function openWith(page: Page, cols: number, theme: object = {}) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.addInitScript(t => localStorage.setItem('ha-dashboard-theme', JSON.stringify(t)), theme);
+    await page.route('**/api/config', async (route, request) => {
+      if (request.method() !== 'GET') return route.continue();
+      const res = await route.fetch();
+      const body = await res.json();
+      const [seed] = body.layouts.home.panels;
+      const pick = (id: string, w: number, h: number) => ({ ...seed.widgets.find((x: { id: string }) => x.id === id), w, h });
+      body.layouts.home.panels = [
+        { id: 'un', cols: 4, widgets: [pick('camera-seed', 4, 4)] },
+        { id: 'deux', cols, widgets: [pick('light-seed', cols - 4, 2), pick('thermostat-seed', 4, 4), pick('sensor-seed', cols - 4, 2)] },
+      ];
+      await route.fulfill({ response: res, json: body });
+    });
+    await page.goto('/');
+    await waitForDashboard(page);
+    return page.locator('[data-board]');
+  }
+
+  test('onze colonnes sur une tablette : resserrées, elles tiennent ensemble', async ({ page }) => {
+    const board = await openWith(page, 7);
+    await expect(page.locator('[data-panel-id="deux"]')).toBeInViewport({ ratio: 1 });
+    expect(await board.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('trop large, tout reste à la suite et défile librement, sans points de page', async ({ page }) => {
+    const board = await openWith(page, 9);
+    await expect(page.getByRole('navigation', { name: "Pages de l'accueil" })).toHaveCount(0);
+    // Le second panneau commence dès le premier écran, collé au premier.
+    const un = (await page.locator('[data-panel-id="un"]').boundingBox())!;
+    const deux = (await page.locator('[data-panel-id="deux"]').boundingBox())!;
+    expect(Math.round(deux.x - un.x - un.width)).toBe(16);
+    // La molette avance de ce qu'elle dit, sans aller à la page suivante.
+    await page.mouse.move(700, 780);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(() => board.evaluate(el => Math.round(el.scrollLeft))).toBe(120);
+  });
+
+  test('le réglage passe par pages', async ({ page }) => {
+    await openWith(page, 9);
+    await page.getByRole('button', { name: 'Ouvrir les apps' }).click();
+    await page.getByRole('button', { name: 'Paramètres' }).click();
+    await page.getByRole('button', { name: 'Disposition' }).click();
+    await expect(page.getByRole('radio', { name: /^En continu/ })).toBeChecked();
+    await page.getByRole('radio', { name: /^Par pages/ }).click();
+    await expect(page.locator('[data-paged]')).toHaveCount(1);
+  });
+
+  test('à Noël, chaque widget a sa guirlande, sans toucher la card', async ({ page }) => {
+    await openWith(page, 7, { christmasSettings: { mode: 'on' } });
+    await expect(page.locator('.xmas-garland')).toHaveCount(4);
+    for (const tile of await page.locator('[data-widget-id]').all()) {
+      const cord = (await tile.locator('.xmas-garland').boundingBox())!;
+      const card = (await tile.locator('> :not([aria-hidden], button)').first().boundingBox())!;
+      expect(card.x - cord.x).toBeGreaterThanOrEqual(6);
+    }
   });
 });
 

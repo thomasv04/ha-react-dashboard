@@ -57,7 +57,7 @@
   },
   "christmas": "Noël",
   "christmas_section": {
-    "intro": "Habille le dashboard pour les fêtes : neige qui tombe, guirlandes lumineuses autour des panneaux, neige posée dessus. Chaque effet se coupe à part.",
+    "intro": "Habille le dashboard pour les fêtes : neige qui tombe, guirlandes lumineuses autour des widgets, neige posée dessus. Chaque effet se coupe à part.",
     "mode": "Décor de Noël",
     "modeOff": "Désactivé",
     "modeSeason": "Pendant les fêtes",
@@ -71,11 +71,11 @@
     "snowNormal": "Normale",
     "snowHeavy": "Tempête",
     "garlands": "Guirlandes",
-    "garlandsDesc": "Une guirlande d'ampoules fait le tour de chaque panneau.",
+    "garlandsDesc": "Une guirlande d'ampoules fait le tour de chaque widget.",
     "twinkle": "Ampoules clignotantes",
     "twinkleDesc": "Les ampoules s'allument et s'éteignent doucement, couleur par couleur.",
-    "snowCaps": "Neige sur les panneaux",
-    "snowCapsDesc": "Un liseré de neige posé sur le haut de chaque panneau.",
+    "snowCaps": "Neige sur les widgets",
+    "snowCapsDesc": "Un liseré de neige posé sur le haut de chaque widget.",
     "stars": "Étoiles suspendues",
     "starsDesc": "Des étoiles pendues à des fils se balancent en haut de l'écran."
   },
@@ -157,7 +157,13 @@
     "kiosk": "Plein écran",
     "kioskDesc": "Masque l'en-tête et la barre latérale de Home Assistant. Réglage propre à cet appareil.",
     "showUser": "Afficher l’utilisateur",
-    "showUserDesc": "La pastille de la personne connectée, en haut à droite. Réglage propre à cet appareil."
+    "showUserDesc": "La pastille de la personne connectée, en haut à droite. Réglage propre à cet appareil.",
+    "pageScroll": "Défilement des écrans",
+    "pageScrollDesc": "Quand tout ne tient pas en largeur. Réglage propre à cet appareil.",
+    "pageScrolls": {
+      "continuous": "En continu : tout à la suite, défilement libre",
+      "pages": "Par pages : un écran entier à la fois"
+    }
   },
   "regional": "Régional",
   "regional_section": {

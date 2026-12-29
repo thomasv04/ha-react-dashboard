@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Copy, GripVertical, Info, MoveDiagonal, Minus, PencilLine, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useToast } from '@/context/ToastContext';
+import { useTheme } from '@/context/ThemeContext';
 import { PopMenu } from '@/components/ds/PopMenu';
 import { Sheet } from '@/components/ds/Sheet';
 import { SwitchTrack } from '@/components/ds/Switch';
@@ -26,6 +27,7 @@ import {
   weightForShare,
   colsThatFit,
   colsWidth,
+  FILL_MIN,
   fillCol,
   usedCols,
   findWidget,
@@ -50,7 +52,7 @@ import { matchStateStyle, stateStyleEntityIds } from '@/types/card-state-styles'
 import { useEntities } from '@/hooks/useEntities';
 import { useI18n } from '@/i18n';
 import { clamp, cn } from '@/lib/utils';
-import { PanelGarland } from './ChristmasDecor';
+import { TileGarland } from './ChristmasDecor';
 
 export type Breakpoint = 'lg' | 'md' | 'sm';
 
@@ -414,9 +416,11 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
   const [draggingId, setDraggingId] = useState<string | null>(null);
   // ── Pages ────────────────────────────────────────────────────
   //
-  // Comme sur l'Echo Show : l'écran avance d'une page à la fois, faite des
-  // colonnes qui tiennent dans sa largeur. Ni sur la carte ni empilé.
-  const paged = !map && !stacked;
+  // Au choix (Paramètres → Disposition) : tout à la suite, qui défile librement,
+  // ou comme sur l'Echo Show, une page à la fois, faite des colonnes qui tiennent
+  // dans l'écran. Ni sur la carte ni empilé.
+  const { behaviourSettings } = useTheme();
+  const paged = !map && !stacked && behaviourSettings.pageScroll === 'pages';
   const pitch = width + PAGE_GAP;
   const [pageAt, setPageAt] = useState(0);
   const goToPage = useCallback(
@@ -686,9 +690,15 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
 
   // Chaque page prend les colonnes qui tiennent dans l'écran. Hors pages : une seule suite.
   const pagesOfColumns: (typeof columns)[] = [];
+  // Colonnes affichées : sur la carte, toutes ; ailleurs, sans celles de droite que rien n'occupe.
+  const tracks = (column: (typeof columns)[number]) => {
+    const cols = Math.min(column[0].panel.cols, fit);
+    return map ? cols : Math.max(...column.map(({ panel }) => usedCols(panel.widgets, cols)));
+  };
   let used = Infinity;
   for (const column of columns) {
-    const w = colsWidth(Math.min(column[0].panel.cols, fit)) + PAGE_GAP;
+    // À leur largeur la plus étroite : `fillCol` les élargit ensuite.
+    const w = tracks(column) * (FILL_MIN + GRID_GAP);
     if (used + w > pitch && (paged || !pagesOfColumns.length)) {
       pagesOfColumns.push([]);
       used = 0;
@@ -744,9 +754,11 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
       },
       () => {
         if (!moved) return;
-        // Un huitième d'écran suffit à tourner la page.
-        const page = Math.round(from / pitch) - (Math.abs(moved) > pitch / 8 ? Math.sign(moved) : 0);
-        goToPage({ page });
+        if (paged) {
+          // Un huitième d'écran suffit à tourner la page.
+          const page = Math.round(from / pitch) - (Math.abs(moved) > pitch / 8 ? Math.sign(moved) : 0);
+          goToPage({ page });
+        }
         setTimeout(() => (board.style.scrollSnapType = ''), 500);
         const swallow = (ev: Event) => ev.stopPropagation();
         window.addEventListener('click', swallow, { capture: true, once: true });
@@ -770,6 +782,7 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
           variants={motionAllowed ? staggerGridContainer : undefined}
           initial={motionAllowed ? 'hidden' : false}
           animate='visible'
+          data-board
           data-paged={paged || undefined}
           onScroll={e => paged && setPageAt(Math.round(e.currentTarget.scrollLeft / pitch))}
           {...emptyHold}
@@ -804,11 +817,7 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
               >
                 {page.map(column => {
                   const head = column[0].panel;
-                  // La carte garde la trame. Empilé, chaque panneau remplit l'écran ; sinon, la page entière.
-                  const tracks = (c: typeof column) => {
-                    const cols = Math.min(c[0].panel.cols, fit);
-                    return map ? cols : Math.max(...c.map(({ panel }) => usedCols(panel.widgets, cols)));
-                  };
+                  // La carte garde la trame. Empilé, chaque panneau remplit l'écran ; sinon, toute la page.
                   const span = (stacked ? [column] : page).reduce((sum, c) => sum + tracks(c), 0);
                   const col = map ? GRID_COL : fillCol(span, width);
                   const total = column.reduce((sum, { panel }) => sum + (panel.weight ?? 1), 0);
@@ -839,10 +848,10 @@ export function DashboardGrid({ readonly, className }: { readonly?: boolean; cla
               </div>
             ))}
             {isEditMode && !map && (
-              // La page vide de plus : y déposer un widget crée un panneau.
+              // La place vide au bout : y déposer un widget crée un panneau.
               <div
                 data-new-panel
-                style={stacked ? undefined : { width }}
+                style={stacked ? undefined : { width: paged ? width : colsWidth(4) }}
                 className={cn(
                   'flex shrink-0 snap-start items-center justify-center rounded-[30px] p-6 text-center text-base text-[var(--ds-ink-muted)]',
                   stacked && 'min-h-40 w-full',
@@ -999,7 +1008,6 @@ function PanelSection({
             panelDrag?.id === panel.id && 'opacity-40'
           )}
         >
-          <PanelGarland />
           {dropZone && (
             <span
               aria-hidden='true'
@@ -1580,7 +1588,11 @@ export function GridItem({
       // `pointer-events-auto` : l'écran de veille rend la grille dans un
       // conteneur `pointer-events-none` pour laisser passer les balayages entre
       // les cards — chaque card doit y rester cliquable.
-      className={cn('relative h-full pointer-events-auto rounded-[var(--ds-radius-lg)]', (menuAt || sizing) && 'scale-96')}
+      // Sous une guirlande, la card se serre pour lui laisser la place.
+      className={cn(
+        'relative h-full pointer-events-auto rounded-[var(--ds-radius-lg)] has-[>.xmas-garland]:p-2',
+        (menuAt || sizing) && 'scale-96'
+      )}
       style={gridStyle}
       data-widget-id={id}
       onClickCapture={e => {
@@ -1592,6 +1604,8 @@ export function GridItem({
         selection.toggle(id);
       }}
     >
+      {/* Une horloge nue ou une card sans fond n'a pas de bord à décorer. */}
+      {widget.type !== 'greeting' && !config?.noBackground && <TileGarland />}
       <WidgetIdCtx.Provider value={id}>
         <FitHeightCtx.Provider value={fitHeight}>
           {/* Style d'état : la config vue par la card est celle de l'utilisateur

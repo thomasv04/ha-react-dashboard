@@ -52,15 +52,17 @@ export const colsWidth = (cols: number) => cols * GRID_COL + (cols - 1) * GRID_G
 
 /** Au plus le double de sa largeur : au-delà, une page presque vide aurait des tuiles démesurées. */
 const FILL_MAX = 2;
+/** Au moins 80 px : resserrer un peu les colonnes évite de renvoyer un panneau hors de l'écran. */
+export const FILL_MIN = GRID_ROW;
 
 /**
  * Largeur d'une colonne pour que `cols` colonnes remplissent `width` px, comme
- * sur l'Echo Show : pas de bande vide à droite. Une page occupée à moins de
- * la moitié garde la trame.
+ * sur l'Echo Show : pas de bande vide à droite, et un panneau qui dépasse d'un rien
+ * rentre dans l'écran. Une page occupée à moins de la moitié garde la trame.
  */
 export function fillCol(cols: number, width: number): number {
   const col = Math.floor(((width - (cols - 1) * GRID_GAP) / cols) * 100) / 100;
-  return col > GRID_COL && col <= GRID_COL * FILL_MAX ? col : GRID_COL;
+  return col >= FILL_MIN && col <= GRID_COL * FILL_MAX ? col : GRID_COL;
 }
 
 /**

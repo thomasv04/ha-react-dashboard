@@ -10,6 +10,7 @@ const base: BehaviourSettings = {
   brightness: 100,
   editPin: '',
   showUser: true,
+  pageScroll: 'continuous',
   phoneCameras: [],
   phoneHomePage: '',
   phoneTabs: [],

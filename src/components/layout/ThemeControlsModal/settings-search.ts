@@ -13,6 +13,7 @@ export const SEARCHABLE: Partial<Record<SettingsSection, string[]>> = {
     'settings.layout_section.display',
     'settings.layout_section.kiosk',
     'settings.layout_section.showUser',
+    'settings.layout_section.pageScroll',
     'layout.phone.home.settingsTitle',
     'layout.phone.pageTabs.settingsTitle',
     'layout.phone.actions.settingsTitle',
