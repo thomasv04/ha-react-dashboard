@@ -5,7 +5,9 @@ import type { FrigateEvent } from '@/lib/frigate';
 import { CameraTimeline } from './CameraTimeline';
 import { CAMERA_HOURS } from './camera-window';
 
-vi.mock('@/hooks/useFormats', () => ({ useFormats: () => ({ formatTime: (d: Date) => d.toISOString().slice(11, 16) }) }));
+vi.mock('@/hooks/useFormats', () => ({
+  useFormats: () => ({ formatTime: (d: Date) => d.toISOString().slice(11, 16) }),
+}));
 
 const NOW = Date.UTC(2026, 11, 25, 12, 0);
 const ago = (min: number) => NOW / 1000 - min * 60;
@@ -80,6 +82,31 @@ describe('frise du grand écran', () => {
     fireEvent.pointerUp(blocks[0], { pointerType: 'mouse', clientX: 500 });
     fireEvent.click(blocks[0]);
     expect(onSelect).toHaveBeenCalledWith('a');
+  });
+
+  it.each([true, false])('pendant le geste, l’instant visé est annoncé, puis effacé (grand écran : %s)', wide => {
+    const onAim = vi.fn();
+    const { strip } = setup({ wide, onAim });
+    const width = timelineX(NOW, NOW, CAMERA_HOURS);
+    fireEvent.touchStart(strip);
+    fireEvent.pointerDown(strip, { pointerType: 'touch' });
+    // Le repère vise l'instant d'il y a deux heures : au téléphone, au milieu ; au grand écran, au prorata.
+    const x = width - 120 * 20;
+    strip.scrollLeft = wide ? (x * (width + 40 - VIEW)) / (width + 40) : x - VIEW / 2;
+    fireEvent.scroll(strip);
+    expect(Math.abs(onAim.mock.lastCall![0] - ago(120))).toBeLessThanOrEqual(1);
+    act(() => void vi.advanceTimersByTime(400));
+    expect(onAim).toHaveBeenLastCalledWith(null);
+  });
+
+  it('un événement montre sa photo, sauf si le suivant est trop près ; sans photo, l’icône reste', () => {
+    const near = { id: 'd', camera: 'sonnette', label: 'car', start_time: ago(301), has_clip: true };
+    const { blocks } = setup({ events: [...EVENTS, near] });
+    const photos = blocks.map(b => b.querySelector('img'));
+    expect(photos.map(p => p?.getAttribute('src')?.includes('/thumbnail.jpg') ?? false)).toEqual([true, true, true, false]);
+    fireEvent.error(photos[0]!);
+    expect(photos[0]).not.toBeVisible();
+    expect(blocks[0].querySelector('svg')).toBeVisible();
   });
 
   it('un bouton lâché hors de la frise n’y laisse pas de geste en cours', () => {

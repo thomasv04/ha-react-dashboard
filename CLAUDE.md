@@ -316,7 +316,9 @@ Plan / Caméras / Musique, mini-lecteur au-dessus. Maquettes : planches
   l'onglet Caméras) et la fiche d'une caméra (`CameraMoreInfo`, la même
   `CameraStage`). `CameraTimeline` en `wide` : glisser ou cliquer hors d'un bloc
   lit l'enregistrement, la molette parcourt sans rien lancer, le clavier va
-  d'un bloc à l'autre. Sans Frigate (`FrigateState`), le direct et la capture
+  d'un bloc à l'autre. Pendant le geste, la date et l'heure visées s'affichent au
+  centre de l'image (`onAim`, `playback.aim`). Un événement y montre sa photo, ou un
+  bloc bleu quand le suivant est à moins de 48 px. Sans Frigate (`FrigateState`), le direct et la capture
   restent, sous un message. Une page qui n'est pas à tuiles s'écarte par
   `isTilePage`. `tests/dashboard/cameras.spec.ts`, avec le faux Frigate de
   `tests/dashboard/frigate.ts`.

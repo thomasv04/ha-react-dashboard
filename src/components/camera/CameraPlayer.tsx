@@ -50,7 +50,7 @@ export function CameraPlayer({
   const { t } = useI18n();
   const { formatTime } = useFormats();
   const resolve = useHaUrl();
-  const { selected, selectedId, at, position, duration, muted, live, noVideo, videoRef } = playback;
+  const { selected, selectedId, at, position, duration, muted, live, noVideo, videoRef, clockRef } = playback;
   // La phrase GenAI de l'événement, en bas de l'image ; sans GenAI, la pastille du haut suffit.
   const description = selected?.data?.description?.trim();
   const fullLabel = t(full ? 'layout.phone.cameras.exitFullscreen' : 'layout.phone.cameras.fullscreen');
@@ -87,6 +87,13 @@ export function CameraPlayer({
         )}
       </ZoomPan>
       <div className={cn('pointer-events-none absolute [&_button]:pointer-events-auto', overlayClassName)}>
+        <div
+          ref={clockRef}
+          hidden
+          aria-hidden='true'
+          data-testid='scrub-clock'
+          className='absolute inset-0 m-auto flex size-fit flex-col items-center rounded-[24px] bg-[rgba(7,9,12,0.92)] px-6 py-3 font-semibold before:text-base before:content-[attr(data-date)] after:text-5xl after:tabular-nums after:content-[attr(data-time)]'
+        />
         {(!live || !still || still.label) && (
           <span className='pointer-events-none absolute left-4 top-3.5 flex h-7 items-center gap-2 rounded-full bg-[rgba(7,9,12,0.66)] px-3 text-[0.8125rem] font-semibold'>
             {!selected && at !== null ? (

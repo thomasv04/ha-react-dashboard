@@ -127,9 +127,39 @@ test.describe('La page Caméras', () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 250, y, { steps: 5 });
     await expect(page.getByTestId('timeline-marker')).toBeVisible();
+    const clock = page.getByTestId('scrub-clock');
+    await expect(clock).toBeVisible();
+    await expect(clock).toHaveAttribute('data-time', /^\d\d:\d\d$/);
     await page.mouse.up();
     await expect(page.getByTestId('timeline-marker')).toBeHidden();
+    await expect(clock).toBeHidden();
     await expect.poll(() => asked.filter(p => p.includes('/vod/sonnette/start/')).length).toBeGreaterThan(0);
+    await expect(frame(page).getByText(/^Enregistrement/)).toBeVisible();
+  });
+
+  test('vignettes de la frise : seules celles en vue se chargent, et on la fait glisser en les prenant', async ({ page }) => {
+    const thumbs: string[] = [];
+    page.on('request', r => r.url().includes('/thumbnail.jpg') && thumbs.push(r.url()));
+    vodRequests(page);
+    await mockFrigate(page);
+    await openPage(page);
+    await pickCamera(page, 'Sonnette');
+    const blocks = timeline(page).getByRole('button');
+    const loaded = (i: number) =>
+      blocks.nth(i).evaluate(b => {
+        const img = b.querySelector('img');
+        return !!img && img.complete && img.naturalWidth > 0;
+      });
+    await expect.poll(() => loaded(0)).toBe(true);
+    expect(await loaded(3)).toBe(false);
+
+    const box = (await blocks.first().boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 220, box.y + 20, { steps: 5 });
+    await expect(page.getByTestId('scrub-clock')).toBeVisible();
+    await page.mouse.up();
     await expect(frame(page).getByText(/^Enregistrement/)).toBeVisible();
   });
 

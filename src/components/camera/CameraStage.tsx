@@ -103,7 +103,7 @@ export function CameraStage({
   const shotKey = `${entityId}-${shot}`;
   const [failed, setFailed] = useState<string | null>(null);
   const { full, boxRef, enterFull, exitFull } = useFullscreen<HTMLDivElement>();
-  const { live, selected, at, position, noVideo, image, select, showImage } = playback;
+  const { live, selected, at, position, noVideo, image, select, showImage, aim } = playback;
 
   const immersive = !!tools;
   // Ajustée, l'image est entière ; remplie, elle est rognée aux bords de l'écran.
@@ -231,6 +231,7 @@ export function CameraStage({
                   position={position}
                   onSelect={id => (id === null ? toLive() : select(id))}
                   onScrub={frigate ? playback.scrub : undefined}
+                  onAim={aim}
                 />
               </div>
               {!immersive && <p className='text-[0.8125rem] text-[var(--ds-ink-muted)]'>{t('layout.cameras.hint')}</p>}
