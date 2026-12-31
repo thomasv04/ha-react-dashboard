@@ -1,9 +1,10 @@
-import { defineConfig, type ProxyOptions } from 'vite';
+import { defineConfig, type Plugin, type ProxyOptions } from 'vite';
 import type { IncomingMessage } from 'http';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync, writeFileSync } from 'fs';
+import { brotliCompressSync, gzipSync } from 'zlib';
 
 import dotenv from 'dotenv';
 dotenv.config();
@@ -48,12 +49,46 @@ const routeToWorkerApi: ProxyOptions['configure'] = proxy => {
 const buildVersion = readFileSync(path.resolve(__dirname, 'ha-react-dashboard/config.yaml'), 'utf-8').match(/^version:\s*'([^']+)'/m)?.[1];
 if (!buildVersion) throw new Error('Version introuvable dans ha-react-dashboard/config.yaml — le bundle afficherait un numéro faux.');
 
+/**
+ * Écrit `x.js.br` et `x.js.gz` à côté de chaque fichier texte du build.
+ *
+ * Home Assistant sert ses fichiers statiques sans jamais les compresser à la
+ * volée, mais envoie la copie voisine quand elle existe (aiohttp `FileResponse`).
+ * Sans elle, un téléphone téléchargeait le dashboard non compressé.
+ */
+function precompress(): Plugin {
+  let outDir = '';
+  return {
+    name: 'precompress',
+    apply: 'build',
+    configResolved: config => void (outDir = path.resolve(config.root, config.build.outDir)),
+    closeBundle() {
+      for (const file of readdirSync(outDir, { recursive: true, encoding: 'utf8' })) {
+        // `index.html` et `env-config.js` peuvent être réécrits au démarrage : une copie les figerait.
+        if (!/^(assets|chunks)[\\/].*\.(js|css|svg)$/.test(file)) continue;
+        const source = readFileSync(path.join(outDir, file));
+        if (source.length < 1024) continue;
+        writeFileSync(path.join(outDir, `${file}.br`), brotliCompressSync(source));
+        writeFileSync(path.join(outDir, `${file}.gz`), gzipSync(source, { level: 9 }));
+      }
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   base: isHACSPanel ? './' : basePath,
   plugins: [
     react(),
     tailwindcss(),
+    precompress(),
+    {
+      // Le second sommaire de Lucide (`lucide-icon-map.ts`) ne sert qu'au
+      // découpage du build. En développement il ferait 1 700 requêtes.
+      name: 'lucide-catalog-dev',
+      apply: 'serve',
+      config: () => ({ resolve: { alias: { 'lucide-react/dist/esm/lucide-react.mjs?catalog': 'lucide-react' } } }),
+    },
     // `vite-plugin-css-injected-by-js` a été retiré du mode carte : il pose le
     // CSS dans `document.head`, or une carte Lovelace vit dans le shadow DOM de
     // `hui-root`, qui ne voit pas les styles du document — le dashboard sortait

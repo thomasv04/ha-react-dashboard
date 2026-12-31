@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Copy, Check, Download, Upload, AlertTriangle, Compass, FileDown, FileUp } from 'lucide-react';
-import { startTour } from '@/components/onboarding/TourOverlay';
+import { startTour } from '@/components/onboarding/events';
 import { useI18n } from '@/i18n';
 import { copyText } from '@/lib/clipboard';
 import { apiFetch, isPanelMode } from '@/lib/api-base';

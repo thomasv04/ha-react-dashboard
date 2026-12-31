@@ -6,10 +6,10 @@ import { vi, test, expect } from 'vitest';
 vi.mock('@/data/release-notes', () => ({
   RELEASE_NOTES: [{ version: '9.9.9', date: '2026-01-01', title: 'Nouveautés', items: [{ text: 'Les panneaux', tour: 'panels' }] }],
 }));
-vi.mock('./TourOverlay', () => ({ startTour: vi.fn() }));
+vi.mock('./events', async importActual => ({ ...(await importActual<typeof import('./events')>()), startTour: vi.fn() }));
 
 import { ReleaseNotesModal } from './ReleaseNotesModal';
-import { startTour } from './TourOverlay';
+import { startTour } from './events';
 
 test('une note lance sa visite, fenêtre fermée', () => {
   const onClose = vi.fn();

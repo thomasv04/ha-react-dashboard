@@ -4,16 +4,10 @@ import { Play } from 'lucide-react';
 import { Sheet } from '@/components/ds/Sheet';
 import { useI18n } from '@/i18n';
 import { RELEASE_NOTES } from '@/data/release-notes';
-import { startTour, type TourId } from './TourOverlay';
+import type { TourId } from './TourOverlay';
+import { SHOW_RELEASE_NOTES_EVENT, startTour } from './events';
 
 const SEEN_VERSION_KEY = 'ha-dashboard-seen-version';
-
-export const SHOW_RELEASE_NOTES_EVENT = 'ha-dashboard:show-release-notes';
-
-/** Rouvrir les nouveautés à la demande (bouton de l'aide). */
-export function showReleaseNotes() {
-  window.dispatchEvent(new Event(SHOW_RELEASE_NOTES_EVENT));
-}
 
 function markSeen(version: string) {
   try {

@@ -30,17 +30,21 @@ import { useCustomPanels } from '@/context/CustomPanelContext';
 import { usePanel } from '@/context/PanelContext';
 import { resolveIcon, useIconCatalog } from '@/lib/lucide-icon-map';
 import { DURATION_FAST } from '@/lib/motion-tokens';
-import { START_TOUR_EVENT } from '@/components/onboarding/TourOverlay';
-import { SHOW_RELEASE_NOTES_EVENT } from '@/components/onboarding/ReleaseNotesModal';
-import { CustomPanelEditorModal } from '@/components/custom-panels';
-import { HelpModal } from '@/components/onboarding/HelpModal';
-import { AssistSheet } from '@/components/assist/AssistSheet';
-import { DevToolsSheet } from '@/components/devtools/DevToolsSheet';
-import { ThemeControlsModal } from '@/components/layout/ThemeControlsModal';
+import { SHOW_RELEASE_NOTES_EVENT, START_TOUR_EVENT } from '@/components/onboarding/events';
+import { lazyPart } from '@/lib/lazy-part';
 import { cn } from '@/lib/utils';
 import { pageColor, pageIcon, sortPages, tabletPages } from './page-icon';
 import { useI18n } from '@/i18n';
 import { useBackClose } from '@/hooks/useBackClose';
+
+const loadSettings = () => import('@/components/layout/ThemeControlsModal').then(m => m.ThemeControlsModal);
+const ThemeControlsModal = lazyPart(loadSettings);
+const AssistSheet = lazyPart(() => import('@/components/assist/AssistSheet').then(m => m.AssistSheet));
+const HelpModal = lazyPart(() => import('@/components/onboarding/HelpModal').then(m => m.HelpModal));
+const DevToolsSheet = lazyPart(() => import('@/components/devtools/DevToolsSheet').then(m => m.DevToolsSheet));
+const CustomPanelEditorModal = lazyPart(() =>
+  import('@/components/custom-panels/CustomPanelEditorModal').then(m => m.CustomPanelEditorModal)
+);
 
 type Dialog = 'settings' | 'panels' | 'assist' | 'devtools' | 'help' | null;
 
@@ -76,6 +80,11 @@ export function Launcher({
   // Musique et Assist leurs boutons ; l'édition et la visite guidée restent sur la tablette.
   const phone = useIsPhone();
   useBackClose(open, onClose);
+
+  // Les réglages se téléchargent pendant que le menu s'ouvre : au toucher suivant, ils sont là.
+  useEffect(() => {
+    if (open) void loadSettings().catch(() => {});
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

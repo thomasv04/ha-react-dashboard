@@ -19,7 +19,7 @@ import { usePages, type Page } from '@/context/PageContext';
 import { IconPicker } from '@/components/layout/WidgetPickers';
 import { ColorSwatches } from '@/components/layout/ColorSwatches';
 import { INPUT } from '@/components/layout/WidgetEditModal/ui';
-import { CustomPanelEditorModal } from '@/components/custom-panels';
+import { lazyPart } from '@/lib/lazy-part';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { useCustomPanels } from '@/context/CustomPanelContext';
 import { usePanel, type PanelId } from '@/context/PanelContext';
@@ -31,6 +31,10 @@ import { useI18n } from '@/i18n';
 import { useHass } from '@hakit/core';
 import type { CustomPanel } from '@/types/custom-panel';
 import { railStatus } from './rail-status';
+
+const CustomPanelEditorModal = lazyPart(() =>
+  import('@/components/custom-panels/CustomPanelEditorModal').then(m => m.CustomPanelEditorModal)
+);
 
 // 48 px + 6 px de marge de chaque côté : la pilule fait 60 px, la largeur du
 // bouton des apps, et le rail tombe pile sous lui.

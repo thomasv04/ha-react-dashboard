@@ -25,7 +25,7 @@ vi.mock('@/context/ThemeContext', async original => ({
 }));
 vi.mock('@/lib/config-string', () => ({ encodeConfig: vi.fn(), decodeConfig }));
 vi.mock('@/lib/api-base', () => ({ isPanelMode: () => true, apiFetch: vi.fn() }));
-vi.mock('@/components/onboarding/TourOverlay', () => ({ startTour: vi.fn() }));
+vi.mock('@/components/onboarding/events', () => ({ startTour: vi.fn() }));
 vi.mock('./ConfigHistorySection', () => ({ ConfigHistorySection: () => null }));
 
 import { SystemSection } from './SystemSection';
