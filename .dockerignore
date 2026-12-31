@@ -1,0 +1,16 @@
+# `COPY . .` (Dockerfile) : ni secrets ni fichiers locaux dans l'image de build.
+.git
+.env
+.env.*
+.claude
+.venv*
+node_modules
+dist
+data
+coverage
+playwright-report*
+test-results
+storybook-static
+custom_components
+docs
+tests

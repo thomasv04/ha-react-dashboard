@@ -18,7 +18,7 @@ const ROLE_TTL_MS = 5 * 60 * 1000;
 /** Plafond du cache, pour qu'il ne grossisse pas indéfiniment. */
 const ROLE_CACHE_MAX = 200;
 
-/** @type {Map<string, { isAdmin: boolean, expires: number }>} */
+/** @type {Map<string, { id: string | null, isAdmin: boolean, expires: number }>} */
 const roleCache = new Map();
 
 /**
@@ -33,7 +33,7 @@ const roleCache = new Map();
  *
  * @param {string} haUrl
  * @param {string} token
- * @returns {Promise<{ ok: true, isAdmin: boolean } | { ok: false, reason: 'invalid' | 'unreachable' }>}
+ * @returns {Promise<{ ok: true, id: string | null, isAdmin: boolean } | { ok: false, reason: 'invalid' | 'unreachable' }>}
  */
 function fetchUserRole(haUrl, token) {
   return new Promise(resolve => {
@@ -76,7 +76,9 @@ function fetchUserRole(haUrl, token) {
       } else if (msg.type === 'auth_invalid') {
         finish({ ok: false, reason: 'invalid' });
       } else if (msg.type === 'result' && msg.id === 1) {
-        finish(msg.success ? { ok: true, isAdmin: msg.result?.is_admin === true } : { ok: false, reason: 'invalid' });
+        finish(
+          msg.success ? { ok: true, id: msg.result?.id ?? null, isAdmin: msg.result?.is_admin === true } : { ok: false, reason: 'invalid' }
+        );
       }
     };
   });
@@ -90,7 +92,7 @@ function fetchUserRole(haUrl, token) {
  */
 async function resolveRole(haUrl, token) {
   const hit = roleCache.get(token);
-  if (hit && hit.expires > Date.now()) return { ok: true, isAdmin: hit.isAdmin };
+  if (hit && hit.expires > Date.now()) return { ok: true, id: hit.id, isAdmin: hit.isAdmin };
 
   const result = await fetchUserRole(haUrl, token);
   if (!result.ok) return result;
@@ -100,7 +102,7 @@ async function resolveRole(haUrl, token) {
   if (roleCache.size >= ROLE_CACHE_MAX) {
     roleCache.delete(roleCache.keys().next().value);
   }
-  roleCache.set(token, { isAdmin: result.isAdmin, expires: Date.now() + ROLE_TTL_MS });
+  roleCache.set(token, { id: result.id, isAdmin: result.isAdmin, expires: Date.now() + ROLE_TTL_MS });
   return result;
 }
 
@@ -193,7 +195,7 @@ export function haAuthMiddleware(req, res, next) {
       // obtenir une session d'ingress suppose donc déjà d'être administrateur.
       // Ce `isAdmin: true` reflète cette décision, il ne la prend pas.
       req.haUser = { id: req.headers['x-remote-user-id'] ?? null, isAdmin: true };
-      req.headers['x-ha-user-id'] = req.haUser.id ?? req.headers['x-ha-user-id'];
+      req.headers['x-ha-user-id'] = req.haUser.id ?? undefined; // jamais la valeur du client
       return next();
     }
     // Header ingress absent alors qu'on est en mode ingress = requête suspecte
@@ -251,8 +253,13 @@ export function haAuthMiddleware(req, res, next) {
           ? res.status(401).json({ error: 'Invalid token' })
           : res.status(502).json({ error: 'Cannot reach Home Assistant' });
       }
-      req.haUser = { id: req.headers['x-ha-user-id'] ?? null, isAdmin: result.isAdmin };
-      req.headers['x-ha-user-id'] = req.headers['x-ha-user-id'] || 'default';
+      // L'identité vient de Home Assistant, jamais du client : lue dans
+      // `x-ha-user-id`, il suffisait de la changer pour lire les profils d'un
+      // autre ou repartir avec un quota neuf.
+      req.haUser = { id: result.id, isAdmin: result.isAdmin };
+      // Les lignes déjà enregistrées le sont sous `default` : le dashboard n'a
+      // jamais envoyé cet en-tête.
+      req.headers['x-ha-user-id'] = 'default';
       next();
     })
     .catch(() => res.status(502).json({ error: 'Cannot reach Home Assistant' }));

@@ -13,7 +13,7 @@ import { settingsRouter } from './server/routes/settings.js';
 function createTestApp() {
   const db = initDB(':memory:');
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '2mb' }));
   app.use('/api/config', configRouter(db));
   app.use('/api/profiles', profilesRouter(db));
   app.use('/api/settings', settingsRouter(db));
@@ -119,6 +119,23 @@ describe('POST /api/profiles', () => {
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ label: 'Mon profil' });
     expect(res.body.id).toBeDefined();
+  });
+
+  it('refuse, à la création comme à la mise à jour, un libellé mal formé ou un profil trop gros', async () => {
+    const { app } = createTestApp();
+    const { body } = await request(app)
+      .post('/api/profiles')
+      .send({ label: 'A', data: { a: 1 } });
+    expect((await request(app).post('/api/profiles').send({ label: {}, data: {} })).status).toBe(400);
+    expect(
+      (
+        await request(app)
+          .put(`/api/profiles/${body.id}`)
+          .send({ label: ['x'] })
+      ).status
+    ).toBe(400);
+    const data = { big: 'x'.repeat(600 * 1024) };
+    expect((await request(app).put(`/api/profiles/${body.id}`).send({ data })).status).toBe(413);
   });
 
   it('renvoie 400 si label ou data manquant', async () => {
