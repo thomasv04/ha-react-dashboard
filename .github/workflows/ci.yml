@@ -322,7 +322,7 @@ jobs:
     # tenu le job plus de trente minutes, puis quatorze avant qu'on l'annule.
     timeout-minutes: 15
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     env:
       VISUAL: '1'

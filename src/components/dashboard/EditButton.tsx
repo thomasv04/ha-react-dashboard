@@ -9,13 +9,15 @@ import { usePages } from '@/context/PageContext';
 import { useWallPanel } from '@/context/WallPanelContext';
 import { useCustomPanels } from '@/context/CustomPanelContext';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
-import { AddWidgetModal } from '@/components/layout/AddWidgetModal';
-import { HelpModal } from '@/components/onboarding/HelpModal';
+import { lazyPart } from '@/lib/lazy-part';
 import { useI18n } from '@/i18n';
 import { useGridSelection } from '@/components/layout/DashboardGrid';
 import { isTilePage } from '@/components/shell/page-icon';
 import { useTheme } from '@/context/ThemeContext';
 import { EDIT_EVENT, type EditRequest } from '@/lib/panel-grid';
+
+const AddWidgetModal = lazyPart(() => import('@/components/layout/AddWidgetModal').then(m => m.AddWidgetModal));
+const HelpModal = lazyPart(() => import('@/components/onboarding/HelpModal').then(m => m.HelpModal));
 
 /** Les boutons de l'édition, en haut au centre comme sur l'Echo Show. Le conteneur laisse passer les clics. */
 // Centrée comme sur l'Echo à partir de 1024 px, `TopBar` lui faisant la place ; plus étroit, à côté du lanceur.

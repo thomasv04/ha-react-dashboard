@@ -1,6 +1,21 @@
 import { Router } from 'express';
 import { randomUUID } from 'crypto';
 
+const MAX_DATA = 512 * 1024;
+
+/** Refuse un profil trop gros ou au libellé mal formé. @returns {boolean} vrai si la réponse est partie. */
+function rejectInvalid(res, label, dataStr) {
+  if (label != null && (typeof label !== 'string' || label.length > 200)) {
+    res.status(400).json({ error: 'Invalid label' });
+    return true;
+  }
+  if (dataStr && dataStr.length > MAX_DATA) {
+    res.status(413).json({ error: 'Profile data too large (max 512 KB)' });
+    return true;
+  }
+  return false;
+}
+
 /**
  * @param {import('better-sqlite3').Database} db
  */
@@ -45,11 +60,8 @@ export function profilesRouter(db) {
         return res.status(400).json({ error: 'Missing label or data' });
       }
 
-      // Limit payload size to prevent abuse
       const dataStr = JSON.stringify(data);
-      if (dataStr.length > 512 * 1024) {
-        return res.status(413).json({ error: 'Profile data too large (max 512 KB)' });
-      }
+      if (rejectInvalid(res, label, dataStr)) return;
 
       const id = randomUUID();
       const userId = req.headers['x-ha-user-id'] || null;
@@ -59,7 +71,7 @@ export function profilesRouter(db) {
         INSERT INTO profiles (id, ha_user_id, label, data)
         VALUES (?, ?, ?, ?)
       `
-      ).run(id, userId, label, JSON.stringify(data));
+      ).run(id, userId, label, dataStr);
 
       res.status(201).json({ id, label });
     } catch (err) {
@@ -72,6 +84,8 @@ export function profilesRouter(db) {
   router.put('/:id', (req, res) => {
     try {
       const { label, data } = req.body;
+      const dataStr = data ? JSON.stringify(data) : null;
+      if (rejectInvalid(res, label, dataStr)) return;
       const userId = req.headers['x-ha-user-id'] || null;
 
       const result = db
@@ -84,7 +98,7 @@ export function profilesRouter(db) {
         WHERE id = ? AND (ha_user_id = ? OR ha_user_id IS NULL)
       `
         )
-        .run(label ?? null, data ? JSON.stringify(data) : null, req.params.id, userId);
+        .run(label ?? null, dataStr, req.params.id, userId);
 
       if (result.changes === 0) return res.status(404).json({ error: 'Profile not found' });
       res.json({ success: true });

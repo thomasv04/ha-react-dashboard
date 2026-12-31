@@ -6,7 +6,7 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import helmet from 'helmet';
 import { initDB, checkpoint } from './db.js';
 import { configRouter } from './routes/config.js';
@@ -18,6 +18,7 @@ import { musicRouter } from './routes/music.js';
 import { createMassManager } from './music.js';
 import { musicSettingsRouter } from './routes/musicSettings.js';
 import { haAuthMiddleware, adminWrites, writeGuard, haTokenGuard, initIngressTrust } from './haAuth.js';
+import { staticAssets } from './staticAssets.js';
 import { lookup } from 'dns/promises';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -264,10 +265,7 @@ app.use('/uploads/icons', express.static(path.join(UPLOADS_DIR, 'icons'), { maxA
 // ── Static files (SPA) ───────────────────────────────────────────────────────
 if (isProduction) {
   const distPath = path.resolve(__dirname, '..', 'dist');
-  app.use(express.static(distPath));
-  app.get(/.*/, (_req, res) => {
-    res.sendFile(path.join(distPath, 'index.html'));
-  });
+  app.use(staticAssets(distPath));
 }
 
 // ── Start ─────────────────────────────────────────────────────────────────────

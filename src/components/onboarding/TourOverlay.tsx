@@ -7,8 +7,7 @@ import { useI18n } from '@/i18n';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useEditMode } from '@/context/DashboardLayoutContext';
 import { usePages } from '@/context/PageContext';
-
-const TOUR_DONE_KEY = 'ha-dashboard-tour-done';
+import { hasSeenTour, markTourSeen, START_TOUR_EVENT } from './events';
 
 /** Ce qu'une étape peut demander à l'application avant de pointer son ancre. */
 interface TourContext {
@@ -88,29 +87,6 @@ const CARD_W = 360;
 const CARD_H = 240;
 /** Nombre de frames d'attente avant de déclarer une ancre absente. */
 const MAX_FRAMES = 40;
-
-export const START_TOUR_EVENT = 'ha-dashboard:start-tour';
-
-/** Relancer un tour depuis n'importe où (bouton d'aide, réglages). */
-export function startTour(id: TourId = 'basics') {
-  window.dispatchEvent(new CustomEvent(START_TOUR_EVENT, { detail: id }));
-}
-
-export function hasSeenTour(): boolean {
-  try {
-    return localStorage.getItem(TOUR_DONE_KEY) === 'true';
-  } catch {
-    return true; // pas de stockage → ne pas harceler à chaque chargement
-  }
-}
-
-export function markTourSeen() {
-  try {
-    localStorage.setItem(TOUR_DONE_KEY, 'true');
-  } catch {
-    // ignore
-  }
-}
 
 type Box = { top: number; left: number; width: number; height: number };
 

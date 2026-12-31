@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DURATION_FAST } from '@/lib/motion-tokens';
 import { SettingsContent } from './SettingsContent';
-import { START_TOUR_EVENT } from '@/components/onboarding/TourOverlay';
+import { START_TOUR_EVENT } from '@/components/onboarding/events';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { cn } from '@/lib/utils';
 import { useBackClose } from '@/hooks/useBackClose';

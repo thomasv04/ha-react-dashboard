@@ -151,7 +151,10 @@ function isIconComponent(mod: unknown): boolean {
 export function loadIconCatalog(): Promise<void> {
   if (fullMap) return Promise.resolve();
   if (!loading) {
-    loading = import('lucide-react').then(mod => {
+    // `?catalog` : un second exemplaire du sommaire, distinct de celui que toute
+    // l'application importe. Sans lui, Rolldown gardait le catalogue entier dans
+    // le fichier d'entrée, puisque `lucide-react` s'y trouve déjà.
+    loading = import('lucide-react/dist/esm/lucide-react.mjs?catalog').then(mod => {
       const map: Record<string, LucideIcon> = {};
       for (const [name, value] of Object.entries(mod)) {
         if (/^[A-Z]/.test(name) && isIconComponent(value)) map[name] = value as LucideIcon;

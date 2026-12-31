@@ -20,29 +20,9 @@ import { useTheme } from '@/context/ThemeContext';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Segmented } from '@/components/layout/ThemeControlsModal/controls';
 import { DURATION_FAST } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
-import { markTourSeen, startTour } from './TourOverlay';
+import { markOnboardingDone, markTourSeen, startTour } from './events';
 import { buildStarterLayout, hasControls, type StarterArea } from './starter-layout';
 import { areaDomains } from '@/hooks/useAreaControls';
-
-const DONE_KEY = 'ha-dashboard-onboarding-done';
-/** Relance l'accueil depuis l'aide, sur une installation déjà configurée. */
-export const START_ONBOARDING_EVENT = 'ha-dashboard:start-onboarding';
-
-export function hasDoneOnboarding(): boolean {
-  try {
-    return localStorage.getItem(DONE_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function markOnboardingDone() {
-  try {
-    localStorage.setItem(DONE_KEY, 'true');
-  } catch {
-    // Stockage refusé : l'accueil reviendra, sans autre conséquence.
-  }
-}
 
 export type StarterResult = ReturnType<typeof buildStarterLayout>;
 

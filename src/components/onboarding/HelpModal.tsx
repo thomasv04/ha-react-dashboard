@@ -3,11 +3,10 @@ import { Compass, Hand, LayoutGrid, Layers, Map as MapIcon, Palette, Play, Radio
 import { Sheet } from '@/components/ds/Sheet';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { startTour, type TourId } from './TourOverlay';
-import { showReleaseNotes } from './ReleaseNotesModal';
+import type { TourId } from './TourOverlay';
+import { showReleaseNotes, START_ONBOARDING_EVENT, startTour } from './events';
 import { EventsDoc } from './EventsDoc';
 import { GesturesDoc } from './GesturesDoc';
-import { START_ONBOARDING_EVENT } from './Onboarding';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useIsPhone } from '@/hooks/useIsMobile';
 

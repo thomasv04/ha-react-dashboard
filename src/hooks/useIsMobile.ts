@@ -20,13 +20,16 @@ export function useIsMobile(breakpoint = MOBILE_BREAKPOINT) {
 /** Téléphone : étroit, ou couché. Même requête que la variante `phone:` (index.css), en `rem` pour suivre le texte agrandi. */
 export const PHONE_QUERY = '(max-width: 39.9375rem), (max-height: 31.1875rem)';
 
+/** La même question hors d'un composant, à un instant donné. */
+export const matchesPhone = () => !!window.matchMedia?.(PHONE_QUERY).matches;
+
 /**
  * Le dashboard est-il sur un téléphone ? Par la plus petite dimension et non la
  * largeur seule : couché pour le plein écran d'une caméra, un téléphone dépasse
  * 640 px de large, et l'appli ne doit pas basculer sur l'interface tablette.
  */
 export function useIsPhone() {
-  const [phone, setPhone] = useState(() => !!window.matchMedia?.(PHONE_QUERY).matches);
+  const [phone, setPhone] = useState(matchesPhone);
   useEffect(() => {
     const mq = window.matchMedia?.(PHONE_QUERY);
     if (!mq) return;

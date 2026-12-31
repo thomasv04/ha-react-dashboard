@@ -1,17 +1,10 @@
 import { PanelProvider } from '@/context/PanelContext';
 import { CustomPanelProvider } from '@/context/CustomPanelContext';
-import { DashboardLayoutProvider, useDashboardLayout, useEditMode } from '@/context/DashboardLayoutContext';
-import { WidgetConfigProvider } from '@/context/WidgetConfigContext';
+import { DashboardLayoutProvider } from '@/context/DashboardLayoutContext';
+import { WidgetConfigProvider, useWidgetConfig } from '@/context/WidgetConfigContext';
 import { PageProvider, type Page } from '@/context/PageContext';
 import { MoreInfoProvider } from '@/context/MoreInfoContext';
 import { PanelOverlay } from '@/components/layout/Panel';
-import { DashboardGrid } from '@/components/layout/DashboardGrid';
-import { WidgetEditModal } from '@/components/layout/WidgetEditModal';
-import { PageBadges } from '@/components/layout/PageBadges';
-import { BrightnessVeil } from '@/components/shell/QuickSettings';
-import { TopBar } from '@/components/shell/TopBar';
-import { NavRail } from '@/components/shell/NavRail';
-import { Launcher } from '@/components/shell/Launcher';
 import { MoreInfoModal } from '@/components/modals/MoreInfoModal';
 import { LoadingScreen } from '@/components/layout/LoadingScreen';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
@@ -20,37 +13,35 @@ import { AnimatePresence, LayoutGroup } from 'framer-motion';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { usePageRouting } from '@/hooks/usePageRouting';
 import { useHAPanel } from '@/hooks/useHAPanel';
-import { WallPanelProvider, useScreensaverPlan, useWallPanel } from '@/context/WallPanelContext';
-import { WallPanelOverlay } from '@/components/wallpanel/WallPanelOverlay';
-import { IdleWatcher, ScreensaverEntityWatcher } from '@/components/wallpanel/ScreensaverWatchers';
+import { WallPanelProvider } from '@/context/WallPanelContext';
 import { useIdleDetector } from '@/hooks/useIdleDetector';
 
-import { EditButton } from '@/components/dashboard/EditButton';
 import { ActivePanel } from '@/components/dashboard/ActivePanel';
-import { DashboardEmptyState } from '@/components/dashboard/DashboardEmptyState';
-import { cn } from '@/lib/utils';
-import { TourHost } from '@/components/onboarding/TourOverlay';
-import { hasDoneOnboarding, Onboarding, START_ONBOARDING_EVENT, type StarterResult } from '@/components/onboarding/Onboarding';
+import type { StarterResult } from '@/components/onboarding/Onboarding';
+import { hasDoneOnboarding, START_ONBOARDING_EVENT } from '@/components/onboarding/events';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useI18n } from '@/i18n';
 import { ReleaseNotesHost } from '@/components/onboarding/ReleaseNotesModal';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
 import { QuickBar } from '@/components/dashboard/QuickBar';
-import { TabletCameraLink } from '@/components/dashboard/TabletCameraLink';
 import { useTheme } from '@/context/ThemeContext';
 import { usePages } from '@/context/PageContext';
 import { usePanel } from '@/context/PanelContext';
 import { useMoreInfo } from '@/context/MoreInfoContext';
-import { layoutWidgets } from '@/lib/panel-grid';
-import { useIsPhone } from '@/hooks/useIsMobile';
+import { lazyPart } from '@/lib/lazy-part';
+import { matchesPhone, useIsPhone } from '@/hooks/useIsMobile';
 import { useHomeView } from '@/hooks/useHomeView';
 import { PhoneShell, phoneHomePage } from '@/components/phone/PhoneShell';
 import { useCameraLink } from '@/hooks/useCameraLink';
 
-// La page plan ne se télécharge qu'à sa première visite : sans plan, rien à payer.
-const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
-// Même chose pour la page Caméras : son lecteur vidéo ne sert qu'à elle.
-const CamerasView = lazy(() => import('@/components/camera/CamerasView').then(m => ({ default: m.CamerasView })));
+// Un téléphone ne télécharge pas l'écran de la tablette. Partout ailleurs il est
+// demandé sans attendre la configuration : les deux arrivent en même temps.
+const loadDesktop = () => import('@/components/dashboard/DesktopShell');
+if (!matchesPhone()) void loadDesktop().catch(() => {});
+const DesktopShell = lazy(() => loadDesktop().then(m => ({ default: m.DesktopShell })));
+const DesktopOverlays = lazy(() => loadDesktop().then(m => ({ default: m.DesktopOverlays })));
+const Onboarding = lazy(() => import('@/components/onboarding/Onboarding').then(m => ({ default: m.Onboarding })));
+const WidgetEditModal = lazyPart(() => import('@/components/layout/WidgetEditModal').then(m => m.WidgetEditModal));
 
 /**
  * Ramène à la première page après un temps d'inactivité.
@@ -88,30 +79,10 @@ function ReturnHomeWatcher() {
   return null;
 }
 
-/**
- * Écran de veille sur une maquette (`floorplan_page`) : la veille montre sa
- * page Plan sans y naviguer. En partant, on retrouve la page où l'on était —
- * celle de l'accueil si l'inactivité y a ramené entre-temps.
- */
-function ScreensaverPlanWatcher() {
-  const { isActive } = useWallPanel();
-  const plan = useScreensaverPlan();
-  const { showPage } = usePages();
-  useEffect(() => showPage(isActive && plan ? plan : null), [isActive, plan, showPage]);
-  return null;
-}
-
 function DashboardContent() {
-  const { layout } = useDashboardLayout();
-  const { currentPage } = usePages();
+  const { editingWidgetId } = useWidgetConfig();
   usePageRouting();
   useHAPanel();
-  const widgets = layoutWidgets(layout);
-  const { isEditMode } = useEditMode();
-  // Sans panneau ni édition, il n'y a rien à dessiner : l'écran d'accueil vide s'en charge.
-  const hasBoard = layout.panels.length > 0 || isEditMode;
-  const isFloorplan = currentPage?.type === 'floorplan';
-  const isCameras = currentPage?.type === 'cameras';
   const [launcherOpen, setLauncherOpen] = useState(false);
   const closeLauncher = useCallback(() => setLauncherOpen(false), []);
   // Téléphone : une appli à onglets à part (maquette « Téléphone »), sans édition.
@@ -125,64 +96,19 @@ function DashboardContent() {
         {phone ? (
           <PhoneShell cameraRequest={cameraRequest} />
         ) : (
-          <>
-            <TopBar launcherOpen={launcherOpen} onToggleLauncher={() => setLauncherOpen(open => !open)} />
-            <NavRail />
-            <Launcher open={launcherOpen} onClose={closeLauncher} />
-
-            {/* Sous la barre du haut et à droite du rail ; sur téléphone le rail
-            passe en bas. Page plan : tout l'écran restant, le plan se lit
-            d'un coup d'œil, sans défiler. */}
-            <div
-              className={cn(
-                'pt-(--reserve-topbar) pl-3 pr-3 sm:pl-(--reserve-rail) sm:pr-6',
-                isFloorplan
-                  ? 'h-dvh flex flex-col pb-24 sm:pb-6'
-                  : isCameras
-                    ? 'pb-24 sm:pb-6 lg:flex lg:h-dvh lg:flex-col'
-                    : 'pb-24 sm:pb-6 md:flex md:h-dvh md:flex-col'
-              )}
-            >
-              {/* Pastilles d'état de la page — n'occupent aucune place si vides */}
-              <PageBadges />
-
-              {isFloorplan ? (
-                // Un chunk du plan qui ne se charge pas — réseau coupé, ancien index
-                // gardé en cache après une mise à jour — n'emporte que le plan.
-                <WidgetErrorBoundary messageKey='common.panelUnavailable'>
-                  <Suspense fallback={null}>
-                    <FloorplanView />
-                  </Suspense>
-                </WidgetErrorBoundary>
-              ) : isCameras ? (
-                <WidgetErrorBoundary messageKey='common.panelUnavailable'>
-                  <Suspense fallback={null}>
-                    <CamerasView />
-                  </Suspense>
-                </WidgetErrorBoundary>
-              ) : (
-                <>
-                  {/* À partir de `md`, le plateau prend tout l'écran restant : ce sont les panneaux qui défilent, pas la page. */}
-                  {hasBoard && (
-                    <div className='relative md:min-h-0 md:flex-1'>
-                      <DashboardGrid />
-                    </div>
-                  )}
-
-                  {widgets.length === 0 && <DashboardEmptyState />}
-                </>
-              )}
-            </div>
-
-            {/* Bouton d'édition admin, dans la barre du haut */}
-            <EditButton />
-          </>
+          <WidgetErrorBoundary messageKey='common.panelUnavailable'>
+            <Suspense fallback={null}>
+              <DesktopShell
+                launcherOpen={launcherOpen}
+                onToggleLauncher={() => setLauncherOpen(open => !open)}
+                onCloseLauncher={closeLauncher}
+              />
+            </Suspense>
+          </WidgetErrorBoundary>
         )}
 
         {/* Widget edit modal */}
-        <AnimatePresence>
-          <WidgetEditModal />
-        </AnimatePresence>
+        {editingWidgetId && <WidgetEditModal />}
 
         {/* Panel overlay — le contenu vient d'une config éditable, il peut
             planter. Sans frontière, il emportait tout le dashboard avec lui. */}
@@ -192,19 +118,13 @@ function DashboardContent() {
           </WidgetErrorBoundary>
         </PanelOverlay>
 
-        {!phone && <TabletCameraLink request={cameraRequest} />}
-
-        {/* Idle detector + WallPanel overlay. L'écran de veille est celui de la tablette murale : sur un
-            téléphone il recouvrait une caméra qu'on regardait sans toucher l'écran. */}
         <ReturnHomeWatcher />
+        {/* L'écran de veille est celui de la tablette murale : sur un
+            téléphone il recouvrait une caméra qu'on regardait sans toucher l'écran. */}
         {!phone && (
-          <>
-            <IdleWatcher />
-            <ScreensaverEntityWatcher />
-            <ScreensaverPlanWatcher />
-            <WallPanelOverlay onOpenLauncher={() => setLauncherOpen(true)} />
-            <BrightnessVeil />
-          </>
+          <Suspense fallback={null}>
+            <DesktopOverlays cameraRequest={cameraRequest} onOpenLauncher={() => setLauncherOpen(true)} />
+          </Suspense>
         )}
 
         {/* More Info modal — une modale par domaine, chacune avec ses graphes
@@ -217,9 +137,6 @@ function DashboardContent() {
         <AnimatePresence>
           <QuickBar />
         </AnimatePresence>
-
-        {/* Visite guidée — au premier lancement, puis à la demande. Elle montre le rail et la barre de la tablette. */}
-        {!phone && <TourHost />}
 
         {/* Nouveautés — après une mise à jour, puis à la demande */}
         <ReleaseNotesHost />
@@ -294,7 +211,12 @@ function Dashboard() {
     return <LoadingScreen stage='config' onSkip={() => setSkipped(true)} />;
   }
 
-  if (showOnboarding) return <Onboarding onCreate={createStarter} onClose={() => setOnboarding('closed')} />;
+  if (showOnboarding)
+    return (
+      <Suspense fallback={<LoadingScreen stage='config' />}>
+        <Onboarding onCreate={createStarter} onClose={() => setOnboarding('closed')} />
+      </Suspense>
+    );
 
   return (
     <PageProvider initialPages={pages}>

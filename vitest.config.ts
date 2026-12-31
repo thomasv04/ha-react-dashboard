@@ -11,6 +11,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // Même alias que `lucide-catalog-dev` dans vite.config.ts.
+      'lucide-react/dist/esm/lucide-react.mjs?catalog': 'lucide-react',
     },
   },
   // Injecté par vite.config.ts au build. Valeur factice ici : les tests ne

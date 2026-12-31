@@ -3,7 +3,7 @@ import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useIsPhone } from '@/hooks/useIsMobile';
 import { requestEdit } from '@/lib/panel-grid';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '@/components/layout/ThemeControlsModal/controls';
-import { START_ONBOARDING_EVENT } from '@/components/onboarding/Onboarding';
+import { START_ONBOARDING_EVENT } from '@/components/onboarding/events';
 import { useI18n } from '@/i18n';
 
 /**

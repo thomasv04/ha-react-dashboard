@@ -1,6 +1,6 @@
 import request from 'supertest';
 import express from 'express';
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import {
   adminWrites,
   writeGuard,
@@ -181,5 +181,47 @@ describe("haAuthMiddleware — en-tête d'ingress forgé", () => {
   it("refuse toujours une requête d'ingress sans l'en-tête", async () => {
     const res = await request(ingressApp()).get('/api/config');
     expect(res.status).toBe(401);
+  });
+});
+
+describe("haAuthMiddleware — identité de l'appelant", () => {
+  const previous = process.env.HA_AUTH_MODE;
+
+  // Un Home Assistant réduit à ce que le middleware lui demande.
+  class FakeSocket {
+    constructor() {
+      this.reply({ type: 'auth_required' });
+    }
+    reply(msg) {
+      setTimeout(() => this.onmessage({ data: JSON.stringify(msg) }));
+    }
+    send(raw) {
+      const msg = JSON.parse(raw);
+      if (msg.type === 'auth') this.reply({ type: 'auth_ok' });
+      else this.reply({ id: msg.id, type: 'result', success: true, result: { id: 'thea', is_admin: false } });
+    }
+    close() {}
+  }
+
+  beforeAll(() => void vi.stubGlobal('WebSocket', FakeSocket));
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    if (previous === undefined) delete process.env.HA_AUTH_MODE;
+    else process.env.HA_AUTH_MODE = previous;
+  });
+
+  const app = express();
+  app.get('/', haAuthMiddleware, (req, res) => res.json({ user: req.haUser, scope: req.headers['x-ha-user-id'] ?? null }));
+
+  it("vient de Home Assistant, pas de l'en-tête du client", async () => {
+    process.env.HA_AUTH_MODE = 'standalone';
+    const res = await request(app).get('/').set('Authorization', 'Bearer jeton').set('x-ha-user-id', 'paul');
+    expect(res.body).toEqual({ user: { id: 'thea', isAdmin: false }, scope: 'default' });
+  });
+
+  it("ignore aussi l'en-tête du client en mode ingress", async () => {
+    process.env.HA_AUTH_MODE = 'ingress';
+    const res = await request(app).get('/').set('X-Ingress-Path', '/').set('x-ha-user-id', 'paul');
+    expect(res.body).toEqual({ user: { id: null, isAdmin: true }, scope: null });
   });
 });

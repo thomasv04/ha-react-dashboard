@@ -11,6 +11,7 @@
  * cet appareil » — ce qu'un panneau d'add-on ne permet pas.
  */
 import type { DashboardHandle } from './ha-panel';
+import { FONT_URL } from './lib/font-url';
 import { isKioskEnabled, registerKioskHost, setKiosk } from './lib/kiosk';
 import { markStartup } from './lib/startup-timing';
 
@@ -23,10 +24,6 @@ import { markStartup } from './lib/startup-timing';
 // version précédente pendant un mois pendant que le JS, lui, se met à jour — un
 // balisage neuf sur du CSS périmé (les modales perdaient `.gc-overlay`).
 const CSS_URL = new URL(/* @vite-ignore */ './assets/dashboard.css', import.meta.url).href + `?v=${__BUILD_VERSION__}`;
-
-// La SPA charge cette police depuis son `index.html`, fichier qui n'existe pas
-// en mode carte : sans ça, le dashboard tombe sur la police par défaut de HA.
-const FONT_URL = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wdth,wght@125,800&display=swap';
 
 function addLink(parent: Node & ParentNode, href: string, marker: string): void {
   if ((parent as Element).querySelector(`link[${marker}]`)) return;

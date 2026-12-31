@@ -20,7 +20,6 @@ import { DashboardGrid, LayoutViewCtx } from '@/components/layout/DashboardGrid'
 import { DashboardEmptyState } from '@/components/dashboard/DashboardEmptyState';
 import { PageBadges } from '@/components/layout/PageBadges';
 import { Launcher } from '@/components/shell/Launcher';
-import { AssistSheet } from '@/components/assist/AssistSheet';
 import { MusicMiniPlayer } from '@/components/music/MusicMiniPlayer';
 import { WidgetErrorBoundary } from '@/components/ui/WidgetErrorBoundary';
 import { isTilePage, pageIcon, sortPages } from '@/components/shell/page-icon';
@@ -34,15 +33,25 @@ import type { CameraLinkRequest } from '@/hooks/useCameraLink';
 import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/i18n';
 import { PhoneRooms } from './PhoneRooms';
-import { PhoneCameras } from './PhoneCameras';
-import { PhoneNotifications } from './PhoneNotifications';
-import { PhoneSearch } from './PhoneSearch';
 import { PhonePresence, PhoneQuickActions } from './PhoneHomeTop';
 import { usePhoneNotifications } from './phone-notifications';
 import { useBackClose } from '@/hooks/useBackClose';
+import { lazyPart } from '@/lib/lazy-part';
 
 const FloorplanView = lazy(() => import('@/components/floorplan/FloorplanView').then(m => ({ default: m.FloorplanView })));
 const MusicApp = lazy(() => import('@/components/music/MusicApp'));
+
+// Rien de ceci n'est à l'écran au lancement : il arrive après Maison.
+const loadCameras = () => import('./PhoneCameras').then(m => m.PhoneCameras);
+const loadNotifications = () => import('./PhoneNotifications').then(m => m.PhoneNotifications);
+const loadSearch = () => import('./PhoneSearch').then(m => m.PhoneSearch);
+const loadAssist = () => import('@/components/assist/AssistSheet').then(m => m.AssistSheet);
+const PhoneCameras = lazyPart(loadCameras);
+const PhoneNotifications = lazyPart(loadNotifications);
+const PhoneSearch = lazyPart(loadSearch);
+const AssistSheet = lazyPart(loadAssist);
+/** Le temps que Maison se peigne avant de télécharger les écrans voisins, pour les ouvrir sans attente. */
+const WARM_UP_MS = 3000;
 
 /** Combien de temps un titre en pause garde le mini-lecteur : de quoi relancer après une interruption. */
 const PAUSED_SHOWN_MS = 10 * 60_000;
@@ -101,6 +110,13 @@ export function PhoneShell({ cameraRequest = null }: { cameraRequest?: CameraLin
   useEffect(() => {
     if (isEditMode) setEditMode(false);
   }, [isEditMode, setEditMode]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      for (const load of [loadCameras, loadNotifications, loadSearch, loadAssist]) void load().catch(() => {});
+    }, WARM_UP_MS);
+    return () => clearTimeout(id);
+  }, []);
 
   // Le plan est une page, celle des caméras du grand écran aussi : l'onglet suit la page affichée, quelle que soit la façon d'y arriver
   // (lien `#maison`, retour du navigateur, écran de veille sur le plan). Un onglet qui disparaît

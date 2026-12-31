@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { WidgetErrorBoundary, reloadIfStaleBundle } from './WidgetErrorBoundary';
+import { reloadIfStaleBundle } from '@/lib/stale-bundle';
+import { WidgetErrorBoundary } from './WidgetErrorBoundary';
 
 // Suppress console.error noise from React error boundaries
 beforeEach(() => {

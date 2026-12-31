@@ -1,31 +1,7 @@
 import { useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import { apiFetch } from '@/lib/api-base';
+import { reloadIfStaleBundle } from '@/lib/stale-bundle';
 import { templateEngine } from '@/lib/template-engine';
-
-// EN
-import enCommon from './locales/en/common.json';
-import enDashboard from './locales/en/dashboard.json';
-import enWidgets from './locales/en/widgets.json';
-import enPanels from './locales/en/panels.json';
-import enSettings from './locales/en/settings.json';
-import enLayout from './locales/en/layout.json';
-import enActivityBar from './locales/en/activityBar.json';
-import enTour from './locales/en/tour.json';
-import enHelp from './locales/en/help.json';
-import enReleaseNotes from './locales/en/releaseNotes.json';
-
-// FR
-import frCommon from './locales/fr/common.json';
-import frDashboard from './locales/fr/dashboard.json';
-import frWidgets from './locales/fr/widgets.json';
-import frPanels from './locales/fr/panels.json';
-import frSettings from './locales/fr/settings.json';
-import frLayout from './locales/fr/layout.json';
-import frActivityBar from './locales/fr/activityBar.json';
-import frTour from './locales/fr/tour.json';
-import frHelp from './locales/fr/help.json';
-import frReleaseNotes from './locales/fr/releaseNotes.json';
-
 import type { SupportedLanguage, TranslationKeys } from './types';
 import { I18nContext } from './context';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './types';
@@ -33,32 +9,18 @@ import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './types';
 export { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE } from './types';
 export type { SupportedLanguage } from './types';
 
-const translations: Record<SupportedLanguage, TranslationKeys> = {
-  en: {
-    common: enCommon,
-    dashboard: enDashboard,
-    widgets: enWidgets as unknown as TranslationKeys['widgets'],
-    panels: enPanels as unknown as TranslationKeys['panels'],
-    settings: enSettings,
-    layout: enLayout,
-    activityBar: enActivityBar,
-    tour: enTour,
-    help: enHelp,
-    releaseNotes: enReleaseNotes,
-  },
-  fr: {
-    common: frCommon as unknown as TranslationKeys['common'],
-    dashboard: frDashboard as unknown as TranslationKeys['dashboard'],
-    widgets: frWidgets as unknown as TranslationKeys['widgets'],
-    panels: frPanels as unknown as TranslationKeys['panels'],
-    settings: frSettings as unknown as TranslationKeys['settings'],
-    layout: frLayout as unknown as TranslationKeys['layout'],
-    activityBar: frActivityBar,
-    tour: frTour,
-    help: frHelp,
-    releaseNotes: frReleaseNotes,
-  },
+// Une langue à la fois : les deux pesaient 210 ko dans le premier fichier chargé.
+// `/index` écrit en entier : `./locales/en` désigne aussi `en.json`, incomplet.
+const LOADERS: Record<SupportedLanguage, () => Promise<{ default: TranslationKeys }>> = {
+  en: () => import('./locales/en/index'),
+  fr: () => import('./locales/fr/index'),
 };
+
+const translations: Partial<Record<SupportedLanguage, TranslationKeys>> = {};
+
+async function loadTranslations(language: SupportedLanguage): Promise<void> {
+  translations[language] ??= (await LOADERS[language]()).default;
+}
 
 function detectLanguage(): SupportedLanguage {
   const stored = localStorage.getItem('ha-dashboard-lang');
@@ -72,7 +34,7 @@ function detectLanguage(): SupportedLanguage {
   return DEFAULT_LANGUAGE;
 }
 
-function resolve(obj: Record<string, unknown>, path: string): string | string[] {
+function resolve(obj: Record<string, unknown> | undefined, path: string): string | string[] {
   const keys = path.split('.');
   let current: unknown = obj;
   for (const key of keys) {
@@ -92,20 +54,28 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     // Tout le dashboard attend cette réponse (`ready`) : sans délai maximal, un
     // serveur qui ne répond pas laissait l'écran blanc. Six secondes, comme
     // `ha-config` (App.tsx) ; passé ce délai, les textes d'origine.
-    apiFetch('/api/translations/overrides', { signal: AbortSignal.timeout(6_000) })
+    const texts = loadTranslations(language).catch(error => {
+      console.error('[i18n]', error);
+      if (reloadIfStaleBundle(error)) window.location.reload();
+    });
+    const custom = apiFetch('/api/translations/overrides', { signal: AbortSignal.timeout(6_000) })
       .then(r => r.json())
       .then((data: { overrides?: Record<string, string> }) => {
         if (data.overrides && typeof data.overrides === 'object') {
           setOverrides(data.overrides);
         }
       })
-      .catch(() => {})
-      .finally(() => setReady(true));
-  }, []);
+      .catch(() => {});
+    void Promise.all([texts, custom]).then(() => setReady(true));
+    // Au montage seulement : ensuite, `setLanguage` charge avant de basculer.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {
-    setLanguageState(lang);
     localStorage.setItem('ha-dashboard-lang', lang);
+    loadTranslations(lang).then(
+      () => setLanguageState(lang),
+      error => console.error('[i18n]', error)
+    );
   }, []);
 
   const t = useCallback(
@@ -118,11 +88,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         return text;
       }
 
-      const dict = translations[language] as unknown as Record<string, unknown>;
+      const dict = translations[language] as unknown as Record<string, unknown> | undefined;
       let result = resolve(dict, key);
 
       if (typeof result === 'string' && result === key && language !== DEFAULT_LANGUAGE) {
-        result = resolve(translations[DEFAULT_LANGUAGE] as unknown as Record<string, unknown>, key);
+        result = resolve(translations[DEFAULT_LANGUAGE] as unknown as Record<string, unknown> | undefined, key);
       }
 
       const str = typeof result === 'string' ? result : key;
@@ -143,10 +113,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const tArray = useCallback(
     (key: string): string[] => {
-      const dict = translations[language] as unknown as Record<string, unknown>;
+      const dict = translations[language] as unknown as Record<string, unknown> | undefined;
       const result = resolve(dict, key);
       if (Array.isArray(result)) return result;
-      const fallback = resolve(translations[DEFAULT_LANGUAGE] as unknown as Record<string, unknown>, key);
+      const fallback = resolve(translations[DEFAULT_LANGUAGE] as unknown as Record<string, unknown> | undefined, key);
       return Array.isArray(fallback) ? fallback : [];
     },
     [language]
@@ -216,5 +186,5 @@ export function flattenTranslations(obj: Record<string, unknown>, prefix = ''): 
 
 /** Get all default translations for the current language as flat key/value */
 export function getDefaultTranslations(language: SupportedLanguage): { key: string; value: string }[] {
-  return flattenTranslations(translations[language] as unknown as Record<string, unknown>);
+  return flattenTranslations((translations[language] ?? {}) as Record<string, unknown>);
 }
